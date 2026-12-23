@@ -4,8 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Ultimate TTD Guess Who!</title>
-<script src="https://unpkg.com"></script>
-<style>
+<style
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
   body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; text-align: center; }
   h1 { margin: 0 0 10px; font-size: 1.5rem; color: #38bdf8; }
@@ -46,7 +45,9 @@
   <div class="banner" id="banner">Pick a mode above to load the 24 units!</div>
   <div class="grid" id="grid"></div>
 
-<script>
+<script>const s = document.createElement("script");
+s.src = "https://" + "unpkg.com" + "/peerjs@1.5.4/dist/peerjs.min.js";
+document.head.appendChild(s);
 const UNITS = [
   { name: "Titan Santa TV Man", type: "TV • Titan • Money", icon: "🎅📺" },
   { name: "Titan Clockman", type: "Clock • Titan", icon: "⏰🤖" },
