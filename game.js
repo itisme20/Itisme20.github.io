@@ -118,11 +118,24 @@ if (!Array.isArray(saveState.unactiveBoosts)) saveState.unactiveBoosts = [];
 
 function persistSave() {
   localStorage.setItem("ttdGuessWhoSave", JSON.stringify(saveState));
-  updateGlobalUI();
+  updateGlobalUI(); 
 }
 
 let currentGame = { active: false, mode: "classic", board: [], eliminatedIds: new Set(), mySecret: null, opponentSecret: null, guessMode: false, secondsElapsed: 0, fastTimeLeft: 90, timerInterval: null, overtimeTriggered: false, wait1Triggered: false, wait5Triggered: false, wait10Triggered: false };
 let peer = null, conn = null;
+function toggleLobbyPanel(id) {
+  ["hostPanel", "joinPanel", "modesPanel"].forEach(p => {
+    const el = document.getElementById(p);
+    if (p === id) {
+      el.classList.toggle("hidden");
+      if (p === "modesPanel") el.style.display = el.classList.contains("hidden") ? "none" : "grid";
+    } else {
+      el.classList.add("hidden");
+      if (p === "modesPanel") el.style.display = "none";
+    }
+  });
+}
+
 function toggleBoostTab() {
   document.getElementById("boostTabDrawer").classList.toggle("hidden");
   renderBoostTab();
@@ -133,7 +146,7 @@ function redeemCode() {
   const code = input.value.trim().toUpperCase();
   if (!code) return;
   const boostDef = BOOST_CODES[code];
-  if (!boostDef) { alert("❌ Invalid code! Click '📜 Valid Codes' to see valid codes."); return; }
+  if (!boostDef) { alert("❌ Invalid code! Click '📜 Codes' to see valid codes."); return; }
   const alreadyHave = (saveState.activeBoost && saveState.activeBoost.code === code) || saveState.unactiveBoosts.some(b => b.code === code);
   if (alreadyHave) { alert(`⚠️ You already have ${code} in your Boosts Tab! Use it before redeeming ${code} again.`); return; }
   saveState.unactiveBoosts.push({ uid: Date.now() + Math.random(), code, ...boostDef });
@@ -200,7 +213,7 @@ function startGame(mode, sharedBoardIds = null) {
   const mySecret = chosenUnits[Math.floor(Math.random() * chosenUnits.length)];
   const opponentSecret = chosenUnits[Math.floor(Math.random() * chosenUnits.length)];
   currentGame = { active: true, mode, board: chosenUnits, eliminatedIds: new Set(), mySecret, opponentSecret, guessMode: false, secondsElapsed: 0, fastTimeLeft: 90, timerInterval: null, overtimeTriggered: false, wait1Triggered: false, wait5Triggered: false, wait10Triggered: false };
-  document.getElementById("menuView").classList.add("hidden");
+  document.getElementById("titleScreen").classList.add("hidden");
   document.getElementById("gameView").classList.remove("hidden");
   document.getElementById("modeBadge").textContent = mode.toUpperCase();
   document.getElementById("yourSecretUnit").textContent = `${mySecret.icon} ${mySecret.name}`;
@@ -312,7 +325,7 @@ function returnToMenu() {
   currentGame.active = false;
   clearInterval(currentGame.timerInterval);
   document.getElementById("gameView").classList.add("hidden");
-  document.getElementById("menuView").classList.remove("hidden");
+  document.getElementById("titleScreen").classList.remove("hidden");
   renderBoostTab();
   updateGlobalUI();
 }
@@ -437,7 +450,9 @@ function updateGlobalUI() {
   document.body.className = saveState.selectedBg || "bg-default";
   document.getElementById("endingCount").textContent = saveState.unlockedEndings.length;
   document.getElementById("winStreakDisplay").textContent = saveState.winStreak;
-  document.getElementById("headerBoostBadge").textContent = saveState.unactiveBoosts.length + (saveState.activeBoost ? 1 : 0);
+  const count = saveState.unactiveBoosts.length + (saveState.activeBoost ? 1 : 0);
+  document.getElementById("headerBoostBadge").textContent = count;
+  document.getElementById("gameBoostBadge").textContent = count;
   const qBtn = document.getElementById("quickTriggerActiveBtn");
   if (currentGame.active && saveState.activeBoost) { qBtn.classList.remove("hidden"); qBtn.textContent = `⚡ Use: ${saveState.activeBoost.name}`; }
   else { qBtn.classList.add("hidden"); }
