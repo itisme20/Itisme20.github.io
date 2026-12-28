@@ -6,168 +6,232 @@
   <title>Ultimate TTD Guess Who!</title>
   <script src="https://unpkg.com"></script>
   <style>
-    :root {
-      --panel-bg: rgba(15, 20, 32, 0.58);
-      --card-bg: rgba(26, 34, 54, 0.88);
-      --card-flipped: rgba(12, 15, 24, 0.72);
-      --accent: #38bdf8;
-      --gold: #facc15;
-      --danger: #ef4444;
-      --success: #22c55e;
-      --text: #f8fafc;
-    }
-
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
 
     body {
       margin: 0;
       min-height: 100vh;
-      color: var(--text);
-      background: linear-gradient(135deg, #090d16, #1e1b4b);
-      background-size: cover;
-      background-position: center;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #111827, #1e1b4b);
       background-attachment: fixed;
       transition: background 0.4s ease;
     }
 
-    body.bg-default { background: linear-gradient(135deg, #090d16, #1e1b4b); }
-    body.bg-cameraman { background: linear-gradient(135deg, #0f172a, #1d4ed8, #0284c7); }
-    body.bg-speakerman { background: linear-gradient(135deg, #450a0a, #b91c1c, #1f2937); }
-    body.bg-tvman { background: linear-gradient(135deg, #2e1065, #6d28d9, #090d16); }
-    body.bg-clock { background: linear-gradient(135deg, #422006, #ca8a04, #1c1917); }
-    body.bg-astro { background: radial-gradient(circle at top, #581c87, #090d16 70%); }
+    /* All 17 Custom Backgrounds */
+    body.bg-default { background: linear-gradient(135deg, #0f172a, #1e1b4b); }
+    body.bg-camera { background: linear-gradient(135deg, #0f172a, #1d4ed8, #0284c7); }
+    body.bg-speaker { background: linear-gradient(135deg, #450a0a, #dc2626, #1f2937); }
+    body.bg-tv { background: linear-gradient(135deg, #2e1065, #7c3aed, #090d16); }
+    body.bg-clock { background: linear-gradient(135deg, #422006, #eab308, #1c1917); }
+    body.bg-drill { background: linear-gradient(135deg, #431407, #ea580c, #1c1917); }
+    body.bg-astro { background: radial-gradient(circle at top, #6b21a8, #090d16 75%); }
+    body.bg-plaza { background: linear-gradient(135deg, #064e3b, #10b981, #0f172a); }
+    body.bg-gold { background: linear-gradient(135deg, #713f12, #facc15, #422006); }
+    body.bg-yeti { background: linear-gradient(135deg, #0c4a6e, #7dd3fc, #1e293b); }
+    body.bg-santa { background: linear-gradient(135deg, #7f1d1d, #166534, #991b1b); }
+    body.bg-neon { background: linear-gradient(135deg, #090d16, #06b6d4, #ec4899); }
+    body.bg-redorange { background: linear-gradient(135deg, #991b1b, #ea580c, #7c2d12); }
+    body.bg-blueyellow { background: linear-gradient(135deg, #1d4ed8, #eab308, #1e3a8a); }
+    body.bg-sinister { background: linear-gradient(135deg, #09090b, #581c87, #991b1b); }
     body.bg-troll {
       background: repeating-linear-gradient(45deg, #ff0055 0px, #ff0055 20px, #ffea00 20px, #ffea00 40px, #00ffcc 40px, #00ffcc 60px);
       animation: trollShift 3s linear infinite;
     }
+    body.bg-secret2 { background: radial-gradient(circle, #facc15, #ec4899, #3b82f6); }
     @keyframes trollShift { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
 
-    #app-shell {
-      max-width: 1280px;
-      margin: 16px auto;
-      padding: 18px;
-      background: var(--panel-bg);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+    /* Main Translucent Centered Card */
+    .main-card {
+      width: 100%;
+      max-width: 960px;
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .main-card.in-game {
+      max-width: 1240px;
+      text-align: left;
+      padding: 20px;
+    }
+
+    .hero-icon { font-size: 3.2rem; margin-bottom: 6px; }
+    .hero-title { margin: 0; font-size: 2rem; font-weight: 800; }
+    .hero-sub { margin: 6px 0 14px; color: #cbd5e1; font-size: 0.98rem; }
+
+    .streak-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.1);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 18px;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
     }
 
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.14);
+    .row-center {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    h1 { margin: 0; font-size: 1.5rem; letter-spacing: 0.5px; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
 
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button, select, input {
-      background: rgba(30, 41, 59, 0.85); color: white; border: 1px solid rgba(255,255,255,0.2);
-      padding: 8px 12px; border-radius: 10px; font-size: 0.9rem; cursor: pointer;
+    button, input, select {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
-    button:hover { background: rgba(56, 189, 248, 0.3); border-color: var(--accent); }
-    button.primary { background: #0284c7; border-color: #38bdf8; font-weight: bold; }
-    button.danger { background: #991b1b; border-color: #f87171; }
-    button.gold { background: #854d0e; border-color: #facc15; color: #fef08a; font-weight: bold; }
+    button:hover { transform: translateY(-2px); filter: brightness(1.1); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    /* Mode Buttons (Matching Your Screenshot) */
+    .mode-btn { min-width: 195px; padding: 14px 18px; font-size: 0.95rem; }
+    .btn-blue { background: #2563eb; }
+    .btn-red { background: #dc2626; }
+    .btn-yellow { background: #ca8a04; }
+    .btn-dark { background: #1e293b; border: 1px solid rgba(255,255,255,0.15); }
+    .btn-green { background: #16a34a; }
+    .btn-purple { background: #7c3aed; }
+    .btn-gold { background: #b45309; border: 1px solid #facc15; }
+
+    .code-input {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      text-align: center;
+      width: 175px;
+      font-weight: 600;
+      cursor: text;
+    }
+
+    /* Custom Background Selector Drawer */
+    .bg-drawer {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .bg-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .bg-chip {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+    .bg-chip.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+    }
 
     .hidden { display: none !important; }
 
-    .menu-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px; margin-top: 18px;
-    }
-    .mode-card {
-      background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 14px; padding: 16px; text-align: left; transition: transform 0.15s;
-    }
-    .mode-card:hover { transform: translateY(-3px); border-color: var(--accent); }
-    .mode-card h3 { margin: 0 0 6px; color: var(--accent); }
-
-    .status-bar {
+    /* Active Game Screen */
+    .top-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; background: rgba(15, 23, 42, 0.6); padding: 10px 14px;
-      border-radius: 12px; margin-top: 12px; border: 1px solid rgba(255,255,255,0.12);
+      gap: 10px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.14);
     }
-    .secret-box {
-      display: flex; align-items: center; gap: 12px; background: rgba(30, 41, 59, 0.75);
-      padding: 6px 12px; border-radius: 10px; border: 1px solid var(--gold);
+    .secret-pill {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #facc15;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
     }
-
-    .quick-toolbar {
+    .quick-bar {
       display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0;
-      padding: 8px; background: rgba(15, 23, 42, 0.55); border-radius: 12px;
+      padding: 8px; background: rgba(15, 23, 42, 0.55); border-radius: 10px;
     }
-    .quick-toolbar button { font-size: 0.8rem; padding: 6px 10px; }
+    .quick-bar button { padding: 6px 10px; font-size: 0.78rem; background: rgba(30, 41, 59, 0.9); }
+
+    .game-split { display: grid; grid-template-columns: 1fr 310px; gap: 14px; }
+    @media (max-width: 900px) { .game-split { grid-template-columns: 1fr; } }
 
     .board-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 9px;
     }
     .unit-card {
-      background: var(--card-bg);
-      border: 2px solid rgba(255,255,255,0.18);
-      border-radius: 12px;
-      padding: 10px;
+      background: rgba(30, 41, 59, 0.88);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 11px;
+      padding: 9px;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+      min-height: 112px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 122px;
       position: relative;
+      transition: transform 0.12s, opacity 0.18s;
     }
-    .unit-card:hover { transform: scale(1.02); border-color: var(--accent); }
-    .unit-card.flipped {
-      background: var(--card-flipped);
-      opacity: 0.36;
-      border-color: rgba(255,255,255,0.08);
-      transform: scale(0.97);
-    }
+    .unit-card:hover { transform: scale(1.02); border-color: #38bdf8; }
+    .unit-card.flipped { opacity: 0.34; transform: scale(0.96); }
     .unit-card.flipped::after {
       content: "ELIMINATED";
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 0.85rem; color: #f87171; letter-spacing: 1px;
-      background: rgba(0,0,0,0.45); border-radius: 10px;
+      background: rgba(0, 0, 0, 0.52); color: #f87171; font-weight: 900; font-size: 0.82rem;
+      border-radius: 9px;
     }
-    .unit-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; line-height: 1.2; }
-    .unit-tags { display: flex; flex-wrap: wrap; gap: 4px; font-size: 0.72rem; }
-    .tag {
-      padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,0.12);
-      font-weight: 600;
-    }
+    .unit-name { font-weight: 800; font-size: 0.88rem; margin-bottom: 6px; }
+    .unit-tags { display: flex; flex-wrap: wrap; gap: 4px; font-size: 0.7rem; }
+    .tag { background: rgba(255,255,255,0.12); padding: 2px 6px; border-radius: 5px; }
 
-    .game-layout { display: grid; grid-template-columns: 1fr 310px; gap: 14px; }
-    @media (max-width: 900px) { .game-layout { grid-template-columns: 1fr; } }
-
-    .side-panel {
-      background: rgba(15, 23, 42, 0.65); border-radius: 14px; padding: 12px;
-      border: 1px solid rgba(255,255,255,0.14); display: flex; flex-direction: column; gap: 10px;
+    .chat-box {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
     .chat-log {
-      height: 220px; overflow-y: auto; background: rgba(0, 0, 0, 0.35);
-      border-radius: 10px; padding: 8px; font-size: 0.85rem; display: flex; flex-direction: column; gap: 6px;
+      height: 230px; overflow-y: auto; background: rgba(0,0,0,0.35);
+      border-radius: 8px; padding: 8px; font-size: 0.84rem;
+      display: flex; flex-direction: column; gap: 5px;
     }
-    .chat-msg { padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.08); word-break: break-word; }
+    .chat-msg { background: rgba(255,255,255,0.08); padding: 5px 8px; border-radius: 6px; }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 1000;
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 1000;
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
-    .modal-box {
-      background: #0f172a; border: 1px solid var(--accent); border-radius: 16px;
-      max-width: 600px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 20px;
+    .modal-card {
+      background: #0f172a; border: 1px solid #38bdf8; border-radius: 16px;
+      max-width: 560px; width: 100%; max-height: 82vh; overflow-y: auto; padding: 20px; text-align: left;
     }
-    .ending-item {
-      padding: 10px; border-radius: 10px; margin-bottom: 8px;
+    .ending-row {
+      padding: 10px; border-radius: 8px; margin-bottom: 8px;
       background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
     }
-    .ending-item.unlocked { border-color: var(--success); background: rgba(34, 197, 94, 0.14); }
+    .ending-row.unlocked { border-color: #22c55e; background: rgba(34,197,94,0.15); }
 
     .pizza-drop {
-      position: fixed; top: -50px; font-size: 2rem; z-index: 9000; pointer-events: none;
+      position: fixed; top: -50px; font-size: 2rem; z-index: 9999; pointer-events: none;
       animation: fallDown 2.8s linear forwards;
     }
     @keyframes fallDown { to { transform: translateY(110vh) rotate(360deg); } }
@@ -175,96 +239,78 @@
     #jumpscare-overlay {
       position: fixed; inset: 0; background: #000; z-index: 99999;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      color: #ef4444; font-size: 2.5rem; font-weight: 900; text-align: center;
+      color: #ef4444; font-size: 2.3rem; font-weight: 900; text-align: center;
     }
   </style>
 </head>
-<body class="bg-default">
-  <div id="app-shell">
-    <header>
-      <h1>🚽 Ultimate TTD Guess Who!</h1>
-      <div class="btn-row">
-        <select id="bg-selector" title="Custom Background">
-          <option value="bg-default">BG: Default Midnight</option>
-          <option value="bg-cameraman">BG: Cameraman Blue</option>
-          <option value="bg-speakerman">BG: Speakerman Crimson</option>
-          <option value="bg-tvman">BG: TV Man Void</option>
-          <option value="bg-clock">BG: Clockman Gold</option>
-          <option value="bg-astro">BG: Astro Nebula</option>
-          <option value="bg-troll" id="opt-bg-troll" disabled>🔒 Locked Secret BG</option>
-        </select>
-        <button id="btn-endings">🏆 Endings (<span id="ending-count">0</span>/16)</button>
-        <button id="btn-codes">🎟️ Codes</button>
-        <button id="btn-admin-open" class="gold hidden">👑 Admin / Troll Panel</button>
-        <button id="btn-home" class="danger hidden">🏠 Menu</button>
-      </div>
-    </header>
-
+<body class="bg-redorange">
+  <div id="main-card" class="main-card">
+    <!-- WELCOME MENU VIEW -->
     <div id="menu-view">
-      <div class="status-bar">
-        <div>
-          <strong>Win Streak:</strong> <span id="streak-display">0</span> 🔥 |
-          <strong>5-Min Wait:</strong> <span id="five-min-status">Locked</span>
-        </div>
-        <div class="btn-row">
-          <button id="btn-host-mp" class="primary">🌐 Host Friend Room</button>
-          <input type="text" id="join-code-input" placeholder="Enter Friend Room ID" style="width:170px;" />
-          <button id="btn-join-mp">Join Room</button>
-        </div>
+      <div class="hero-icon">🚽</div>
+      <h1 class="hero-title">Welcome to Ultimate TTD Guess Who!</h1>
+      <p class="hero-sub">Pick a game mode or play with a friend to start guessing units.</p>
+
+      <div class="streak-pill">🔥 Win Streak: <span id="streak-display">0</span></div>
+
+      <!-- Mode Buttons Row -->
+      <div class="row-center">
+        <button class="mode-btn btn-blue" onclick="startGame('standard')">👤 Solo Standard (24)</button>
+        <button class="mode-btn btn-red" onclick="startGame('extreme')">🔥 50-Card Extreme</button>
+        <button class="mode-btn btn-yellow" onclick="startGame('fast')">⚡ Fast Play (1m 30s)</button>
+        <button class="mode-btn btn-dark" onclick="startGame('impossible')">💀 You Literally Can't Beat This</button>
+        <button id="btn-5bots" class="mode-btn btn-gold hidden" onclick="startGame('fivebots')">🤖 5 Bots vs. You</button>
       </div>
 
-      <div id="mp-lobby-box" class="status-bar hidden" style="border-color: var(--success);">
-        <div>
-          <strong>Room ID:</strong> <span id="my-peer-id" style="color:var(--gold); user-select:all;">Generating...</span>
-          <span id="mp-conn-status" style="margin-left:10px; opacity:0.85;">Waiting for friend...</span>
-        </div>
-        <button id="btn-start-mp-round" class="primary hidden">Start Multiplayer Match</button>
+      <!-- Multiplayer Row -->
+      <div class="row-center">
+        <button id="btn-host-mp" class="btn-blue">🌐 Host a Game</button>
+        <input type="text" id="join-code-input" class="code-input" placeholder="ENTER TTD-123" />
+        <button id="btn-join-mp" class="btn-green">Join a Game</button>
       </div>
 
-      <div class="menu-grid">
-        <div class="mode-card">
-          <h3>🎯 Solo Standard (24)</h3>
-          <p>Classic 24-unit board against a smart TTD Bot.</p>
-          <button class="primary" onclick="startGame('standard')">Play Standard</button>
-        </div>
-        <div class="mode-card">
-          <h3>🔥 50-Card Extreme</h3>
-          <p>Massive 50-unit board for true Toilet Tower Defense masters.</p>
-          <button class="primary" onclick="startGame('extreme')">Play 50-Card</button>
-        </div>
-        <div class="mode-card">
-          <h3>⚡ Fast Play (1m 30s)</h3>
-          <p>Beat the 90-second timer before time runs out!</p>
-          <button class="primary" onclick="startGame('fast')">Play Fast Mode</button>
-        </div>
-        <div class="mode-card" style="border-color: #ef4444;">
-          <h3>💀 You Literally Can't Beat This</h3>
-          <p>Impossible mode... unless you have extreme patience.</p>
-          <button class="danger" onclick="startGame('impossible')">Enter Mode</button>
-        </div>
-        <div class="mode-card hidden" id="card-5bots" style="border-color: var(--gold);">
-          <h3>🤖 5 Bots vs. You</h3>
-          <p>Unlocked! Outsmart 5 bots simultaneously.</p>
-          <button class="gold" onclick="startGame('fivebots')">Play 5 Bots</button>
-        </div>
+      <div id="mp-status-banner" class="hidden" style="margin-bottom:12px; padding:10px; background:rgba(22,163,74,0.2); border:1px solid #22c55e; border-radius:10px;">
+        <strong>Room Code:</strong> <span id="my-room-code" style="color:#facc15; font-size:1.05rem;">---</span>
+        <span id="mp-conn-text" style="margin-left:8px;">Waiting for friend to enter code...</span>
+        <button id="btn-start-mp" class="btn-green hidden" style="margin-left:10px; padding:6px 12px;">Start Match</button>
+      </div>
+
+      <!-- Utility & Boosts Row -->
+      <div class="row-center">
+        <button id="btn-use-boost" class="btn-blue">⚡ Boosts (<span id="boost-count">0</span>)</button>
+        <button id="btn-endings" class="btn-yellow">🏆 Endings (<span id="ending-count">0</span>/16)</button>
+        <button id="btn-toggle-bgs" class="btn-purple">🎨 Custom Backgrounds</button>
+        <input type="text" id="boost-code-input" class="code-input" placeholder="ENTER BOOST CODE" />
+        <button id="btn-redeem-boost" class="btn-red">Redeem</button>
+        <button id="btn-codes-list" class="btn-dark">🎟️ Codes</button>
+        <button id="btn-admin-panel" class="btn-gold hidden">👑 Admin Panel</button>
+      </div>
+
+      <!-- Select Custom Background Grid -->
+      <div id="bg-drawer" class="bg-drawer">
+        <div style="font-weight:700; font-size:0.95rem;">🎨 Select Custom Background</div>
+        <div id="bg-grid" class="bg-grid"></div>
       </div>
     </div>
 
+    <!-- ACTIVE GAME VIEW -->
     <div id="game-view" class="hidden">
-      <div class="status-bar">
-        <div class="secret-box">
-          <span>🤫 <strong>Your Secret Unit:</strong> <span id="my-secret-name" style="color:var(--gold);">---</span></span>
-          <span id="my-secret-traits" style="font-size:0.8rem; opacity:0.85;"></span>
+      <div class="top-bar">
+        <div class="secret-pill">
+          🤫 <strong>Your Secret Unit:</strong> <span id="my-secret-name" style="color:#facc15;">---</span>
+          <span id="my-secret-traits" style="font-size:0.82rem; color:#cbd5e1; margin-left:6px;"></span>
         </div>
-        <div class="btn-row">
-          <span id="mode-badge" class="tag" style="font-size:0.85rem;">Mode</span>
-          <span id="timer-display" class="tag" style="font-size:0.9rem; color:var(--gold);">00:00</span>
-          <button id="btn-make-guess" class="gold">🎯 Guess Unit</button>
+        <div class="row-center" style="margin:0;">
+          <span id="mode-badge" class="tag" style="font-size:0.85rem; padding:6px 10px;">STANDARD</span>
+          <span id="timer-display" class="tag" style="font-size:0.92rem; padding:6px 10px; color:#facc15;">00:00</span>
+          <button class="btn-yellow" onclick="openGuessModal()">🎯 Guess Unit</button>
+          <button class="btn-red" onclick="returnToMenu()">🏠 Menu</button>
         </div>
       </div>
 
-      <div class="quick-toolbar">
-        <span style="font-size:0.8rem; opacity:0.8; align-self:center; margin-right:4px;">Quick-Clear:</span>
+      <!-- Quick-Clear Toolbar -->
+      <div class="quick-bar">
+        <span style="font-size:0.8rem; align-self:center; opacity:0.8; margin-right:4px;">Quick-Clear:</span>
         <button onclick="quickClear('titan', true)">Clear Titans</button>
         <button onclick="quickClear('titan', false)">Clear Non-Titans</button>
         <button onclick="quickClear('flying', true)">Clear Flying</button>
@@ -273,60 +319,60 @@
         <button onclick="quickClear('color', 'Red')">Clear Red</button>
         <button onclick="quickClear('color', 'Purple')">Clear Purple</button>
         <button onclick="quickClear('color', 'Gold')">Clear Gold</button>
-        <button onclick="resetAllFlips()" class="danger">Unflip All</button>
+        <button onclick="resetAllFlips()" style="background:#991b1b;">Unflip All</button>
       </div>
 
-      <div class="game-layout">
-        <div>
-          <div id="board-grid" class="board-grid"></div>
-        </div>
+      <div class="game-split">
+        <div id="board-grid" class="board-grid"></div>
 
-        <div class="side-panel">
-          <strong>💬 Questions & Live Chat</strong>
+        <div class="chat-box">
+          <strong>💬 Ask Questions & Live Chat</strong>
           <div id="chat-log" class="chat-log"></div>
 
-          <div class="btn-row">
-            <select id="bot-question-select" style="flex:1;">
+          <div style="display:flex; gap:6px;">
+            <select id="question-select" style="flex:1; background:#1e293b; padding:8px;">
               <option value="titan">Is your unit a Titan?</option>
               <option value="flying">Can your unit Fly?</option>
-              <option value="Blue">Is your unit's color Blue?</option>
-              <option value="Red">Is your unit's color Red?</option>
-              <option value="Purple">Is your unit's color Purple?</option>
-              <option value="Gold">Is your unit's color Gold?</option>
-              <option value="Green">Is your unit's color Green?</option>
+              <option value="Blue">Is your unit Blue?</option>
+              <option value="Red">Is your unit Red?</option>
+              <option value="Purple">Is your unit Purple?</option>
+              <option value="Gold">Is your unit Gold?</option>
+              <option value="Green">Is your unit Green?</option>
             </select>
-            <button id="btn-ask-bot" class="primary">Ask</button>
+            <button id="btn-ask" class="btn-blue" style="padding:8px 12px;">Ask</button>
           </div>
 
-          <div class="btn-row" id="mp-answer-btns">
-            <button onclick="sendQuickReply('YES ✅')" style="flex:1; background:#15803d;">YES ✅</button>
-            <button onclick="sendQuickReply('NO ❌')" style="flex:1; background:#b91c1c;">NO ❌</button>
+          <div style="display:flex; gap:6px;">
+            <button onclick="sendQuickReply('YES ✅')" class="btn-green" style="flex:1; padding:8px;">YES ✅</button>
+            <button onclick="sendQuickReply('NO ❌')" class="btn-red" style="flex:1; padding:8px;">NO ❌</button>
           </div>
 
-          <div class="btn-row">
-            <input type="text" id="chat-input" placeholder="Type message or /pizza..." style="flex:1;" />
-            <button id="btn-send-chat">Send</button>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="chat-input" class="code-input" style="flex:1; text-align:left;" placeholder="Chat or /pizza..." />
+            <button id="btn-send-chat" class="btn-purple" style="padding:8px 12px;">Send</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="modal-backdrop" class="modal-backdrop hidden">
-    <div class="modal-box">
+  <!-- MODAL -->
+  <div id="modal-bg" class="modal-bg hidden">
+    <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 id="modal-title" style="margin:0;">Modal</h2>
-        <button onclick="closeModal()" class="danger">✖</button>
+        <h2 id="modal-title" style="margin:0;">Title</h2>
+        <button onclick="closeModal()" class="btn-red" style="padding:6px 10px;">✖</button>
       </div>
       <div id="modal-body"></div>
     </div>
   </div>
 
+  <!-- JUMPSCARE -->
   <div id="jumpscare-overlay" class="hidden">
     <div>🚽👁️ SKIBIDI JUMPSCARE! 👁️🚽</div>
     <p style="font-size:1.1rem; color:white;">You got trolled by the Host Admin Panel!</p>
   </div>
 
-  <script src="game.js?v=2"></script>
+  <script src="game.js?v=3"></script>
 </body>
 </html>
