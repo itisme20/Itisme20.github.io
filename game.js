@@ -61,15 +61,16 @@ const UNITS = [
 const ENDINGS = [
   { id: "win_first", title: "1. Rookie Detective", desc: "Win your very first game.", secret: false },
   { id: "lose_first", title: "2. Wrong Unit!", desc: "Lose a round by guessing the wrong unit or running out of time.", secret: false },
-  { id: "win_streak", title: "3. Unstoppable Streak", desc: "Win 3 games in a row.", secret: false },
-  { id: "win_extreme", title: "4. Extreme Survivor", desc: "Win a match in 50-Card Extreme Mode.", secret: false },
-  { id: "win_fastplay", title: "5. Lightning Detective", desc: "Beat Fast Play mode before the 1 minute 30 second timer runs out!", secret: false },
-  { id: "win_online", title: "6. Plaza Champion", desc: "Win an online multiplayer match against a friend.", secret: false },
-  { id: "secret_mirror", title: "7. Mirror Match", desc: "Win a game when your secret unit and the enemy's secret unit are identical!", secret: true },
-  { id: "secret_psychic", title: "8. Psychic Speedrun", desc: "Guess the exact secret unit correctly without eliminating any cards first.", secret: true },
-  { id: "secret_sinister", title: "9. Sinister Timeline", desc: "Win a match while Sinister Titan Clockman is your secret unit.", secret: true },
-  { id: "secret_toilet", title: "10. Skibidi Victory", desc: "Win a match using any Toilet faction unit.", secret: true },
-  { id: "secret_master", title: "11. Ultimate Collector", desc: "Unlock all 10 other endings!", secret: true }
+  { id: "win_streak_3", title: "3. Unstoppable Streak", desc: "Win 3 games in a row.", secret: false },
+  { id: "win_streak_5", title: "4. 🔥 Grandmaster Streak", desc: "Win 5 games in a row without losing!", secret: false },
+  { id: "win_extreme", title: "5. Extreme Survivor", desc: "Win a match in 50-Card Extreme Mode.", secret: false },
+  { id: "win_fastplay", title: "6. Lightning Detective", desc: "Beat Fast Play mode before the 1 minute 30 second timer runs out!", secret: false },
+  { id: "win_online", title: "7. Plaza Champion", desc: "Win an online multiplayer match against a friend.", secret: false },
+  { id: "secret_mirror", title: "8. Mirror Match", desc: "Win a game when your secret unit and the enemy's secret unit are identical!", secret: true },
+  { id: "secret_psychic", title: "9. Psychic Speedrun", desc: "Guess the exact secret unit correctly without eliminating any cards first.", secret: true },
+  { id: "secret_sinister", title: "10. Sinister Timeline", desc: "Win a match while Sinister Titan Clockman is your secret unit.", secret: true },
+  { id: "secret_toilet", title: "11. Skibidi Victory", desc: "Win a match using any Toilet faction unit.", secret: true },
+  { id: "secret_master", title: "12. Ultimate Collector", desc: "Unlock all 11 other endings and achievements!", secret: true }
 ];
 
 const BACKGROUNDS = [
@@ -108,7 +109,7 @@ const BOT_QUESTIONS = [
 ];
 
 // Game State
-let gameMode = "standard"; // 'standard', 'extreme', 'fast', or 'online'
+let gameMode = "standard";
 let activeRoster = [];
 let eliminatedIds = new Set();
 let mySecretUnit = null;
@@ -125,6 +126,28 @@ let fastTimeLeft = 90;
 // PeerJS Multiplayer State
 let peer = null;
 let conn = null;
+let peerScriptLoaded = false;
+
+// Dynamically load PeerJS safely so it never blocks buttons
+function ensurePeerJS(callback) {
+  if (typeof Peer !== "undefined") {
+    callback();
+    return;
+  }
+  if (peerScriptLoaded) {
+    addChatMessage("System", "Still connecting to multiplayer server... try tapping again in 2 seconds!");
+    return;
+  }
+  peerScriptLoaded = true;
+  const s = document.createElement("script");
+  s.src = "https://unpkg.com";
+  s.onload = () => callback();
+  s.onerror = () => {
+    peerScriptLoaded = false;
+    addChatMessage("System", "Could not reach multiplayer server. Check your internet connection!");
+  };
+  document.head.appendChild(s);
+}
 
 // Sound Effects (Web Audio API - iPad Safari Safe)
 let audioCtx = null;
@@ -146,17 +169,59 @@ function playTone(freq, type = "sine", duration = 0.12) {
 }
 
 // ==========================================
-// INITIALIZATION & GAME MODE SELECTION
+// BIND ALL BUTTONS & INITIALIZE
 // ==========================================
+function bindUIEvents() {
+  const bind = (id, fn) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("click", fn);
+  };
+
+  bind("btn-mode-standard", () => selectGameMode("standard"));
+  bind("btn-mode-extreme", () => selectGameMode("extreme"));
+  bind("btn-mode-fast", () => selectGameMode("fast"));
+  bind("btn-mode-online", () => selectGameMode("online"));
+
+  bind("btn-host-room", initOnlinePeer);
+  bind("btn-join-room", joinOnlinePeer);
+  bind("btn-restart", startNewRound);
+
+  bind("btn-send-chat", sendChatText);
+  bind("btn-yes", () => sendQuickAnswer("YES ✅"));
+  bind("btn-no", () => sendQuickAnswer("NO ❌"));
+
+  const chatInput = document.getElementById("chat-input");
+  if (chatInput) {
+    chatInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") sendChatText();
+    });
+  }
+
+  document.querySelectorAll(".bot-q-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = parseInt(btn.getAttribute("data-q"), 10);
+      askBotQuestion(idx);
+    });
+  });
+}
+
 function initGame() {
+  bindUIEvents();
+  updateStreakUI();
   applyBackground(currentBg);
   renderEndings();
   renderBackgroundSelector();
   selectGameMode("standard");
 }
 
+function updateStreakUI() {
+  const el = document.getElementById("streak-display");
+  if (el) el.textContent = `🔥 Win Streak: ${winStreak}`;
+}
+
 function selectGameMode(selected) {
   gameMode = selected;
+  playTone(500, "sine", 0.06);
 
   ["standard", "extreme", "fast", "online"].forEach(m => {
     const btn = document.getElementById(`btn-mode-${m}`);
@@ -165,7 +230,7 @@ function selectGameMode(selected) {
 
   if (selected === "online") {
     stopFastTimer();
-    addChatMessage("System", "Online Multiplayer selected! Click 'Host Online Room' to get a code or enter your friend's code to join.");
+    addChatMessage("System", "Online Multiplayer selected! Tap 'Host Online Room' to get a code or enter your friend's code to join.");
   } else {
     startNewRound();
   }
@@ -201,7 +266,7 @@ function startNewRound() {
 }
 
 // ==========================================
-// FAST PLAY TIMER LOGIC (1 MINUTE 30 SECONDS)
+// FAST PLAY TIMER (1 MINUTE 30 SECONDS)
 // ==========================================
 function formatTime(seconds) {
   const mins = Math.floor(seconds / 60);
@@ -237,6 +302,7 @@ function startFastTimer() {
       gameOver = true;
       winStreak = 0;
       localStorage.setItem("ttd_streak", "0");
+      updateStreakUI();
       unlockEnding("lose_first");
       playTone(180, "sawtooth", 0.35);
       showResultBanner(`⏰ TIME'S UP! You ran out of time in Fast Play. The secret unit was ${enemySecretUnit.name}.`, false);
@@ -267,18 +333,25 @@ function renderBoard() {
     const card = document.createElement("div");
     const isElim = eliminatedIds.has(unit.id);
     card.className = `card ${isElim ? "eliminated" : ""}`;
-    card.style.opacity = isElim ? "0.35" : "1";
+
     card.innerHTML = `
       <div style="font-size: 2rem;">${unit.icon}</div>
       <div style="font-weight: 700; font-size: 0.85rem; margin: 4px 0;">${unit.name}</div>
       <div style="font-size: 0.72rem; opacity: 0.85;">${unit.faction} • ${unit.rarity}</div>
       <div style="font-size: 0.7rem; opacity: 0.75;">${unit.size} • ${unit.fly ? "Flies" : "Ground"}</div>
-      <button onclick="event.stopPropagation(); makeFinalGuess(${unit.id})" 
-        style="margin-top:6px; padding:4px 10px; font-size:0.75rem; border-radius:6px; border:none; background:#eab308; color:#0f172a; font-weight:bold; cursor:pointer;">
-        Guess!
-      </button>
     `;
-    card.onclick = () => toggleCard(unit.id);
+
+    const guessBtn = document.createElement("button");
+    guessBtn.type = "button";
+    guessBtn.textContent = "Guess!";
+    guessBtn.style.cssText = "margin-top:6px; padding:5px 12px; font-size:0.78rem; border-radius:6px; border:none; background:#eab308; color:#0f172a; font-weight:bold; cursor:pointer;";
+    guessBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      makeFinalGuess(unit.id);
+    });
+
+    card.appendChild(guessBtn);
+    card.addEventListener("click", () => toggleCard(unit.id));
     board.appendChild(card);
   });
 }
@@ -302,7 +375,7 @@ function updateSecretCardUI() {
 }
 
 // ==========================================
-// GUESSING & WIN / LOSE / SECRET ENDINGS
+// GUESSING & WIN / LOSE / ACHIEVEMENTS
 // ==========================================
 function makeFinalGuess(unitId) {
   if (gameOver) return;
@@ -332,9 +405,11 @@ function makeFinalGuess(unitId) {
     setTimeout(() => playTone(880, "sine", 0.25), 120);
     winStreak++;
     localStorage.setItem("ttd_streak", winStreak.toString());
+    updateStreakUI();
 
     unlockEnding("win_first");
-    if (winStreak >= 3) unlockEnding("win_streak");
+    if (winStreak >= 3) unlockEnding("win_streak_3");
+    if (winStreak >= 5) unlockEnding("win_streak_5");
     if (gameMode === "extreme") unlockEnding("win_extreme");
     if (gameMode === "fast") unlockEnding("win_fastplay");
     if (gameMode === "online") unlockEnding("win_online");
@@ -343,27 +418,28 @@ function makeFinalGuess(unitId) {
     if (mySecretUnit.name === "Sinister Titan Clockman") unlockEnding("secret_sinister");
     if (mySecretUnit.faction === "Toilet") unlockEnding("secret_toilet");
 
-    showResultBanner(`🎉 YOU WIN! The secret unit was ${enemySecretUnit.name}!`, true);
+    showResultBanner(`🎉 YOU WIN! The secret unit was ${enemySecretUnit.name}! (Streak: ${winStreak})`, true);
   } else {
     playTone(220, "sawtooth", 0.25);
     winStreak = 0;
     localStorage.setItem("ttd_streak", "0");
+    updateStreakUI();
     unlockEnding("lose_first");
-    showResultBanner(`❌ YOU LOSE! You guessed ${guessed.name}, but it was ${enemySecretUnit.name}.`, false);
+    showResultBanner(`❌ YOU LOSE! You guessed ${guessed.name}, but it was ${enemySecretUnit.name}. Streak reset to 0.`, false);
   }
 }
 
 function unlockEnding(id) {
   if (!unlockedEndings.has(id)) {
     unlockedEndings.add(id);
-    if (unlockedEndings.size >= 10 && !unlockedEndings.has("secret_master")) {
+    if (unlockedEndings.size >= 11 && !unlockedEndings.has("secret_master")) {
       unlockedEndings.add("secret_master");
     }
     localStorage.setItem("ttd_endings", JSON.stringify([...unlockedEndings]));
     renderEndings();
     renderBackgroundSelector();
     const found = ENDINGS.find(e => e.id === id);
-    if (found) addChatMessage("🏆 ENDING UNLOCKED", `${found.title} — ${found.desc}`);
+    if (found) addChatMessage("🏆 UNLOCKED", `${found.title} — ${found.desc}`);
   }
 }
 
@@ -378,7 +454,7 @@ function renderEndings() {
       </div>`;
     }
     return `<div style="padding:6px 10px; margin:4px 0; border-radius:8px; background:rgba(148,163,184,0.1); opacity:0.65;">
-      <strong>🔒 ${e.secret ? "Secret Ending ???" : e.title}</strong>: ${e.secret ? "Keep playing to discover how to unlock this ending!" : e.desc}
+      <strong>🔒 ${e.secret ? "Secret Ending ???" : e.title}</strong>: ${e.secret ? "Keep playing to discover how to unlock this secret ending!" : e.desc}
     </div>`;
   }).join("");
 }
@@ -478,13 +554,23 @@ function applyBackground(bgClass) {
 function renderBackgroundSelector() {
   const container = document.getElementById("bg-selector");
   if (!container) return;
-  container.innerHTML = BACKGROUNDS.map(bg => {
+  container.innerHTML = "";
+
+  BACKGROUNDS.forEach(bg => {
     const unlocked = !bg.req || unlockedEndings.has(bg.req);
-    return `<button ${unlocked ? "" : "disabled"} onclick="applyBackground('${bg.id}')"
-      style="margin:3px; padding:6px 10px; border-radius:6px; border:1px solid #475569; cursor:${unlocked ? "pointer" : "not-allowed"}; opacity:${unlocked ? "1" : "0.4"};">
-      ${unlocked ? bg.label : "🔒 Locked Theme"}
-    </button>`;
-  }).join("");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.disabled = !unlocked;
+    btn.textContent = unlocked ? bg.label : "🔒 Locked Theme";
+    btn.style.cssText = `margin:3px; padding:6px 10px; border-radius:6px; border:1px solid #475569; cursor:${unlocked ? "pointer" : "not-allowed"}; opacity:${unlocked ? "1" : "0.4"};`;
+    if (unlocked) {
+      btn.addEventListener("click", () => {
+        playTone(620, "sine", 0.06);
+        applyBackground(bg.id);
+      });
+    }
+    container.appendChild(btn);
+  });
 }
 
 // ==========================================
@@ -492,28 +578,27 @@ function renderBackgroundSelector() {
 // ==========================================
 function initOnlinePeer() {
   selectGameMode("online");
-  if (typeof Peer === "undefined") {
-    addChatMessage("System", "PeerJS library is still loading. Wait 2 seconds and tap Host again!");
-    return;
-  }
-  enemySecretUnit = null;
-  const roomCode = "TTD-" + Math.floor(1000 + Math.random() * 9000);
-  if (peer) peer.destroy();
-  peer = new Peer(roomCode);
+  addChatMessage("System", "Setting up online room...");
+  ensurePeerJS(() => {
+    enemySecretUnit = null;
+    const roomCode = "TTD-" + Math.floor(1000 + Math.random() * 9000);
+    if (peer) peer.destroy();
+    peer = new Peer(roomCode);
 
-  peer.on("open", id => {
-    const codeDisplay = document.getElementById("my-room-code");
-    if (codeDisplay) codeDisplay.textContent = `Code: ${id}`;
-    addChatMessage("System", `Room created! Share code: ${id}`);
-  });
+    peer.on("open", id => {
+      const codeDisplay = document.getElementById("my-room-code");
+      if (codeDisplay) codeDisplay.textContent = `Code: ${id}`;
+      addChatMessage("System", `Room created! Share code: ${id}`);
+    });
 
-  peer.on("connection", connection => {
-    conn = connection;
-    setupConnectionHandlers();
-  });
+    peer.on("connection", connection => {
+      conn = connection;
+      setupConnectionHandlers();
+    });
 
-  peer.on("error", err => {
-    addChatMessage("System", `Connection notice: ${err.type}. Try hosting again!`);
+    peer.on("error", err => {
+      addChatMessage("System", `Connection notice: ${err.type}. Tap Host again!`);
+    });
   });
 }
 
@@ -524,18 +609,16 @@ function joinOnlinePeer() {
     return;
   }
   selectGameMode("online");
-  if (typeof Peer === "undefined") {
-    addChatMessage("System", "PeerJS library is still loading. Wait 2 seconds and tap Join again!");
-    return;
-  }
-  enemySecretUnit = null;
-  if (peer) peer.destroy();
-  peer = new Peer();
-  peer.on("open", () => {
-    const targetCode = input.value.trim().toUpperCase();
-    addChatMessage("System", `Connecting to ${targetCode}...`);
-    conn = peer.connect(targetCode);
-    setupConnectionHandlers();
+  ensurePeerJS(() => {
+    enemySecretUnit = null;
+    if (peer) peer.destroy();
+    peer = new Peer();
+    peer.on("open", () => {
+      const targetCode = input.value.trim().toUpperCase();
+      addChatMessage("System", `Connecting to ${targetCode}...`);
+      conn = peer.connect(targetCode);
+      setupConnectionHandlers();
+    });
   });
 }
 
@@ -561,13 +644,25 @@ function setupConnectionHandlers() {
     } else if (data.type === "OPPONENT_GUESSED") {
       gameOver = true;
       if (data.won) {
+        winStreak = 0;
+        localStorage.setItem("ttd_streak", "0");
+        updateStreakUI();
         unlockEnding("lose_first");
         showResultBanner(`😢 Your friend guessed your unit (${data.guessedName}) first!`, false);
       } else {
+        winStreak++;
+        localStorage.setItem("ttd_streak", winStreak.toString());
+        updateStreakUI();
+        if (winStreak >= 3) unlockEnding("win_streak_3");
+        if (winStreak >= 5) unlockEnding("win_streak_5");
         showResultBanner(`🎉 Your friend guessed ${data.guessedName} and missed! You win!`, true);
       }
     }
   });
 }
 
-window.addEventListener("DOMContentLoaded", initGame);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initGame);
+} else {
+  initGame();
+}
