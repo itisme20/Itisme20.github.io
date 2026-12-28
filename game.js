@@ -288,7 +288,13 @@ function buildQuickAskBar() {
     "Is it orange?", "Is it black?", "Is it white?", "Is it green?", "Is it yellow?",
     "Is it Camera?", "Is it Speaker?", "Is it TV?", "Is it Clock?", "Is it Drill?", "Is it Astro?", "Is it Toilet?"
   ];
-  askBar.innerHTML = presets.map(q => `<button class="btn-dark" style="padding:7px 11px; font-size:12px;" onclick="quickAsk('${q}')">${q}</button>`).join("");
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const letterButtons = letters.map(l => `<button class="btn-blue" style="padding:6px 9px; font-size:11px;" onclick="quickAsk('Starts with ${l}')">${l}</button>`).join("");
+
+  askBar.innerHTML =
+    presets.map(q => `<button class="btn-dark" style="padding:7px 11px; font-size:12px;" onclick="quickAsk('${q}')">${q}</button>`).join("") +
+    `<div style="width:100%; margin-top:4px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px;"><span style="font-size:11px; font-weight:800; color:#cbd5e1; margin-right:4px;">🔤 Starts with:</span>${letterButtons}</div>`;
+
   const chatInput = document.getElementById("chat-input");
   chatInput.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); sendQuestion(); } };
 }
@@ -356,7 +362,7 @@ function startGame(mode, sharedUnits = null) {
     addChat(`🌐 Connected! Your secret unit is ${mySecretUnit.emoji} ${mySecretUnit.name}.`);
   } else {
     statusEl.textContent = mode === "extreme" ? "🔥 50-Card Extreme" : mode === "fast" ? "⚡ Fast Play" : "👤 Solo Standard";
-    addChat("🤖 Bot: I picked a secret unit! Ask about size, color, faction, Upgraded, emojis (crown, wings, rewind), or any starting letter A-Z.");
+    addChat("🤖 Bot: I picked a secret unit! Tap any quick question or A-Z letter button below.");
   }
   renderBoard(); startTimer();
 }
@@ -506,10 +512,12 @@ function sendQuestion() {
   if (currentMode === "mp") { if (conn) conn.send({ type: "chat", text: q }); return; }
   const low = q.toLowerCase();
   const fullText = `${targetUnit.name} ${targetUnit.desc} ${targetUnit.emoji}`.toLowerCase();
-  const cleaned = low.replace(/[^a-z\s]/g, "").trim();
-  let ans = "Ask about Titan, Large, Normal, flying, color, faction, Upgraded, Woman, emojis (crown, wings, rewind, hammer, axe, pizza), or any starting letter A-Z!";
+  let ans = "Tap any quick question or A-Z letter button below!";
 
-  if (low.includes("titan")) ans = targetUnit.size === "Titan" ? "✅ YES, it is a Titan!" : "❌ NO, it is NOT a Titan.";
+  if (low.startsWith("starts with ")) {
+    const letter = low.replace("starts with ", "").trim().charAt(0).toUpperCase();
+    ans = targetUnit.name.toUpperCase().startsWith(letter) ? `✅ YES, its name starts with "${letter}"!` : `❌ NO, it does not start with "${letter}".`;
+  } else if (low.includes("titan")) ans = targetUnit.size === "Titan" ? "✅ YES, it is a Titan!" : "❌ NO, it is NOT a Titan.";
   else if (low.includes("large")) ans = targetUnit.size === "Large" ? "✅ YES, it is a Large unit!" : "❌ NO, it is NOT a Large unit.";
   else if (low.includes("normal") || low.includes("small")) ans = targetUnit.size === "Normal" ? "✅ YES, it is a Normal unit!" : "❌ NO, it is NOT a Normal unit.";
   else if (low.includes("fly")) ans = targetUnit.flying ? "✅ YES, it can fly!" : "❌ NO, it stays on the ground.";
@@ -518,10 +526,7 @@ function sendQuestion() {
   else if (low.includes("time") || low.includes("rewind") || low.includes("⏪")) ans = (targetUnit.name.includes("Rewind") || targetUnit.emoji.includes("⏪")) ? "✅ YES, it has the rewind/time emoji!" : "❌ NO, it does not have the rewind/time emoji.";
   else if (low.includes("crown") || low.includes("👑")) ans = targetUnit.emoji.includes("👑") ? "✅ YES, it has the crown emoji!" : "❌ NO, it does not have a crown.";
   else if (low.includes("wing") || low.includes("⏳")) ans = (targetUnit.desc.toLowerCase().includes("wing") || targetUnit.emoji.includes("⏳")) ? "✅ YES, it has wings/hourglass!" : "❌ NO, it does not.";
-  else if (cleaned.match(/^(?:does it |is it |can it )?(?:start(?:s)?|begin(?:s)?)?(?:\s*with)?(?:\s*(?:a|an|the|letter))?\s*([a-z])$/i)) {
-    const letter = cleaned.slice(-1).toUpperCase();
-    ans = targetUnit.name.toUpperCase().startsWith(letter) ? `✅ YES, its name starts with "${letter}"!` : `❌ NO, it does not start with "${letter}".`;
-  } else if (["red","blue","purple","gold","orange","black","white","green","yellow","brown"].some(c => low.includes(c))) {
+  else if (["red","blue","purple","gold","orange","black","white","green","yellow","brown"].some(c => low.includes(c))) {
     const c = ["red","blue","purple","gold","orange","black","white","green","yellow","brown"].find(x => low.includes(x));
     ans = targetUnit.color.toLowerCase() === c ? `✅ YES, its main color is ${c}!` : `❌ NO, it is not ${c}.`;
   } else if (["camera","speaker","tv","clock","drill","pencil","astro","toilet","exclusive"].some(f => low.includes(f))) {
