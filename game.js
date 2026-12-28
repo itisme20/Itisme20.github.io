@@ -133,7 +133,7 @@ function redeemCode() {
   const code = input.value.trim().toUpperCase();
   if (!code) return;
   const boostDef = BOOST_CODES[code];
-  if (!boostDef) { alert("❌ Invalid code! Click '📜 Codes' to see valid codes."); return; }
+  if (!boostDef) { alert("❌ Invalid code! Click '📜 Valid Codes' to see valid codes."); return; }
   const alreadyHave = (saveState.activeBoost && saveState.activeBoost.code === code) || saveState.unactiveBoosts.some(b => b.code === code);
   if (alreadyHave) { alert(`⚠️ You already have ${code} in your Boosts Tab! Use it before redeeming ${code} again.`); return; }
   saveState.unactiveBoosts.push({ uid: Date.now() + Math.random(), code, ...boostDef });
@@ -186,11 +186,11 @@ function renderBoostTab() {
   const activeEl = document.getElementById("activeBoostSlot");
   const unactiveEl = document.getElementById("unactiveBoostList");
   activeEl.innerHTML = saveState.activeBoost
-    ? `<div class="boost-item is-active"><div><span class="tag tag-on">ACTIVE</span> <strong>${saveState.activeBoost.name}</strong><div style="font-size:0.72rem;color:#94a3b8;">Code: ${saveState.activeBoost.code}</div></div><div style="display:flex;gap:5px;"><button class="btn btn-success" onclick="triggerActiveBoost()" ${currentGame.active ? "" : "disabled"}>Use</button><button class="btn" onclick="setBoostUnactive()">Unactivate</button></div></div>`
+    ? `<div class="boost-item is-active"><div><span class="tag tag-on">ACTIVE</span> <strong>${saveState.activeBoost.name}</strong><div style="font-size:0.72rem;color:#94a3b8;">Code: ${saveState.activeBoost.code}</div></div><div style="display:flex;gap:5px;"><button class="btn btn-green" onclick="triggerActiveBoost()" ${currentGame.active ? "" : "disabled"}>Use</button><button class="btn" onclick="setBoostUnactive()">Unactivate</button></div></div>`
     : `<div style="color:#64748b;font-size:0.8rem;margin-top:6px;">No active boost. Click Activate on an unactive boost!</div>`;
   unactiveEl.innerHTML = saveState.unactiveBoosts.length === 0
     ? `<div style="color:#64748b;font-size:0.8rem;margin-top:6px;">No unactive boosts. Enter a code above!</div>`
-    : saveState.unactiveBoosts.map(b => `<div class="boost-item"><div><span class="tag tag-off">UNACTIVE</span> <strong>${b.name}</strong><div style="font-size:0.72rem;color:#94a3b8;">Code: ${b.code}</div></div><button class="btn btn-primary" onclick="setBoostActive(${b.uid})">Activate</button></div>`).join("");
+    : saveState.unactiveBoosts.map(b => `<div class="boost-item"><div><span class="tag tag-off">UNACTIVE</span> <strong>${b.name}</strong><div style="font-size:0.72rem;color:#94a3b8;">Code: ${b.code}</div></div><button class="btn btn-blue" onclick="setBoostActive(${b.uid})">Activate</button></div>`).join("");
 }
 
 function startGame(mode, sharedBoardIds = null) {
@@ -205,7 +205,7 @@ function startGame(mode, sharedBoardIds = null) {
   document.getElementById("modeBadge").textContent = mode.toUpperCase();
   document.getElementById("yourSecretUnit").textContent = `${mySecret.icon} ${mySecret.name}`;
   document.getElementById("menuSecretName").textContent = mySecret.name;
-  document.getElementById("guessModeBtn").textContent = "🎯 Final Guess";
+  document.getElementById("guessModeBtn").textContent = "🎯 Make Final Guess";
   document.getElementById("chatLog").innerHTML = "";
   addChatMessage(`Match started (${mode.toUpperCase()})! Secret: ${mySecret.name}.`, "sys");
   renderBoard();
@@ -248,7 +248,7 @@ function renderBoard() {
     grid.appendChild(card);
   });
   const left = currentGame.board.length - currentGame.eliminatedIds.size;
-  document.getElementById("remainingBadge").textContent = `Left: ${left}`;
+  document.getElementById("remainingBadge").textContent = `Cards Left: ${left}`;
   if (left === 1 && currentGame.active) unlockEnding("clear_all_wrong");
 }
 
@@ -260,7 +260,7 @@ function handleCardClick(unit) {
       conn.send({ type: "guess", unitId: unit.id, unitName: unit.name });
       addChatMessage(`🎯 You guessed ${unit.name}!`, "sys");
       currentGame.guessMode = false;
-      document.getElementById("guessModeBtn").textContent = "🎯 Final Guess";
+      document.getElementById("guessModeBtn").textContent = "🎯 Make Final Guess";
       return;
     }
     if (currentGame.opponentSecret && unit.id === currentGame.opponentSecret.id) {
@@ -279,8 +279,8 @@ function handleCardClick(unit) {
 function toggleGuessMode() {
   currentGame.guessMode = !currentGame.guessMode;
   const btn = document.getElementById("guessModeBtn");
-  btn.textContent = currentGame.guessMode ? "❌ Cancel Guess" : "🎯 Final Guess";
-  btn.classList.toggle("btn-danger", currentGame.guessMode);
+  btn.textContent = currentGame.guessMode ? "❌ Cancel Guess" : "🎯 Make Final Guess";
+  btn.classList.toggle("btn-red", currentGame.guessMode);
 }
 
 function resetBoardEliminations() { currentGame.eliminatedIds.clear(); renderBoard(); }
@@ -401,7 +401,7 @@ function renderBgModal() {
   BACKGROUNDS_DATA.forEach(bg => {
     const ok = bg.free || saveState.unlockedEndings.includes(bg.unlockEnding);
     const btn = document.createElement("button");
-    btn.className = "btn" + (saveState.selectedBg === bg.id ? " btn-primary" : "");
+    btn.className = "btn" + (saveState.selectedBg === bg.id ? " btn-blue" : "");
     btn.disabled = !ok;
     btn.textContent = ok ? `🎨 ${bg.name}` : `🔒 ${bg.name} (${bg.hint})`;
     btn.onclick = () => { saveState.selectedBg = bg.id; document.body.className = bg.id; persistSave(); renderBgModal(); };
