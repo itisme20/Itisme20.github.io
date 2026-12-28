@@ -7,71 +7,198 @@
   <script src="https://unpkg.com"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; min-height: 100vh; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #f8fafc;
+      background: linear-gradient(135deg, #991b1b, #c2410c, #450a0a);
+      transition: background 0.35s ease;
+      padding: 18px 12px;
+    }
 
-    body.bg-default { background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%); }
-    body.bg-cameraman { background: linear-gradient(135deg, #0c4a6e, #0284c7, #0f172a); }
-    body.bg-speakerman { background: linear-gradient(135deg, #7f1d1d, #dc2626, #111827); }
-    body.bg-tvman { background: linear-gradient(135deg, #4c1d95, #7c3aed, #090d16); }
+    body.bg-default { background: radial-gradient(circle at top, #1e293b, #090d16); }
+    body.bg-camera { background: linear-gradient(135deg, #0c4a6e, #0284c7, #0f172a); }
+    body.bg-speaker { background: linear-gradient(135deg, #7f1d1d, #dc2626, #111827); }
+    body.bg-tv { background: linear-gradient(135deg, #4c1d95, #7c3aed, #090d16); }
     body.bg-clock { background: linear-gradient(135deg, #78350f, #f59e0b, #1c1917); }
+    body.bg-drill { background: linear-gradient(135deg, #9a3412, #ea580c, #1c1917); }
+    body.bg-astro { background: radial-gradient(circle at top, #312e81, #1e1b4b, #030712); }
+    body.bg-plaza { background: linear-gradient(135deg, #065f46, #10b981, #064e3b); }
+    body.bg-ultimate { background: linear-gradient(135deg, #854d0e, #eab308, #422006); }
+    body.bg-yeti { background: linear-gradient(135deg, #164e63, #22d3ee, #083344); }
+    body.bg-santa { background: linear-gradient(135deg, #991b1b, #15803d, #0f172a); }
+    body.bg-neon { background: linear-gradient(135deg, #be185d, #2563eb, #090d16); }
+    body.bg-redorange { background: linear-gradient(135deg, #991b1b, #c2410c, #450a0a); }
+    body.bg-blueyellow { background: linear-gradient(135deg, #1d4ed8, #ca8a04, #0f172a); }
+    body.bg-sinister { background: radial-gradient(circle at center, #3b0764, #090314, #000000); }
     body.bg-pizza { background: repeating-linear-gradient(45deg, #b45309 0, #b45309 20px, #991b1b 20px, #991b1b 40px); }
     body.bg-troll { background: repeating-linear-gradient(-45deg, #ff007f 0, #ff007f 18px, #00ffcc 18px, #00ffcc 36px, #ffee00 36px, #ffee00 54px); }
 
-    header { background: rgba(15,23,42,0.95); padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 2px solid #334155; position: sticky; top: 0; z-index: 50; }
-    h1 { margin: 0; font-size: 1.3rem; color: #38bdf8; }
+    .main-wrap { max-width: 960px; margin: 0 auto; position: relative; z-index: 1; }
 
-    .btn { background: #334155; color: #fff; border: 1px solid #475569; padding: 8px 13px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.86rem; }
+    .card-panel {
+      background: rgba(24, 28, 44, 0.96);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 24px 20px;
+      margin-bottom: 16px;
+      text-align: center;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.55);
+    }
+
+    .toilet-logo { font-size: 3rem; margin-bottom: 6px; }
+    .welcome-title { font-size: 1.9rem; font-weight: 800; margin: 0 0 6px; color: #ffffff; }
+    .welcome-sub { color: #94a3b8; font-size: 0.92rem; margin: 0 0 14px; }
+
+    .streak-pill {
+      display: inline-block;
+      background: rgba(120, 53, 15, 0.55);
+      border: 1px solid #d97706;
+      color: #fbbf24;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .mode-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 680px) { .mode-row { grid-template-columns: 1fr; } }
+
+    .mode-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 14px 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.12s, filter 0.15s;
+    }
+    .mode-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .m-blue { background: #1d63b8; }
+    .m-red { background: #b93838; }
+    .m-gold { background: #b4821a; }
+    .m-dark { background: #334155; border: 1px solid #475569; }
+
+    .mp-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mp-btn-host { background: #1d63b8; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .mp-input {
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 700;
+      width: 145px;
+      text-transform: uppercase;
+    }
+    .mp-btn-join { background: #1f7a3f; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+
+    .room-code-banner {
+      background: #1d63b8;
+      color: #fff;
+      font-size: 1.35rem;
+      font-weight: 800;
+      padding: 11px;
+      border-radius: 10px;
+      max-width: 440px;
+      margin: 0 auto 8px;
+      letter-spacing: 1px;
+    }
+    .room-hint { color: #94a3b8; font-size: 0.8rem; }
+
+    .bg-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .bg-pill {
+      background: #262c40;
+      color: #e2e8f0;
+      border: 1px solid #3f4865;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .bg-pill:hover:not(:disabled) { border-color: #38bdf8; }
+    .bg-pill.selected { border-color: #38bdf8; background: #1e3a5f; color: #fff; }
+    .bg-pill:disabled { opacity: 0.45; cursor: not-allowed; }
+    .util-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+    .btn { background: #262c40; color: #fff; border: 1px solid #475569; padding: 8px 13px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.84rem; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: #0284c7; border-color: #38bdf8; }
-    .btn-gold { background: #d97706; border-color: #fbbf24; }
-    .btn-danger { background: #dc2626; border-color: #f87171; }
-    .btn-success { background: #16a34a; border-color: #4ade80; }
-    .btn-purple { background: #7c3aed; border-color: #c084fc; }
+    .btn-blue { background: #1d63b8; border-color: #38bdf8; }
+    .btn-green { background: #1f7a3f; border-color: #4ade80; }
+    .btn-gold { background: #b4821a; border-color: #fbbf24; }
+    .btn-red { background: #b93838; border-color: #f87171; }
+    .btn-purple { background: #6d28d9; border-color: #c084fc; }
 
-    .container { max-width: 1280px; margin: 0 auto; padding: 14px; }
-    .panel { background: rgba(30,41,59,0.94); border: 1px solid #334155; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    /* Boosts Tab Drawer */
+    .boost-drawer { background: rgba(15, 23, 42, 0.97); border: 2px solid #38bdf8; border-radius: 14px; padding: 14px; margin-bottom: 16px; text-align: left; }
+    .boost-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-bottom: 10px; }
+    .boost-top input { background: #1e293b; border: 1px solid #475569; color: #fff; padding: 7px 10px; border-radius: 8px; text-transform: uppercase; font-weight: bold; width: 155px; }
+    .boost-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 680px) { .boost-cols { grid-template-columns: 1fr; } }
+    .boost-col { background: #1e293b; border: 1px solid #334155; border-radius: 9px; padding: 9px; }
+    .boost-item { background: #0f172a; border: 1px solid #475569; border-radius: 8px; padding: 7px 9px; display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px; font-size: 0.82rem; }
+    .boost-item.is-active { border-color: #22c55e; }
+    .tag { font-size: 0.65rem; font-weight: 800; padding: 2px 5px; border-radius: 4px; }
+    .tag-on { background: #16a34a; color: #fff; }
+    .tag-off { background: #475569; color: #e2e8f0; }
 
-    .mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
-    .mode-card { background: #0f172a; border: 2px solid #334155; border-radius: 12px; padding: 14px; cursor: pointer; }
-    .mode-card:hover { border-color: #38bdf8; }
-    .mode-card h3 { margin: 0 0 6px; color: #38bdf8; }
-    .mode-card p { margin: 0; font-size: 0.85rem; color: #cbd5e1; }
-    .status-strip { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; background: rgba(15,23,42,0.92); padding: 10px 14px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 12px; }
-    .badge { background: #334155; padding: 5px 10px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; }
+    /* Active Game Screen */
+    .hud-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; background: rgba(24,28,44,0.95); padding: 10px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 10px; }
+    .pill { background: #0f172a; border: 1px solid #475569; padding: 5px 11px; border-radius: 999px; font-size: 0.83rem; font-weight: 700; }
 
-    .qc-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: rgba(15,23,42,0.9); border: 1px solid #475569; border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; }
-    .qc-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: 5px 9px; font-size: 0.78rem; cursor: pointer; }
+    .qc-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; align-items: center; background: rgba(24,28,44,0.92); border: 1px solid #475569; border-radius: 10px; padding: 8px; margin-bottom: 12px; }
+    .qc-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: 4px 8px; font-size: 0.76rem; cursor: pointer; }
     .qc-btn:hover { border-color: #38bdf8; }
 
-    .board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 10px; }
-    .unit-card { background: linear-gradient(180deg, #1e293b, #0f172a); border: 2px solid #475569; border-radius: 11px; padding: 10px 7px; text-align: center; cursor: pointer; position: relative; user-select: none; }
+    .board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 9px; margin-bottom: 14px; }
+    .unit-card { background: #181c2c; border: 2px solid #3f4865; border-radius: 11px; padding: 9px 6px; cursor: pointer; position: relative; user-select: none; text-align: center; }
     .unit-card:hover { border-color: #38bdf8; }
     .unit-card.eliminated { opacity: 0.28; filter: grayscale(100%); }
-    .unit-card.eliminated::after { content: "✖"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; color: #ef4444; font-weight: 900; }
+    .unit-card.eliminated::after { content: "✖"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2.3rem; color: #ef4444; font-weight: 900; }
     .unit-card.secret-pick { border-color: #22c55e; box-shadow: 0 0 12px rgba(34,197,94,0.5); }
-    .unit-icon { font-size: 1.9rem; }
-    .unit-name { font-size: 0.8rem; font-weight: 700; margin: 4px 0; }
-    .unit-rarity { font-size: 0.65rem; padding: 2px 6px; border-radius: 99px; font-weight: 700; background: #334155; }
+    .unit-icon { font-size: 1.85rem; }
+    .unit-name { font-size: 0.78rem; font-weight: 700; margin: 4px 0; }
+    .unit-rarity { font-size: 0.64rem; padding: 2px 6px; border-radius: 99px; font-weight: 700; background: #334155; }
     .r-Ultimate { background: linear-gradient(90deg, #db2777, #7c3aed, #2563eb); }
     .r-Godly { background: #854d0e; color: #fef08a; }
     .r-Mythic { background: #991b1b; }
     .r-Exclusive { background: #065f46; }
 
-    .bottom-dock { display: grid; grid-template-columns: 1fr 310px; gap: 12px; margin-top: 14px; }
-    @media (max-width: 820px) { .bottom-dock { grid-template-columns: 1fr; } }
-    .chat-box { background: rgba(15,23,42,0.95); border: 1px solid #334155; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; height: 260px; }
-    .chat-log { flex: 1; overflow-y: auto; font-size: 0.85rem; display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
-    .chat-msg { background: #1e293b; padding: 6px 10px; border-radius: 7px; }
+    .chat-panel { text-align: left; background: rgba(24,28,44,0.95); border: 1px solid #334155; border-radius: 12px; padding: 12px; }
+    .chat-log { height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; font-size: 0.85rem; }
+    .chat-msg { background: #0f172a; padding: 6px 10px; border-radius: 7px; }
     .chat-msg.bot { border-left: 3px solid #38bdf8; }
     .chat-msg.sys { border-left: 3px solid #f59e0b; color: #fde68a; }
     .chat-msg.friend { border-left: 3px solid #22c55e; }
-    .chat-controls { display: flex; gap: 6px; flex-wrap: wrap; }
-    .chat-controls input { flex: 1; background: #1e293b; border: 1px solid #475569; color: #fff; padding: 7px 10px; border-radius: 8px; }
+    .chat-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chat-row input { flex: 1; background: #0f172a; border: 1px solid #475569; color: #fff; padding: 7px 10px; border-radius: 8px; }
+    .quick-qs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px; text-align: left; }
     .modal-backdrop.open { display: flex; }
-    .modal { background: #1e293b; border: 2px solid #475569; border-radius: 14px; max-width: 620px; width: 100%; max-height: 82vh; overflow-y: auto; padding: 18px; }
-    .ending-item { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; }
+    .modal { background: #181c2c; border: 2px solid #475569; border-radius: 14px; max-width: 600px; width: 100%; max-height: 82vh; overflow-y: auto; padding: 16px; }
+    .ending-item { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; margin-bottom: 7px; }
     .ending-item.unlocked { border-color: #22c55e; }
 
     .pizza-drop { position: fixed; top: -40px; font-size: 2rem; z-index: 200; pointer-events: none; animation: fallPizza 2.5s linear forwards; }
@@ -80,57 +207,90 @@
     .hidden { display: none !important; }
   </style>
 </head>
-<body class="bg-default">
-  <header>
-    <h1>🚽 Ultimate TTD Guess Who!</h1>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="btn" onclick="returnToMenu()">🏠 Menu</button>
-      <button class="btn btn-gold" onclick="openModal('endingsModal')">🏆 Endings (<span id="endingCount">0</span>/10)</button>
-      <button class="btn btn-purple" onclick="openModal('bgModal')">🎨 Backgrounds</button>
-      <button id="trollPanelBtn" class="btn btn-danger hidden" onclick="openModal('trollModal')">😈 Troll Panel</button>
-    </div>
-  </header>
+<body class="bg-redorange">
+  <div class="main-wrap">
 
-  <div class="container">
-    <!-- MAIN MENU -->
-    <div id="menuView" class="panel">
-      <h2 style="margin-top:0;">Choose Game Mode (67-Unit Roster)</h2>
-      <p style="color:#cbd5e1;">Win Streak: <strong id="winStreakDisplay">0</strong> | Last Secret Pick: <strong id="menuSecretName">None</strong></p>
-      <div class="mode-grid">
-        <div class="mode-card" onclick="startGame('classic')"><h3>🤖 Classic vs Bot (24 Cards)</h3><p>Standard 24-card shuffle from the 67-unit roster.</p></div>
-        <div class="mode-card" onclick="startGame('extreme')"><h3>🔥 Extreme Mode (50 Cards)</h3><p>Massive 50-unit board for ultimate TTD experts.</p></div>
-        <div class="mode-card" onclick="startGame('fast')"><h3>⚡ Fast Play (1:30 Timer)</h3><p>Beat the 90-second clock before time runs out!</p></div>
-        <div class="mode-card" onclick="startGame('impossible')"><h3>💀 You Literally Can't Beat This</h3><p>5 Bots vs You. Wait 1m, 5m, or 10m for secret rewards...</p></div>
+    <!-- TINY BOOSTS TAB DRAWER -->
+    <div id="boostTabDrawer" class="boost-drawer hidden">
+      <div class="boost-top">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <strong style="color:#38bdf8;">⚡ Boosts Tab:</strong>
+          <input type="text" id="redeemCodeInput" placeholder="Enter Code..." onkeydown="if(event.key==='Enter') redeemCode()" />
+          <button class="btn btn-gold" onclick="redeemCode()">🎟️ Redeem</button>
+          <button class="btn" onclick="openModal('codesModal')">📜 Valid Codes</button>
+        </div>
+        <button class="btn" onclick="toggleBoostTab()">▲ Hide</button>
       </div>
-
-      <div class="panel" style="margin-top:16px; background:#0f172a;">
-        <h3 style="margin-top:0; color:#22c55e;">🌐 Online 2-Player Room (PeerJS)</h3>
-        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-          <button class="btn btn-success" onclick="hostOnlineRoom()">Create Room</button>
-          <span>Your Room Code: <strong id="myPeerId" style="color:#38bdf8;">Not Created</strong></span>
-          <input type="text" id="joinPeerInput" placeholder="Friend's Room Code" style="background:#1e293b; border:1px solid #475569; color:#fff; padding:7px 10px; border-radius:8px;" />
-          <button class="btn btn-primary" onclick="joinOnlineRoom()">Join Friend</button>
+      <div class="boost-cols">
+        <div class="boost-col">
+          <strong style="color:#4ade80; font-size:0.82rem;">🟢 ACTIVE BOOST (Max 1)</strong>
+          <div id="activeBoostSlot"></div>
+        </div>
+        <div class="boost-col">
+          <strong style="color:#94a3b8; font-size:0.82rem;">⚪ UNACTIVE BOOSTS (Redeemed)</strong>
+          <div id="unactiveBoostList"></div>
         </div>
       </div>
     </div>
 
-    <!-- ACTIVE GAME VIEW -->
+    <!-- WELCOME SCREEN -->
+    <div id="welcomeScreen">
+      <div class="card-panel">
+        <div class="toilet-logo">🚽</div>
+        <h1 class="welcome-title">Welcome to Ultimate TTD Guess Who!</h1>
+        <p class="welcome-sub">Pick a game mode or play with a friend to start guessing units.</p>
+        <div class="streak-pill">🔥 Win Streak: <span id="winStreakDisplay">0</span></div>
+
+        <div class="mode-row">
+          <button class="mode-btn m-blue" onclick="startGame('classic')">👤 Solo Standard (24)</button>
+          <button class="mode-btn m-red" onclick="startGame('extreme')">🔥 50-Card Extreme</button>
+          <button class="mode-btn m-gold" onclick="startGame('fast')">⚡ Fast Play (1m 30s)</button>
+        </div>
+
+        <div class="mp-row">
+          <button class="mp-btn-host" onclick="hostOnlineRoom()">🌐 Host a Game</button>
+          <span style="color:#475569;">|</span>
+          <input type="text" id="joinPeerInput" class="mp-input" placeholder="ENTER TTD-123" />
+          <button class="mp-btn-join" onclick="joinOnlineRoom()">Join a Game</button>
+        </div>
+
+        <div id="hostCodeBox" class="hidden">
+          <div class="room-code-banner" id="myPeerId">----</div>
+          <div class="room-hint">Share this 4-digit number with your friend! The game starts automatically when they join.</div>
+        </div>
+
+        <div class="util-strip">
+          <button class="btn m-dark" onclick="startGame('impossible')">💀 You Literally Can't Beat This</button>
+          <button class="btn btn-blue" onclick="toggleBoostTab()">⚡ Boosts (<span id="headerBoostBadge">0</span>)</button>
+          <button class="btn btn-gold" onclick="openModal('endingsModal')">🏆 Endings (<span id="endingCount">0</span>/16)</button>
+          <button id="secretPanelBtn" class="btn btn-purple hidden" onclick="openModal('secretModal')">🤫 Secret Ending Panel</button>
+        </div>
+      </div>
+
+      <!-- CUSTOM BACKGROUNDS PANEL -->
+      <div class="card-panel">
+        <h3 style="margin:0; font-size:1.05rem;">🎨 Custom Backgrounds</h3>
+        <div id="bgGrid" class="bg-grid"></div>
+      </div>
+    </div>
+
+    <!-- ACTIVE GAME SCREEN -->
     <div id="gameView" class="hidden">
-      <div class="status-strip">
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <span class="badge" id="modeBadge">CLASSIC</span>
-          <span class="badge" id="timerBadge">⏱️ 00:00</span>
-          <span class="badge" id="remainingBadge">Cards Left: 24</span>
-          <span class="badge" style="border:1px solid #22c55e;">🤫 Your Secret: <span id="yourSecretUnit">?</span></span>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="toggleGuessMode()" id="guessModeBtn">🎯 Make Final Guess</button>
-          <button class="btn" onclick="resetBoardEliminations()">🔄 Unflip All</button>
-        </div>
+      <div class="hud-bar">
+        <button class="btn" onclick="returnToMenu()">🏠 Menu</button>
+        <button class="btn btn-blue" onclick="toggleBoostTab()">⚡ Boosts (<span id="gameBoostBadge">0</span>)</button>
+        <button id="gameSecretPanelBtn" class="btn btn-purple hidden" onclick="openModal('secretModal')">🤫 Secret Panel</button>
+        <span class="pill" id="modeBadge">CLASSIC</span>
+        <span class="pill" id="timerBadge">⏱️ 00:00</span>
+        <span class="pill" id="remainingBadge">Cards Left: 24</span>
+        <span class="pill" style="border-color:#22c55e;">🤫 Secret: <span id="yourSecretUnit">?</span></span>
+        <button id="quickTriggerActiveBtn" class="btn btn-green hidden" onclick="triggerActiveBoost()">⚡ Use Active Boost</button>
+        <button class="btn btn-blue" onclick="toggleGuessMode()" id="guessModeBtn">🎯 Make Final Guess</button>
+        <button class="btn" onclick="resetBoardEliminations()">🔄 Unflip All</button>
       </div>
 
       <div class="qc-bar">
-        <span style="font-size:0.8rem; color:#94a3b8; font-weight:bold;">⚡ Quick-Clear Subjects:</span>
+        <span style="font-size:0.78rem; color:#94a3b8; font-weight:700;">⚡ Quick-Clear:</span>
         <button class="qc-btn" onclick="quickClear('titan')">Titans</button>
         <button class="qc-btn" onclick="quickClear('camera')">Camera</button>
         <button class="qc-btn" onclick="quickClear('speaker')">Speaker</button>
@@ -144,49 +304,60 @@
 
       <div id="boardGrid" class="board-grid"></div>
 
-      <div class="bottom-dock">
-        <div class="chat-box">
-          <div class="chat-log" id="chatLog"></div>
-          <div class="chat-controls">
-            <input type="text" id="chatInput" placeholder="Ask a question (e.g. Is it a Titan?) or type /pizza..." onkeydown="if(event.key==='Enter') sendChat()" />
-            <button class="btn btn-primary" onclick="sendChat()">Send</button>
-            <button class="btn btn-success" onclick="sendQuickReply('YES ✅')">YES</button>
-            <button class="btn btn-danger" onclick="sendQuickReply('NO ❌')">NO</button>
-          </div>
+      <div class="chat-panel">
+        <div class="chat-log" id="chatLog"></div>
+        <div class="chat-row">
+          <input type="text" id="chatInput" placeholder="Ask a question (e.g. Is it a Titan?)..." onkeydown="if(event.key==='Enter') sendChat()" />
+          <button class="btn btn-blue" onclick="sendChat()">Send</button>
+          <button class="btn btn-green" onclick="sendQuickReply('YES ✅')">YES</button>
+          <button class="btn btn-red" onclick="sendQuickReply('NO ❌')">NO</button>
         </div>
-        <div class="panel" style="margin:0;">
-          <h3 style="margin-top:0; font-size:1rem;">💡 Quick Question Prompts</h3>
-          <div style="display:flex; flex-direction:column; gap:6px;">
-            <button class="btn" onclick="askPreset('Is your unit a Titan?')">Is your unit a Titan?</button>
-            <button class="btn" onclick="askPreset('Is it a Camera unit?')">Is it a Camera unit?</button>
-            <button class="btn" onclick="askPreset('Is it a TV unit?')">Is it a TV unit?</button>
-            <button class="btn" onclick="askPreset('Is it a Speaker unit?')">Is it a Speaker unit?</button>
-            <button class="btn" onclick="askPreset('Is it a Clock or Drill unit?')">Is it Clock or Drill?</button>
-            <button class="btn" onclick="askPreset('Is it Godly or Ultimate rarity?')">Is it Godly or Ultimate?</button>
-          </div>
+        <div class="quick-qs">
+          <button class="qc-btn" onclick="askPreset('Is your unit a Titan?')">Is it a Titan?</button>
+          <button class="qc-btn" onclick="askPreset('Is it a Camera unit?')">Camera?</button>
+          <button class="qc-btn" onclick="askPreset('Is it a TV unit?')">TV?</button>
+          <button class="qc-btn" onclick="askPreset('Is it a Speaker unit?')">Speaker?</button>
+          <button class="qc-btn" onclick="askPreset('Is it Clock or Drill?')">Clock/Drill?</button>
+          <button class="qc-btn" onclick="askPreset('Is it Godly or Ultimate?')">Godly/Ultimate?</button>
         </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ENDINGS MODAL -->
+  <div id="endingsModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('endingsModal')">
+    <div class="modal"><div style="display:flex;justify-content:space-between;"><h2 style="margin:0;">🏆 Endings</h2><button class="btn" onclick="closeModal('endingsModal')">✖</button></div><div id="endingsList" style="margin-top:10px;"></div></div>
+  </div>
+
+  <!-- BOOST CODES MODAL -->
+  <div id="codesModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('codesModal')">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;"><h2 style="margin:0;">🎟️ Boost Codes</h2><button class="btn" onclick="closeModal('codesModal')">✖</button></div>
+      <p style="font-size:0.84rem; color:#cbd5e1;">Redeem codes into your <strong>UNACTIVE</strong> tab. Activate 1 at a time—once used, redeem another code!</p>
+      <div class="ending-item"><strong>HALFBOARD</strong> — Remove Half Board (50% of remaining non-secret cards)</div>
+      <div class="ending-item"><strong>QUARTER</strong> — Remove Quarter Board (25% of remaining non-secret cards)</div>
+      <div class="ending-item"><strong>SNIPER</strong> — Snipe 3 random non-secret cards</div>
+      <div class="ending-item"><strong>PIZZATIME</strong> — Remove 30% of cards + Pizza Rain</div>
+      <div class="ending-item"><strong>FREEZE</strong> — +30s in Fast Play or remove 4 cards</div>
+      <div class="ending-item"><strong>ADMIN</strong> — Admin Nuke (75% of remaining non-secret cards)</div>
+    </div>
+  </div>
+
+  <!-- SECRET ENDING REWARDS & ADMIN PANEL MODAL -->
+  <div id="secretModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('secretModal')">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;"><h2 style="margin:0;color:#c084fc;">🤫 Secret Ending Panel</h2><button class="btn" onclick="closeModal('secretModal')">✖</button></div>
+      <p style="font-size:0.84rem; color:#cbd5e1;">Unlocked by earning endings! More tools unlock as you discover more endings.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+        <button class="btn btn-gold" onclick="triggerPizzaRain()">🍕 Chef TV Man's Pizza Rain</button>
+        <button class="btn btn-purple" onclick="shuffleBoardPositions()">🔀 Scramble Board Cards</button>
+        <button id="trollJumpscareBtn" class="btn btn-red" onclick="triggerJumpscare(true)">👻 Board Jumpscare (Friend)</button>
+        <button id="trollInstantWinBtn" class="btn btn-blue hidden" onclick="autoWinMatch()">👑 10m Admin Instant Win</button>
       </div>
     </div>
   </div>
 
-  <!-- MODALS -->
-  <div id="endingsModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('endingsModal')">
-    <div class="modal"><div style="display:flex;justify-content:space-between;"><h2 style="margin:0;">🏆 Endings</h2><button class="btn" onclick="closeModal('endingsModal')">✖</button></div><div id="endingsList" style="margin-top:10px;"></div></div>
-  </div>
-  <div id="bgModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('bgModal')">
-    <div class="modal"><div style="display:flex;justify-content:space-between;"><h2 style="margin:0;">🎨 Backgrounds</h2><button class="btn" onclick="closeModal('bgModal')">✖</button></div><div id="bgList" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;"></div></div>
-  </div>
-  <div id="trollModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('trollModal')">
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;"><h2 style="margin:0;color:#f87171;">😈 Host Admin Troll Panel</h2><button class="btn" onclick="closeModal('trollModal')">✖</button></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
-        <button class="btn btn-danger" onclick="triggerJumpscare(true)">👻 Board Jumpscare</button>
-        <button class="btn btn-gold" onclick="triggerPizzaRain()">🍕 Spawn Pizza Rain</button>
-        <button class="btn btn-purple" onclick="shuffleBoardPositions()">🔀 Scramble Board</button>
-        <button class="btn btn-primary" onclick="autoWinMatch()">👑 Instant Win</button>
-      </div>
-    </div>
-  </div>
   <div id="jumpscareOverlay"><div>🚽 SKIBIDI JUMPSCARE! 👁️</div></div>
   <script src="game.js"></script>
 </body>
