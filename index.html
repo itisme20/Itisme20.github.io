@@ -31,6 +31,11 @@
     body.bg-sinister { background: radial-gradient(circle at top, #082f6e, #02040a 80%); }
     body.bg-psychic { background: radial-gradient(circle at top, #3b0764, #090514 82%); }
     body.bg-mirror { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 45%, #090d16 100%); }
+    body.bg-troll {
+      background-color: #180424;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='160' height='48'%3E%3Ctext x='4' y='20' fill='%23facc15' fill-opacity='0.28' font-family='sans-serif' font-weight='900' font-size='15'%3ETROLL TROLL TROLL%3C/text%3E%3Ctext x='20' y='42' fill='%23ec4899' fill-opacity='0.28' font-family='sans-serif' font-weight='900' font-size='15'%3ETROLL TROLL TROLL%3C/text%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
 
     .panel { max-width: 960px; margin: 14px auto; padding: 18px; background: rgba(15, 23, 42, 0.88); border: 1px solid #334155; border-radius: 14px; }
     .hero-title { font-size: 2rem; margin: 10px 0 6px; color: #f8fafc; }
@@ -49,9 +54,12 @@
     .code-display-card { margin: 18px auto; padding: 22px; max-width: 360px; border-radius: 16px; background: rgba(2, 132, 199, 0.22); border: 2px solid #38bdf8; }
     .code-digits { font-size: 3rem; font-weight: 900; color: #7dd3fc; letter-spacing: 8px; margin: 10px 0; }
 
-    /* Secret Admin Panel & Quick Clear Toolbar */
+    /* Secret Admin Panels & Quick Clear Toolbar */
     .admin-box { margin-top: 16px; padding: 14px; border-radius: 12px; background: rgba(126, 34, 206, 0.22); border: 2px solid #c084fc; }
     .admin-btn { background: #6b21a8; border-color: #d8b4fe; color: #f3e8ff; font-size: 0.84rem; }
+    .secret-cmd-box { margin-top: 14px; padding: 14px; border-radius: 12px; background: rgba(234, 88, 12, 0.18); border: 2px solid #fb923c; }
+    .secret-cmd-btn { background: #c2410c; border-color: #fdba74; color: #fff7ed; font-size: 0.86rem; }
+    .secret-cmd-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.7); }
     .fast-clear-box { display: none; margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(234, 179, 8, 0.14); border: 1px solid #eab308; }
     .clear-btn { background: #854d0e; border-color: #facc15; color: #fef08a; font-size: 0.82rem; padding: 7px 10px; }
 
@@ -136,15 +144,22 @@
       <div id="lobby-status" style="margin-top: 8px; font-size: 0.9rem; color: #93c5fd;"></div>
     </div>
 
+    <!-- SECRET ACHIEVEMENT ADMIN PANEL (Home Screen) -->
+    <div class="panel">
+      <h3 style="margin-top: 0; color: #fdba74;">🔐 Secret Achievement Admin Commands</h3>
+      <p style="color: #94a3b8; font-size: 0.88rem; margin: 0 0 10px;">Special secret achievements unlock admin commands you can trigger anytime!</p>
+      <div id="home-secret-cmds"></div>
+    </div>
+
     <!-- Custom Backgrounds Panel -->
     <div class="panel">
       <h3 style="margin-top: 0;">🎨 Custom Backgrounds</h3>
       <div id="bg-selector"></div>
     </div>
 
-    <!-- 14 Endings & Achievements Panel -->
+    <!-- 16 Endings & Achievements Panel -->
     <div class="panel" style="text-align: left;">
-      <h3 style="text-align: center; margin-top: 0;">🏆 14 Endings & Achievements</h3>
+      <h3 style="text-align: center; margin-top: 0;">🏆 16 Endings & Achievements</h3>
       <div id="endings-list"></div>
     </div>
   </div>
@@ -193,9 +208,15 @@
         <div id="timer-display">⚡ Time Left: 1:30</div>
       </div>
 
-      <!-- SECRET ADMIN TROLL PANEL (Host Only, Hidden from Friend) -->
+      <!-- SECRET ACHIEVEMENT ADMIN COMMANDS BAR (Shown when unlocked) -->
+      <div id="game-secret-cmd-panel" class="secret-cmd-box" style="display: none;">
+        <div style="font-weight: 800; color: #fdba74; margin-bottom: 6px;">🔐 SECRET ACHIEVEMENT ADMIN COMMANDS</div>
+        <div id="game-secret-cmds"></div>
+      </div>
+
+      <!-- SECRET HOST ADMIN TROLL PANEL (10-Min Host Only, Hidden from Friend) -->
       <div id="admin-troll-panel" class="admin-box" style="display: none;">
-        <div style="font-weight: 800; color: #e9d5ff; margin-bottom: 8px;">👑 SECRET ADMIN TROLL PANEL (Friend can't see this!)</div>
+        <div style="font-weight: 800; color: #e9d5ff; margin-bottom: 8px;">👑 SECRET HOST ADMIN TROLL PANEL (Friend can't see this!)</div>
         <div>
           <button type="button" id="btn-troll-jumpscare" class="admin-btn">👻 Jumpscare</button>
           <button type="button" id="btn-troll-scramble" class="admin-btn">🔀 Scramble Board</button>
