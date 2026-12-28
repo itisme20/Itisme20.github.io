@@ -283,9 +283,9 @@ function buildQuickAskBar() {
     document.getElementById("game-screen").appendChild(askBar);
   }
   const presets = [
-    "Is it a Titan?", "Is it a Large unit?", "Is it a Normal unit?", "Does it fly?",
-    "Is it purple?", "Is it red?", "Is it blue?", "Is it gold?", "Is it orange?",
-    "Is it black?", "Is it white?", "Is it green?", "Is it yellow?",
+    "Is it a Titan?", "Is it a Large unit?", "Is it a Normal unit?", "Is it Upgraded?",
+    "Does it fly?", "Is it purple?", "Is it red?", "Is it blue?", "Is it gold?",
+    "Is it orange?", "Is it black?", "Is it white?", "Is it green?", "Is it yellow?",
     "Is it Camera?", "Is it Speaker?", "Is it TV?", "Is it Clock?", "Is it Drill?", "Is it Astro?", "Is it Toilet?"
   ];
   askBar.innerHTML = presets.map(q => `<button class="btn-dark" style="padding:7px 11px; font-size:12px;" onclick="quickAsk('${q}')">${q}</button>`).join("");
@@ -356,7 +356,7 @@ function startGame(mode, sharedUnits = null) {
     addChat(`🌐 Connected! Your secret unit is ${mySecretUnit.emoji} ${mySecretUnit.name}.`);
   } else {
     statusEl.textContent = mode === "extreme" ? "🔥 50-Card Extreme" : mode === "fast" ? "⚡ Fast Play" : "👤 Solo Standard";
-    addChat("🤖 Bot: I picked a secret unit! Tap a quick question below or type your own.");
+    addChat("🤖 Bot: I picked a secret unit! Ask about size, color, faction, Upgraded, emojis (crown, wings, rewind), or starting letter.");
   }
   renderBoard(); startTimer();
 }
@@ -505,17 +505,34 @@ function sendQuestion() {
   input.value = ""; addChat(`🧑 You: ${q}`);
   if (currentMode === "mp") { if (conn) conn.send({ type: "chat", text: q }); return; }
   const low = q.toLowerCase();
-  let ans = "Ask about Titan, Large, Normal, flying, color, or faction!";
+  const fullText = `${targetUnit.name} ${targetUnit.desc} ${targetUnit.emoji}`.toLowerCase();
+  let ans = "Ask about Titan, Large, Normal, flying, color, faction, Upgraded, Woman, emojis (crown, wings, rewind, hammer, axe, pizza), or starting letter!";
+
   if (low.includes("titan")) ans = targetUnit.size === "Titan" ? "✅ YES, it is a Titan!" : "❌ NO, it is NOT a Titan.";
   else if (low.includes("large")) ans = targetUnit.size === "Large" ? "✅ YES, it is a Large unit!" : "❌ NO, it is NOT a Large unit.";
   else if (low.includes("normal") || low.includes("small")) ans = targetUnit.size === "Normal" ? "✅ YES, it is a Normal unit!" : "❌ NO, it is NOT a Normal unit.";
   else if (low.includes("fly")) ans = targetUnit.flying ? "✅ YES, it can fly!" : "❌ NO, it stays on the ground.";
-  else if (["red","blue","purple","gold","orange","black","white","green","yellow","brown"].some(c => low.includes(c))) {
+  else if (low.includes("upgraded")) ans = targetUnit.name.toLowerCase().includes("upgraded") ? "✅ YES, it is Upgraded!" : "❌ NO, it is not Upgraded.";
+  else if (low.includes("woman") || low.includes("female")) ans = targetUnit.name.toLowerCase().includes("woman") ? "✅ YES, it is a Woman unit!" : "❌ NO, it is not.";
+  else if (low.includes("time") || low.includes("rewind") || low.includes("⏪")) ans = (targetUnit.name.includes("Rewind") || targetUnit.emoji.includes("⏪")) ? "✅ YES, it has the rewind/time emoji!" : "❌ NO, it does not have the rewind/time emoji.";
+  else if (low.includes("crown") || low.includes("👑")) ans = targetUnit.emoji.includes("👑") ? "✅ YES, it has the crown emoji!" : "❌ NO, it does not have a crown.";
+  else if (low.includes("wing") || low.includes("⏳")) ans = (targetUnit.desc.toLowerCase().includes("wing") || targetUnit.emoji.includes("⏳")) ? "✅ YES, it has wings/hourglass!" : "❌ NO, it does not.";
+  else if (low.match(/start.*with\s+([a-z])/i) || low.match(/letter\s+([a-z])/i)) {
+    const m = low.match(/start.*with\s+([a-z])/i) || low.match(/letter\s+([a-z])/i);
+    const letter = m[1].toUpperCase();
+    ans = targetUnit.name.toUpperCase().startsWith(letter) ? `✅ YES, its name starts with "${letter}"!` : `❌ NO, it does not start with "${letter}".`;
+  } else if (["red","blue","purple","gold","orange","black","white","green","yellow","brown"].some(c => low.includes(c))) {
     const c = ["red","blue","purple","gold","orange","black","white","green","yellow","brown"].find(x => low.includes(x));
     ans = targetUnit.color.toLowerCase() === c ? `✅ YES, its main color is ${c}!` : `❌ NO, it is not ${c}.`;
   } else if (["camera","speaker","tv","clock","drill","pencil","astro","toilet","exclusive"].some(f => low.includes(f))) {
     const f = ["camera","speaker","tv","clock","drill","pencil","astro","toilet","exclusive"].find(x => low.includes(x));
     ans = targetUnit.faction.toLowerCase() === f ? `✅ YES, it is in the ${targetUnit.faction} faction!` : `❌ NO, it is not ${f}.`;
+  } else {
+    const words = low.replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 2 && !["does","have","the","with","unit","emoji","its"].includes(w));
+    if (words.length > 0) {
+      const hit = words.some(w => fullText.includes(w));
+      ans = hit ? `✅ YES, "${words.find(w => fullText.includes(w))}" matches this unit!` : `❌ NO, that doesn't match this unit.`;
+    }
   }
   setTimeout(() => { addChat(`🤖 Bot: ${ans}`); if (currentMode === "fivebots") runFiveBotsTurn(); }, 250);
 }
