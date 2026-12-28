@@ -91,18 +91,21 @@
         <div id="bg-grid" class="bg-grid"></div>
       </div>
     </div>
+
+    <!-- BLANK IMPOSSIBLE SCREEN -->
+    <div id="impossible-screen" class="hidden" style="min-height: 360px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;">
+      <button class="btn-dark" onclick="returnToMenu()">⬅️ Menu</button>
+      <div id="impossible-feed" style="width: 100%; margin: auto 0; text-align: center;"></div>
+    </div>
+
+    <!-- NORMAL GAME SCREEN -->
     <div id="game-screen" class="hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
         <button class="btn-dark" onclick="returnToMenu()">⬅️ Menu</button>
         <div id="game-status" style="font-weight:800; font-size:15px;">Solo Standard</div>
         <div id="timer-display" style="font-weight:800; color:#facc15;">00:00</div>
       </div>
-      <div id="quick-clear-bar" class="btn-row" style="margin-bottom:8px;">
-        <button class="btn-dark" onclick="quickClear('titan')">🚫 Clear Non-Titans</button>
-        <button class="btn-dark" onclick="quickClear('flying')">🚫 Clear Grounded</button>
-        <button class="btn-blue" onclick="useBoost()">⚡ Smart Hint (<span id="game-boost-count">0</span>)</button>
-        <button id="guess-mode-btn" class="btn-gold" onclick="toggleGuessMode()">🎯 Make Final Guess</button>
-      </div>
+      <div id="quick-clear-bar" class="btn-row" style="margin-bottom:8px;"></div>
       <div id="board-grid" class="board-grid"></div>
       <div id="chat-box" class="chat-box"></div>
       <div class="btn-row" style="margin-bottom:0;">
@@ -120,6 +123,6 @@
       <button class="btn-blue" onclick="closeModal()">Close</button>
     </div>
   </div>
-  <script src="game.js"></script>
+  <script src="game.js?v=3"></script>
 </body>
 </html>
