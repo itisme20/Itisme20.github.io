@@ -93,7 +93,7 @@ const ENDINGS = [
   { id: "streak_3", name: "On Fire", desc: "Reach a 3-game win streak." },
   { id: "streak_5", name: "Unstoppable", desc: "Reach a 5-game win streak." },
   { id: "chef_win", name: "Order Up!", desc: "Win when the secret unit is Chef TV Man." },
-  { id: "pizza_party", name: "It's Raining Pizzas!", desc: "Tap the pizza icon 5 times and sing the Pizza Rain song." },
+  { id: "pizza_party", name: "It's Raining Pizzas!", desc: "Tap Chef TV Man's pizza emoji 10 times and sing the Pizza Rain song." },
   { id: "wait_1m", name: "Still Here?", desc: "Wait 1 minute in You Literally Can't Beat This." },
   { id: "wait_2_5m", name: "Halfway to Madness", desc: "Wait 2.5 minutes in You Literally Can't Beat This." },
   { id: "wait_5m", name: "5 Bots vs. You", desc: "Wait 5 minutes to unlock the 5 Bots vs. You game mode." },
@@ -116,7 +116,7 @@ if (state.clickPower === undefined) state.clickPower = 1;
 
 let boardUnits = [], eliminatedSet = new Set(), historyStack = [], targetUnit = null, mySecretUnit = null;
 let currentMode = "solo", guessMode = false, timerInterval = null, secondsElapsed = 0, fastTimeLeft = 90;
-let peer = null, conn = null, isHost = false, pizzaClicks = 0, returnAfterModal = false, botLeftCount = 24;
+let peer = null, conn = null, isHost = false, chefPizzaClicks = 0, returnAfterModal = false, botLeftCount = 24;
 let spamStreakSeconds = 0, lastSpamTap = 0;
 
 function saveState() { localStorage.setItem("ttd_guess_state", JSON.stringify(state)); updateMenuUI(); }
@@ -310,7 +310,7 @@ function startNewMpMatch() {
 
 function startGame(mode, sharedUnits = null) {
   currentMode = mode; guessMode = false; eliminatedSet.clear(); historyStack = [];
-  secondsElapsed = 0; fastTimeLeft = 90; botLeftCount = 24;
+  secondsElapsed = 0; fastTimeLeft = 90; botLeftCount = 24; chefPizzaClicks = 0;
   document.body.classList.remove("upside-down");
 
   if (mode === "impossible") {
@@ -373,7 +373,23 @@ function renderBoard() {
   boardUnits.forEach((u, idx) => {
     const card = document.createElement("div");
     card.className = `unit-card ${eliminatedSet.has(idx) ? "eliminated" : ""}`;
-    card.innerHTML = `<div class="unit-emoji">${u.emoji}</div><div class="unit-name">${u.name}</div><div class="unit-desc">${u.desc}</div>`;
+    if (u.name === "Chef TV Man") {
+      card.innerHTML = `<div class="unit-emoji"><span id="chef-pizza-emoji" style="cursor:pointer;">${u.emoji}</span></div><div class="unit-name">${u.name}</div><div class="unit-desc">${u.desc}</div>`;
+      const pizzaSpan = card.querySelector("#chef-pizza-emoji");
+      pizzaSpan.onclick = (e) => {
+        e.stopPropagation();
+        chefPizzaClicks++;
+        pizzaSpan.style.display = "inline-block";
+        pizzaSpan.style.transform = `scale(${1 + chefPizzaClicks * 0.08})`;
+        if (chefPizzaClicks >= 10) {
+          chefPizzaClicks = 0;
+          pizzaSpan.style.transform = "scale(1)";
+          openSecretPizzaPanel();
+        }
+      };
+    } else {
+      card.innerHTML = `<div class="unit-emoji">${u.emoji}</div><div class="unit-name">${u.name}</div><div class="unit-desc">${u.desc}</div>`;
+    }
     card.onclick = () => handleCardClick(idx, u);
     grid.appendChild(card);
   });
@@ -578,31 +594,17 @@ function openEndings() {
 }
 
 function openCodesModal() {
-  pizzaClicks = 0;
-  const titleEl = document.getElementById("modal-title");
-  titleEl.innerHTML = ""; titleEl.appendChild(document.createTextNode("🎟️ Active Codes "));
-  const pizzaBtn = document.createElement("button");
-  pizzaBtn.textContent = "🍕";
-  pizzaBtn.style.cssText = "touch-action:manipulation; background:rgba(255,255,255,0.14); padding:6px 12px; font-size:22px; border-radius:10px; margin-left:6px; cursor:pointer;";
-  let lastTap = 0;
-  pizzaBtn.addEventListener("pointerdown", (e) => {
-    if (e) e.preventDefault();
-    if (Date.now() - lastTap < 80) return;
-    lastTap = Date.now(); pizzaClicks++;
-    pizzaBtn.style.transform = `scale(${1 + pizzaClicks * 0.12})`; pizzaBtn.textContent = `🍕 ${pizzaClicks}/5`;
-    if (pizzaClicks >= 5) { pizzaClicks = 0; openSecretPizzaPanel(); }
-  });
-  titleEl.appendChild(pizzaBtn);
-  document.getElementById("modal-body").innerHTML = `<p style="margin-bottom:10px;">Enter these codes in the red Redeem box:</p><div style="background:rgba(255,255,255,0.08); padding:10px; border-radius:8px; margin-bottom:8px;"><strong>TTD2026</strong> — +3 Free Smart Hints</div><div style="background:rgba(255,255,255,0.08); padding:10px; border-radius:8px;"><strong>RAINBOW</strong> — Unlocks Admin Rainbow Theme</div>`;
-  document.getElementById("modal-backdrop").classList.remove("hidden");
+  showPopup("🎟️ Active Codes", `
+    <p style="margin-bottom:10px;">Enter these codes in the red Redeem box:</p>
+    <div style="background:rgba(255,255,255,0.08); padding:10px; border-radius:8px; margin-bottom:8px;"><strong>TTD2026</strong> — +3 Free Smart Hints</div>
+    <div style="background:rgba(255,255,255,0.08); padding:10px; border-radius:8px;"><strong>RAINBOW</strong> — Unlocks Admin Rainbow Theme</div>
+  `);
 }
 
 function openSecretPizzaPanel() {
   showPopup("🍕 Secret Achievement Admin Command Panel", `
     <p style="margin-bottom:12px;">You unlocked the Secret Panel! Run secret admin commands:</p>
-    <button class="btn-gold" style="width:100%; margin-bottom:8px;" onclick="triggerPizzaRain()">🍕 It's Raining Pizzas! (Sing + Pizza Rain)</button>
-    <button class="btn-purple" style="width:100%; margin-bottom:8px;" onclick="state.boosts+=10; saveState(); showPopup('⚡ Boosts Added!','+10 Smart Hint Boosts granted!');">⚡ Grant +10 Boosts</button>
-    <button class="btn-green" style="width:100%;" onclick="BACKGROUNDS.forEach(b=>unlockBg(b.id)); showPopup('🎨 Unlocked!','All 40 Custom Backgrounds unlocked!');">🎨 Unlock All Backgrounds</button>
+    <button class="btn-gold" style="width:100%;" onclick="triggerPizzaRain()">🍕 It's Raining Pizzas! (Sing + Pizza Rain)</button>
   `);
 }
 
