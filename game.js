@@ -3,7 +3,6 @@
   s.src = "https://jsdelivr.net";
   document.head.appendChild(s);
 })();
-
 const UNITS = [
   { id: 1, name: "Cameraman", faction: "camera", rarity: "Basic", titan: false, flies: false, color: "Black & White", icon: "📷", desc: "Black suit • Ground • Basic CCTV head" },
   { id: 2, name: "Speakerman", faction: "speaker", rarity: "Basic", titan: false, flies: false, color: "Black & Gray", icon: "🔊", desc: "Black suit • Ground • Soundwave blast" },
