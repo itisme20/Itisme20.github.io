@@ -128,14 +128,13 @@ let peer = null;
 let conn = null;
 let peerScriptLoaded = false;
 
-// Dynamically load PeerJS safely so it never blocks buttons
 function ensurePeerJS(callback) {
   if (typeof Peer !== "undefined") {
     callback();
     return;
   }
   if (peerScriptLoaded) {
-    addChatMessage("System", "Still connecting to multiplayer server... try tapping again in 2 seconds!");
+    setLobbyStatus("Connecting to multiplayer server... tap again in 2 seconds!");
     return;
   }
   peerScriptLoaded = true;
@@ -144,7 +143,7 @@ function ensurePeerJS(callback) {
   s.onload = () => callback();
   s.onerror = () => {
     peerScriptLoaded = false;
-    addChatMessage("System", "Could not reach multiplayer server. Check your internet connection!");
+    setLobbyStatus("Could not reach multiplayer server. Check your internet connection!");
   };
   document.head.appendChild(s);
 }
@@ -169,6 +168,34 @@ function playTone(freq, type = "sine", duration = 0.12) {
 }
 
 // ==========================================
+// SCREEN NAVIGATION (HOME <-> GAME)
+// ==========================================
+function showHomeScreen() {
+  stopFastTimer();
+  const home = document.getElementById("home-screen");
+  const game = document.getElementById("game-screen");
+  if (home) home.style.display = "block";
+  if (game) game.style.display = "none";
+  updateStreakUI();
+  renderEndings();
+  renderBackgroundSelector();
+}
+
+function showGameScreen(modeTitle) {
+  const home = document.getElementById("home-screen");
+  const game = document.getElementById("game-screen");
+  const label = document.getElementById("active-mode-label");
+  if (home) home.style.display = "none";
+  if (game) game.style.display = "block";
+  if (label) label.textContent = modeTitle;
+}
+
+function setLobbyStatus(msg) {
+  const el = document.getElementById("lobby-status");
+  if (el) el.textContent = msg;
+}
+
+// ==========================================
 // BIND ALL BUTTONS & INITIALIZE
 // ==========================================
 function bindUIEvents() {
@@ -177,13 +204,13 @@ function bindUIEvents() {
     if (el) el.addEventListener("click", fn);
   };
 
-  bind("btn-mode-standard", () => selectGameMode("standard"));
-  bind("btn-mode-extreme", () => selectGameMode("extreme"));
-  bind("btn-mode-fast", () => selectGameMode("fast"));
-  bind("btn-mode-online", () => selectGameMode("online"));
+  bind("btn-start-standard", () => launchSoloMode("standard", "👤 Solo Standard (24)"));
+  bind("btn-start-extreme", () => launchSoloMode("extreme", "🔥 50-Card Extreme"));
+  bind("btn-start-fast", () => launchSoloMode("fast", "⚡ Fast Play (1m 30s)"));
 
   bind("btn-host-room", initOnlinePeer);
   bind("btn-join-room", joinOnlinePeer);
+  bind("btn-back-home", showHomeScreen);
   bind("btn-restart", startNewRound);
 
   bind("btn-send-chat", sendChatText);
@@ -207,11 +234,8 @@ function bindUIEvents() {
 
 function initGame() {
   bindUIEvents();
-  updateStreakUI();
   applyBackground(currentBg);
-  renderEndings();
-  renderBackgroundSelector();
-  selectGameMode("standard");
+  showHomeScreen();
 }
 
 function updateStreakUI() {
@@ -219,21 +243,11 @@ function updateStreakUI() {
   if (el) el.textContent = `🔥 Win Streak: ${winStreak}`;
 }
 
-function selectGameMode(selected) {
-  gameMode = selected;
-  playTone(500, "sine", 0.06);
-
-  ["standard", "extreme", "fast", "online"].forEach(m => {
-    const btn = document.getElementById(`btn-mode-${m}`);
-    if (btn) btn.classList.toggle("active", m === selected);
-  });
-
-  if (selected === "online") {
-    stopFastTimer();
-    addChatMessage("System", "Online Multiplayer selected! Tap 'Host Online Room' to get a code or enter your friend's code to join.");
-  } else {
-    startNewRound();
-  }
+function launchSoloMode(selectedMode, labelText) {
+  gameMode = selectedMode;
+  playTone(540, "sine", 0.08);
+  showGameScreen(labelText);
+  startNewRound();
 }
 
 function startNewRound() {
@@ -258,7 +272,7 @@ function startNewRound() {
       conn.send({ type: "NEW_ROUND", secret: mySecretUnit });
       addChatMessage("System", "Online round synced with your friend!");
     } else {
-      addChatMessage("System", "Host a room or enter a friend's room code above to start!");
+      addChatMessage("System", "Waiting for friend to connect...");
     }
   } else {
     addChatMessage("System", `${isExtreme ? "50-Card Extreme" : "Standard Solo"} Round Started! Ask the Bot a question or tap cards to eliminate.`);
@@ -577,8 +591,8 @@ function renderBackgroundSelector() {
 // ONLINE MULTIPLAYER (PEERJS)
 // ==========================================
 function initOnlinePeer() {
-  selectGameMode("online");
-  addChatMessage("System", "Setting up online room...");
+  gameMode = "online";
+  setLobbyStatus("Setting up online room...");
   ensurePeerJS(() => {
     enemySecretUnit = null;
     const roomCode = "TTD-" + Math.floor(1000 + Math.random() * 9000);
@@ -588,7 +602,7 @@ function initOnlinePeer() {
     peer.on("open", id => {
       const codeDisplay = document.getElementById("my-room-code");
       if (codeDisplay) codeDisplay.textContent = `Code: ${id}`;
-      addChatMessage("System", `Room created! Share code: ${id}`);
+      setLobbyStatus(`Room ready! Share code ${id} with your friend. Game starts automatically when they join.`);
     });
 
     peer.on("connection", connection => {
@@ -597,7 +611,7 @@ function initOnlinePeer() {
     });
 
     peer.on("error", err => {
-      addChatMessage("System", `Connection notice: ${err.type}. Tap Host again!`);
+      setLobbyStatus(`Connection notice: ${err.type}. Tap Host a Game again!`);
     });
   });
 }
@@ -605,17 +619,17 @@ function initOnlinePeer() {
 function joinOnlinePeer() {
   const input = document.getElementById("join-code-input");
   if (!input || !input.value.trim()) {
-    addChatMessage("System", "Type your friend's TTD-1234 code into the box first!");
+    setLobbyStatus("Type your friend's TTD-1234 code into the box first!");
     return;
   }
-  selectGameMode("online");
+  gameMode = "online";
   ensurePeerJS(() => {
     enemySecretUnit = null;
     if (peer) peer.destroy();
     peer = new Peer();
     peer.on("open", () => {
       const targetCode = input.value.trim().toUpperCase();
-      addChatMessage("System", `Connecting to ${targetCode}...`);
+      setLobbyStatus(`Connecting to ${targetCode}...`);
       conn = peer.connect(targetCode);
       setupConnectionHandlers();
     });
@@ -624,11 +638,13 @@ function joinOnlinePeer() {
 
 function setupConnectionHandlers() {
   conn.on("open", () => {
+    showGameScreen("🌐 Online Friend Match");
     activeRoster = UNITS.slice(0, 24);
     eliminatedIds.clear();
     mySecretUnit = activeRoster[Math.floor(Math.random() * activeRoster.length)];
     updateSecretCardUI();
     renderBoard();
+    clearChat();
     addChatMessage("System", "Connected to friend! Syncing secret units...");
     conn.send({ type: "SYNC_SECRET", secret: mySecretUnit });
   });
