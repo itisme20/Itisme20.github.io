@@ -71,6 +71,28 @@ const ENDINGS = [
   { id: "secret_master", title: "10. Ultimate Collector", desc: "Unlock all 9 other endings!", secret: true }
 ];
 
+const BACKGROUNDS = [
+  { id: "bg-default", label: "Default Dark", req: null },
+  { id: "bg-camera", label: "Camera Blue", req: null },
+  { id: "bg-speaker", label: "Speaker Red", req: null },
+  { id: "bg-tv", label: "TV Purple", req: null },
+  { id: "bg-clock", label: "Clock Gold", req: null },
+  { id: "bg-drill", label: "Drill Orange", req: null },
+  { id: "bg-astro", label: "Astro Galaxy", req: null },
+  { id: "bg-plaza", label: "Trading Plaza", req: null },
+  { id: "bg-ultimate", label: "Ultimate Gold", req: null },
+  { id: "bg-yeti", label: "Yeti Blizzard", req: null },
+  { id: "bg-santa", label: "Santa Holiday", req: null },
+  { id: "bg-cyber", label: "Neon Cyber", req: null },
+  { id: "bg-red-orange", label: "Red & Orange", req: null },
+  { id: "bg-blue-yellow", label: "Blue & Yellow", req: null },
+  { id: "bg-extreme", label: "Extreme Crimson", req: "win_extreme" },
+  { id: "bg-toilet", label: "Skibidi Green", req: "secret_toilet" },
+  { id: "bg-sinister", label: "Sinister Void", req: "secret_sinister" },
+  { id: "bg-psychic", label: "Psychic Neon", req: "secret_psychic" },
+  { id: "bg-mirror", label: "Mirror Prism", req: "secret_mirror" }
+];
+
 const BOT_QUESTIONS = [
   { q: "Is your unit a Titan?", check: u => u.titan === true },
   { q: "Is your unit in the Camera faction?", check: u => u.faction === "Camera" },
@@ -85,7 +107,7 @@ const BOT_QUESTIONS = [
 ];
 
 // Game State
-let mode = "solo"; // 'solo' or 'online'
+let mode = "solo";
 let isExtreme = false;
 let activeRoster = [];
 let eliminatedIds = new Set();
@@ -146,7 +168,7 @@ function startNewRound() {
 }
 
 function renderBoard() {
-  const board = document.getElementById("board") || document.getElementById("card-grid");
+  const board = document.getElementById("board");
   if (!board) return;
   board.innerHTML = "";
 
@@ -183,7 +205,7 @@ function toggleCard(id) {
 }
 
 function updateSecretCardUI() {
-  const el = document.getElementById("my-secret") || document.getElementById("secret-unit");
+  const el = document.getElementById("my-secret");
   if (!el || !mySecretUnit) return;
   el.innerHTML = `${mySecretUnit.icon} <strong>${mySecretUnit.name}</strong> (${mySecretUnit.faction} • ${mySecretUnit.rarity} • ${mySecretUnit.size})`;
 }
@@ -250,6 +272,7 @@ function unlockEnding(id) {
     }
     localStorage.setItem("ttd_endings", JSON.stringify([...unlockedEndings]));
     renderEndings();
+    renderBackgroundSelector();
     const found = ENDINGS.find(e => e.id === id);
     if (found) addChatMessage("🏆 ENDING UNLOCKED", `${found.title} — ${found.desc}`);
   }
@@ -289,7 +312,6 @@ function askBotQuestion(index) {
     playTone(answer.includes("YES") ? 660 : 340, "sine", 0.1);
     addChatMessage("TTD Bot", answer);
 
-    // Bot asks a question back
     const botQ = BOT_QUESTIONS[Math.floor(Math.random() * BOT_QUESTIONS.length)];
     const yourAns = botQ.check(mySecretUnit) ? "YES" : "NO";
     addChatMessage("TTD Bot", `My turn: "${botQ.q}" -> (Auto-answered: ${yourAns})`);
@@ -356,20 +378,6 @@ function clearChat() {
 // ==========================================
 // CUSTOM BACKGROUNDS (FREE + SECRET UNLOCKS)
 // ==========================================
-const BACKGROUNDS = [
-  { id: "bg-default", label: "Default Dark", req: null },
-  { id: "bg-camera", label: "Camera Blue", req: null },
-  { id: "bg-speaker", label: "Speaker Red", req: null },
-  { id: "bg-tv", label: "TV Purple", req: null },
-  { id: "bg-clock", label: "Clock Gold", req: null },
-  { id: "bg-drill", label: "Drill Orange", req: null },
-  { id: "bg-extreme", label: "Extreme Crimson (Unlock)", req: "win_extreme" },
-  { id: "bg-toilet", label: "Skibidi Green (Unlock)", req: "secret_toilet" },
-  { id: "bg-sinister", label: "Sinister Void (Unlock)", req: "secret_sinister" },
-  { id: "bg-psychic", label: "Psychic Neon (Unlock)", req: "secret_psychic" },
-  { id: "bg-mirror", label: "Mirror Prism (Unlock)", req: "secret_mirror" }
-];
-
 function applyBackground(bgClass) {
   document.body.className = bgClass;
   currentBg = bgClass;
