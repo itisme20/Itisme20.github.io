@@ -126,24 +126,27 @@ let fastTimeLeft = 90;
 // PeerJS Multiplayer State
 let peer = null;
 let conn = null;
-let peerScriptLoaded = false;
+let peerScriptLoading = false;
 
 function ensurePeerJS(callback) {
   if (typeof Peer !== "undefined") {
     callback();
     return;
   }
-  if (peerScriptLoaded) {
+  if (peerScriptLoading) {
     setLobbyStatus("Connecting to multiplayer server... tap again in 2 seconds!");
     return;
   }
-  peerScriptLoaded = true;
+  peerScriptLoading = true;
   const s = document.createElement("script");
-  s.src = "https://unpkg.com";
-  s.onload = () => callback();
+  s.src = "https://jsdelivr.net";
+  s.onload = () => {
+    peerScriptLoading = false;
+    callback();
+  };
   s.onerror = () => {
-    peerScriptLoaded = false;
-    setLobbyStatus("Could not reach multiplayer server. Check your internet connection!");
+    peerScriptLoading = false;
+    setLobbyStatus("Could not reach multiplayer server. Check your internet connection and tap again!");
   };
   document.head.appendChild(s);
 }
@@ -592,7 +595,9 @@ function renderBackgroundSelector() {
 // ==========================================
 function initOnlinePeer() {
   gameMode = "online";
-  setLobbyStatus("Setting up online room...");
+  playTone(540, "sine", 0.08);
+  setLobbyStatus("Generating room code...");
+
   ensurePeerJS(() => {
     enemySecretUnit = null;
     const roomCode = "TTD-" + Math.floor(1000 + Math.random() * 9000);
@@ -600,9 +605,12 @@ function initOnlinePeer() {
     peer = new Peer(roomCode);
 
     peer.on("open", id => {
-      const codeDisplay = document.getElementById("my-room-code");
-      if (codeDisplay) codeDisplay.textContent = `Code: ${id}`;
-      setLobbyStatus(`Room ready! Share code ${id} with your friend. Game starts automatically when they join.`);
+      const codeBanner = document.getElementById("my-room-code");
+      if (codeBanner) {
+        codeBanner.style.display = "block";
+        codeBanner.textContent = `Room Code: ${id}`;
+      }
+      setLobbyStatus("Share this code with your friend! The game will start as soon as they join.");
     });
 
     peer.on("connection", connection => {
@@ -623,13 +631,16 @@ function joinOnlinePeer() {
     return;
   }
   gameMode = "online";
+  playTone(540, "sine", 0.08);
+  setLobbyStatus("Connecting to friend...");
+
   ensurePeerJS(() => {
     enemySecretUnit = null;
     if (peer) peer.destroy();
     peer = new Peer();
     peer.on("open", () => {
       const targetCode = input.value.trim().toUpperCase();
-      setLobbyStatus(`Connecting to ${targetCode}...`);
+      setLobbyStatus(`Joining room ${targetCode}...`);
       conn = peer.connect(targetCode);
       setupConnectionHandlers();
     });
