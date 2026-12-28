@@ -63,7 +63,7 @@ const ENDINGS = [
   { id: "lose_first", title: "2. Wrong Unit!", desc: "Lose a round by guessing the wrong unit or running out of time.", secret: false },
   { id: "win_streak", title: "3. Unstoppable Streak", desc: "Win 3 games in a row.", secret: false },
   { id: "win_extreme", title: "4. Extreme Survivor", desc: "Win a match in 50-Card Extreme Mode.", secret: false },
-  { id: "win_fastplay", title: "5. Lightning Detective", desc: "Beat Fast Play mode before the 30-second timer runs out!", secret: false },
+  { id: "win_fastplay", title: "5. Lightning Detective", desc: "Beat Fast Play mode before the 1 minute 30 second timer runs out!", secret: false },
   { id: "win_online", title: "6. Plaza Champion", desc: "Win an online multiplayer match against a friend.", secret: false },
   { id: "secret_mirror", title: "7. Mirror Match", desc: "Win a game when your secret unit and the enemy's secret unit are identical!", secret: true },
   { id: "secret_psychic", title: "8. Psychic Speedrun", desc: "Guess the exact secret unit correctly without eliminating any cards first.", secret: true },
@@ -118,9 +118,9 @@ let winStreak = parseInt(localStorage.getItem("ttd_streak") || "0", 10);
 let unlockedEndings = new Set(JSON.parse(localStorage.getItem("ttd_endings") || "[]"));
 let currentBg = localStorage.getItem("ttd_bg") || "bg-default";
 
-// Fast Play Timer State
+// Fast Play Timer State (90 seconds = 1 minute 30 seconds)
 let fastTimerInterval = null;
-let fastTimeLeft = 30;
+let fastTimeLeft = 90;
 
 // PeerJS Multiplayer State
 let peer = null;
@@ -158,7 +158,6 @@ function initGame() {
 function selectGameMode(selected) {
   gameMode = selected;
 
-  // Highlight active mode button
   ["standard", "extreme", "fast", "online"].forEach(m => {
     const btn = document.getElementById(`btn-mode-${m}`);
     if (btn) btn.classList.toggle("active", m === selected);
@@ -188,7 +187,7 @@ function startNewRound() {
 
   if (gameMode === "fast") {
     startFastTimer();
-    addChatMessage("System", "⚡ FAST PLAY STARTED! You have 30 seconds to question the Bot and guess the secret unit!");
+    addChatMessage("System", "⚡ FAST PLAY STARTED! You have 1 minute and 30 seconds to question the Bot and guess the secret unit!");
   } else if (gameMode === "online") {
     if (conn && conn.open) {
       conn.send({ type: "NEW_ROUND", secret: mySecretUnit });
@@ -202,15 +201,21 @@ function startNewRound() {
 }
 
 // ==========================================
-// FAST PLAY TIMER LOGIC
+// FAST PLAY TIMER LOGIC (1 MINUTE 30 SECONDS)
 // ==========================================
+function formatTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+}
+
 function startFastTimer() {
   const timerEl = document.getElementById("timer-display");
-  fastTimeLeft = 30;
+  fastTimeLeft = 90;
   if (timerEl) {
     timerEl.style.display = "block";
     timerEl.style.color = "#facc15";
-    timerEl.textContent = `⚡ Time Left: ${fastTimeLeft}s`;
+    timerEl.textContent = `⚡ Time Left: ${formatTime(fastTimeLeft)}`;
   }
 
   fastTimerInterval = setInterval(() => {
@@ -220,8 +225,8 @@ function startFastTimer() {
     }
     fastTimeLeft--;
     if (timerEl) {
-      timerEl.textContent = `⚡ Time Left: ${fastTimeLeft}s`;
-      if (fastTimeLeft <= 10) {
+      timerEl.textContent = `⚡ Time Left: ${formatTime(fastTimeLeft)}`;
+      if (fastTimeLeft <= 15) {
         timerEl.style.color = "#ef4444";
         playTone(440, "sine", 0.05);
       }
