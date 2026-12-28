@@ -194,6 +194,19 @@ function unlockBg(id) {
   }
 }
 
+function buildTopGameControls() {
+  const topBar = document.getElementById("game-status").parentElement;
+  topBar.innerHTML = `
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button class="btn-dark" onclick="returnToMenu()">⬅️ Menu</button>
+      ${currentMode === "mp" && isHost && state.trollUnlocked ? `<button class="btn-red" onclick="openTrollPanel()">😈 Troll</button>` : ""}
+      ${currentMode === "mp" && isHost ? `<button class="btn-green" onclick="startNewMpMatch()">🔄 New Match</button>` : ""}
+    </div>
+    <div id="game-status" style="font-weight:800; font-size:15px;">Solo Standard</div>
+    <div id="timer-display" style="font-weight:800; color:#facc15;">00:00</div>
+  `;
+}
+
 function buildQuickClearBar() {
   const bar = document.getElementById("quick-clear-bar");
   bar.innerHTML = `
@@ -210,6 +223,13 @@ function buildQuickClearBar() {
     <button class="btn-blue" onclick="useBoost()">⚡ Smart Hint (<span id="game-boost-count">${state.boosts}</span>)</button>
     <button id="guess-mode-btn" class="btn-gold" onclick="toggleGuessMode()">🎯 Make Final Guess</button>
   `;
+}
+
+function startNewMpMatch() {
+  if (!conn) return;
+  const shared = [...UNITS].sort(() => Math.random() - 0.5).slice(0, 24);
+  conn.send({ type: "start", units: shared });
+  startGame("mp", shared);
 }
 
 function startGame(mode, sharedUnits = null) {
@@ -237,6 +257,7 @@ function startGame(mode, sharedUnits = null) {
   document.getElementById("menu-screen").classList.add("hidden");
   document.getElementById("game-screen").classList.remove("hidden");
 
+  buildTopGameControls();
   const statusEl = document.getElementById("game-status");
   const chatEl = document.getElementById("chat-box");
   chatEl.innerHTML = "";
@@ -255,7 +276,7 @@ function startGame(mode, sharedUnits = null) {
   } else if (mode === "mp") {
     mySecretUnit = boardUnits[Math.floor(Math.random() * boardUnits.length)];
     statusEl.textContent = `🌐 Multiplayer | Your Unit: ${mySecretUnit.emoji} ${mySecretUnit.name}`;
-    addChat(`🌐 Connected! Your secret unit is ${mySecretUnit.emoji} ${mySecretUnit.name}. Ask YES/NO questions!`);
+    addChat(`🌐 Connected! Your secret unit is ${mySecretUnit.emoji} ${mySecretUnit.name}. Stay as long as you want & tap New Match anytime!`);
   } else {
     statusEl.textContent = mode === "extreme" ? "🔥 50-Card Extreme" : mode === "fast" ? "⚡ Fast Play" : "👤 Solo Standard";
     addChat("🤖 Bot: I picked a secret unit! Ask about color, faction, Titan, or flying.");
@@ -482,6 +503,8 @@ function addChat(msg) {
 
 function returnToMenu() {
   clearInterval(timerInterval);
+  if (conn) { conn.close(); conn = null; }
+  if (peer) { peer.destroy(); peer = null; }
   document.getElementById("game-screen").classList.add("hidden");
   document.getElementById("imp-menu-btn").classList.add("hidden");
   document.getElementById("impossible-feed").classList.add("hidden");
@@ -672,20 +695,28 @@ function joinMultiplayer() {
 
 function setupConn() {
   conn.on("data", data => {
-    if (data.type === "start") startGame("mp", data.units);
+    if (data.type === "start") {
+      closeModal();
+      startGame("mp", data.units);
+    }
     if (data.type === "chat") addChat(`👤 Friend: ${data.text}`);
     if (data.type === "guess") {
       const correct = data.unit === mySecretUnit.name;
       conn.send({ type: "guess_result", correct, actual: `${mySecretUnit.emoji} ${mySecretUnit.name}` });
-      if (correct) showPopup("❌ You Lost!", `Your friend guessed your unit (<strong>${mySecretUnit.name}</strong>) and won!`, true);
-      else addChat(`😅 Friend guessed ${data.unit} — WRONG!`);
+      if (correct) {
+        addChat(`😢 Your friend guessed your unit (${mySecretUnit.name}) and won! Tap New Match to play again.`);
+        showPopup("❌ You Lost This Round!", `Your friend guessed your unit (<strong>${mySecretUnit.name}</strong>) and won!<p style="margin-top:8px; color:#cbd5e1;">You are still in the room—tap <strong>New Match</strong> at the top or <strong>Menu</strong> to leave.</p>`, false);
+      } else {
+        addChat(`😅 Friend guessed ${data.unit} — WRONG!`);
+      }
     }
     if (data.type === "guess_result") {
       if (data.correct) {
         state.streak++;
         unlockEnding("mp_win");
         saveState();
-        showPopup("🎉 You Won!", `The unit was <strong>${data.actual}</strong>!`, true);
+        addChat(`🎉 YOU WON THIS ROUND! The unit was ${data.actual}!`);
+        showPopup("🎉 You Won This Round!", `The unit was <strong>${data.actual}</strong>!<p style="margin-top:8px; color:#cbd5e1;">Stay in the room for a <strong>New Match</strong> or tap <strong>Menu</strong> to leave.</p>`, false);
       } else {
         showPopup("❌ Wrong Guess!", "That wasn't your friend's unit—keep asking questions!");
       }
