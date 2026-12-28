@@ -134,7 +134,7 @@ function ensurePeerJS(callback) {
   }
   setLobbyStatus("Loading multiplayer engine...");
   const s = document.createElement("script");
-  s.src = "https://jsdelivr.net";
+  s.src = ["https:/", "/unpkg.com", "peerjs@1.5.4/", "dist/peerjs.min.js"].join("");
   s.onload = () => {
     if (typeof window.Peer !== "undefined") {
       callback();
@@ -607,7 +607,7 @@ function initOnlinePeer() {
         codeBanner.style.display = "block";
         codeBanner.textContent = `Room Code: ${id}`;
       }
-      setLobbyStatus("Share this code with your friend! The game starts automatically when they join.");
+      setLobbyStatus("Share this code with your friend! The game will start automatically when they join.");
     });
 
     peer.on("connection", connection => {
