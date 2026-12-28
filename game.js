@@ -68,6 +68,8 @@ const UNITS = [
   { name: "Corrupted Titan Cameraman", emoji: "📷☣️", faction: "Exclusive", color: "Purple", size: "Titan", flying: true, desc: "Purple virus • Titan • Flying" }
 ];
 
+const CLICKER_BGS = Array.from({ length: 20 }, (_, i) => ({ id: `bg-ck-${i + 1}`, name: `Clicker ${(i + 1) * 5}K`, locked: true }));
+
 const BACKGROUNDS = [
   { id: "bg-default", name: "Default Dark", locked: false }, { id: "bg-camera", name: "Camera Blue", locked: false },
   { id: "bg-speaker", name: "Speaker Red", locked: false }, { id: "bg-tv", name: "TV Purple", locked: false },
@@ -78,7 +80,8 @@ const BACKGROUNDS = [
   { id: "bg-redorange", name: "Red & Orange", locked: false }, { id: "bg-blueyellow", name: "Blue & Yellow", locked: false },
   { id: "bg-void", name: "Sinister Void", locked: false }, { id: "bg-troll", name: "TROLL TROLL TROLL", locked: true },
   { id: "bg-pizza", name: "Pizza Party", locked: true }, { id: "bg-ultimate", name: "Godly Aura", locked: true },
-  { id: "bg-rainbow", name: "Admin Rainbow", locked: true }
+  { id: "bg-rainbow", name: "Admin Rainbow", locked: true }, { id: "bg-cookie", name: "🍪 Cookie Clicker", locked: true },
+  ...CLICKER_BGS
 ];
 
 const ENDINGS = [
@@ -99,16 +102,22 @@ const ENDINGS = [
   { id: "overtime_5m", name: "Overtime Chaos", desc: "Survive a 5-minute random board event." },
   { id: "mp_win", name: "Friend Rival", desc: "Win an online multiplayer game." },
   { id: "all_cleared", name: "Clean Sweep", desc: "Eliminate 23 cards before guessing." },
-  { id: "code_hunter", name: "Secret Hunter", desc: "Redeem a secret promo code." }
+  { id: "code_hunter", name: "Secret Hunter", desc: "Redeem a secret promo code." },
+  { id: "clicker_god", name: "100K Clicker God", desc: "Reach 100,000 clicks in Unit Clicker!" }
 ];
 
 let state = JSON.parse(localStorage.getItem("ttd_guess_state")) || {
-  streak: 0, boosts: 2, activeBg: "bg-redorange", unlockedBgs: [], unlockedEndings: [], trollUnlocked: false, fiveBotsUnlocked: false
+  streak: 0, boosts: 2, activeBg: "bg-redorange", unlockedBgs: [], unlockedEndings: [],
+  trollUnlocked: false, fiveBotsUnlocked: false, clickerUnlocked: false,
+  totalClicks: 0, clickPower: 1, clickerBeat: false
 };
+if (state.totalClicks === undefined) state.totalClicks = 0;
+if (state.clickPower === undefined) state.clickPower = 1;
 
 let boardUnits = [], eliminatedSet = new Set(), historyStack = [], targetUnit = null, mySecretUnit = null;
 let currentMode = "solo", guessMode = false, timerInterval = null, secondsElapsed = 0, fastTimeLeft = 90;
 let peer = null, conn = null, isHost = false, pizzaClicks = 0, returnAfterModal = false, botLeftCount = 24;
+let spamStreakSeconds = 0, lastSpamTap = 0;
 
 function saveState() { localStorage.setItem("ttd_guess_state", JSON.stringify(state)); updateMenuUI(); }
 
@@ -133,6 +142,7 @@ function updateMenuUI() {
   document.body.className = state.activeBg;
   if (state.trollUnlocked) document.getElementById("troll-panel-btn").classList.remove("hidden");
   if (state.fiveBotsUnlocked) document.getElementById("five-bots-btn").classList.remove("hidden");
+  if (state.clickerUnlocked) document.getElementById("unit-clicker-btn").classList.remove("hidden");
 
   const bgGrid = document.getElementById("bg-grid");
   bgGrid.innerHTML = "";
@@ -142,7 +152,7 @@ function updateMenuUI() {
     btn.className = `bg-btn ${state.activeBg === bg.id ? "active" : ""} ${!isUnlocked ? "locked" : ""}`;
     btn.textContent = isUnlocked ? bg.name : "🔒 Locked Theme";
     btn.onclick = () => {
-      if (!isUnlocked) return showPopup("🔒 Locked Theme", "Unlock this theme through secret endings or codes!");
+      if (!isUnlocked) return showPopup("🔒 Locked Theme", "Unlock this theme through secret endings, Unit Clicker, or codes!");
       state.activeBg = bg.id; saveState();
     };
     bgGrid.appendChild(btn);
@@ -163,6 +173,7 @@ function unlockEnding(id) {
     state.unlockedEndings.push(id);
     const e = ENDINGS.find(x => x.id === id);
     if (currentMode === "impossible") showImpossibleCard(`🏆 ENDING UNLOCKED: ${e ? e.name : id}!`, e ? e.desc : "");
+    else if (currentMode === "clicker") showPopup("🏆 Ending Unlocked!", `<strong>${e ? e.name : id}</strong><br/>${e ? e.desc : ""}`);
     else addChat(`🏆 ENDING UNLOCKED: ${e ? e.name : id}!`);
     saveState();
   }
@@ -170,6 +181,65 @@ function unlockEnding(id) {
 
 function unlockBg(id) { if (!state.unlockedBgs.includes(id)) { state.unlockedBgs.push(id); saveState(); } }
 
+function setupCornerToiletSpam() {
+  const cornerBtn = document.getElementById("corner-toilet-btn");
+  cornerBtn.classList.remove("hidden");
+  spamStreakSeconds = 0;
+  lastSpamTap = 0;
+  cornerBtn.onpointerdown = (e) => {
+    if (e) e.preventDefault();
+    lastSpamTap = Date.now();
+    cornerBtn.style.transform = "scale(0.88)";
+    setTimeout(() => cornerBtn.style.transform = "scale(1)", 70);
+  };
+}
+
+function updateClickerUI() {
+  document.getElementById("clicker-total").textContent = state.totalClicks.toLocaleString();
+  const nextMilestone = Math.min(100000, (Math.floor(state.totalClicks / 5000) + 1) * 5000);
+  document.getElementById("clicker-power-label").textContent = `+${state.clickPower} Clicks per Tap • Next Background at ${nextMilestone.toLocaleString()}`;
+  document.getElementById("clicker-goal-badge").textContent = state.totalClicks >= 100000 ? "✅ 100K Reached! (Click Forever)" : "Goal: 100,000 Clicks";
+
+  const upgrades = [
+    { label: "+5 Power", add: 5, cost: 500 },
+    { label: "+25 Power", add: 25, cost: 2500 },
+    { label: "+100 Power", add: 100, cost: 10000 },
+    { label: "+500 Power", add: 500, cost: 35000 }
+  ];
+  document.getElementById("clicker-upgrades").innerHTML = upgrades.map(u => `
+    <button class="btn-blue" onclick="buyClickUpgrade(${u.add}, ${u.cost})">⬆️ ${u.label} (${u.cost.toLocaleString()})</button>
+  `).join("");
+}
+
+function buyClickUpgrade(addPower, cost) {
+  if (state.totalClicks < cost) return showPopup("⚠️ Not Enough Clicks", `You need <strong>${cost.toLocaleString()}</strong> clicks for that upgrade!`);
+  state.totalClicks -= cost;
+  state.clickPower += addPower;
+  saveState();
+  updateClickerUI();
+}
+
+function clickUnitToilet() {
+  const prevTier = Math.floor(state.totalClicks / 5000);
+  state.totalClicks += state.clickPower;
+  const newTier = Math.floor(state.totalClicks / 5000);
+
+  if (newTier > prevTier) {
+    for (let t = prevTier + 1; t <= Math.min(20, newTier); t++) {
+      unlockBg(`bg-ck-${t}`);
+      state.activeBg = `bg-ck-${t}`;
+    }
+    showPopup("🎨 New Clicker Background!", `You hit <strong>${(Math.min(20, newTier) * 5000).toLocaleString()}</strong> clicks and unlocked <strong>Clicker ${Math.min(20, newTier) * 5}K</strong>!`);
+  }
+
+  if (state.totalClicks >= 100000 && !state.clickerBeat) {
+    state.clickerBeat = true;
+    unlockEnding("clicker_god");
+    showPopup("🏆 100,000 CLICKS REACHED!", "You beat the Unit Clicker goal and unlocked all 20 Clicker Backgrounds! You can keep clicking forever or return to Menu anytime.");
+  }
+  saveState();
+  updateClickerUI();
+}
 function buildTopGameControls() {
   const topBar = document.getElementById("top-game-bar") || document.getElementById("game-status").parentElement;
   topBar.innerHTML = `
@@ -241,13 +311,26 @@ function startGame(mode, sharedUnits = null) {
     document.getElementById("main-panel").classList.add("hidden");
     document.getElementById("imp-menu-btn").classList.remove("hidden");
     const feed = document.getElementById("impossible-feed");
-    feed.classList.remove("hidden"); feed.innerHTML = "";
+    feed.classList.remove("hidden");
+    feed.innerHTML = "";
+    setupCornerToiletSpam();
     startTimer(); return;
+  }
+
+  document.getElementById("corner-toilet-btn").classList.add("hidden");
+
+  if (mode === "clicker") {
+    document.getElementById("menu-screen").classList.add("hidden");
+    document.getElementById("game-screen").classList.add("hidden");
+    document.getElementById("clicker-screen").classList.remove("hidden");
+    updateClickerUI();
+    return;
   }
 
   document.getElementById("main-panel").classList.remove("hidden");
   document.getElementById("imp-menu-btn").classList.add("hidden");
   document.getElementById("impossible-feed").classList.add("hidden");
+  document.getElementById("clicker-screen").classList.add("hidden");
   document.getElementById("menu-screen").classList.add("hidden");
   document.getElementById("game-screen").classList.remove("hidden");
 
@@ -375,6 +458,20 @@ function startTimer() {
       boardUnits.sort(() => Math.random() - 0.5); renderBoard();
     }
     if (currentMode === "impossible") {
+      if (!state.clickerUnlocked) {
+        if (Date.now() - lastSpamTap < 900) {
+          spamStreakSeconds++;
+          if (spamStreakSeconds >= 60) {
+            state.clickerUnlocked = true;
+            unlockBg("bg-cookie");
+            state.activeBg = "bg-cookie";
+            saveState();
+            showImpossibleCard("🍪 Cookie Clicker & Unit Clicker Unlocked!", "You spammed the corner toilet for 60 seconds! Return to Menu to play 🚽 Unit Clicker!");
+          }
+        } else {
+          spamStreakSeconds = 0;
+        }
+      }
       if (secondsElapsed === 60) unlockEnding("wait_1m");
       if (secondsElapsed === 150) unlockEnding("wait_2_5m");
       if (secondsElapsed === 300) {
@@ -431,7 +528,9 @@ function returnToMenu() {
   if (conn) { conn.close(); conn = null; }
   if (peer) { peer.destroy(); peer = null; }
   document.getElementById("game-screen").classList.add("hidden");
+  document.getElementById("clicker-screen").classList.add("hidden");
   document.getElementById("imp-menu-btn").classList.add("hidden");
+  document.getElementById("corner-toilet-btn").classList.add("hidden");
   document.getElementById("impossible-feed").classList.add("hidden");
   document.getElementById("main-panel").classList.remove("hidden");
   document.getElementById("menu-screen").classList.remove("hidden");
@@ -453,7 +552,7 @@ function openEndings() {
     const done = state.unlockedEndings.includes(e.id);
     return `<div style="padding:8px; margin-bottom:6px; border-radius:8px; background:rgba(255,255,255,0.06); text-align:left;"><strong>${done ? "✅" : "🔒"} ${e.name}</strong><br/><span style="font-size:12px; color:#cbd5e1;">${done ? e.desc : "??? (Keep playing to unlock)"}</span></div>`;
   }).join("");
-  showPopup(`🏆 Endings (${state.unlockedEndings.length}/18)`, html);
+  showPopup(`🏆 Endings (${state.unlockedEndings.length}/19)`, html);
 }
 
 function openCodesModal() {
@@ -478,9 +577,10 @@ function openCodesModal() {
 
 function openSecretPizzaPanel() {
   showPopup("🍕 Secret Achievement Admin Command Panel", `
+    <p style="margin-bottom:12px;">You unlocked the Secret Panel! Run secret admin commands:</p>
     <button class="btn-gold" style="width:100%; margin-bottom:8px;" onclick="triggerPizzaRain()">🍕 It's Raining Pizzas! (Sing + Pizza Rain)</button>
     <button class="btn-purple" style="width:100%; margin-bottom:8px;" onclick="state.boosts+=10; saveState(); showPopup('⚡ Boosts Added!','+10 Smart Hint Boosts granted!');">⚡ Grant +10 Boosts</button>
-    <button class="btn-green" style="width:100%;" onclick="BACKGROUNDS.forEach(b=>unlockBg(b.id)); showPopup('🎨 Unlocked!','All 19 Custom Backgrounds unlocked!');">🎨 Unlock All Backgrounds</button>
+    <button class="btn-green" style="width:100%;" onclick="BACKGROUNDS.forEach(b=>unlockBg(b.id)); showPopup('🎨 Unlocked!','All 40 Custom Backgrounds unlocked!');">🎨 Unlock All Backgrounds</button>
   `);
 }
 
@@ -502,6 +602,7 @@ function triggerPizzaRain() {
 
 function openTrollPanel() {
   showPopup("😈 Host Admin Troll Panel", `
+    <p style="margin-bottom:12px;">Send live trolls to your friend's screen:</p>
     <button class="btn-red" style="width:100%; margin-bottom:8px;" onclick="sendTroll('shuffle')">🔀 Shuffle Friend's Cards</button>
     <button class="btn-blue" style="width:100%; margin-bottom:8px;" onclick="sendTroll('flip_screen')">🙃 Flip Friend's Screen Upside Down (8s)</button>
     <button class="btn-dark" style="width:100%; margin-bottom:8px;" onclick="sendTroll('scramble')">🎲 Scramble Friend's Eliminated Cards</button>
