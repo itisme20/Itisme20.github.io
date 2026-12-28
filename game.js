@@ -195,11 +195,11 @@ function unlockBg(id) {
 }
 
 function buildTopGameControls() {
-  const topBar = document.getElementById("game-status").parentElement;
+  const topBar = document.getElementById("top-game-bar");
   topBar.innerHTML = `
     <div style="display:flex; gap:6px; flex-wrap:wrap;">
       <button class="btn-dark" onclick="returnToMenu()">⬅️ Menu</button>
-      ${currentMode === "mp" && isHost && state.trollUnlocked ? `<button class="btn-red" onclick="openTrollPanel()">😈 Troll</button>` : ""}
+      ${currentMode === "mp" && isHost ? `<button class="btn-red" onclick="openTrollPanel()">😈 Troll</button>` : ""}
       ${currentMode === "mp" && isHost ? `<button class="btn-green" onclick="startNewMpMatch()">🔄 New Match</button>` : ""}
     </div>
     <div id="game-status" style="font-weight:800; font-size:15px;">Solo Standard</div>
@@ -240,6 +240,7 @@ function startGame(mode, sharedUnits = null) {
   secondsElapsed = 0;
   fastTimeLeft = 90;
   botLeftCount = 24;
+  document.body.classList.remove("upside-down");
 
   if (mode === "impossible") {
     document.getElementById("main-panel").classList.add("hidden");
@@ -503,6 +504,7 @@ function addChat(msg) {
 
 function returnToMenu() {
   clearInterval(timerInterval);
+  document.body.classList.remove("upside-down");
   if (conn) { conn.close(); conn = null; }
   if (peer) { peer.destroy(); peer = null; }
   document.getElementById("game-screen").classList.add("hidden");
@@ -622,17 +624,20 @@ function triggerPizzaRain() {
 
 function openTrollPanel() {
   showPopup("😈 Host Admin Troll Panel", `
-    <p style="margin-bottom:12px;">Send live trolls to your multiplayer friend's board:</p>
+    <p style="margin-bottom:12px;">Send live trolls to your friend's screen:</p>
     <button class="btn-red" style="width:100%; margin-bottom:8px;" onclick="sendTroll('shuffle')">🔀 Shuffle Friend's Cards</button>
-    <button class="btn-gold" style="width:100%; margin-bottom:8px;" onclick="sendTroll('jumpscare')">👻 Trigger Toilet Jumpscare</button>
-    <button class="btn-purple" style="width:100%;" onclick="sendTroll('pizza')">🍕 Flood Friend's Screen with Pizza</button>
+    <button class="btn-blue" style="width:100%; margin-bottom:8px;" onclick="sendTroll('flip_screen')">🙃 Flip Friend's Screen Upside Down (8s)</button>
+    <button class="btn-dark" style="width:100%; margin-bottom:8px;" onclick="sendTroll('scramble')">🎲 Scramble Friend's Eliminated Cards</button>
+    <button class="btn-gold" style="width:100%; margin-bottom:8px;" onclick="sendTroll('jumpscare')">👻 Trigger Giant Toilet Jumpscare</button>
+    <button class="btn-purple" style="width:100%; margin-bottom:8px;" onclick="sendTroll('pizza')">🍕 Flood Friend's Screen with Singing Pizza</button>
+    <button class="btn-green" style="width:100%;" onclick="sendTroll('peek')">👁️ Peek at Friend's Secret Unit</button>
   `);
 }
 
 function sendTroll(action) {
   if (!conn) return showPopup("🌐 Not Connected", "Host a multiplayer game first to troll your friend!");
   conn.send({ type: "troll", action });
-  showPopup("😈 Troll Sent!", `Sent <strong>${action}</strong> troll to your friend!`);
+  if (action !== "peek") showPopup("😈 Troll Sent!", `Sent <strong>${action}</strong> troll to your friend!`);
 }
 
 function loadPeerLibrary(callback) {
@@ -723,8 +728,23 @@ function setupConn() {
     }
     if (data.type === "troll") {
       if (data.action === "shuffle") { boardUnits.sort(() => Math.random() - 0.5); renderBoard(); addChat("😈 HOST TROLLED YOU: Cards shuffled!"); }
-      if (data.action === "jumpscare") showPopup("🚽💀 BOO!", "SKIBIDI JUMPSCARE!");
+      if (data.action === "flip_screen") {
+        document.body.classList.add("upside-down");
+        addChat("🙃 HOST TROLLED YOU: Screen flipped upside down!");
+        setTimeout(() => document.body.classList.remove("upside-down"), 8000);
+      }
+      if (data.action === "scramble") {
+        eliminatedSet.clear();
+        boardUnits.forEach((_, idx) => { if (Math.random() < 0.45) eliminatedSet.add(idx); });
+        renderBoard();
+        addChat("🎲 HOST TROLLED YOU: Random cards flipped!");
+      }
+      if (data.action === "jumpscare") showPopup("🚽💀 BOO!", "<div style='font-size:72px;'>🚽👹</div><p style='font-size:20px; font-weight:800; color:#ef4444;'>SKIBIDI JUMPSCARE!</p>");
       if (data.action === "pizza") triggerPizzaRain();
+      if (data.action === "peek") conn.send({ type: "peek_reply", unit: `${mySecretUnit.emoji} ${mySecretUnit.name}` });
+    }
+    if (data.type === "peek_reply") {
+      showPopup("👁️ Secret Unit Revealed!", `<p>Your friend's secret unit is:</p><div style="font-size:28px; font-weight:800; color:#38bdf8; margin-top:8px;">${data.unit}</div>`);
     }
   });
 }
