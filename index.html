@@ -6,7 +6,8 @@
   <title>Ultimate TTD Guess Who!</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { min-height: 100vh; display: flex; justify-content: center; align-items: center; background: #12151c; color: #fff; padding: 16px; transition: background 0.4s ease; }
+    body { min-height: 100vh; display: flex; justify-content: center; align-items: center; background: #12151c; color: #fff; padding: 16px; transition: background 0.4s ease, transform 0.5s ease; }
+    body.upside-down { transform: rotate(180deg); }
     body.bg-default { background: linear-gradient(135deg, #12151c, #1e2430); }
     body.bg-camera { background: linear-gradient(135deg, #0d253f, #1d4ed8); }
     body.bg-speaker { background: linear-gradient(135deg, #450a0a, #b91c1c); }
@@ -100,7 +101,7 @@
     </div>
 
     <div id="game-screen" class="hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+      <div id="top-game-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
         <button class="btn-dark" onclick="returnToMenu()">⬅️ Menu</button>
         <div id="game-status" style="font-weight:800; font-size:15px;">Solo Standard</div>
         <div id="timer-display" style="font-weight:800; color:#facc15;">00:00</div>
@@ -123,6 +124,6 @@
       <button class="btn-blue" onclick="closeModal()">Close</button>
     </div>
   </div>
-  <script src="game.js?v=11"></script>
+  <script src="game.js?v=15"></script>
 </body>
 </html>
