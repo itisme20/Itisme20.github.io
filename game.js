@@ -55,7 +55,25 @@ const UNITS = [
   { id: 47, name: "Upgraded Titan Drillman", faction: "Drill", rarity: "Ultimate", size: "Titan", titan: true, weapon: "Drill", fly: true, icon: "🌋" },
   { id: 48, name: "Astro Detainer Toilet", faction: "Toilet", rarity: "Godly", size: "Large", titan: false, weapon: "Claw", fly: true, icon: "🛸" },
   { id: 49, name: "Astro Juggernaut Toilet", faction: "Toilet", rarity: "Ultimate", size: "Titan", titan: true, weapon: "Blaster", fly: true, icon: "☄️" },
-  { id: 50, name: "Golden Future Large Clockman", faction: "Clock", rarity: "Godly", size: "Large", titan: false, weapon: "Time", fly: true, icon: "👑" }
+  { id: 50, name: "Golden Future Large Clockman", faction: "Clock", rarity: "Godly", size: "Large", titan: false, weapon: "Time", fly: true, icon: "👑" },
+
+  // 51-66: Bonus 24-Deck Shuffle Expansion
+  { id: 51, name: "Corrupted Cameraman", faction: "Camera", rarity: "Mythic", size: "Normal", titan: false, weapon: "Laser", fly: false, icon: "☣️" },
+  { id: 52, name: "Titan Cinema Man", faction: "TV", rarity: "Godly", size: "Titan", titan: true, weapon: "Sound", fly: false, icon: "🎬" },
+  { id: 53, name: "Mecha Cameraman", faction: "Camera", rarity: "Exclusive", size: "Large", titan: false, weapon: "Missile", fly: false, icon: "🦾" },
+  { id: 54, name: "Laser Cameraman Car", faction: "Camera", rarity: "Rare", size: "Normal", titan: false, weapon: "Laser", fly: false, icon: "🏎️" },
+  { id: 55, name: "Spider Speakerman", faction: "Speaker", rarity: "Epic", size: "Large", titan: false, weapon: "Sound", fly: false, icon: "🕷️" },
+  { id: 56, name: "Large Speakerman", faction: "Speaker", rarity: "Uncommon", size: "Large", titan: false, weapon: "Sound", fly: false, icon: "🔉" },
+  { id: 57, name: "DJ Speakerman", faction: "Speaker", rarity: "Legendary", size: "Normal", titan: false, weapon: "Sound", fly: false, icon: "🎛️" },
+  { id: 58, name: "Upgraded Titan TV Man", faction: "TV", rarity: "Godly", size: "Titan", titan: true, weapon: "Blade", fly: true, icon: "🔮" },
+  { id: 59, name: "Polycephaly", faction: "TV", rarity: "Legendary", size: "Large", titan: false, weapon: "Screen", fly: false, icon: "📡" },
+  { id: 60, name: "Future Large Clockman", faction: "Clock", rarity: "Mythic", size: "Large", titan: false, weapon: "Time", fly: true, icon: "🧭" },
+  { id: 61, name: "Guardian Clockman", faction: "Clock", rarity: "Legendary", size: "Normal", titan: false, weapon: "Shield", fly: false, icon: "🛡️" },
+  { id: 62, name: "Dragon Drillman", faction: "Drill", rarity: "Godly", size: "Titan", titan: true, weapon: "Fire", fly: true, icon: "🐉" },
+  { id: 63, name: "Large Drillman", faction: "Drill", rarity: "Epic", size: "Large", titan: false, weapon: "Drill", fly: false, icon: "🛠️" },
+  { id: 64, name: "Titan Present Man", faction: "Toilet", rarity: "Godly", size: "Titan", titan: true, weapon: "Gift", fly: false, icon: "🎁" },
+  { id: 65, name: "Dual Blade Skibidi Toilet", faction: "Toilet", rarity: "Rare", size: "Normal", titan: false, weapon: "Blade", fly: false, icon: "⚔️" },
+  { id: 66, name: "Astro Mothership Toilet", faction: "Toilet", rarity: "Ultimate", size: "Titan", titan: true, weapon: "Laser", fly: true, icon: "👾" }
 ];
 
 const ENDINGS = [
@@ -67,12 +85,13 @@ const ENDINGS = [
   { id: "win_fastplay", title: "6. Lightning Detective", desc: "Beat Fast Play mode before the 1 minute 30 second timer runs out!", secret: false },
   { id: "win_online", title: "7. Plaza Champion", desc: "Win an online multiplayer match against a friend.", secret: false },
   { id: "win_impossible", title: "8. 💀 Patience of Steel", desc: "Wait 1 full minute in 'You Literally Can't Beat This' (Unlocks 5 Bots vs. You!).", secret: true },
-  { id: "win_lifetime_patience", title: "9. 👑 You Literally Have the Best Patience of a Lifetime", desc: "Wait 10 full minutes in 'You Literally Can't Beat This' (Unlocks the Secret Admin Troll Panel!).", secret: true },
-  { id: "secret_mirror", title: "10. Mirror Match", desc: "Win a game when your secret unit and the enemy's secret unit are identical!", secret: true },
-  { id: "secret_psychic", title: "11. Psychic Speedrun", desc: "Guess the exact secret unit correctly without eliminating any cards first.", secret: true },
-  { id: "secret_sinister", title: "12. Sinister Timeline", desc: "Win a match while Sinister Titan Clockman is your secret unit.", secret: true },
-  { id: "secret_toilet", title: "13. Skibidi Victory", desc: "Win a match using any Toilet faction unit.", secret: true },
-  { id: "secret_master", title: "14. Ultimate Collector", desc: "Unlock all 13 other endings and achievements!", secret: true }
+  { id: "win_troll_5min", title: "9. 🃏 Ultimate Troll", desc: "Wait 5 full minutes in 'You Literally Can't Beat This' (Unlocks the TROLL TROLL TROLL background!).", secret: true },
+  { id: "win_lifetime_patience", title: "10. 👑 You Literally Have the Best Patience of a Lifetime", desc: "Wait 10 full minutes in 'You Literally Can't Beat This' (Unlocks the Secret Admin Troll Panel!).", secret: true },
+  { id: "secret_mirror", title: "11. Mirror Match", desc: "Win a game when your secret unit and the enemy's secret unit are identical!", secret: true },
+  { id: "secret_psychic", title: "12. Psychic Speedrun", desc: "Guess the exact secret unit correctly without eliminating any cards first.", secret: true },
+  { id: "secret_sinister", title: "13. Sinister Timeline", desc: "Win a match while Sinister Titan Clockman is your secret unit.", secret: true },
+  { id: "secret_toilet", title: "14. Skibidi Victory", desc: "Win a match using any Toilet faction unit.", secret: true },
+  { id: "secret_master", title: "15. Ultimate Collector", desc: "Unlock all 14 other endings and achievements!", secret: true }
 ];
 
 const BACKGROUNDS = [
@@ -94,7 +113,8 @@ const BACKGROUNDS = [
   { id: "bg-toilet", label: "Skibidi Green", req: "secret_toilet" },
   { id: "bg-sinister", label: "Sinister Void", req: "secret_sinister" },
   { id: "bg-psychic", label: "Psychic Neon", req: "secret_psychic" },
-  { id: "bg-mirror", label: "Mirror Prism", req: "secret_mirror" }
+  { id: "bg-mirror", label: "Mirror Prism", req: "secret_mirror" },
+  { id: "bg-troll", label: "🃏 TROLL TROLL TROLL", req: "win_troll_5min" }
 ];
 
 const BOT_QUESTIONS = [
@@ -127,15 +147,28 @@ let currentBg = localStorage.getItem("ttd_bg") || "bg-default";
 let roundTimerInterval = null;
 let roundTimeLeft = 90;
 let secretImpossible1MinTimeout = null;
+let secretImpossible5MinTimeout = null;
 let secretImpossible10MinTimeout = null;
 let fiveBotsInterval = null;
 let fiveBotsQuestionsAsked = 0;
+let overtimeEventsTimeout = null;
+let overtimeEventsInterval = null;
 
 // PeerJS Multiplayer State
 let peer = null;
 let conn = null;
 let currentRoomCode = "";
 let isOnlineHost = false;
+
+function getRandom24Roster() {
+  const shuffled = [...UNITS].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, 24);
+}
+
+function getRandom50Roster() {
+  const shuffled = [...UNITS].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, 50);
+}
 
 function ensurePeerJS(callback, onStatus) {
   if (typeof window.Peer !== "undefined") {
@@ -376,13 +409,16 @@ function startNewRound() {
   if (restartBtn) restartBtn.style.display = "inline-block";
 
   const isExtreme = gameMode === "extreme";
-  activeRoster = isExtreme ? [...UNITS] : UNITS.slice(0, 24);
+  activeRoster = isExtreme ? getRandom50Roster() : getRandom24Roster();
   mySecretUnit = activeRoster[Math.floor(Math.random() * activeRoster.length)];
   enemySecretUnit = activeRoster[Math.floor(Math.random() * activeRoster.length)];
 
   updateSecretCardUI();
   renderBoard();
   clearChat();
+
+  // Start 5-Minute Overtime Random Events tracker
+  startOvertimeEvents();
 
   if (gameMode === "fast") {
     startFastTimer();
@@ -398,7 +434,67 @@ function startNewRound() {
       addChatMessage("System", "Waiting for friend to connect...");
     }
   } else {
-    addChatMessage("System", `${isExtreme ? "50-Card Extreme" : "Standard Solo"} Round Started! Ask the Bot a question or tap cards to eliminate.`);
+    addChatMessage("System", `${isExtreme ? "50-Card Extreme" : "Standard Solo (Shuffled 24 of 66)"} Round Started! Ask the Bot a question or tap cards to eliminate.`);
+  }
+}
+
+// ==========================================
+// 5-MINUTE OVERTIME RANDOM EVENTS
+// ==========================================
+function startOvertimeEvents() {
+  if (gameMode === "impossible" || gameMode === "fast") return;
+
+  // Trigger after 5 minutes (300,000 ms), then every 60 seconds
+  overtimeEventsTimeout = setTimeout(() => {
+    if (gameOver || gameMode === "impossible") return;
+    triggerOvertimeRandomEvent();
+
+    overtimeEventsInterval = setInterval(() => {
+      if (gameOver || gameMode === "impossible") {
+        stopAllTimers();
+        return;
+      }
+      triggerOvertimeRandomEvent();
+    }, 60000);
+  }, 300000);
+}
+
+function triggerOvertimeRandomEvent() {
+  if (!activeRoster || activeRoster.length === 0) return;
+  const roll = Math.floor(Math.random() * 4);
+
+  if (roll === 0) {
+    // Shuffle all cards into new random slots without deleting or resetting eliminated cards
+    activeRoster.sort(() => Math.random() - 0.5);
+    renderBoard();
+    playTone(520, "triangle", 0.14);
+    addChatMessage("🌀 RANDOM EVENT (5+ Min)", "Board Shuffle! Your cards moved into brand-new random slots (none deleted)!");
+  } else if (roll === 1) {
+    // Reverse card order cleanly
+    activeRoster.reverse();
+    renderBoard();
+    playTone(440, "sine", 0.14);
+    addChatMessage("⏳ RANDOM EVENT (5+ Min)", "Time Rewind! Your board flipped into reverse order!");
+  } else if (roll === 2) {
+    // Shuffle + quick color flash
+    activeRoster.sort(() => Math.random() - 0.5);
+    renderBoard();
+    const savedBg = currentBg;
+    document.body.className = "bg-clock";
+    playTone(660, "sine", 0.15);
+    setTimeout(() => {
+      document.body.className = savedBg;
+    }, 800);
+    addChatMessage("⚡ RANDOM EVENT (5+ Min)", "Clockwork Surge! The board shuffled into random positions!");
+  } else {
+    // Bonus Overtime Clue
+    if (enemySecretUnit) {
+      const hint = Math.random() < 0.5
+        ? `Your target unit ${enemySecretUnit.fly ? "CAN fly" : "is a GROUND unit"}!`
+        : `Your target unit ${enemySecretUnit.titan ? "IS a Titan" : "is NOT a Titan"}!`;
+      playTone(740, "sine", 0.14);
+      addChatMessage("🎲 RANDOM EVENT (5+ Min)", `Overtime Bonus Clue: ${hint}`);
+    }
   }
 }
 
@@ -431,7 +527,7 @@ function handleFastClear(rule) {
 }
 
 // ==========================================
-// TIMERS & SECRET UNLOCKS
+// TIMERS & SECRET UNLOCKS (1M, 5M, 10M)
 // ==========================================
 function formatTime(seconds) {
   const mins = Math.floor(seconds / 60);
@@ -493,6 +589,23 @@ function startSecretImpossibleWaits() {
     }
   }, 60000);
 
+  secretImpossible5MinTimeout = setTimeout(() => {
+    if (gameMode !== "impossible") return;
+    playTone(622, "sine", 0.15);
+    setTimeout(() => playTone(932, "sine", 0.3), 150);
+    unlockEnding("win_troll_5min");
+    applyBackground("bg-troll");
+
+    const board = document.getElementById("board");
+    if (board) {
+      board.innerHTML = `<div style="grid-column: 1 / -1; margin-top: 30px; padding: 22px; border-radius: 14px; background: rgba(234, 179, 8, 0.22); border: 2px solid #facc15; color: #fef08a;">
+        <div style="font-size: 2.2rem;">🃏</div>
+        <h3 style="margin: 8px 0;">Secret Unlocked: 🃏 Ultimate Troll</h3>
+        <p style="margin: 0;">You survived 5 minutes and unlocked the <strong>🃏 TROLL TROLL TROLL</strong> background! (5 more minutes to go...)</p>
+      </div>`;
+    }
+  }, 300000);
+
   secretImpossible10MinTimeout = setTimeout(() => {
     if (gameMode !== "impossible") return;
     playTone(659, "sine", 0.15);
@@ -547,6 +660,10 @@ function stopAllTimers() {
     clearTimeout(secretImpossible1MinTimeout);
     secretImpossible1MinTimeout = null;
   }
+  if (secretImpossible5MinTimeout) {
+    clearTimeout(secretImpossible5MinTimeout);
+    secretImpossible5MinTimeout = null;
+  }
   if (secretImpossible10MinTimeout) {
     clearTimeout(secretImpossible10MinTimeout);
     secretImpossible10MinTimeout = null;
@@ -555,13 +672,21 @@ function stopAllTimers() {
     clearInterval(fiveBotsInterval);
     fiveBotsInterval = null;
   }
+  if (overtimeEventsTimeout) {
+    clearTimeout(overtimeEventsTimeout);
+    overtimeEventsTimeout = null;
+  }
+  if (overtimeEventsInterval) {
+    clearInterval(overtimeEventsInterval);
+    overtimeEventsInterval = null;
+  }
   const timerEl = document.getElementById("timer-display");
   if (timerEl && gameMode !== "fast") {
     timerEl.style.display = "none";
   }
 }
 // ==========================================
-// BOARD, GUESSING, TROLLS & MULTIPLAYER (Part 3)
+// BOARD, GUESSING & ENDINGS (Part 3A)
 // ==========================================
 function renderBoard() {
   const board = document.getElementById("board");
@@ -667,7 +792,7 @@ function makeFinalGuess(unitId) {
 function unlockEnding(id) {
   if (!unlockedEndings.has(id)) {
     unlockedEndings.add(id);
-    if (unlockedEndings.size >= 13 && !unlockedEndings.has("secret_master")) {
+    if (unlockedEndings.size >= 14 && !unlockedEndings.has("secret_master")) {
       unlockedEndings.add("secret_master");
     }
     localStorage.setItem("ttd_endings", JSON.stringify([...unlockedEndings]));
@@ -698,7 +823,9 @@ function renderEndings() {
 function showResultBanner(text, won) {
   addChatMessage(won ? "VICTORY" : "DEFEAT", text);
 }
-
+// ==========================================
+// ADMIN TROLLS, CHAT & MULTIPLAYER (Part 3B)
+// ==========================================
 function sendAdminTroll(action, confirmMsg) {
   if (!conn || !conn.open) return;
   conn.send({ type: "ADMIN_TROLL", action });
@@ -949,7 +1076,7 @@ function setupConnectionHandlers() {
       adminPanel.style.display = showAdmin ? "block" : "none";
     }
 
-    activeRoster = UNITS.slice(0, 24);
+    activeRoster = getRandom24Roster();
     eliminatedIds.clear();
     mySecretUnit = activeRoster[Math.floor(Math.random() * activeRoster.length)];
     updateSecretCardUI();
@@ -957,6 +1084,7 @@ function setupConnectionHandlers() {
     clearChat();
     addChatMessage("System", "Connected to friend! Syncing secret units...");
     conn.send({ type: "SYNC_SECRET", secret: mySecretUnit });
+    startOvertimeEvents();
   });
 
   conn.on("data", data => {
