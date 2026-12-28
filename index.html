@@ -299,7 +299,7 @@
   <div class="overlay" id="bgOverlay">
     <div class="modal-card">
       <div class="ending-title">🎨 Custom Backgrounds</div>
-      <p style="font-size:0.84rem; color:#94a3b8; margin:0 0 10px;">Unlock Secret Endings to collect new themes!</p>
+      <p style="font-size:0.84rem; color:#94a3b8; margin:0 0 10px;">Discover Secret Endings to unlock hidden backgrounds!</p>
       <div class="collection-list" id="bgList"></div>
       <button id="closeBgBtn">Close</button>
     </div>
@@ -361,27 +361,27 @@ const UNITS_50 = [
 ];
 
 const ENDING_CATALOG = [
-  { id: "win", icon: "🏆", name: "Ending 1: Victory", hint: "Correctly guess the secret unit." },
-  { id: "lose", icon: "💀", name: "Ending 2: Defeat", hint: "Guess wrong or let the bot/opponent win first." },
-  { id: "bad_empty", icon: "🤡", name: "Ending 3: Nobody Left", hint: "Eliminate every single unit on the board." },
-  { id: "secret_toilet", icon: "👑🚽", name: "Secret 1: Golden Skibidi", hint: "Tap the toilet emoji in the title 5 times." },
-  { id: "secret_sinister", icon: "😈📺", name: "Secret 2: Sinister Glitch", hint: "Tap Sinister Titan TV Man 3 times in a row." },
-  { id: "secret_psychic", icon: "🔮✨", name: "Secret 3: Telepathic Mastermind", hint: "Win on Turn 1 with 0 cards eliminated." },
-  { id: "secret_mirror", icon: "🪞🤖", name: "Secret 4: Mirror Dimension", hint: "Make a Final Guess on YOUR OWN secret unit." },
-  { id: "secret_code", icon: "🕶️📡", name: "Secret 5: Classified Code", hint: "Type GMAN or SKIBIDI into the search bar." },
-  { id: "secret_money", icon: "🎅💎", name: "Secret 6: Infinite Gem Farm", hint: "Eliminate all 3 Money units (Santa TV, Titan Santa, Scientist)." },
-  { id: "secret_true", icon: "🌌👑", name: "Secret 7: True Ultimate Champion", hint: "Unlock the first 9 endings, then win one final match!" }
+  { id: "win", icon: "🏆", name: "Ending 1: Victory", hint: "Correctly guessed the secret unit." },
+  { id: "lose", icon: "💀", name: "Ending 2: Defeat", hint: "Guessed wrong or let the bot/opponent win first." },
+  { id: "bad_empty", icon: "🤡", name: "Ending 3: Nobody Left", hint: "Eliminated every single unit on the board." },
+  { id: "secret_toilet", icon: "👑🚽", name: "Secret 1: Golden Skibidi", hint: "Tapped the toilet emoji in the title 5 times." },
+  { id: "secret_sinister", icon: "😈📺", name: "Secret 2: Sinister Glitch", hint: "Tapped Sinister Titan TV Man 3 times in a row." },
+  { id: "secret_psychic", icon: "🔮✨", name: "Secret 3: Telepathic Mastermind", hint: "Won on Turn 1 with 0 cards eliminated." },
+  { id: "secret_mirror", icon: "🪞🤖", name: "Secret 4: Mirror Dimension", hint: "Made a Final Guess on YOUR OWN secret unit." },
+  { id: "secret_code", icon: "🕶️📡", name: "Secret 5: Classified Code", hint: "Typed GMAN or SKIBIDI into the search bar." },
+  { id: "secret_money", icon: "🎅💎", name: "Secret 6: Infinite Gem Farm", hint: "Eliminated all 3 Money units (Santa TV, Titan Santa, Scientist)." },
+  { id: "secret_true", icon: "🌌👑", name: "Secret 7: True Ultimate Champion", hint: "Unlocked the first 9 endings and won one final match!" }
 ];
 
 const BACKGROUNDS = [
   { id: "bg-default", unlockBy: null, name: "Default Midnight", desc: "Classic slate & sky blue", swatch: "linear-gradient(135deg, #0f172a, #38bdf8)" },
-  { id: "bg-toilet", unlockBy: "secret_toilet", name: "Golden Skibidi", desc: "Unlocked by Secret 1 (Golden Skibidi)", swatch: "linear-gradient(135deg, #5c3d04, #facc15)" },
-  { id: "bg-sinister", unlockBy: "secret_sinister", name: "Sinister Blue & Black", desc: "Unlocked by Secret 2 (Sinister Glitch)", swatch: "linear-gradient(135deg, #082f6e, #02040a)" },
-  { id: "bg-psychic", unlockBy: "secret_psychic", name: "Cosmic Psychic", desc: "Unlocked by Secret 3 (Telepathic Mastermind)", swatch: "linear-gradient(135deg, #3b0764, #c084fc)" },
-  { id: "bg-mirror", unlockBy: "secret_mirror", name: "Mirror Chrome", desc: "Unlocked by Secret 4 (Mirror Dimension)", swatch: "linear-gradient(135deg, #1e3a5f, #94a3b8)" },
-  { id: "bg-code", unlockBy: "secret_code", name: "Hacker Emerald", desc: "Unlocked by Secret 5 (Classified Code)", swatch: "linear-gradient(135deg, #064e3b, #10b981)" },
-  { id: "bg-money", unlockBy: "secret_money", name: "Gem Vault Crimson", desc: "Unlocked by Secret 6 (Infinite Gem Farm)", swatch: "linear-gradient(135deg, #7f1d1d, #064e3b)" },
-  { id: "bg-true", unlockBy: "secret_true", name: "Ultimate Prismatic", desc: "Unlocked by Secret 7 (10/10 Champion)", swatch: "linear-gradient(135deg, #701a75, #facc15)" }
+  { id: "bg-toilet", unlockBy: "secret_toilet", name: "Golden Skibidi", desc: "Unlocked from Secret Ending 1", swatch: "linear-gradient(135deg, #5c3d04, #facc15)" },
+  { id: "bg-sinister", unlockBy: "secret_sinister", name: "Sinister Blue & Black", desc: "Unlocked from Secret Ending 2", swatch: "linear-gradient(135deg, #082f6e, #02040a)" },
+  { id: "bg-psychic", unlockBy: "secret_psychic", name: "Cosmic Psychic", desc: "Unlocked from Secret Ending 3", swatch: "linear-gradient(135deg, #3b0764, #c084fc)" },
+  { id: "bg-mirror", unlockBy: "secret_mirror", name: "Mirror Chrome", desc: "Unlocked from Secret Ending 4", swatch: "linear-gradient(135deg, #1e3a5f, #94a3b8)" },
+  { id: "bg-code", unlockBy: "secret_code", name: "Hacker Emerald", desc: "Unlocked from Secret Ending 5", swatch: "linear-gradient(135deg, #064e3b, #10b981)" },
+  { id: "bg-money", unlockBy: "secret_money", name: "Gem Vault Crimson", desc: "Unlocked from Secret Ending 6", swatch: "linear-gradient(135deg, #7f1d1d, #064e3b)" },
+  { id: "bg-true", unlockBy: "secret_true", name: "Ultimate Prismatic", desc: "Unlocked from Secret Ending 7", swatch: "linear-gradient(135deg, #701a75, #facc15)" }
 ];
 
 function safeGetStorage(key, fallback) {
@@ -510,7 +510,7 @@ function recordEnding(id) {
   return wasNew && Boolean(unlockedBg);
 }
 
-// ENDINGS COLLECTION MODAL
+// ENDINGS COLLECTION MODAL (HIDES UNLOCK HINTS FOR LOCKED ENDINGS)
 document.getElementById("endingsPill").onclick = () => {
   const list = document.getElementById("collectionList");
   list.innerHTML = "";
@@ -522,8 +522,8 @@ document.getElementById("endingsPill").onclick = () => {
       <div class="collection-left">
         <span class="c-icon">${isUnlocked ? item.icon : "🔒"}</span>
         <div>
-          <div class="c-name">${isUnlocked ? item.name : "Locked Ending"}</div>
-          <div class="c-hint">${item.hint}</div>
+          <div class="c-name">${isUnlocked ? item.name : "???"}</div>
+          <div class="c-hint">${isUnlocked ? item.hint : "Secret locked — keep playing to discover!"}</div>
         </div>
       </div>
     `;
@@ -536,7 +536,7 @@ document.getElementById("closeCollectionBtn").onclick = () => {
   document.getElementById("collectionOverlay").classList.remove("show");
 };
 
-// CUSTOM BACKGROUNDS LOCKER MODAL
+// CUSTOM BACKGROUNDS LOCKER MODAL (HIDES LOCKED NAMES & HOW TO UNLOCK)
 function renderBgLocker() {
   const list = document.getElementById("bgList");
   list.innerHTML = "";
@@ -547,10 +547,10 @@ function renderBgLocker() {
     row.className = "collection-item" + (unlocked ? " unlocked" : "") + (isEquipped ? " equipped" : "");
     row.innerHTML = `
       <div class="collection-left">
-        <div class="swatch" style="background:${bg.swatch};"></div>
+        <div class="swatch" style="background:${unlocked ? bg.swatch : "#1e293b"};"></div>
         <div>
-          <div class="c-name">${unlocked ? bg.name : "🔒 Locked Background"}</div>
-          <div class="c-hint">${bg.desc}</div>
+          <div class="c-name">${unlocked ? bg.name : "🔒 ???"}</div>
+          <div class="c-hint">${unlocked ? bg.desc : "Unlock a Secret Ending to reveal this background"}</div>
         </div>
       </div>
       ${
@@ -771,7 +771,7 @@ function loadPeerLibrary() {
   return new Promise((resolve, reject) => {
     if (window.Peer) return resolve(window.Peer);
     const script = document.createElement("script");
-    script.src = "https://unpkg.com";
+    script.src = "https://cloudflare.com";
     script.onload = () => resolve(window.Peer);
     script.onerror = () => reject(new Error("CDN failed"));
     document.head.appendChild(script);
@@ -1113,4 +1113,8 @@ function startRound() {
     };
     grid.appendChild(div);
   });
-  update
+  updateRemainingCount();
+}
+</script>
+</body>
+</html>
