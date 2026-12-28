@@ -67,7 +67,6 @@ const UNITS = [
   { name: "Larry", emoji: "💀", faction: "Exclusive", color: "White", titan: false, flying: false, desc: "White skeleton • Ground" },
   { name: "Corrupted Titan Cameraman", emoji: "☣️", faction: "Exclusive", color: "Purple", titan: true, flying: true, desc: "Purple virus • Titan • Flying" }
 ];
-
 const BACKGROUNDS = [
   { id: "bg-default", name: "Default Dark", locked: false },
   { id: "bg-camera", name: "Camera Blue", locked: false },
@@ -113,6 +112,7 @@ let state = JSON.parse(localStorage.getItem("ttd_guess_state")) || {
   streak: 0, boosts: 2, activeBg: "bg-redorange",
   unlockedBgs: [], unlockedEndings: [], trollUnlocked: false
 };
+
 let boardUnits = [], eliminatedSet = new Set(), targetUnit = null, mySecretUnit = null;
 let currentMode = "solo", guessMode = false, timerInterval = null, secondsElapsed = 0, fastTimeLeft = 90;
 let peer = null, conn = null, isHost = false, pizzaClicks = 0;
@@ -280,7 +280,6 @@ function useBoost() {
   renderBoard();
   addChat("⚡ Smart Hint eliminated 4 wrong units!");
 }
-
 function startTimer() {
   clearInterval(timerInterval);
   timerInterval = setInterval(() => {
@@ -482,6 +481,7 @@ function closeModal() {
 }
 
 function hostMultiplayer() {
+  if (typeof Peer === "undefined") return alert("Multiplayer server is still loading—try again in 3 seconds!");
   const shortCode = "TTD-" + Math.floor(100 + Math.random() * 900);
   peer = new Peer(shortCode);
   isHost = true;
@@ -500,6 +500,7 @@ function hostMultiplayer() {
 }
 
 function joinMultiplayer() {
+  if (typeof Peer === "undefined") return alert("Multiplayer server is still loading—try again in 3 seconds!");
   const code = document.getElementById("join-code-input").value.trim().toUpperCase();
   if (!code) return alert("Enter a TTD-123 room code first!");
   peer = new Peer();
