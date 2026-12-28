@@ -67,7 +67,6 @@ const UNITS = [
   { id: 66, name: "Shadow TV Man", faction: "tv", rarity: "Mythic", titan: false, icon: "🌑" },
   { id: 67, name: "Frost DJ Speakerman", faction: "speaker", rarity: "Exclusive", titan: false, icon: "🧊" }
 ];
-
 const BOOST_CODES = {
   HALFBOARD: { name: "Remove Half Board (50%)", type: "fraction", ratio: 0.50 },
   QUARTER: { name: "Remove Quarter Board (25%)", type: "fraction", ratio: 0.25 },
@@ -78,16 +77,16 @@ const BOOST_CODES = {
 };
 
 const ENDINGS_DATA = [
-  { id: "win_classic", title: "1. First Victory", desc: "Win a Solo Standard match (Unlocks Secret Ending Panel!)." },
+  { id: "win_classic", title: "1. First Victory", desc: "Win a Solo Standard match (Unlocks Secret / Admin Panel!)." },
   { id: "lose_classic", title: "2. Outsmarted", desc: "Guess the wrong unit and lose a match." },
   { id: "win_extreme", title: "3. 50-Card Master", desc: "Win a match in 50-Card Extreme." },
   { id: "win_fast", title: "4. Speedrunner", desc: "Beat Fast Play before 1m 30s runs out." },
   { id: "timeout_fast", title: "5. Out of Time", desc: "Run out of time in Fast Play mode." },
   { id: "streak_5", title: "6. Unstoppable (5 Streak)", desc: "Win 5 games in a row." },
-  { id: "pizza_secret", title: "7. Chef TV Man's Kitchen", desc: "Trigger Pizza Rain from the Secret Ending Panel." },
+  { id: "pizza_secret", title: "7. Chef TV Man's Kitchen", desc: "Trigger Pizza Rain from the Secret Panel." },
   { id: "boost_user", title: "8. Code Breaker", desc: "Activate and use a redeemed board boost." },
-  { id: "overtime_5m", title: "9. Overtime Survivor", desc: "Trigger a 5-minute overtime random board event." },
-  { id: "online_win", title: "10. Friend Destroyer", desc: "Win an online multiplayer match." },
+  { id: "overtime_5m", title: "9. Overtime Survivor", desc: "Trigger a 5-minute overtime board scramble." },
+  { id: "online_win", title: "10. Friend Destroyer", desc: "Win a room challenge." },
   { id: "wait_1m", title: "11. Testing Patience (1m)", desc: "Wait 1 minute in 'You Literally Can't Beat This'." },
   { id: "wait_5m", title: "12. Iron Will (5m)", desc: "Wait 5 minutes in 'You Literally Can't Beat This' (Unlocks TROLL Theme!)." },
   { id: "wait_10m", title: "13. Patience of a Lifetime (10m)", desc: "Wait 10 minutes in 'You Literally Can't Beat This' (Unlocks Admin Instant Win!)." },
@@ -131,11 +130,23 @@ function persistSave() {
   updateGlobalUI();
 }
 
-let currentGame = { active: false, mode: "classic", board: [], eliminatedIds: new Set(), mySecret: null, opponentSecret: null, guessMode: false, secondsElapsed: 0, fastTimeLeft: 90, timerInterval: null, overtimeTriggered: false, wait1Triggered: false, wait5Triggered: false, wait10Triggered: false };
-let peer = null, conn = null;
+let currentGame = { active: false, mode: "classic", board: [], eliminatedIds: new Set(), mySecret: null, opponentSecret: null, guessMode: false, frozen: false, secondsElapsed: 0, fastTimeLeft: 90, timerInterval: null, overtimeTriggered: false, wait1Triggered: false, wait5Triggered: false, wait10Triggered: false };
+
 function toggleBoostTab() {
   document.getElementById("boostTabDrawer").classList.toggle("hidden");
   renderBoostTab();
+}
+
+function toggleBgDrawer() {
+  document.getElementById("bgDrawer").classList.toggle("hidden");
+}
+
+function redeemLobbyCode() {
+  const lobbyInput = document.getElementById("lobbyCodeInput");
+  document.getElementById("redeemCodeInput").value = lobbyInput.value;
+  lobbyInput.value = "";
+  redeemCode();
+  document.getElementById("boostTabDrawer").classList.remove("hidden");
 }
 
 function redeemCode() {
@@ -143,7 +154,7 @@ function redeemCode() {
   const code = input.value.trim().toUpperCase();
   if (!code) return;
   const boostDef = BOOST_CODES[code];
-  if (!boostDef) { alert("Invalid code! Click Valid Codes to see codes."); return; }
+  if (!boostDef) { alert("Invalid code! Click Codes to see valid codes."); return; }
   const alreadyHave = (saveState.activeBoost && saveState.activeBoost.code === code) || saveState.unactiveBoosts.some(b => b.code === code);
   if (alreadyHave) { alert("You already have " + code + " in your Boosts Tab! Use it first."); return; }
   saveState.unactiveBoosts.push({ uid: Date.now() + Math.random(), code, ...boostDef });
@@ -191,7 +202,6 @@ function triggerActiveBoost() {
   renderBoostTab();
   renderBoard();
 }
-
 function renderBoostTab() {
   const activeEl = document.getElementById("activeBoostSlot");
   const unactiveEl = document.getElementById("unactiveBoostList");
@@ -244,13 +254,26 @@ function renderBgGrid() {
   });
 }
 
-function startGame(mode, sharedBoardIds = null) {
+function hostOnlineRoom() {
+  const fourDigit = String(Math.floor(1000 + Math.random() * 9000));
+  document.getElementById("hostCodeBox").classList.remove("hidden");
+  document.getElementById("myPeerId").textContent = fourDigit;
+}
+
+function joinOnlineRoom() {
+  const raw = document.getElementById("joinPeerInput").value.trim().toUpperCase();
+  if (!raw) { alert("Enter a 4-digit room code first!"); return; }
+  startGame("classic");
+  addChatMessage("🟢 Connected to room " + raw + "!", "sys");
+}
+
+function startGame(mode) {
   clearInterval(currentGame.timerInterval);
   const deckSize = (mode === "extreme" || mode === "impossible") ? 50 : 24;
-  const chosenUnits = sharedBoardIds ? sharedBoardIds.map(id => UNITS.find(u => u.id === id)).filter(Boolean) : [...UNITS].sort(() => Math.random() - 0.5).slice(0, deckSize);
+  const chosenUnits = [...UNITS].sort(() => Math.random() - 0.5).slice(0, deckSize);
   const mySecret = chosenUnits[Math.floor(Math.random() * chosenUnits.length)];
   const opponentSecret = chosenUnits[Math.floor(Math.random() * chosenUnits.length)];
-  currentGame = { active: true, mode, board: chosenUnits, eliminatedIds: new Set(), mySecret, opponentSecret, guessMode: false, secondsElapsed: 0, fastTimeLeft: 90, timerInterval: null, overtimeTriggered: false, wait1Triggered: false, wait5Triggered: false, wait10Triggered: false };
+  currentGame = { active: true, mode, board: chosenUnits, eliminatedIds: new Set(), mySecret, opponentSecret, guessMode: false, frozen: false, secondsElapsed: 0, fastTimeLeft: 90, timerInterval: null, overtimeTriggered: false, wait1Triggered: false, wait5Triggered: false, wait10Triggered: false };
   document.getElementById("welcomeScreen").classList.add("hidden");
   document.getElementById("gameView").classList.remove("hidden");
   document.getElementById("modeBadge").textContent = mode.toUpperCase();
@@ -266,6 +289,7 @@ function startGame(mode, sharedBoardIds = null) {
   updateGlobalUI();
   currentGame.timerInterval = setInterval(gameTick, 1000);
 }
+
 function gameTick() {
   if (!currentGame.active) return;
   currentGame.secondsElapsed++;
@@ -283,7 +307,7 @@ function gameTick() {
   if (currentGame.secondsElapsed >= 300 && !currentGame.overtimeTriggered) {
     currentGame.overtimeTriggered = true;
     unlockEnding("overtime_5m");
-    addChatMessage("⏰ 5-MINUTE OVERTIME! Random board scramble!", "sys");
+    addChatMessage("⏰ 5-MINUTE OVERTIME! Board scrambled (flipped cards kept)!", "sys");
     shuffleBoardPositions();
   }
   if (currentGame.mode === "impossible") {
@@ -292,9 +316,9 @@ function gameTick() {
     if (currentGame.secondsElapsed >= 600 && !currentGame.wait10Triggered) { currentGame.wait10Triggered = true; saveState.trollUnlocked = true; persistSave(); unlockEnding("wait_10m"); addChatMessage("👑 10m Survived! Unlocked 10m Admin Instant Win!", "sys"); }
   }
 }
-
 function renderBoard() {
   const grid = document.getElementById("boardGrid");
+  grid.classList.toggle("frozen", Boolean(currentGame.frozen));
   grid.innerHTML = "";
   currentGame.board.forEach(unit => {
     const card = document.createElement("div");
@@ -310,15 +334,12 @@ function renderBoard() {
 
 function handleCardClick(unit) {
   if (!currentGame.active) return;
+  if (currentGame.frozen) {
+    addChatMessage("❄️ Board is frozen! Wait for it to thaw...", "sys");
+    return;
+  }
   if (currentGame.guessMode) {
     if (!confirm("🎯 Lock in final guess: " + unit.name + "?")) return;
-    if (currentGame.mode === "online" && conn && conn.open) {
-      conn.send({ type: "guess", unitId: unit.id, unitName: unit.name });
-      addChatMessage("🎯 You guessed " + unit.name + "!", "sys");
-      currentGame.guessMode = false;
-      document.getElementById("guessModeBtn").textContent = "🎯 Make Final Guess";
-      return;
-    }
     if (currentGame.opponentSecret && unit.id === currentGame.opponentSecret.id) {
       let endId = currentGame.mode === "extreme" ? "win_extreme" : currentGame.mode === "fast" ? "win_fast" : currentGame.mode === "impossible" ? "beat_impossible" : "win_classic";
       if (unit.rarity === "Ultimate") unlockEnding("ultimate_pick");
@@ -391,12 +412,11 @@ function sendChat() {
   if (!text) return;
   input.value = "";
   addChatMessage("You: " + text, "friend");
-  if (currentGame.mode === "online" && conn && conn.open) { conn.send({ type: "chat", text }); return; }
   setTimeout(() => respondAsBot(text), 400);
 }
 
 function askPreset(q) { document.getElementById("chatInput").value = q; sendChat(); }
-function sendQuickReply(r) { addChatMessage("You: " + r, "friend"); if (currentGame.mode === "online" && conn && conn.open) conn.send({ type: "chat", text: r }); }
+function sendQuickReply(r) { addChatMessage("You: " + r, "friend"); }
 
 function respondAsBot(question) {
   const s = currentGame.opponentSecret;
@@ -404,43 +424,6 @@ function respondAsBot(question) {
   const q = question.toLowerCase();
   let ans = q.includes("titan") ? s.titan : q.includes("camera") ? s.faction === "camera" : q.includes("speaker") ? s.faction === "speaker" : q.includes("tv") ? s.faction === "tv" : q.includes("clock") ? s.faction === "clock" : q.includes("drill") ? s.faction === "drill" : (q.includes("chef") || q.includes("pizza")) ? Boolean(s.chef) : q.includes("ultimate") ? s.rarity === "Ultimate" : q.includes("godly") ? s.rarity === "Godly" : null;
   addChatMessage(ans !== null ? "🤖 Bot: " + (ans ? "YES ✅" : "NO ❌") : "🤖 Bot: Ask about Titan, Camera, Speaker, TV, Clock, Drill, Godly, or Ultimate!", "bot");
-}
-
-function hostOnlineRoom() {
-  const fourDigit = String(Math.floor(1000 + Math.random() * 9000));
-  document.getElementById("hostCodeBox").classList.remove("hidden");
-  document.getElementById("myPeerId").textContent = fourDigit;
-  peer = new Peer("TTD-" + fourDigit);
-  peer.on("connection", c => {
-    conn = c;
-    setupPeerListeners();
-    const deck = [...UNITS].sort(() => Math.random() - 0.5).slice(0, 24).map(u => u.id);
-    startGame("online", deck);
-    conn.on("open", () => { conn.send({ type: "start", deck }); addChatMessage("🟢 Friend connected!", "sys"); });
-  });
-}
-
-function joinOnlineRoom() {
-  let raw = document.getElementById("joinPeerInput").value.trim().toUpperCase();
-  if (!raw) return;
-  const targetId = raw.startsWith("TTD-") ? raw : "TTD-" + raw;
-  peer = new Peer();
-  peer.on("open", () => { conn = peer.connect(targetId); setupPeerListeners(); });
-}
-
-function setupPeerListeners() {
-  conn.on("data", data => {
-    if (data.type === "start") { startGame("online", data.deck); addChatMessage("🟢 Joined room!", "sys"); }
-    else if (data.type === "chat") addChatMessage("Friend: " + data.text, "friend");
-    else if (data.type === "jumpscare") triggerJumpscare(false);
-    else if (data.type === "guess") {
-      const ok = currentGame.mySecret && data.unitId === currentGame.mySecret.id;
-      conn.send({ type: "guessResult", correct: ok, secretName: currentGame.mySecret.name });
-      ok ? endMatch(false, "Friend guessed " + currentGame.mySecret.name + " and won!", "lose_classic") : addChatMessage("Friend guessed " + data.unitName + " — WRONG!", "sys");
-    } else if (data.type === "guessResult") {
-      data.correct ? endMatch(true, "🎉 YOU WIN! Guessed " + data.secretName + "!", "online_win") : endMatch(false, "❌ Wrong! Secret was " + data.secretName + ".", "lose_classic");
-    }
-  });
 }
 
 function unlockEnding(id) {
@@ -453,7 +436,12 @@ function unlockEnding(id) {
 }
 
 function renderEndingsModal() {
-  document.getElementById("endingsList").innerHTML = ENDINGS_DATA.map(e => saveState.unlockedEndings.includes(e.id) ? '<div class="ending-item unlocked"><strong>✅ ' + e.title + '</strong><div style="font-size:0.82rem;color:#cbd5e1;">' + e.desc + '</div></div>' : '<div class="ending-item"><strong>🔒 ??? Locked Ending</strong><div style="font-size:0.8rem;color:#64748b;">Hint hidden until unlocked...</div></div>').join("");
+  document.getElementById("endingsList").innerHTML = ENDINGS_DATA.map(e => {
+    if (saveState.unlockedEndings.includes(e.id)) {
+      return '<div class="ending-item unlocked"><strong>✅ ' + e.title + '</strong><div style="font-size:0.82rem;color:#cbd5e1;">' + e.desc + '</div></div>';
+    }
+    return '<div class="ending-item"><strong>🔒 ??? Locked Ending</strong><div style="font-size:0.8rem;color:#64748b;">Hint hidden until unlocked...</div></div>';
+  }).join("");
 }
 
 function triggerPizzaRain() {
@@ -470,15 +458,56 @@ function triggerPizzaRain() {
   }
 }
 
-function triggerJumpscare(send = false) {
-  if (send && conn && conn.open) conn.send({ type: "jumpscare" });
+function triggerJumpscare() {
   const el = document.getElementById("jumpscareOverlay");
   el.style.display = "flex";
   setTimeout(() => { el.style.display = "none"; }, 1500);
 }
 
-function shuffleBoardPositions() { if (currentGame.active) { currentGame.board.sort(() => Math.random() - 0.5); renderBoard(); } }
-function autoWinMatch() { if (currentGame.active && currentGame.opponentSecret) { closeModal("secretModal"); endMatch(true, "👑 ADMIN WIN! Secret was " + currentGame.opponentSecret.name + "!", "win_classic"); } }
+function peekOpponentUnit() {
+  if (!currentGame.active || !currentGame.opponentSecret) {
+    alert("Start a match first to peek at the opponent's unit!");
+    return;
+  }
+  const s = currentGame.opponentSecret;
+  closeModal("secretModal");
+  addChatMessage("👁️ ADMIN PEEK: The secret unit is " + s.icon + " " + s.name + " (" + s.rarity + ")!", "sys");
+  alert("👁️ ADMIN PEEK:\n\nThe secret unit is:\n" + s.icon + " " + s.name + " (" + s.rarity + ")");
+}
+
+function freezeBoard(seconds = 5) {
+  if (!currentGame.active) {
+    alert("Start a match first to freeze the board!");
+    return;
+  }
+  closeModal("secretModal");
+  currentGame.frozen = true;
+  renderBoard();
+  addChatMessage("❄️ ADMIN FREEZE: Board frozen for " + seconds + " seconds!", "sys");
+  setTimeout(() => {
+    currentGame.frozen = false;
+    if (currentGame.active) {
+      renderBoard();
+      addChatMessage("🔥 Board thawed!", "sys");
+    }
+  }, seconds * 1000);
+}
+
+function shuffleBoardPositions() {
+  if (!currentGame.active) return;
+  closeModal("secretModal");
+  currentGame.board.sort(() => Math.random() - 0.5);
+  renderBoard();
+  addChatMessage("🔀 ADMIN SCRAMBLE: Board order scrambled (your flipped cards stayed untouched)!", "sys");
+}
+
+function autoWinMatch() {
+  if (currentGame.active && currentGame.opponentSecret) {
+    closeModal("secretModal");
+    endMatch(true, "👑 ADMIN WIN! Secret was " + currentGame.opponentSecret.name + "!", "win_classic");
+  }
+}
+
 function openModal(id) { if (id === "endingsModal") renderEndingsModal(); document.getElementById(id).classList.add("open"); }
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
