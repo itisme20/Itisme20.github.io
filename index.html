@@ -42,18 +42,6 @@
     }
     @keyframes trollShift { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
 
-    #loading-screen {
-      position: fixed; inset: 0; background: #070b14; z-index: 9999;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      transition: opacity 0.3s ease;
-    }
-    .loader-ring {
-      width: 64px; height: 64px; border: 6px solid rgba(56, 189, 248, 0.2);
-      border-top-color: var(--accent); border-radius: 50%;
-      animation: spin 0.9s linear infinite; margin-bottom: 16px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
     #app-shell {
       max-width: 1280px;
       margin: 16px auto;
@@ -192,12 +180,6 @@
   </style>
 </head>
 <body class="bg-default">
-  <div id="loading-screen">
-    <div class="loader-ring"></div>
-    <h2 style="margin:0; color:#38bdf8;">Loading Ultimate TTD Guess Who...</h2>
-    <p id="load-status" style="opacity:0.75; font-size:0.9rem;">Preparing 67-Unit Roster & Multiplayer</p>
-  </div>
-
   <div id="app-shell">
     <header>
       <h1>🚽 Ultimate TTD Guess Who!</h1>
@@ -345,13 +327,6 @@
     <p style="font-size:1.1rem; color:white;">You got trolled by the Host Admin Panel!</p>
   </div>
 
-  <script>
-    // Failsafe: Always hide loading screen after 1.2s even if external scripts lag
-    setTimeout(function() {
-      var loader = document.getElementById("loading-screen");
-      if (loader) loader.style.display = "none";
-    }, 1200);
-  </script>
-  <script src="game.js"></script>
+  <script src="game.js?v=2"></script>
 </body>
 </html>
