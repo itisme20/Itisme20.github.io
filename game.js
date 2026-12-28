@@ -126,27 +126,24 @@ let fastTimeLeft = 90;
 // PeerJS Multiplayer State
 let peer = null;
 let conn = null;
-let peerScriptLoading = false;
 
 function ensurePeerJS(callback) {
-  if (typeof Peer !== "undefined") {
+  if (typeof window.Peer !== "undefined") {
     callback();
     return;
   }
-  if (peerScriptLoading) {
-    setLobbyStatus("Connecting to multiplayer server... tap again in 2 seconds!");
-    return;
-  }
-  peerScriptLoading = true;
+  setLobbyStatus("Loading multiplayer engine...");
   const s = document.createElement("script");
   s.src = "https://jsdelivr.net";
   s.onload = () => {
-    peerScriptLoading = false;
-    callback();
+    if (typeof window.Peer !== "undefined") {
+      callback();
+    } else {
+      setLobbyStatus("Multiplayer failed to start. Refresh the page and try again!");
+    }
   };
   s.onerror = () => {
-    peerScriptLoading = false;
-    setLobbyStatus("Could not reach multiplayer server. Check your internet connection and tap again!");
+    setLobbyStatus("Could not reach multiplayer server. Check your internet connection!");
   };
   document.head.appendChild(s);
 }
@@ -602,7 +599,7 @@ function initOnlinePeer() {
     enemySecretUnit = null;
     const roomCode = "TTD-" + Math.floor(1000 + Math.random() * 9000);
     if (peer) peer.destroy();
-    peer = new Peer(roomCode);
+    peer = new window.Peer(roomCode);
 
     peer.on("open", id => {
       const codeBanner = document.getElementById("my-room-code");
@@ -610,7 +607,7 @@ function initOnlinePeer() {
         codeBanner.style.display = "block";
         codeBanner.textContent = `Room Code: ${id}`;
       }
-      setLobbyStatus("Share this code with your friend! The game will start as soon as they join.");
+      setLobbyStatus("Share this code with your friend! The game starts automatically when they join.");
     });
 
     peer.on("connection", connection => {
@@ -637,7 +634,7 @@ function joinOnlinePeer() {
   ensurePeerJS(() => {
     enemySecretUnit = null;
     if (peer) peer.destroy();
-    peer = new Peer();
+    peer = new window.Peer();
     peer.on("open", () => {
       const targetCode = input.value.trim().toUpperCase();
       setLobbyStatus(`Joining room ${targetCode}...`);
