@@ -66,7 +66,11 @@ const UNITS = [
   { id: 64, name: "Golden Future Large Clockman", color: "Gold", titan: false, flying: true },
   { id: 65, name: "Larry", color: "Green", titan: false, flying: false },
   { id: 66, name: "Bartholomew", color: "Purple", titan: true, flying: false },
-  { id: 67, name: "Terrance", color: "Red", titan: false, flying: false }
+  { id: 67, name: "Terrance", color: "Red", titan: false, flying: false },
+  { id: 68, name: "Hourglass Large Clockman", color: "Gold", titan: false, flying: false },
+  { id: 69, name: "Evolved Hourglass Large Clockman", color: "Gold", titan: false, flying: false },
+  { id: 70, name: "Stopwatch Clockman", color: "Gold", titan: false, flying: false },
+  { id: 71, name: "Time Traveler Clockman", color: "Gold", titan: false, flying: true }
 ];
 
 const BACKGROUNDS = [
@@ -85,7 +89,9 @@ const BACKGROUNDS = [
   { id: "bg-redorange", label: "Red & Orange", locked: false },
   { id: "bg-blueyellow", label: "Blue & Yellow", locked: false },
   { id: "bg-sinister", label: "Sinister Void", locked: false },
+  { id: "bg-blackpurple", label: "Black & Purple", locked: true },
   { id: "bg-troll", label: "TROLL TROLL TROLL", locked: true },
+  { id: "bg-giantpurple", label: "Giant Purple", locked: true },
   { id: "bg-secret2", label: "Rainbow Prism", locked: true }
 ];
 
@@ -99,7 +105,9 @@ const ENDINGS = [
   { id: "chef_win", name: "Let Him Cook!", desc: "Won when Chef TV Man was the secret unit." },
   { id: "pizza_rain", name: "Pizza Party Admin", desc: "Triggered the secret /pizza command." },
   { id: "wait_1m", name: "1-Minute Patience", desc: "Waited 1 minute in Impossible Mode (Unlocked 5 Bots vs You)." },
+  { id: "wait_2m30s", name: "Void Walker (2.5 Mins)", desc: "Waited 2.5 minutes in Impossible Mode (Unlocked Black & Purple BG)." },
   { id: "wait_5m", name: "5-Minute Troll", desc: "Waited 5 minutes in Impossible Mode (Unlocked TROLL BG)." },
+  { id: "wait_7m30s", name: "Wow, Why Are You Still Here Though?", desc: "Waited 7.5 minutes in Impossible Mode (Unlocked Giant Purple BG)." },
   { id: "wait_10m", name: "Patience of a Lifetime", desc: "Waited 10 minutes in Impossible Mode (Unlocked Admin Panel)." },
   { id: "win_5bots", name: "1v5 Clutch", desc: "Defeated 5 Bots vs. You." },
   { id: "mp_win", name: "Friend Destroyer", desc: "Beat a friend in Online Multiplayer." },
@@ -113,7 +121,9 @@ let state = {
   streak: parseInt(localStorage.getItem("ttd_streak") || "0", 10),
   boosts: parseInt(localStorage.getItem("ttd_boosts") || "0", 10),
   unlocked5Bots: localStorage.getItem("ttd_5bots") === "true",
+  unlockedBlackPurple: localStorage.getItem("ttd_blackpurple") === "true",
   unlockedTrollBg: localStorage.getItem("ttd_trollbg") === "true",
+  unlockedGiantPurple: localStorage.getItem("ttd_giantpurple") === "true",
   unlockedSecret2: localStorage.getItem("ttd_secret2") === "true",
   unlockedAdmin: localStorage.getItem("ttd_admin") === "true",
   activeBg: localStorage.getItem("ttd_bg") || "bg-redorange",
@@ -133,7 +143,9 @@ function saveProgress() {
   localStorage.setItem("ttd_streak", String(state.streak));
   localStorage.setItem("ttd_boosts", String(state.boosts));
   localStorage.setItem("ttd_5bots", String(state.unlocked5Bots));
+  localStorage.setItem("ttd_blackpurple", String(state.unlockedBlackPurple));
   localStorage.setItem("ttd_trollbg", String(state.unlockedTrollBg));
+  localStorage.setItem("ttd_giantpurple", String(state.unlockedGiantPurple));
   localStorage.setItem("ttd_secret2", String(state.unlockedSecret2));
   localStorage.setItem("ttd_admin", String(state.unlockedAdmin));
   localStorage.setItem("ttd_bg", state.activeBg);
@@ -153,7 +165,9 @@ function renderMenuUI() {
   grid.innerHTML = "";
   BACKGROUNDS.forEach(bg => {
     const isUnlocked = !bg.locked ||
+      (bg.id === "bg-blackpurple" && state.unlockedBlackPurple) ||
       (bg.id === "bg-troll" && state.unlockedTrollBg) ||
+      (bg.id === "bg-giantpurple" && state.unlockedGiantPurple) ||
       (bg.id === "bg-secret2" && state.unlockedSecret2);
 
     const btn = document.createElement("button");
@@ -287,11 +301,38 @@ function startTimer() {
       alert("⏰ Out of time in Fast Play!");
       returnToMenu();
     }
+
+    // Impossible Mode Patience Milestones (1m, 2.5m, 5m, 7.5m, 10m)
     if (state.mode === "impossible") {
-      if (state.secondsElapsed === 60) { state.unlocked5Bots = true; unlockEnding("wait_1m"); saveProgress(); }
-      if (state.secondsElapsed === 300) { state.unlockedTrollBg = true; unlockEnding("wait_5m"); saveProgress(); }
-      if (state.secondsElapsed === 600) { state.unlockedAdmin = true; unlockEnding("wait_10m"); saveProgress(); }
+      if (state.secondsElapsed === 60) {
+        state.unlocked5Bots = true;
+        unlockEnding("wait_1m");
+        saveProgress();
+      }
+      if (state.secondsElapsed === 150) {
+        state.unlockedBlackPurple = true;
+        state.activeBg = "bg-blackpurple";
+        unlockEnding("wait_2m30s");
+        saveProgress();
+      }
+      if (state.secondsElapsed === 300) {
+        state.unlockedTrollBg = true;
+        unlockEnding("wait_5m");
+        saveProgress();
+      }
+      if (state.secondsElapsed === 450) {
+        state.unlockedGiantPurple = true;
+        state.activeBg = "bg-giantpurple";
+        unlockEnding("wait_7m30s");
+        saveProgress();
+      }
+      if (state.secondsElapsed === 600) {
+        state.unlockedAdmin = true;
+        unlockEnding("wait_10m");
+        saveProgress();
+      }
     }
+
     if (state.secondsElapsed === 300 && state.mode !== "impossible") {
       unlockEnding("overtime_5m");
       addChat("⚠️ 5-MINUTE OVERTIME: Board shuffled!", "#facc15");
@@ -359,7 +400,6 @@ function triggerPizzaRain() {
   }
 }
 
-// Short TTD-123 Multiplayer Codes
 function hostRoom() {
   const code = "TTD-" + Math.floor(100 + Math.random() * 900);
   document.getElementById("mp-status-banner").classList.remove("hidden");
@@ -450,7 +490,8 @@ function redeemBoostCode() {
   else if (c === "BOOST3") { state.boosts += 3; unlockEnding("code_secret"); saveProgress(); alert("⚡ +3 Boosts added!"); }
   else if (c === "RAINBOW") { state.unlockedSecret2 = true; unlockEnding("code_secret"); saveProgress(); alert("🌈 Unlocked Rainbow Prism theme!"); }
   else if (c === "PATIENCE10") {
-    state.unlocked5Bots = true; state.unlockedTrollBg = true; state.unlockedSecret2 = true; state.unlockedAdmin = true;
+    state.unlocked5Bots = true; state.unlockedBlackPurple = true; state.unlockedTrollBg = true;
+    state.unlockedGiantPurple = true; state.unlockedSecret2 = true; state.unlockedAdmin = true;
     unlockEnding("code_secret"); saveProgress(); alert("👑 All Secret Themes & Admin Panel unlocked!");
   } else {
     alert("❌ Invalid code!");
@@ -478,7 +519,7 @@ function openEndingsModal() {
       <div style="font-size:0.84rem; opacity:0.85;">${ok ? e.desc : "Keep playing and discovering secrets to unlock!"}</div>
     </div>`;
   }).join("");
-  showModal(`🏆 Endings (${state.unlockedEndings.length}/16)`, html);
+  showModal(`🏆 Endings (${state.unlockedEndings.length}/18)`, html);
 }
 
 function openCodesModal() {
@@ -488,7 +529,7 @@ function openCodesModal() {
       <li><strong>BOOST3</strong> — Gives +3 Elimination Boosts</li>
       <li><strong>PIZZA</strong> — Triggers Pizza Rain & Secret Ending</li>
       <li><strong>RAINBOW</strong> — Unlocks a Locked Theme</li>
-      <li><strong>PATIENCE10</strong> — Unlocks 5 Bots, TROLL BG & Admin Panel</li>
+      <li><strong>PATIENCE10</strong> — Unlocks All Secret Themes & Admin Panel</li>
     </ul>
   `);
 }
