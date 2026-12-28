@@ -356,7 +356,7 @@ function startGame(mode, sharedUnits = null) {
     addChat(`🌐 Connected! Your secret unit is ${mySecretUnit.emoji} ${mySecretUnit.name}.`);
   } else {
     statusEl.textContent = mode === "extreme" ? "🔥 50-Card Extreme" : mode === "fast" ? "⚡ Fast Play" : "👤 Solo Standard";
-    addChat("🤖 Bot: I picked a secret unit! Ask about size, color, faction, Upgraded, emojis (crown, wings, rewind), or starting letter.");
+    addChat("🤖 Bot: I picked a secret unit! Ask about size, color, faction, Upgraded, emojis (crown, wings, rewind), or any starting letter A-Z.");
   }
   renderBoard(); startTimer();
 }
@@ -506,7 +506,8 @@ function sendQuestion() {
   if (currentMode === "mp") { if (conn) conn.send({ type: "chat", text: q }); return; }
   const low = q.toLowerCase();
   const fullText = `${targetUnit.name} ${targetUnit.desc} ${targetUnit.emoji}`.toLowerCase();
-  let ans = "Ask about Titan, Large, Normal, flying, color, faction, Upgraded, Woman, emojis (crown, wings, rewind, hammer, axe, pizza), or starting letter!";
+  const cleaned = low.replace(/[^a-z\s]/g, "").trim();
+  let ans = "Ask about Titan, Large, Normal, flying, color, faction, Upgraded, Woman, emojis (crown, wings, rewind, hammer, axe, pizza), or any starting letter A-Z!";
 
   if (low.includes("titan")) ans = targetUnit.size === "Titan" ? "✅ YES, it is a Titan!" : "❌ NO, it is NOT a Titan.";
   else if (low.includes("large")) ans = targetUnit.size === "Large" ? "✅ YES, it is a Large unit!" : "❌ NO, it is NOT a Large unit.";
@@ -517,9 +518,8 @@ function sendQuestion() {
   else if (low.includes("time") || low.includes("rewind") || low.includes("⏪")) ans = (targetUnit.name.includes("Rewind") || targetUnit.emoji.includes("⏪")) ? "✅ YES, it has the rewind/time emoji!" : "❌ NO, it does not have the rewind/time emoji.";
   else if (low.includes("crown") || low.includes("👑")) ans = targetUnit.emoji.includes("👑") ? "✅ YES, it has the crown emoji!" : "❌ NO, it does not have a crown.";
   else if (low.includes("wing") || low.includes("⏳")) ans = (targetUnit.desc.toLowerCase().includes("wing") || targetUnit.emoji.includes("⏳")) ? "✅ YES, it has wings/hourglass!" : "❌ NO, it does not.";
-  else if (low.match(/start.*with\s+([a-z])/i) || low.match(/letter\s+([a-z])/i)) {
-    const m = low.match(/start.*with\s+([a-z])/i) || low.match(/letter\s+([a-z])/i);
-    const letter = m[1].toUpperCase();
+  else if (cleaned.match(/^(?:does it |is it |can it )?(?:start(?:s)?|begin(?:s)?)?(?:\s*with)?(?:\s*(?:a|an|the|letter))?\s*([a-z])$/i)) {
+    const letter = cleaned.slice(-1).toUpperCase();
     ans = targetUnit.name.toUpperCase().startsWith(letter) ? `✅ YES, its name starts with "${letter}"!` : `❌ NO, it does not start with "${letter}".`;
   } else if (["red","blue","purple","gold","orange","black","white","green","yellow","brown"].some(c => low.includes(c))) {
     const c = ["red","blue","purple","gold","orange","black","white","green","yellow","brown"].find(x => low.includes(x));
