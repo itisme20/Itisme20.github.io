@@ -195,6 +195,7 @@ function setActiveScreen(screenId) {
 function showHomeScreen() {
   stopAllTimers();
   isOnlineHost = false;
+  document.body.classList.remove("upside-down");
   if (peer) {
     peer.destroy();
     peer = null;
@@ -278,7 +279,7 @@ function bindUIEvents() {
   bind("btn-yes", () => sendQuickAnswer("YES ✅"));
   bind("btn-no", () => sendQuickAnswer("NO ❌"));
 
-  // Admin Troll Panel Buttons
+  // Admin Troll Panel Buttons (9 Powers)
   bind("btn-troll-jumpscare", () => sendAdminTroll("JUMPSCARE", "👻 Sent a Skibidi Jumpscare to your friend!"));
   bind("btn-troll-scramble", () => sendAdminTroll("SCRAMBLE", "🔀 Scrambled your friend's board cards!"));
   bind("btn-troll-flip", () => sendAdminTroll("FLIP_RANDOM", "🔄 Flipped random cards on your friend's board!"));
@@ -290,6 +291,18 @@ function bindUIEvents() {
     }
   });
   bind("btn-troll-fakelose", () => sendAdminTroll("FAKE_LOSE", "👾 Sent fake 'You Lose' prank to your friend!"));
+  bind("btn-troll-freeze", () => sendAdminTroll("FREEZE", "🧊 Froze your friend's screen for 5 seconds!"));
+  bind("btn-troll-upside", () => sendAdminTroll("UPSIDE_DOWN", "🙃 Flipped your friend's screen upside down for 6 seconds!"));
+  bind("btn-troll-broadcast", () => sendAdminTroll("BROADCAST", "📢 Sent fake system self-destruct alert to your friend!"));
+  bind("btn-troll-disco", () => sendAdminTroll("DISCO", "🌈 Triggered 5-second Disco Theme Flash on your friend!"));
+
+  // Fast Play Quick-Clear Buttons
+  document.querySelectorAll(".clear-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const rule = btn.getAttribute("data-clear");
+      handleFastClear(rule);
+    });
+  });
 
   const chatInput = document.getElementById("chat-input");
   if (chatInput) {
@@ -329,15 +342,21 @@ function startNewRound() {
   gameOver = false;
   eliminatedIds.clear();
   stopAllTimers();
+  document.body.classList.remove("upside-down");
 
   const secretBar = document.getElementById("secret-unit-bar");
   const chatPanel = document.getElementById("chat-panel");
   const restartBtn = document.getElementById("btn-restart");
   const adminPanel = document.getElementById("admin-troll-panel");
+  const fastClearBar = document.getElementById("fast-clear-bar");
 
   if (adminPanel) {
     const showAdmin = gameMode === "online" && isOnlineHost && unlockedEndings.has("win_lifetime_patience");
     adminPanel.style.display = showAdmin ? "block" : "none";
+  }
+
+  if (fastClearBar) {
+    fastClearBar.style.display = gameMode === "fast" ? "block" : "none";
   }
 
   if (gameMode === "impossible") {
@@ -367,7 +386,7 @@ function startNewRound() {
 
   if (gameMode === "fast") {
     startFastTimer();
-    addChatMessage("System", "⚡ FAST PLAY STARTED! You have 1 minute and 30 seconds to question the Bot and guess the secret unit!");
+    addChatMessage("System", "⚡ FAST PLAY STARTED! Use the Quick-Clear buttons below chat to eliminate whole groups in 1 tap!");
   } else if (gameMode === "fivebots") {
     startFiveBotsSwarm();
     addChatMessage("System", "🤖 5 BOTS VS. YOU! All 5 bots are hunting your unit at once—ask fast and guess before they figure you out!");
@@ -381,6 +400,34 @@ function startNewRound() {
   } else {
     addChatMessage("System", `${isExtreme ? "50-Card Extreme" : "Standard Solo"} Round Started! Ask the Bot a question or tap cards to eliminate.`);
   }
+}
+
+// ==========================================
+// FAST PLAY QUICK-CLEAR SUBJECTS
+// ==========================================
+function handleFastClear(rule) {
+  if (gameOver) return;
+  if (rule === "reset") {
+    eliminatedIds.clear();
+    playTone(620, "sine", 0.08);
+    renderBoard();
+    return;
+  }
+
+  activeRoster.forEach(u => {
+    let shouldElim = false;
+    if (rule === "titan" && u.titan) shouldElim = true;
+    else if (rule === "nontitan" && !u.titan) shouldElim = true;
+    else if (rule === "fly" && u.fly) shouldElim = true;
+    else if (rule === "ground" && !u.fly) shouldElim = true;
+    else if (rule === "godlyult" && (u.rarity === "Godly" || u.rarity === "Ultimate")) shouldElim = true;
+    else if (u.faction === rule) shouldElim = true;
+
+    if (shouldElim) eliminatedIds.add(u.id);
+  });
+
+  playTone(340, "triangle", 0.1);
+  renderBoard();
 }
 
 // ==========================================
@@ -429,7 +476,6 @@ function startFastTimer() {
 }
 
 function startSecretImpossibleWaits() {
-  // 1 Minute (60,000 ms): Secretly unlocks 5 Bots vs. You
   secretImpossible1MinTimeout = setTimeout(() => {
     if (gameMode !== "impossible") return;
     playTone(587, "sine", 0.14);
@@ -447,7 +493,6 @@ function startSecretImpossibleWaits() {
     }
   }, 60000);
 
-  // 10 Minutes (600,000 ms): Secretly unlocks Lifetime Patience & Admin Troll Panel
   secretImpossible10MinTimeout = setTimeout(() => {
     if (gameMode !== "impossible") return;
     playTone(659, "sine", 0.15);
@@ -515,9 +560,8 @@ function stopAllTimers() {
     timerEl.style.display = "none";
   }
 }
-
 // ==========================================
-// BOARD, GUESSING & ENDINGS
+// BOARD, GUESSING, TROLLS & MULTIPLAYER (Part 3)
 // ==========================================
 function renderBoard() {
   const board = document.getElementById("board");
@@ -655,9 +699,6 @@ function showResultBanner(text, won) {
   addChatMessage(won ? "VICTORY" : "DEFEAT", text);
 }
 
-// ==========================================
-// ADMIN TROLL COMMANDS, CHAT & MULTIPLAYER
-// ==========================================
 function sendAdminTroll(action, confirmMsg) {
   if (!conn || !conn.open) return;
   conn.send({ type: "ADMIN_TROLL", action });
@@ -694,6 +735,35 @@ function executeIncomingTroll(action) {
     setTimeout(() => {
       addChatMessage("System", "😂 JUST KIDDING! Keep playing!");
     }, 2800);
+  } else if (action === "FREEZE") {
+    const freeze = document.getElementById("freeze-overlay");
+    playTone(150, "sawtooth", 0.35);
+    if (freeze) {
+      freeze.style.display = "flex";
+      setTimeout(() => { freeze.style.display = "none"; }, 5000);
+    }
+  } else if (action === "UPSIDE_DOWN") {
+    document.body.classList.add("upside-down");
+    playTone(250, "triangle", 0.25);
+    setTimeout(() => {
+      document.body.classList.remove("upside-down");
+    }, 6000);
+  } else if (action === "BROADCAST") {
+    playTone(880, "square", 0.2);
+    addChatMessage("🚨 [SYSTEM ADMIN]", "WARNING: Your secret unit has been hacked and is about to self-destruct!");
+  } else if (action === "DISCO") {
+    const savedBg = currentBg;
+    let count = 0;
+    const disco = setInterval(() => {
+      const rand = BACKGROUNDS[Math.floor(Math.random() * 14)];
+      document.body.className = rand.id;
+      playTone(400 + count * 40, "sine", 0.06);
+      count++;
+      if (count >= 14) {
+        clearInterval(disco);
+        document.body.className = savedBg;
+      }
+    }, 350);
   }
 }
 
@@ -868,10 +938,12 @@ function setupConnectionHandlers() {
     const chatPanel = document.getElementById("chat-panel");
     const restartBtn = document.getElementById("btn-restart");
     const adminPanel = document.getElementById("admin-troll-panel");
+    const fastClearBar = document.getElementById("fast-clear-bar");
 
     if (secretBar) secretBar.style.display = "block";
     if (chatPanel) chatPanel.style.display = "block";
     if (restartBtn) restartBtn.style.display = "inline-block";
+    if (fastClearBar) fastClearBar.style.display = "none";
     if (adminPanel) {
       const showAdmin = isOnlineHost && unlockedEndings.has("win_lifetime_patience");
       adminPanel.style.display = showAdmin ? "block" : "none";
