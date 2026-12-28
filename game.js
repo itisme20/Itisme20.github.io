@@ -134,14 +134,14 @@ function ensurePeerJS(callback) {
   }
   setLobbyStatus("Loading multiplayer engine...");
   const s1 = document.createElement("script");
-  s1.src = decodeURIComponent("https%3A%2F%2Funpkg.com%2Fpeerjs%401.5.4%2Fdist%2Fpeerjs.min.js");
+  s1.src = "https:" + "//unpkg.com" + "/peerjs@1.5.4/dist/peerjs.min.js";
   s1.onload = () => {
     if (typeof window.Peer !== "undefined") callback();
     else setLobbyStatus("Multiplayer failed to initialize. Refresh the page and try again!");
   };
   s1.onerror = () => {
     const s2 = document.createElement("script");
-    s2.src = decodeURIComponent("https%3A%2F%cloudflare.com%2Fajax%2Flibs%2Fpeerjs%2F1.5.4%2Fpeerjs.min.js");
+    s2.src = "https:" + "jsdelivr.net" + "/npm/peerjs@1.5.4/dist/peerjs.min.js";
     s2.onload = () => {
       if (typeof window.Peer !== "undefined") callback();
       else setLobbyStatus("Multiplayer failed to initialize. Refresh the page and try again!");
@@ -592,16 +592,16 @@ function renderBackgroundSelector() {
 }
 
 // ==========================================
-// ONLINE MULTIPLAYER (PEERJS)
+// ONLINE MULTIPLAYER (PEERJS - 4-DIGIT NUMBERS ONLY)
 // ==========================================
 function initOnlinePeer() {
   gameMode = "online";
   playTone(540, "sine", 0.08);
-  setLobbyStatus("Generating room code...");
+  setLobbyStatus("Generating 4-digit room code...");
 
   ensurePeerJS(() => {
     enemySecretUnit = null;
-    const roomCode = "TTD-" + Math.floor(1000 + Math.random() * 9000);
+    const roomCode = String(Math.floor(1000 + Math.random() * 9000));
     if (peer) peer.destroy();
     peer = new window.Peer(roomCode);
 
@@ -609,9 +609,9 @@ function initOnlinePeer() {
       const codeBanner = document.getElementById("my-room-code");
       if (codeBanner) {
         codeBanner.style.display = "block";
-        codeBanner.textContent = `Room Code: ${id}`;
+        codeBanner.textContent = id;
       }
-      setLobbyStatus("Share this code with your friend! The game will start automatically when they join.");
+      setLobbyStatus("Share this 4-digit number with your friend! The game starts automatically when they join.");
     });
 
     peer.on("connection", connection => {
@@ -620,15 +620,20 @@ function initOnlinePeer() {
     });
 
     peer.on("error", err => {
-      setLobbyStatus(`Connection notice: ${err.type}. Tap Host a Game again!`);
+      if (err.type === "unavailable-id") {
+        initOnlinePeer();
+      } else {
+        setLobbyStatus(`Connection notice: ${err.type}. Tap Host a Game again!`);
+      }
     });
   });
 }
 
 function joinOnlinePeer() {
   const input = document.getElementById("join-code-input");
-  if (!input || !input.value.trim()) {
-    setLobbyStatus("Type your friend's TTD-1234 code into the box first!");
+  const targetCode = input ? input.value.replace(/\D/g, "").trim() : "";
+  if (!targetCode || targetCode.length !== 4) {
+    setLobbyStatus("Enter your friend's 4-digit number code first!");
     return;
   }
   gameMode = "online";
@@ -640,7 +645,6 @@ function joinOnlinePeer() {
     if (peer) peer.destroy();
     peer = new window.Peer();
     peer.on("open", () => {
-      const targetCode = input.value.trim().toUpperCase();
       setLobbyStatus(`Joining room ${targetCode}...`);
       conn = peer.connect(targetCode);
       setupConnectionHandlers();
