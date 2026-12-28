@@ -118,11 +118,34 @@ if (!Array.isArray(saveState.unactiveBoosts)) saveState.unactiveBoosts = [];
 
 function persistSave() {
   localStorage.setItem("ttdGuessWhoSave", JSON.stringify(saveState));
-  updateGlobalUI(); 
+  updateGlobalUI();
 }
 
 let currentGame = { active: false, mode: "classic", board: [], eliminatedIds: new Set(), mySecret: null, opponentSecret: null, guessMode: false, secondsElapsed: 0, fastTimeLeft: 90, timerInterval: null, overtimeTriggered: false, wait1Triggered: false, wait5Triggered: false, wait10Triggered: false };
 let peer = null, conn = null;
+
+// Animated Loading Screen Boot Sequence
+let loadPct = 0;
+const loadMessages = ["Loading 67 TTD Units...", "Preparing Chef TV Man's Kitchen...", "Syncing 16 Secret Endings...", "Ready!"];
+const loadTimer = setInterval(() => {
+  loadPct += 25;
+  const bar = document.getElementById("loadProgressBar");
+  const txt = document.getElementById("loadStatusText");
+  if (bar) bar.style.width = Math.min(100, loadPct) + "%";
+  if (txt) txt.textContent = loadMessages[Math.min(3, Math.floor(loadPct / 26))];
+  if (loadPct >= 100) {
+    clearInterval(loadTimer);
+    setTimeout(finishLoading, 300);
+  }
+}, 280);
+
+function finishLoading() {
+  clearInterval(loadTimer);
+  const ls = document.getElementById("loadingScreen");
+  const ts = document.getElementById("titleScreen");
+  if (ls) ls.classList.add("hidden");
+  if (ts && !currentGame.active) ts.classList.remove("hidden");
+}
 function toggleLobbyPanel(id) {
   ["hostPanel", "joinPanel", "modesPanel"].forEach(p => {
     const el = document.getElementById(p);
@@ -146,9 +169,9 @@ function redeemCode() {
   const code = input.value.trim().toUpperCase();
   if (!code) return;
   const boostDef = BOOST_CODES[code];
-  if (!boostDef) { alert("❌ Invalid code! Click '📜 Codes' to see valid codes."); return; }
+  if (!boostDef) { alert("Invalid code! Click Codes to see valid codes."); return; }
   const alreadyHave = (saveState.activeBoost && saveState.activeBoost.code === code) || saveState.unactiveBoosts.some(b => b.code === code);
-  if (alreadyHave) { alert(`⚠️ You already have ${code} in your Boosts Tab! Use it before redeeming ${code} again.`); return; }
+  if (alreadyHave) { alert("You already have " + code + " in your Boosts Tab! Use it first."); return; }
   saveState.unactiveBoosts.push({ uid: Date.now() + Math.random(), code, ...boostDef });
   input.value = "";
   persistSave();
@@ -156,7 +179,7 @@ function redeemCode() {
 }
 
 function setBoostActive(uid) {
-  if (saveState.activeBoost !== null) { alert(`⚠️ You already have an ACTIVE boost (${saveState.activeBoost.name})! Use or unactivate it first.`); return; }
+  if (saveState.activeBoost !== null) { alert("You already have an ACTIVE boost (" + saveState.activeBoost.name + ")! Use or unactivate it first."); return; }
   const idx = saveState.unactiveBoosts.findIndex(b => b.uid === uid);
   if (idx === -1) return;
   const [chosen] = saveState.unactiveBoosts.splice(idx, 1);
@@ -174,19 +197,19 @@ function setBoostUnactive() {
 }
 
 function triggerActiveBoost() {
-  if (!saveState.activeBoost) { alert("⚠️ Activate a boost in the ⚡ Boosts tab first!"); return; }
-  if (!currentGame.active) { alert("⚠️ Start a game first to use your Active Boost!"); return; }
+  if (!saveState.activeBoost) { alert("Activate a boost in the Boosts tab first!"); return; }
+  if (!currentGame.active) { alert("Start a game first to use your Active Boost!"); return; }
   const boost = saveState.activeBoost;
   const candidates = currentGame.board.filter(u => !currentGame.eliminatedIds.has(u.id) && (!currentGame.opponentSecret || u.id !== currentGame.opponentSecret.id));
   if (boost.type === "freeze" && currentGame.mode === "fast") {
     currentGame.fastTimeLeft += 30;
-    addChatMessage(`⚡ ACTIVE BOOST (${boost.code}): Added +30s!`, "sys");
+    addChatMessage("ACTIVE BOOST (" + boost.code + "): Added +30s!", "sys");
   } else {
     const removeCount = (boost.type === "fraction" || boost.type === "pizza") ? Math.max(1, Math.floor(candidates.length * boost.ratio)) : Math.min(candidates.length, boost.count || 3);
     const toRemove = [...candidates].sort(() => Math.random() - 0.5).slice(0, removeCount);
     toRemove.forEach(u => currentGame.eliminatedIds.add(u.id));
     if (boost.type === "pizza") { triggerPizzaRain(); unlockEnding("pizza_secret"); }
-    addChatMessage(`⚡ ACTIVE BOOST (${boost.name}): Removed ${toRemove.length} non-secret cards!`, "sys");
+    addChatMessage("ACTIVE BOOST (" + boost.name + "): Removed " + toRemove.length + " non-secret cards!", "sys");
   }
   saveState.activeBoost = null;
   unlockEnding("boost_user");
@@ -198,15 +221,22 @@ function triggerActiveBoost() {
 function renderBoostTab() {
   const activeEl = document.getElementById("activeBoostSlot");
   const unactiveEl = document.getElementById("unactiveBoostList");
-  activeEl.innerHTML = saveState.activeBoost
-    ? `<div class="boost-item is-active"><div><span class="tag tag-on">ACTIVE</span> <strong>${saveState.activeBoost.name}</strong><div style="font-size:0.72rem;color:#94a3b8;">Code: ${saveState.activeBoost.code}</div></div><div style="display:flex;gap:5px;"><button class="btn btn-green" onclick="triggerActiveBoost()" ${currentGame.active ? "" : "disabled"}>Use</button><button class="btn" onclick="setBoostUnactive()">Unactivate</button></div></div>`
-    : `<div style="color:#64748b;font-size:0.8rem;margin-top:6px;">No active boost. Click Activate on an unactive boost!</div>`;
-  unactiveEl.innerHTML = saveState.unactiveBoosts.length === 0
-    ? `<div style="color:#64748b;font-size:0.8rem;margin-top:6px;">No unactive boosts. Enter a code above!</div>`
-    : saveState.unactiveBoosts.map(b => `<div class="boost-item"><div><span class="tag tag-off">UNACTIVE</span> <strong>${b.name}</strong><div style="font-size:0.72rem;color:#94a3b8;">Code: ${b.code}</div></div><button class="btn btn-blue" onclick="setBoostActive(${b.uid})">Activate</button></div>`).join("");
+  if (saveState.activeBoost) {
+    const b = saveState.activeBoost;
+    const dis = currentGame.active ? "" : "disabled";
+    activeEl.innerHTML = '<div class="boost-item is-active"><div><span class="tag tag-on">ACTIVE</span> <strong>' + b.name + '</strong><div style="font-size:0.72rem;color:#94a3b8;">Code: ' + b.code + '</div></div><div style="display:flex;gap:5px;"><button class="btn btn-green" onclick="triggerActiveBoost()" ' + dis + '>Use</button><button class="btn" onclick="setBoostUnactive()">Unactivate</button></div></div>';
+  } else {
+    activeEl.innerHTML = '<div style="color:#64748b;font-size:0.8rem;margin-top:6px;">No active boost. Click Activate on an unactive boost!</div>';
+  }
+  if (saveState.unactiveBoosts.length === 0) {
+    unactiveEl.innerHTML = '<div style="color:#64748b;font-size:0.8rem;margin-top:6px;">No unactive boosts. Enter a code above!</div>';
+  } else {
+    unactiveEl.innerHTML = saveState.unactiveBoosts.map(b => '<div class="boost-item"><div><span class="tag tag-off">UNACTIVE</span> <strong>' + b.name + '</strong><div style="font-size:0.72rem;color:#94a3b8;">Code: ' + b.code + '</div></div><button class="btn btn-blue" onclick="setBoostActive(' + b.uid + ')">Activate</button></div>').join("");
+  }
 }
 
 function startGame(mode, sharedBoardIds = null) {
+  finishLoading();
   clearInterval(currentGame.timerInterval);
   const deckSize = (mode === "extreme" || mode === "impossible") ? 50 : 24;
   const chosenUnits = sharedBoardIds ? sharedBoardIds.map(id => UNITS.find(u => u.id === id)).filter(Boolean) : [...UNITS].sort(() => Math.random() - 0.5).slice(0, deckSize);
@@ -216,26 +246,29 @@ function startGame(mode, sharedBoardIds = null) {
   document.getElementById("titleScreen").classList.add("hidden");
   document.getElementById("gameView").classList.remove("hidden");
   document.getElementById("modeBadge").textContent = mode.toUpperCase();
-  document.getElementById("yourSecretUnit").textContent = `${mySecret.icon} ${mySecret.name}`;
+  document.getElementById("yourSecretUnit").textContent = mySecret.icon + " " + mySecret.name;
   document.getElementById("menuSecretName").textContent = mySecret.name;
   document.getElementById("guessModeBtn").textContent = "🎯 Make Final Guess";
   document.getElementById("chatLog").innerHTML = "";
-  addChatMessage(`Match started (${mode.toUpperCase()})! Secret: ${mySecret.name}.`, "sys");
+  addChatMessage("Match started (" + mode.toUpperCase() + ")! Secret: " + mySecret.name + ".", "sys");
   renderBoard();
   renderBoostTab();
   updateGlobalUI();
   currentGame.timerInterval = setInterval(gameTick, 1000);
 }
-
 function gameTick() {
   if (!currentGame.active) return;
   currentGame.secondsElapsed++;
   if (currentGame.mode === "fast") {
     currentGame.fastTimeLeft--;
-    document.getElementById("timerBadge").textContent = `⚡ ${Math.floor(currentGame.fastTimeLeft / 60)}:${String(currentGame.fastTimeLeft % 60).padStart(2, "0")}`;
+    const m = Math.floor(currentGame.fastTimeLeft / 60);
+    const s = String(currentGame.fastTimeLeft % 60).padStart(2, "0");
+    document.getElementById("timerBadge").textContent = "⚡ " + m + ":" + s;
     if (currentGame.fastTimeLeft <= 0) { endMatch(false, "Time ran out in Fast Play!", "timeout_fast"); return; }
   } else {
-    document.getElementById("timerBadge").textContent = `⏱️ ${String(Math.floor(currentGame.secondsElapsed / 60)).padStart(2, "0")}:${String(currentGame.secondsElapsed % 60).padStart(2, "0")}`;
+    const m = String(Math.floor(currentGame.secondsElapsed / 60)).padStart(2, "0");
+    const s = String(currentGame.secondsElapsed % 60).padStart(2, "0");
+    document.getElementById("timerBadge").textContent = "⏱️ " + m + ":" + s;
   }
   if (currentGame.secondsElapsed >= 300 && !currentGame.overtimeTriggered) {
     currentGame.overtimeTriggered = true;
@@ -256,22 +289,22 @@ function renderBoard() {
   currentGame.board.forEach(unit => {
     const card = document.createElement("div");
     card.className = "unit-card" + (currentGame.eliminatedIds.has(unit.id) ? " eliminated" : "") + (currentGame.mySecret && unit.id === currentGame.mySecret.id ? " secret-pick" : "");
-    card.innerHTML = `<div class="unit-icon">${unit.icon}</div><div class="unit-name">${unit.name}</div><span class="unit-rarity r-${unit.rarity}">${unit.rarity}</span>`;
+    card.innerHTML = '<div class="unit-icon">' + unit.icon + '</div><div class="unit-name">' + unit.name + '</div><span class="unit-rarity r-' + unit.rarity + '">' + unit.rarity + '</span>';
     card.onclick = () => handleCardClick(unit);
     grid.appendChild(card);
   });
   const left = currentGame.board.length - currentGame.eliminatedIds.size;
-  document.getElementById("remainingBadge").textContent = `Cards Left: ${left}`;
+  document.getElementById("remainingBadge").textContent = "Cards Left: " + left;
   if (left === 1 && currentGame.active) unlockEnding("clear_all_wrong");
 }
 
 function handleCardClick(unit) {
   if (!currentGame.active) return;
   if (currentGame.guessMode) {
-    if (!confirm(`🎯 Lock in final guess: ${unit.name}?`)) return;
+    if (!confirm("🎯 Lock in final guess: " + unit.name + "?")) return;
     if (currentGame.mode === "online" && conn && conn.open) {
       conn.send({ type: "guess", unitId: unit.id, unitName: unit.name });
-      addChatMessage(`🎯 You guessed ${unit.name}!`, "sys");
+      addChatMessage("🎯 You guessed " + unit.name + "!", "sys");
       currentGame.guessMode = false;
       document.getElementById("guessModeBtn").textContent = "🎯 Make Final Guess";
       return;
@@ -279,9 +312,10 @@ function handleCardClick(unit) {
     if (currentGame.opponentSecret && unit.id === currentGame.opponentSecret.id) {
       let endId = currentGame.mode === "extreme" ? "win_extreme" : currentGame.mode === "fast" ? "win_fast" : currentGame.mode === "impossible" ? "beat_impossible" : "win_classic";
       if (unit.rarity === "Ultimate") unlockEnding("ultimate_pick");
-      endMatch(true, `🎉 CORRECT! It was ${unit.name}!`, endId);
+      endMatch(true, "🎉 CORRECT! It was " + unit.name + "!", endId);
     } else {
-      endMatch(false, `❌ WRONG! Secret was ${currentGame.opponentSecret ? currentGame.opponentSecret.name : "Unknown"}.`, "lose_classic");
+      const actual = currentGame.opponentSecret ? currentGame.opponentSecret.name : "Unknown";
+      endMatch(false, "❌ WRONG! Secret was " + actual + ".", "lose_classic");
     }
     return;
   }
@@ -305,7 +339,7 @@ function quickClear(s) {
     const match = (s === "titan" && u.titan) || (s === "camera" && u.faction === "camera") || (s === "speaker" && u.faction === "speaker") || (s === "tv" && u.faction === "tv") || (s === "clock" && u.faction === "clock") || (s === "drill" && u.faction === "drill") || (s === "ultimate" && u.rarity === "Ultimate") || (s === "godly" && u.rarity === "Godly") || (s === "chef" && u.chef);
     if (match && !currentGame.eliminatedIds.has(u.id)) { currentGame.eliminatedIds.add(u.id); c++; }
   });
-  addChatMessage(`⚡ Quick-Cleared ${c} ${s.toUpperCase()} cards!`, "sys");
+  addChatMessage("⚡ Quick-Cleared " + c + " " + s.toUpperCase() + " cards!", "sys");
   renderBoard();
 }
 
@@ -333,7 +367,7 @@ function returnToMenu() {
 function addChatMessage(text, type = "bot") {
   const log = document.getElementById("chatLog");
   const div = document.createElement("div");
-  div.className = `chat-msg ${type}`;
+  div.className = "chat-msg " + type;
   div.textContent = text;
   log.appendChild(div);
   log.scrollTop = log.scrollHeight;
@@ -345,20 +379,20 @@ function sendChat() {
   if (!text) return;
   input.value = "";
   if (text.toLowerCase() === "/pizza" || text.toLowerCase() === "pizza rain") { triggerPizzaRain(); unlockEnding("pizza_secret"); addChatMessage("🍕 Chef TV Man triggered Pizza Rain!", "sys"); return; }
-  addChatMessage(`You: ${text}`, "friend");
+  addChatMessage("You: " + text, "friend");
   if (currentGame.mode === "online" && conn && conn.open) { conn.send({ type: "chat", text }); return; }
   setTimeout(() => respondAsBot(text), 400);
 }
 
 function askPreset(q) { document.getElementById("chatInput").value = q; sendChat(); }
-function sendQuickReply(r) { addChatMessage(`You: ${r}`, "friend"); if (currentGame.mode === "online" && conn && conn.open) conn.send({ type: "chat", text: r }); }
+function sendQuickReply(r) { addChatMessage("You: " + r, "friend"); if (currentGame.mode === "online" && conn && conn.open) conn.send({ type: "chat", text: r }); }
 
 function respondAsBot(question) {
   const s = currentGame.opponentSecret;
   if (!s) return;
   const q = question.toLowerCase();
   let ans = q.includes("titan") ? s.titan : q.includes("camera") ? s.faction === "camera" : q.includes("speaker") ? s.faction === "speaker" : q.includes("tv") ? s.faction === "tv" : q.includes("clock") ? s.faction === "clock" : q.includes("drill") ? s.faction === "drill" : (q.includes("chef") || q.includes("pizza")) ? Boolean(s.chef) : q.includes("ultimate") ? s.rarity === "Ultimate" : q.includes("godly") ? s.rarity === "Godly" : null;
-  addChatMessage(ans !== null ? `🤖 Bot: ${ans ? "YES ✅" : "NO ❌"}` : "🤖 Bot: Ask about Titan, Camera, Speaker, TV, Clock, Drill, Godly, or Ultimate!", "bot");
+  addChatMessage(ans !== null ? "🤖 Bot: " + (ans ? "YES ✅" : "NO ❌") : "🤖 Bot: Ask about Titan, Camera, Speaker, TV, Clock, Drill, Godly, or Ultimate!", "bot");
 }
 
 function hostOnlineRoom() {
@@ -383,14 +417,14 @@ function joinOnlineRoom() {
 function setupPeerListeners() {
   conn.on("data", data => {
     if (data.type === "start") { startGame("online", data.deck); addChatMessage("🟢 Joined room!", "sys"); }
-    else if (data.type === "chat") addChatMessage(`Friend: ${data.text}`, "friend");
+    else if (data.type === "chat") addChatMessage("Friend: " + data.text, "friend");
     else if (data.type === "jumpscare") triggerJumpscare(false);
     else if (data.type === "guess") {
       const ok = currentGame.mySecret && data.unitId === currentGame.mySecret.id;
       conn.send({ type: "guessResult", correct: ok, secretName: currentGame.mySecret.name });
-      ok ? endMatch(false, `Friend guessed ${currentGame.mySecret.name} and won!`, "lose_classic") : addChatMessage(`Friend guessed ${data.unitName} — WRONG!`, "sys");
+      ok ? endMatch(false, "Friend guessed " + currentGame.mySecret.name + " and won!", "lose_classic") : addChatMessage("Friend guessed " + data.unitName + " — WRONG!", "sys");
     } else if (data.type === "guessResult") {
-      data.correct ? endMatch(true, `🎉 YOU WIN! Guessed ${data.secretName}!`, "online_win") : endMatch(false, `❌ Wrong! Secret was ${data.secretName}.`, "lose_classic");
+      data.correct ? endMatch(true, "🎉 YOU WIN! Guessed " + data.secretName + "!", "online_win") : endMatch(false, "❌ Wrong! Secret was " + data.secretName + ".", "lose_classic");
     }
   });
 }
@@ -399,13 +433,13 @@ function unlockEnding(id) {
   if (!saveState.unlockedEndings.includes(id)) {
     saveState.unlockedEndings.push(id);
     const f = ENDINGS_DATA.find(e => e.id === id);
-    if (f) addChatMessage(`🏆 ENDING UNLOCKED: ${f.title}!`, "sys");
+    if (f) addChatMessage("🏆 ENDING UNLOCKED: " + f.title + "!", "sys");
     persistSave();
   }
 }
 
 function renderEndingsModal() {
-  document.getElementById("endingsList").innerHTML = ENDINGS_DATA.map(e => saveState.unlockedEndings.includes(e.id) ? `<div class="ending-item unlocked"><strong>✅ ${e.title}</strong><div style="font-size:0.82rem;color:#cbd5e1;">${e.desc}</div></div>` : `<div class="ending-item"><strong>🔒 ??? Locked Ending</strong><div style="font-size:0.8rem;color:#64748b;">Hint hidden until unlocked...</div></div>`).join("");
+  document.getElementById("endingsList").innerHTML = ENDINGS_DATA.map(e => saveState.unlockedEndings.includes(e.id) ? '<div class="ending-item unlocked"><strong>✅ ' + e.title + '</strong><div style="font-size:0.82rem;color:#cbd5e1;">' + e.desc + '</div></div>' : '<div class="ending-item"><strong>🔒 ??? Locked Ending</strong><div style="font-size:0.8rem;color:#64748b;">Hint hidden until unlocked...</div></div>').join("");
 }
 
 function renderBgModal() {
@@ -416,7 +450,7 @@ function renderBgModal() {
     const btn = document.createElement("button");
     btn.className = "btn" + (saveState.selectedBg === bg.id ? " btn-blue" : "");
     btn.disabled = !ok;
-    btn.textContent = ok ? `🎨 ${bg.name}` : `🔒 ${bg.name} (${bg.hint})`;
+    btn.textContent = ok ? "🎨 " + bg.name : "🔒 " + bg.name + " (" + bg.hint + ")";
     btn.onclick = () => { saveState.selectedBg = bg.id; document.body.className = bg.id; persistSave(); renderBgModal(); };
     list.appendChild(btn);
   });
@@ -442,7 +476,7 @@ function triggerJumpscare(send = false) {
 }
 
 function shuffleBoardPositions() { if (currentGame.active) { currentGame.board.sort(() => Math.random() - 0.5); renderBoard(); } }
-function autoWinMatch() { if (currentGame.active && currentGame.opponentSecret) { closeModal("trollModal"); endMatch(true, `👑 TROLL WIN! Secret was ${currentGame.opponentSecret.name}!`, "win_classic"); } }
+function autoWinMatch() { if (currentGame.active && currentGame.opponentSecret) { closeModal("trollModal"); endMatch(true, "👑 TROLL WIN! Secret was " + currentGame.opponentSecret.name + "!", "win_classic"); } }
 function openModal(id) { if (id === "endingsModal") renderEndingsModal(); if (id === "bgModal") renderBgModal(); document.getElementById(id).classList.add("open"); }
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
@@ -454,7 +488,7 @@ function updateGlobalUI() {
   document.getElementById("headerBoostBadge").textContent = count;
   document.getElementById("gameBoostBadge").textContent = count;
   const qBtn = document.getElementById("quickTriggerActiveBtn");
-  if (currentGame.active && saveState.activeBoost) { qBtn.classList.remove("hidden"); qBtn.textContent = `⚡ Use: ${saveState.activeBoost.name}`; }
+  if (currentGame.active && saveState.activeBoost) { qBtn.classList.remove("hidden"); qBtn.textContent = "⚡ Use: " + saveState.activeBoost.name; }
   else { qBtn.classList.add("hidden"); }
   if (saveState.trollUnlocked || saveState.unlockedEndings.includes("wait_10m")) document.getElementById("trollPanelBtn").classList.remove("hidden");
 }
