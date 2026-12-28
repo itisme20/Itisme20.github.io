@@ -78,16 +78,16 @@ const ENDINGS = [
   { id: "win_streak_3", title: "3. Unstoppable Streak", desc: "Win 3 games in a row.", secret: false },
   { id: "win_streak_5", title: "4. 🔥 Grandmaster Streak", desc: "Win 5 games in a row without losing!", secret: false },
   { id: "win_extreme", title: "5. Extreme Survivor", desc: "Win a match in 50-Card Extreme Mode.", secret: false },
-  { id: "win_fastplay", title: "6. Lightning Detective", desc: "Beat Fast Play mode before the 1 minute 30 second timer runs out!", secret: false },
+  { id: "win_fastplay", title: "6. Lightning Detective", desc: "Beat Fast Play mode before the 1m 30s timer runs out!", secret: false },
   { id: "win_online", title: "7. Plaza Champion", desc: "Win an online multiplayer match against a friend.", secret: false },
-  { id: "win_impossible", title: "8. 💀 Patience of Steel", desc: "Wait 1 full minute in 'You Literally Can't Beat This' (Unlocks 5 Bots vs. You!).", secret: true },
-  { id: "win_troll_5min", title: "9. 🃏 Ultimate Troll", desc: "Wait 5 full minutes in 'You Literally Can't Beat This' (Unlocks the TROLL TROLL TROLL background!).", secret: true },
-  { id: "win_lifetime_patience", title: "10. 👑 You Literally Have the Best Patience of a Lifetime", desc: "Wait 10 full minutes in 'You Literally Can't Beat This' (Unlocks the Secret Host Admin Troll Panel!).", secret: true },
-  { id: "secret_mirror", title: "11. Mirror Match", desc: "Win a game when your secret unit and the enemy's secret unit are identical!", secret: true },
-  { id: "secret_psychic", title: "12. Psychic Speedrun", desc: "Guess the exact secret unit correctly without eliminating any cards first.", secret: true },
-  { id: "secret_sinister", title: "13. Sinister Timeline", desc: "Win a match while Sinister Titan Clockman is your secret unit.", secret: true },
-  { id: "secret_toilet", title: "14. Skibidi Victory", desc: "Win a match using any Toilet faction unit.", secret: true },
-  { id: "secret_pizza", title: "15. 🍕 Chef's Pizza Party", desc: "Spam Chef TV Man's 🍕 emoji 10 times (Unlocks the Pizza Rain Admin Command!).", secret: true },
+  { id: "win_impossible", title: "8. 💀 Patience of Steel", desc: "Wait 1 minute in 'You Literally Can't Beat This' (Unlocks 5 Bots vs. You!).", secret: true },
+  { id: "win_troll_5min", title: "9. 🃏 Ultimate Troll", desc: "Wait 5 minutes in 'You Literally Can't Beat This' (Unlocks TROLL TROLL TROLL theme!).", secret: true },
+  { id: "win_lifetime_patience", title: "10. 👑 Best Patience of a Lifetime", desc: "Wait 10 minutes in 'You Literally Can't Beat This' (Unlocks Host Admin Troll Panel!).", secret: true },
+  { id: "secret_mirror", title: "11. Mirror Match", desc: "Win when your secret unit and enemy's secret unit match!", secret: true },
+  { id: "secret_psychic", title: "12. Psychic Speedrun", desc: "Guess the secret unit without eliminating any cards first.", secret: true },
+  { id: "secret_sinister", title: "13. Sinister Timeline", desc: "Win while Sinister Titan Clockman is your secret unit.", secret: true },
+  { id: "secret_toilet", title: "14. Skibidi Victory", desc: "Win using any Toilet faction unit.", secret: true },
+  { id: "secret_pizza", title: "15. 🍕 Chef's Pizza Party", desc: "Spam Chef TV Man's 🍕 emoji 10 times (Unlocks Pizza Rain Admin Command!).", secret: true },
   { id: "secret_master", title: "16. Ultimate Collector", desc: "Unlock all 15 other endings and achievements!", secret: true }
 ];
 
@@ -140,31 +140,44 @@ let pizzaTapCount = 0, roundTimerInterval = null, roundTimeLeft = 90, secret1m =
 let fiveBotsInterval = null, fiveBotsQuestionsAsked = 0, overtimeTimeout = null, overtimeInterval = null;
 let peer = null, conn = null, currentRoomCode = "", isOnlineHost = false, audioCtx = null;
 // ==========================================
-// HELPERS, NAVIGATION & ROUND SETUP (Part 2)
+// NAVIGATION, ROUNDS & OVERTIME (Part 2)
 // ==========================================
-function getRandom24Roster() { return [...UNITS].sort(() => Math.random() - 0.5).slice(0, 24); }
-function getRandom50Roster() { return [...UNITS].sort(() => Math.random() - 0.5).slice(0, 50); }
+function getRandomRoster(count) {
+  return [...UNITS].sort(() => Math.random() - 0.5).slice(0, count);
+}
 
 function ensurePeerJS(callback, onStatus) {
-  if (typeof window.Peer !== "undefined") { callback(); return; }
+  if (typeof window.Peer !== "undefined") {
+    callback();
+    return;
+  }
   if (onStatus) onStatus("Connecting to game server...");
-  const s1 = document.createElement("script");
-  s1.src = "https:" + "jsdelivr.net" + "/npm/peerjs@1.5.4/dist/peerjs.min.js";
-  s1.onload = () => { if (typeof window.Peer !== "undefined") callback(); else if (onStatus) onStatus("Server error. Tap again!"); };
-  s1.onerror = () => { if (onStatus) onStatus("Could not connect to server. Check internet!"); };
-  document.head.appendChild(s1);
+  const s = document.createElement("script");
+  s.src = "https://jsdelivr.net";
+  s.onload = () => {
+    if (typeof window.Peer !== "undefined") callback();
+    else if (onStatus) onStatus("Server error. Tap again!");
+  };
+  s.onerror = () => {
+    if (onStatus) onStatus("Could not connect to server. Check internet!");
+  };
+  document.head.appendChild(s);
 }
 
 function playTone(freq, type = "sine", duration = 0.12) {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume();
-    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-    osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
     gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(); osc.stop(audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
   } catch (e) {}
 }
 
@@ -179,7 +192,11 @@ function showHomeScreen() {
   stopAllTimers();
   isOnlineHost = false;
   document.body.classList.remove("upside-down");
-  if (peer) { peer.destroy(); peer = null; conn = null; }
+  if (peer) {
+    peer.destroy();
+    peer = null;
+    conn = null;
+  }
   setActiveScreen("home-screen");
   const st = document.getElementById("streak-display");
   if (st) st.textContent = "🔥 Win Streak: " + winStreak;
@@ -230,7 +247,9 @@ function renderSecretAdminCommands() {
       if (ok) {
         btn.addEventListener("click", () => {
           triggerPizzaParty();
-          if (gameMode === "online" && conn && conn.open) conn.send({ type: "ADMIN_TROLL", action: "PIZZA_PARTY" });
+          if (gameMode === "online" && conn && conn.open) {
+            conn.send({ type: "ADMIN_TROLL", action: "PIZZA_PARTY" });
+          }
         });
       }
       box.appendChild(btn);
@@ -239,17 +258,22 @@ function renderSecretAdminCommands() {
 }
 
 function launchSoloMode(mode, title) {
-  gameMode = mode; isOnlineHost = false;
+  gameMode = mode;
+  isOnlineHost = false;
   playTone(540, "sine", 0.08);
   showGameScreen(title);
   startNewRound();
 }
 
 function startNewRound() {
-  gameOver = false; eliminatedIds.clear(); stopAllTimers();
+  gameOver = false;
+  eliminatedIds.clear();
+  stopAllTimers();
   document.body.classList.remove("upside-down");
-  const sb = document.getElementById("secret-unit-bar"), cp = document.getElementById("chat-panel");
-  const rb = document.getElementById("btn-restart"), ap = document.getElementById("admin-troll-panel");
+  const sb = document.getElementById("secret-unit-bar");
+  const cp = document.getElementById("chat-panel");
+  const rb = document.getElementById("btn-restart");
+  const ap = document.getElementById("admin-troll-panel");
   const fc = document.getElementById("fast-clear-bar");
 
   if (ap) ap.style.display = (gameMode === "online" && isOnlineHost && unlockedEndings.has("win_lifetime_patience")) ? "block" : "none";
@@ -257,7 +281,9 @@ function startNewRound() {
   renderSecretAdminCommands();
 
   if (gameMode === "impossible") {
-    activeRoster = []; mySecretUnit = null; enemySecretUnit = null;
+    activeRoster = [];
+    mySecretUnit = null;
+    enemySecretUnit = null;
     if (sb) sb.style.display = "none";
     if (cp) cp.style.display = "none";
     if (rb) rb.style.display = "none";
@@ -270,7 +296,7 @@ function startNewRound() {
   if (cp) cp.style.display = "block";
   if (rb) rb.style.display = "inline-block";
 
-  activeRoster = gameMode === "extreme" ? getRandom50Roster() : getRandom24Roster();
+  activeRoster = getRandomRoster(gameMode === "extreme" ? 50 : 24);
   mySecretUnit = activeRoster[Math.floor(Math.random() * activeRoster.length)];
   enemySecretUnit = activeRoster[Math.floor(Math.random() * activeRoster.length)];
 
@@ -289,15 +315,17 @@ function startNewRound() {
     startFiveBotsSwarm();
     addChatMessage("System", "🤖 5 BOTS VS. YOU! All 5 bots are hunting your unit at once!");
   } else if (gameMode === "online") {
-    if (conn && conn.open) { conn.send({ type: "NEW_ROUND", secret: mySecretUnit }); addChatMessage("System", "Online round synced with your friend!"); }
-    else addChatMessage("System", "Waiting for friend to connect...");
+    if (conn && conn.open) {
+      conn.send({ type: "NEW_ROUND", secret: mySecretUnit });
+      addChatMessage("System", "Online round synced with your friend!");
+    } else {
+      addChatMessage("System", "Waiting for friend to connect...");
+    }
   } else {
     addChatMessage("System", (gameMode === "extreme" ? "50-Card Extreme" : "Standard Solo (Shuffled 24 of 67)") + " Started!");
   }
 }
-// ==========================================
-// TIMERS, SECRET UNLOCKS & BOARD (Part 3)
-// ==========================================
+
 function startOvertimeEvents() {
   if (gameMode === "impossible" || gameMode === "fast") return;
   overtimeTimeout = setTimeout(() => {
@@ -328,10 +356,17 @@ function runOvertimeEvent() {
     addChatMessage("🎲 RANDOM EVENT (5+ Min)", "Overtime Bonus Clue: " + hint);
   }
 }
-
+// ==========================================
+// TIMERS, PIZZA PARTY & BOARD (Part 3)
+// ==========================================
 function handleFastClear(rule) {
   if (gameOver) return;
-  if (rule === "reset") { eliminatedIds.clear(); playTone(620, "sine", 0.08); renderBoard(); return; }
+  if (rule === "reset") {
+    eliminatedIds.clear();
+    playTone(620, "sine", 0.08);
+    renderBoard();
+    return;
+  }
   activeRoster.forEach(u => {
     if ((rule === "titan" && u.titan) || (rule === "nontitan" && !u.titan) ||
         (rule === "fly" && u.fly) || (rule === "ground" && !u.fly) ||
@@ -345,18 +380,29 @@ function handleFastClear(rule) {
 function startFastTimer() {
   const te = document.getElementById("timer-display");
   roundTimeLeft = 90;
-  if (te) { te.style.display = "block"; te.style.color = "#facc15"; te.textContent = "⚡ Time Left: 1:30"; }
+  if (te) {
+    te.style.display = "block";
+    te.style.color = "#facc15";
+    te.textContent = "⚡ Time Left: 1:30";
+  }
   roundTimerInterval = setInterval(() => {
     if (gameOver) { stopAllTimers(); return; }
     roundTimeLeft--;
     const m = Math.floor(roundTimeLeft / 60), s = roundTimeLeft % 60;
     if (te) {
       te.textContent = "⚡ Time Left: " + m + ":" + (s < 10 ? "0" : "") + s;
-      if (roundTimeLeft <= 15) { te.style.color = "#ef4444"; playTone(440, "sine", 0.05); }
+      if (roundTimeLeft <= 15) {
+        te.style.color = "#ef4444";
+        playTone(440, "sine", 0.05);
+      }
     }
     if (roundTimeLeft <= 0) {
-      stopAllTimers(); gameOver = true; winStreak = 0; localStorage.setItem("ttd_streak", "0");
-      unlockEnding("lose_first"); playTone(180, "sawtooth", 0.35);
+      stopAllTimers();
+      gameOver = true;
+      winStreak = 0;
+      localStorage.setItem("ttd_streak", "0");
+      unlockEnding("lose_first");
+      playTone(180, "sawtooth", 0.35);
       addChatMessage("DEFEAT", "⏰ TIME'S UP! The secret unit was " + enemySecretUnit.name + ".");
     }
   }, 1000);
@@ -367,32 +413,45 @@ function showImpossibleNotice(icon, heading, bodyText, borderColor, bgColor) {
   if (!board) return;
   board.innerHTML = "";
   const box = document.createElement("div");
-  box.style.cssText = "grid-column:1/-1;margin-top:30px;padding:22px;border-radius:14px;background:" + bgColor + ";border:2px solid " + borderColor + ";";
-  const ic = document.createElement("div"); ic.style.fontSize = "2.2rem"; ic.textContent = icon;
-  const h = document.createElement("h3"); h.style.margin = "8px 0"; h.textContent = heading;
-  const p = document.createElement("p"); p.style.margin = "0"; p.textContent = bodyText;
-  box.appendChild(ic); box.appendChild(h); box.appendChild(p);
+  box.style.gridColumn = "1 / -1";
+  box.style.marginTop = "30px";
+  box.style.padding = "22px";
+  box.style.borderRadius = "14px";
+  box.style.background = bgColor;
+  box.style.border = "2px solid " + borderColor;
+  const ic = document.createElement("div");
+  ic.style.fontSize = "2.2rem";
+  ic.textContent = icon;
+  const h = document.createElement("h3");
+  h.style.margin = "8px 0";
+  h.textContent = heading;
+  const p = document.createElement("p");
+  p.style.margin = "0";
+  p.textContent = bodyText;
+  box.append(ic, h, p);
   board.appendChild(box);
 }
 
 function startSecretImpossibleWaits() {
   secret1m = setTimeout(() => {
     if (gameMode !== "impossible") return;
-    playTone(587, "sine", 0.14); setTimeout(() => playTone(880, "sine", 0.3), 140);
+    playTone(587, "sine", 0.14);
+    setTimeout(() => playTone(880, "sine", 0.3), 140);
     unlockEnding("win_impossible");
     showImpossibleNotice("🏆", "Secret Unlocked: 💀 Patience of Steel", "You unlocked 5 Bots vs. You mode! (Keep staying here if you dare...)", "#22c55e", "rgba(34,197,94,0.2)");
   }, 60000);
-
   secret5m = setTimeout(() => {
     if (gameMode !== "impossible") return;
-    playTone(622, "sine", 0.15); setTimeout(() => playTone(932, "sine", 0.3), 150);
-    unlockEnding("win_troll_5min"); applyBackground("bg-troll");
+    playTone(622, "sine", 0.15);
+    setTimeout(() => playTone(932, "sine", 0.3), 150);
+    unlockEnding("win_troll_5min");
+    applyBackground("bg-troll");
     showImpossibleNotice("🃏", "Secret Unlocked: 🃏 Ultimate Troll", "You unlocked the TROLL TROLL TROLL background! (5 more minutes to go...)", "#facc15", "rgba(234,179,8,0.22)");
   }, 300000);
-
   secret10m = setTimeout(() => {
     if (gameMode !== "impossible") return;
-    playTone(659, "sine", 0.15); setTimeout(() => playTone(987, "sine", 0.35), 160);
+    playTone(659, "sine", 0.15);
+    setTimeout(() => playTone(987, "sine", 0.35), 160);
     unlockEnding("win_lifetime_patience");
     showImpossibleNotice("👑", "You Literally Have the Best Patience of a Lifetime!", "You unlocked the Secret Host Admin Troll Panel! Tap Home Menu to use it.", "#c084fc", "rgba(168,85,247,0.25)");
   }, 600000);
@@ -407,8 +466,12 @@ function startFiveBotsSwarm() {
     fiveBotsQuestionsAsked++;
     addChatMessage(bName, '"' + bQ.q + '" -> (' + (bQ.check(mySecretUnit) ? "YES" : "NO") + ")");
     if (fiveBotsQuestionsAsked >= 10) {
-      stopAllTimers(); gameOver = true; winStreak = 0; localStorage.setItem("ttd_streak", "0");
-      unlockEnding("lose_first"); playTone(200, "sawtooth", 0.3);
+      stopAllTimers();
+      gameOver = true;
+      winStreak = 0;
+      localStorage.setItem("ttd_streak", "0");
+      unlockEnding("lose_first");
+      playTone(200, "sawtooth", 0.3);
       addChatMessage("DEFEAT", "🤖 THE 5 BOTS OUTSMARTED YOU! Your unit was " + mySecretUnit.name + " and theirs was " + enemySecretUnit.name + ".");
     }
   }, 6000);
@@ -425,7 +488,10 @@ function stopAllTimers() {
 function registerPizzaTap() {
   pizzaTapCount++;
   playTone(580 + pizzaTapCount * 35, "sine", 0.08);
-  if (pizzaTapCount >= 10) { pizzaTapCount = 0; triggerPizzaParty(); }
+  if (pizzaTapCount >= 10) {
+    pizzaTapCount = 0;
+    triggerPizzaParty();
+  }
 }
 
 function triggerPizzaParty() {
@@ -436,7 +502,8 @@ function triggerPizzaParty() {
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
       const song = new SpeechSynthesisUtterance("It's raining pizzas! From out of the sky! Pizzas! No need to ask why! It's raining pizzas!");
-      song.pitch = 1.25; song.rate = 1.05;
+      song.pitch = 1.25;
+      song.rate = 1.05;
       window.speechSynthesis.speak(song);
     }
   } catch (e) {}
@@ -445,7 +512,13 @@ function triggerPizzaParty() {
     setTimeout(() => {
       const s = document.createElement("div");
       s.textContent = "🍕";
-      s.style.cssText = "position:fixed;top:-50px;left:" + (Math.random() * 95) + "vw;font-size:2.6rem;z-index:9998;pointer-events:none;animation:pizzaFall 2.8s linear forwards;";
+      s.style.position = "fixed";
+      s.style.top = "-50px";
+      s.style.left = (Math.random() * 95) + "vw";
+      s.style.fontSize = "2.6rem";
+      s.style.zIndex = "9998";
+      s.style.pointerEvents = "none";
+      s.style.animation = "pizzaFall 2.8s linear forwards";
       document.body.appendChild(s);
       setTimeout(() => s.remove(), 3000);
     }, i * 160);
@@ -460,28 +533,52 @@ function renderBoard() {
   activeRoster.forEach(u => {
     const card = document.createElement("div");
     card.className = "card" + (eliminatedIds.has(u.id) ? " eliminated" : "");
-    const ic = document.createElement("div"); ic.style.fontSize = "2rem"; ic.textContent = u.icon;
-    if (u.icon === "🍕") {
-      ic.addEventListener("click", e => { e.stopPropagation(); registerPizzaTap(); });
-    }
-    const nm = document.createElement("div"); nm.style.cssText = "font-weight:700;font-size:0.85rem;margin:4px 0;"; nm.textContent = u.name;
-    const d1 = document.createElement("div"); d1.style.cssText = "font-size:0.72rem;opacity:0.85;"; d1.textContent = u.faction + " • " + u.rarity;
-    const d2 = document.createElement("div"); d2.style.cssText = "font-size:0.7rem;opacity:0.75;"; d2.textContent = u.size + " • " + (u.fly ? "Flies" : "Ground");
-    const gb = document.createElement("button"); gb.type = "button"; gb.textContent = "Guess!";
-    gb.style.cssText = "margin-top:6px;padding:5px 12px;font-size:0.78rem;border-radius:6px;border:none;background:#eab308;color:#0f172a;font-weight:bold;";
+    const ic = document.createElement("div");
+    ic.style.fontSize = "2rem";
+    ic.textContent = u.icon;
+    if (u.icon === "🍕") ic.addEventListener("click", e => { e.stopPropagation(); registerPizzaTap(); });
+    const nm = document.createElement("div");
+    nm.style.fontWeight = "700";
+    nm.style.fontSize = "0.85rem";
+    nm.style.margin = "4px 0";
+    nm.textContent = u.name;
+    const d1 = document.createElement("div");
+    d1.style.fontSize = "0.72rem";
+    d1.style.opacity = "0.85";
+    d1.textContent = u.faction + " • " + u.rarity;
+    const d2 = document.createElement("div");
+    d2.style.fontSize = "0.7rem";
+    d2.style.opacity = "0.75";
+    d2.textContent = u.size + " • " + (u.fly ? "Flies" : "Ground");
+    const gb = document.createElement("button");
+    gb.type = "button";
+    gb.textContent = "Guess!";
+    gb.style.marginTop = "6px";
+    gb.style.padding = "5px 12px";
+    gb.style.fontSize = "0.78rem";
+    gb.style.borderRadius = "6px";
+    gb.style.border = "none";
+    gb.style.background = "#eab308";
+    gb.style.color = "#0f172a";
+    gb.style.fontWeight = "bold";
     gb.addEventListener("click", e => { e.stopPropagation(); makeFinalGuess(u.id); });
     card.append(ic, nm, d1, d2, gb);
     card.addEventListener("click", () => {
       if (gameOver) return;
-      if (eliminatedIds.has(u.id)) { eliminatedIds.delete(u.id); playTone(520, "sine", 0.08); }
-      else { eliminatedIds.add(u.id); playTone(300, "triangle", 0.08); }
+      if (eliminatedIds.has(u.id)) {
+        eliminatedIds.delete(u.id);
+        playTone(520, "sine", 0.08);
+      } else {
+        eliminatedIds.add(u.id);
+        playTone(300, "triangle", 0.08);
+      }
       renderBoard();
     });
     board.appendChild(card);
   });
 }
 // ==========================================
-// GUESSING, ENDINGS & TROLLS (Part 4A)
+// GUESSING, CHAT, MULTIPLAYER & INIT (Part 4)
 // ==========================================
 function makeFinalGuess(unitId) {
   if (gameOver || gameMode === "impossible") return;
@@ -552,9 +649,7 @@ function renderEndings() {
     row.style.opacity = ok ? "1" : "0.65";
     const b = document.createElement("strong");
     b.textContent = ok ? ("✅ " + e.title) : ("🔒 " + (e.secret ? "Secret Ending ???" : e.title));
-    const desc = ok ? e.desc : (e.secret ? "Keep playing to discover how to unlock this secret ending!" : e.desc);
-    row.appendChild(b);
-    row.appendChild(document.createTextNode(": " + desc));
+    row.append(b, document.createTextNode(": " + (ok ? e.desc : (e.secret ? "Keep playing to discover how to unlock this secret ending!" : e.desc))));
     list.appendChild(row);
   });
 }
@@ -568,16 +663,12 @@ function sendAdminTroll(action, msg) {
 }
 
 function executeIncomingTroll(action) {
-  if (action === "PIZZA_PARTY") {
-    triggerPizzaParty();
-  } else if (action === "JUMPSCARE") {
+  if (action === "PIZZA_PARTY") triggerPizzaParty();
+  else if (action === "JUMPSCARE") {
     const ov = document.getElementById("jumpscare-overlay");
     playTone(130, "sawtooth", 0.6);
     setTimeout(() => playTone(95, "square", 0.6), 150);
-    if (ov) {
-      ov.style.display = "flex";
-      setTimeout(() => { ov.style.display = "none"; }, 1600);
-    }
+    if (ov) { ov.style.display = "flex"; setTimeout(() => { ov.style.display = "none"; }, 1600); }
   } else if (action === "SCRAMBLE") {
     activeRoster.sort(() => Math.random() - 0.5);
     renderBoard();
@@ -598,10 +689,7 @@ function executeIncomingTroll(action) {
   } else if (action === "FREEZE") {
     const fz = document.getElementById("freeze-overlay");
     playTone(150, "sawtooth", 0.35);
-    if (fz) {
-      fz.style.display = "flex";
-      setTimeout(() => { fz.style.display = "none"; }, 5000);
-    }
+    if (fz) { fz.style.display = "flex"; setTimeout(() => { fz.style.display = "none"; }, 5000); }
   } else if (action === "UPSIDE_DOWN") {
     document.body.classList.add("upside-down");
     playTone(250, "triangle", 0.25);
@@ -616,25 +704,18 @@ function executeIncomingTroll(action) {
       document.body.className = BACKGROUNDS[Math.floor(Math.random() * 14)].id;
       playTone(400 + c * 40, "sine", 0.06);
       c++;
-      if (c >= 14) {
-        clearInterval(d);
-        document.body.className = saved;
-      }
+      if (c >= 14) { clearInterval(d); document.body.className = saved; }
     }, 350);
   }
 }
-// ==========================================
-// CHAT, MULTIPLAYER & INIT (Part 4B)
-// ==========================================
+
 function askBotQuestion(idx) {
   if (gameOver || gameMode === "online" || gameMode === "impossible") return;
   const item = BOT_QUESTIONS[idx];
   if (!item) return;
   addChatMessage("You", item.q);
   const ans = item.check(enemySecretUnit) ? "YES ✅" : "NO ❌";
-  const resp = gameMode === "fivebots"
-    ? FIVE_BOT_NAMES[Math.floor(Math.random() * FIVE_BOT_NAMES.length)]
-    : "TTD Bot";
+  const resp = gameMode === "fivebots" ? FIVE_BOT_NAMES[Math.floor(Math.random() * FIVE_BOT_NAMES.length)] : "TTD Bot";
   setTimeout(() => {
     playTone(ans.includes("YES") ? 660 : 340, "sine", 0.1);
     addChatMessage(resp, ans);
@@ -669,9 +750,7 @@ function sendChatText() {
     else if (l.includes("ultimate")) r = enemySecretUnit.rarity === "Ultimate" ? "YES ✅" : "NO ❌";
     else if (l.includes("large")) r = enemySecretUnit.size === "Large" ? "YES ✅" : "NO ❌";
     else if (l.includes("normal")) r = enemySecretUnit.size === "Normal" ? "YES ✅" : "NO ❌";
-    const resp = gameMode === "fivebots"
-      ? FIVE_BOT_NAMES[Math.floor(Math.random() * FIVE_BOT_NAMES.length)]
-      : "TTD Bot";
+    const resp = gameMode === "fivebots" ? FIVE_BOT_NAMES[Math.floor(Math.random() * FIVE_BOT_NAMES.length)] : "TTD Bot";
     setTimeout(() => addChatMessage(resp, r), 200);
   }
 }
@@ -683,8 +762,7 @@ function addChatMessage(sender, text) {
   d.style.margin = "4px 0";
   const b = document.createElement("strong");
   b.textContent = sender + ": ";
-  d.appendChild(b);
-  d.appendChild(document.createTextNode(text));
+  d.append(b, document.createTextNode(text));
   log.appendChild(d);
   log.scrollTop = log.scrollHeight;
 }
@@ -722,8 +800,7 @@ function renderBackgroundSelector() {
 function initOnlinePeer() {
   gameMode = "online";
   playTone(540, "sine", 0.08);
-  const cd = document.getElementById("my-room-code");
-  const hs = document.getElementById("host-status");
+  const cd = document.getElementById("my-room-code"), hs = document.getElementById("host-status");
   if (cd) cd.textContent = "----";
   if (hs) hs.textContent = "Generating 4-digit room code...";
   ensurePeerJS(() => {
@@ -748,8 +825,7 @@ function initOnlinePeer() {
 }
 
 function joinOnlinePeer() {
-  const inp = document.getElementById("join-code-input");
-  const ls = document.getElementById("lobby-status");
+  const inp = document.getElementById("join-code-input"), ls = document.getElementById("lobby-status");
   const code = inp ? inp.value.replace(/\D/g, "").trim() : "";
   if (code.length !== 4) {
     if (ls) ls.textContent = "Enter your friend's 4-digit number code first!";
@@ -773,18 +849,15 @@ function joinOnlinePeer() {
 function setupConnectionHandlers() {
   conn.on("open", () => {
     showGameScreen("🌐 Online Friend Match");
-    const sb = document.getElementById("secret-unit-bar");
-    const cp = document.getElementById("chat-panel");
-    const rb = document.getElementById("btn-restart");
-    const ap = document.getElementById("admin-troll-panel");
-    const fc = document.getElementById("fast-clear-bar");
+    const sb = document.getElementById("secret-unit-bar"), cp = document.getElementById("chat-panel");
+    const rb = document.getElementById("btn-restart"), ap = document.getElementById("admin-troll-panel"), fc = document.getElementById("fast-clear-bar");
     if (sb) sb.style.display = "block";
     if (cp) cp.style.display = "block";
     if (rb) rb.style.display = "inline-block";
     if (fc) fc.style.display = "none";
     if (ap) ap.style.display = (isOnlineHost && unlockedEndings.has("win_lifetime_patience")) ? "block" : "none";
     renderSecretAdminCommands();
-    activeRoster = getRandom24Roster();
+    activeRoster = getRandomRoster(24);
     eliminatedIds.clear();
     mySecretUnit = activeRoster[Math.floor(Math.random() * activeRoster.length)];
     const ms = document.getElementById("my-secret");
@@ -834,17 +907,29 @@ function initGame() {
   bind("btn-open-host", showHostScreen);
   bind("btn-host-back", showHomeScreen);
   bind("btn-new-code", initOnlinePeer);
-  bind("btn-copy-code", () => { if (currentRoomCode && navigator.clipboard) navigator.clipboard.writeText(currentRoomCode).catch(() => {}); playTone(720, "sine", 0.08); });
+  bind("btn-copy-code", () => {
+    if (currentRoomCode && navigator.clipboard) navigator.clipboard.writeText(currentRoomCode).catch(() => {});
+    playTone(720, "sine", 0.08);
+  });
   bind("btn-join-room", () => { isOnlineHost = false; joinOnlinePeer(); });
   bind("btn-back-home", showHomeScreen);
   bind("btn-restart", startNewRound);
   bind("btn-send-chat", sendChatText);
-  bind("btn-yes", () => { addChatMessage("You", "YES ✅"); if (gameMode === "online" && conn && conn.open) conn.send({ type: "CHAT", text: "YES ✅" }); });
-  bind("btn-no", () => { addChatMessage("You", "NO ❌"); if (gameMode === "online" && conn && conn.open) conn.send({ type: "CHAT", text: "NO ❌" }); });
+  bind("btn-yes", () => {
+    addChatMessage("You", "YES ✅");
+    if (gameMode === "online" && conn && conn.open) conn.send({ type: "CHAT", text: "YES ✅" });
+  });
+  bind("btn-no", () => {
+    addChatMessage("You", "NO ❌");
+    if (gameMode === "online" && conn && conn.open) conn.send({ type: "CHAT", text: "NO ❌" });
+  });
   bind("btn-troll-jumpscare", () => sendAdminTroll("JUMPSCARE", "👻 Sent Jumpscare!"));
   bind("btn-troll-scramble", () => sendAdminTroll("SCRAMBLE", "🔀 Scrambled board!"));
   bind("btn-troll-flip", () => sendAdminTroll("FLIP_RANDOM", "🔄 Flipped cards!"));
-  bind("btn-troll-peek", () => { const fb = document.getElementById("admin-feedback"); if (fb && enemySecretUnit) fb.textContent = "👀 PEEK: " + enemySecretUnit.icon + " " + enemySecretUnit.name; });
+  bind("btn-troll-peek", () => {
+    const fb = document.getElementById("admin-feedback");
+    if (fb && enemySecretUnit) fb.textContent = "👀 PEEK: " + enemySecretUnit.icon + " " + enemySecretUnit.name;
+  });
   bind("btn-troll-fakelose", () => sendAdminTroll("FAKE_LOSE", "👾 Sent Fake Lose!"));
   bind("btn-troll-freeze", () => sendAdminTroll("FREEZE", "🧊 Froze friend for 5s!"));
   bind("btn-troll-upside", () => sendAdminTroll("UPSIDE_DOWN", "🙃 Flipped screen upside down!"));
