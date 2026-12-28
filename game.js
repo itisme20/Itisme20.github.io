@@ -13,6 +13,7 @@ const UNITS = [
   { name: "Camera Helicopter", emoji: "📷🚁", faction: "Camera", color: "Black", size: "Normal", flying: true, desc: "Black rotors • Normal • Flying" },
   { name: "Spider Camera", emoji: "📷🕷️", faction: "Camera", color: "Black", size: "Normal", flying: false, desc: "Black legs • Normal • Ground" },
   { name: "Mech Cameraman", emoji: "📷🦿", faction: "Camera", color: "Blue", size: "Normal", flying: false, desc: "Blue armor • Normal • Ground" },
+  { name: "Taco Cameraman", emoji: "📷🌮", faction: "Camera", color: "Yellow", size: "Normal", flying: false, desc: "Yellow taco • Food • Ground" },
   { name: "Speakerman", emoji: "🔊", faction: "Speaker", color: "Red", size: "Normal", flying: false, desc: "Red tie • Normal • Ground" },
   { name: "Large Speakerman", emoji: "🔊💪", faction: "Speaker", color: "Red", size: "Large", flying: false, desc: "Red shirt • Large • Ground" },
   { name: "Titan Speakerman", emoji: "🔊🎸", faction: "Speaker", color: "Red", size: "Titan", flying: true, desc: "Red armor • Titan • Flying" },
@@ -23,6 +24,7 @@ const UNITS = [
   { name: "Physician Speakerman", emoji: "🔊💉", faction: "Speaker", color: "White", size: "Normal", flying: false, desc: "White coat • Normal • Ground" },
   { name: "Speaker Spider", emoji: "🔊🕸️", faction: "Speaker", color: "Red", size: "Normal", flying: false, desc: "Red bass • Normal • Ground" },
   { name: "Speaker Helicopter", emoji: "🔊🚁", faction: "Speaker", color: "Red", size: "Normal", flying: true, desc: "Red blades • Normal • Flying" },
+  { name: "Burrito Speakerman", emoji: "🔊🌯", faction: "Speaker", color: "Brown", size: "Normal", flying: false, desc: "Brown wrap • Food • Ground" },
   { name: "TV Man", emoji: "📺", faction: "TV", color: "Purple", size: "Normal", flying: false, desc: "Purple screen • Normal • Ground" },
   { name: "Large TV Man", emoji: "📺💪", faction: "TV", color: "Purple", size: "Large", flying: false, desc: "Purple glow • Large • Ground" },
   { name: "Titan TV Man", emoji: "📺🟣", faction: "TV", color: "Purple", size: "Titan", flying: false, desc: "Purple core • Titan • Ground" },
@@ -32,6 +34,7 @@ const UNITS = [
   { name: "Santa TV Man", emoji: "📺🎅", faction: "TV", color: "Red", size: "Normal", flying: false, desc: "Red suit • Normal • Ground" },
   { name: "Titan Santa TV Man", emoji: "📺🎄", faction: "TV", color: "Red", size: "Titan", flying: true, desc: "Red sleigh • Titan • Flying" },
   { name: "Chef TV Man", emoji: "📺🍕", faction: "TV", color: "White", size: "Normal", flying: false, desc: "White hat • Normal • Ground" },
+  { name: "Cake TV Man", emoji: "📺🎂", faction: "TV", color: "White", size: "Normal", flying: false, desc: "White frosting • Food • Ground" },
   { name: "DJ TV Man", emoji: "📺🎧", faction: "TV", color: "Purple", size: "Normal", flying: true, desc: "Purple booth • Normal • Flying" },
   { name: "TV Woman", emoji: "📺💜", faction: "TV", color: "Purple", size: "Normal", flying: false, desc: "Purple screen • Normal • Ground" },
   { name: "Scientist TV Man", emoji: "📺🧪", faction: "TV", color: "Purple", size: "Normal", flying: false, desc: "Purple visor • Normal • Ground" },
@@ -62,12 +65,12 @@ const UNITS = [
   { name: "Upgraded G-Man Toilet", emoji: "⚡🚽", faction: "Toilet", color: "Yellow", size: "Normal", flying: true, desc: "Yellow armor • Toilet • Flying" },
   { name: "Scientist Toilet", emoji: "🔬🚽", faction: "Toilet", color: "White", size: "Normal", flying: false, desc: "White mech • Toilet • Ground" },
   { name: "DJ Toilet", emoji: "🎧🚽", faction: "Toilet", color: "Black", size: "Normal", flying: true, desc: "Black shades • Toilet • Flying" },
+  { name: "Toilet Turkey", emoji: "🦃🚽", faction: "Toilet", color: "Brown", size: "Normal", flying: false, desc: "Brown roast • Food • Ground" },
   { name: "Bartholomew", emoji: "📺🐻", faction: "Exclusive", color: "Brown", size: "Normal", flying: false, desc: "Brown bear • Normal • Ground" },
   { name: "Terrance", emoji: "📺👹", faction: "Exclusive", color: "Red", size: "Normal", flying: false, desc: "Red demon • Normal • Ground" },
   { name: "Larry", emoji: "📺💀", faction: "Exclusive", color: "White", size: "Normal", flying: false, desc: "White skeleton • Normal • Ground" },
   { name: "Corrupted Titan Cameraman", emoji: "📷☣️", faction: "Exclusive", color: "Purple", size: "Titan", flying: true, desc: "Purple virus • Titan • Flying" }
 ];
-
 const CLICKER_BGS = Array.from({ length: 20 }, (_, i) => ({ id: `bg-ck-${i + 1}`, name: `Clicker ${(i + 1) * 5}K`, locked: true }));
 
 const BACKGROUNDS = [
@@ -106,6 +109,32 @@ const ENDINGS = [
   { id: "clicker_god", name: "100K Clicker God", desc: "Reach 100,000 clicks in Unit Clicker!" }
 ];
 
+const UPDATE_LOGS = [
+  {
+    version: "v2.5 — 🌮 The Food Update & Update Log",
+    items: [
+      "Added 4 brand-new Food Update units (71 total): Taco Cameraman, Burrito Speakerman, Cake TV Man, and Toilet Turkey.",
+      "Added 'Is it Food?' to the Quick-Ask bar so you can spot food units in 1 tap.",
+      "Added this top-right Update Log button to track every new feature and bug fix.",
+      "Balanced the Secret Pizza Panel and moved its trigger to tapping Chef TV Man's pizza emoji 10 times."
+    ]
+  },
+  {
+    version: "v2.4 — 🚽 Corner Toilet & Unit Clicker Mode",
+    items: [
+      "Added a hidden corner Toilet button inside 'You Literally Can't Beat This'—spam it for 60s to unlock Cookie Clicker & Unit Clicker.",
+      "Added Unit Clicker mode with click power upgrades and 20 milestone backgrounds every 5,000 clicks up to 100,000."
+    ]
+  },
+  {
+    version: "v2.3 — 🔤 Quick-Ask A–Z & Size Filters",
+    items: [
+      "Added 1-tap A–Z starting-letter buttons below the chat box.",
+      "Fixed size categories so Toilets are Normal units and only true Alliance Titans count as Titans."
+    ]
+  }
+];
+
 let state = JSON.parse(localStorage.getItem("ttd_guess_state")) || {
   streak: 0, boosts: 2, activeBg: "bg-redorange", unlockedBgs: [], unlockedEndings: [],
   trollUnlocked: false, fiveBotsUnlocked: false, clickerUnlocked: false,
@@ -131,6 +160,18 @@ function showPopup(title, htmlBody, goMenuOnClose = false) {
 function closeModal() {
   document.getElementById("modal-backdrop").classList.add("hidden");
   if (returnAfterModal) { returnAfterModal = false; returnToMenu(); }
+}
+
+function openUpdateLog() {
+  const html = UPDATE_LOGS.map(u => `
+    <div style="background:rgba(255,255,255,0.06); padding:10px 12px; border-radius:10px; margin-bottom:10px; text-align:left;">
+      <div style="font-weight:800; color:#facc15; margin-bottom:4px;">${u.version}</div>
+      <ul style="padding-left:18px; font-size:12px; color:#e2e8f0; line-height:1.45;">
+        ${u.items.map(line => `<li style="margin-bottom:3px;">${line}</li>`).join("")}
+      </ul>
+    </div>
+  `).join("");
+  showPopup("📜 Update Log", html);
 }
 
 function updateMenuUI() {
@@ -284,9 +325,10 @@ function buildQuickAskBar() {
   }
   const presets = [
     "Is it a Titan?", "Is it a Large unit?", "Is it a Normal unit?", "Is it Upgraded?",
-    "Does it fly?", "Is it purple?", "Is it red?", "Is it blue?", "Is it gold?",
-    "Is it orange?", "Is it black?", "Is it white?", "Is it green?", "Is it yellow?",
-    "Is it Camera?", "Is it Speaker?", "Is it TV?", "Is it Clock?", "Is it Drill?", "Is it Astro?", "Is it Toilet?"
+    "Is it Food?", "Does it fly?", "Is it purple?", "Is it red?", "Is it blue?",
+    "Is it gold?", "Is it orange?", "Is it black?", "Is it white?", "Is it green?",
+    "Is it yellow?", "Is it brown?", "Is it Camera?", "Is it Speaker?", "Is it TV?",
+    "Is it Clock?", "Is it Drill?", "Is it Astro?", "Is it Toilet?"
   ];
   const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
   const letterButtons = letters.map(l => `<button class="btn-blue" style="padding:6px 9px; font-size:11px;" onclick="quickAsk('Starts with ${l}')">${l}</button>`).join("");
@@ -528,20 +570,20 @@ function sendQuestion() {
   if (currentMode === "mp") { if (conn) conn.send({ type: "chat", text: q }); return; }
   const low = q.toLowerCase();
   const fullText = `${targetUnit.name} ${targetUnit.desc} ${targetUnit.emoji}`.toLowerCase();
+  const isFoodUnit = fullText.includes("food") || ["Chef TV Man", "Taco Cameraman", "Burrito Speakerman", "Cake TV Man", "Toilet Turkey"].includes(targetUnit.name);
   let ans = "Tap any quick question or A-Z letter button below!";
 
   if (low.startsWith("starts with ")) {
     const letter = low.replace("starts with ", "").trim().charAt(0).toUpperCase();
     ans = targetUnit.name.toUpperCase().startsWith(letter) ? `✅ YES, its name starts with "${letter}"!` : `❌ NO, it does not start with "${letter}".`;
+  } else if (low.includes("food") || low.includes("taco") || low.includes("burrito") || low.includes("cake") || low.includes("turkey") || low.includes("pizza")) {
+    ans = isFoodUnit ? "✅ YES, it is a Food unit!" : "❌ NO, it is NOT a Food unit.";
   } else if (low.includes("titan")) ans = targetUnit.size === "Titan" ? "✅ YES, it is a Titan!" : "❌ NO, it is NOT a Titan.";
   else if (low.includes("large")) ans = targetUnit.size === "Large" ? "✅ YES, it is a Large unit!" : "❌ NO, it is NOT a Large unit.";
   else if (low.includes("normal") || low.includes("small")) ans = targetUnit.size === "Normal" ? "✅ YES, it is a Normal unit!" : "❌ NO, it is NOT a Normal unit.";
   else if (low.includes("fly")) ans = targetUnit.flying ? "✅ YES, it can fly!" : "❌ NO, it stays on the ground.";
   else if (low.includes("upgraded")) ans = targetUnit.name.toLowerCase().includes("upgraded") ? "✅ YES, it is Upgraded!" : "❌ NO, it is not Upgraded.";
   else if (low.includes("woman") || low.includes("female")) ans = targetUnit.name.toLowerCase().includes("woman") ? "✅ YES, it is a Woman unit!" : "❌ NO, it is not.";
-  else if (low.includes("time") || low.includes("rewind") || low.includes("⏪")) ans = (targetUnit.name.includes("Rewind") || targetUnit.emoji.includes("⏪")) ? "✅ YES, it has the rewind/time emoji!" : "❌ NO, it does not have the rewind/time emoji.";
-  else if (low.includes("crown") || low.includes("👑")) ans = targetUnit.emoji.includes("👑") ? "✅ YES, it has the crown emoji!" : "❌ NO, it does not have a crown.";
-  else if (low.includes("wing") || low.includes("⏳")) ans = (targetUnit.desc.toLowerCase().includes("wing") || targetUnit.emoji.includes("⏳")) ? "✅ YES, it has wings/hourglass!" : "❌ NO, it does not.";
   else if (["red","blue","purple","gold","orange","black","white","green","yellow","brown"].some(c => low.includes(c))) {
     const c = ["red","blue","purple","gold","orange","black","white","green","yellow","brown"].find(x => low.includes(x));
     ans = targetUnit.color.toLowerCase() === c ? `✅ YES, its main color is ${c}!` : `❌ NO, it is not ${c}.`;
@@ -620,123 +662,6 @@ function triggerPizzaRain() {
       const p = document.createElement("div"); p.className = "pizza-drop"; p.textContent = "🍕";
       p.style.left = Math.random() * 95 + "vw"; p.style.animationDuration = (2 + Math.random() * 2) + "s";
       document.body.appendChild(p); setTimeout(() => p.remove(), 4000);
-    }, i * 80);
-  }
-}
-
-function openTrollPanel() {
-  showPopup("😈 Host Admin Troll Panel", `
-    <p style="margin-bottom:12px;">Send live trolls to your friend's screen:</p>
-    <button class="btn-red" style="width:100%; margin-bottom:8px;" onclick="sendTroll('shuffle')">🔀 Shuffle Friend's Cards</button>
-    <button class="btn-blue" style="width:100%; margin-bottom:8px;" onclick="sendTroll('flip_screen')">🙃 Flip Friend's Screen Upside Down (8s)</button>
-    <button class="btn-dark" style="width:100%; margin-bottom:8px;" onclick="sendTroll('scramble')">🎲 Scramble Friend's Eliminated Cards</button>
-    <button class="btn-gold" style="width:100%; margin-bottom:8px;" onclick="sendTroll('jumpscare')">👻 Trigger Giant Toilet Jumpscare</button>
-    <button class="btn-purple" style="width:100%; margin-bottom:8px;" onclick="sendTroll('pizza')">🍕 Flood Friend's Screen with Singing Pizza</button>
-    <button class="btn-green" style="width:100%;" onclick="sendTroll('peek')">👁️ Peek at Friend's Secret Unit</button>
-  `);
-}
-
-function sendTroll(action) {
-  if (!conn) return showPopup("🌐 Not Connected", "Host a multiplayer game first to troll your friend!");
-  conn.send({ type: "troll", action });
-  if (action !== "peek") showPopup("😈 Troll Sent!", `Sent <strong>${action}</strong> troll to your friend!`);
-}
-
-function loadPeerLibrary(callback) {
-  if (typeof Peer !== "undefined") return callback();
-  const s = document.createElement("script");
-  s.src = "https://" + "unpkg.com" + "/peerjs@1.5.2/dist/peerjs.min.js";
-  s.onload = callback;
-  s.onerror = () => {
-    const s2 = document.createElement("script");
-    s2.src = "https://" + "cloudflare.com" + "/ajax/libs/peerjs/1.5.2/peerjs.min.js";
-    s2.onload = callback;
-    s2.onerror = () => showPopup("⚠️ Wi-Fi Blocked Online Rooms", "Your current Wi-Fi blocks PeerJS servers.");
-    document.head.appendChild(s2);
-  };
-  document.head.appendChild(s);
-}
-
-function hostMultiplayer() {
-  showPopup("⏳ Creating Room...", "Connecting to multiplayer server...");
-  loadPeerLibrary(() => {
-    const fourDigit = String(Math.floor(1000 + Math.random() * 9000));
-    peer = new Peer("ttd-room-" + fourDigit); isHost = true;
-    peer.on("open", () => showPopup("🌐 Room Created!", `Tell your friend to enter code:<div style="font-size:34px; font-weight:800; color:#38bdf8; letter-spacing:4px; margin-top:8px;">${fourDigit}</div>`));
-    peer.on("error", err => showPopup("⚠️ Connection Error", `Could not create room (${err.type}).`));
-    peer.on("connection", connection => {
-      conn = connection; setupConn();
-      const shared = [...UNITS].sort(() => Math.random() - 0.5).slice(0, 24);
-      conn.on("open", () => { closeModal(); conn.send({ type: "start", units: shared }); startGame("mp", shared); });
-    });
-  });
-}
-
-function joinMultiplayer() {
-  const code = document.getElementById("join-code-input").value.trim().replace(/\D/g, "");
-  if (code.length !== 4) return showPopup("⚠️ Invalid Code", "Enter the <strong>4-digit number</strong> room code!");
-  showPopup("⏳ Joining Room...", `Connecting to room <strong>${code}</strong>...`);
-  loadPeerLibrary(() => {
-    peer = new Peer(); isHost = false;
-    peer.on("open", () => { conn = peer.connect("ttd-room-" + code); setupConn(); conn.on("open", () => closeModal()); });
-    peer.on("error", err => showPopup("❌ Could Not Join", `Room <strong>${code}</strong> not found (${err.type}).`));
-  });
-}
-
-function setupConn() {
-  conn.on("data", data => {
-    if (data.type === "start") { closeModal(); startGame("mp", data.units); }
-    if (data.type === "chat") addChat(`👤 Friend: ${data.text}`);
-    if (data.type === "guess") {
-      const correct = data.unit === mySecretUnit.name;
-      conn.send({ type: "guess_result", correct, actual: `${mySecretUnit.emoji} ${mySecretUnit.name}` });
-      if (correct) {
-        addChat(`😢 Your friend guessed your unit (${mySecretUnit.name}) and won! Tap New Match to play again.`);
-        showPopup("❌ You Lost This Round!", `Your friend guessed your unit (<strong>${mySecretUnit.name}</strong>) and won!`, false);
-      } else addChat(`😅 Friend guessed ${data.unit} — WRONG!`);
-    }
-    if (data.type === "guess_result") {
-      if (data.correct) {
-        state.streak++; unlockEnding("mp_win"); saveState();
-        addChat(`🎉 YOU WON THIS ROUND! The unit was ${data.actual}!`);
-        showPopup("🎉 You Won This Round!", `The unit was <strong>${data.actual}</strong>!`, false);
-      } else showPopup("❌ Wrong Guess!", "That wasn't your friend's unit—keep asking questions!");
-    }
-    if (data.type === "troll") {
-      if (data.action === "shuffle") { boardUnits.sort(() => Math.random() - 0.5); renderBoard(); addChat("😈 HOST TROLLED YOU: Cards shuffled!"); }
-      if (data.action === "flip_screen") { document.body.classList.add("upside-down"); addChat("🙃 HOST TROLLED YOU: Screen flipped!"); setTimeout(() => document.body.classList.remove("upside-down"), 8000); }
-      if (data.action === "scramble") { eliminatedSet.clear(); boardUnits.forEach((_, i) => { if (Math.random() < 0.45) eliminatedSet.add(i); }); renderBoard(); addChat("🎲 HOST TROLLED YOU: Cards scrambled!"); }
-      if (data.action === "jumpscare") showPopup("🚽💀 BOO!", "<div style='font-size:72px;'>🚽👹</div><p style='font-size:20px; font-weight:800; color:#ef4444;'>SKIBIDI JUMPSCARE!</p>");
-      if (data.action === "pizza") triggerPizzaRain();
-      if (data.action === "peek") conn.send({ type: "peek_reply", unit: `${mySecretUnit.emoji} ${mySecretUnit.name}` });
-    }
-    if (data.type === "peek_reply") showPopup("👁️ Secret Unit Revealed!", `<p>Your friend's secret unit is:</p><div style="font-size:28px; font-weight:800; color:#38bdf8; margin-top:8px;">${data.unit}</div>`);
-  });
-}
-
-updateMenuUI();
-function triggerPizzaRain() {
-  unlockEnding("pizza_party"); unlockBg("bg-pizza");
-  const lyric = "It's raining pizzas, from out of the sky! No need to ask why, eat them up or you will die!";
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(lyric);
-    u.pitch = 1.35; u.rate = 1.05;
-    window.speechSynthesis.speak(u);
-  }
-  const banner = document.createElement("div");
-  banner.style.cssText = "position:fixed; top:18px; left:50%; transform:translateX(-50%); background:linear-gradient(90deg,#dc2626,#ea580c); color:#fff; padding:14px 20px; border-radius:14px; font-weight:800; font-size:15px; z-index:1000; box-shadow:0 10px 30px rgba(0,0,0,0.6); text-align:center; max-width:90vw;";
-  banner.textContent = `🎶 "${lyric}" 🍕`;
-  document.body.appendChild(banner);
-  setTimeout(() => banner.remove(), 5500);
-  for (let i = 0; i < 45; i++) {
-    setTimeout(() => {
-      const p = document.createElement("div");
-      p.className = "pizza-drop"; p.textContent = "🍕";
-      p.style.left = Math.random() * 95 + "vw";
-      p.style.animationDuration = (2 + Math.random() * 2) + "s";
-      document.body.appendChild(p);
-      setTimeout(() => p.remove(), 4000);
     }, i * 80);
   }
 }
