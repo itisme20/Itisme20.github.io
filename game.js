@@ -126,27 +126,30 @@ let fastTimeLeft = 90;
 // PeerJS Multiplayer State
 let peer = null;
 let conn = null;
+let currentRoomCode = "";
 
-function ensurePeerJS(callback) {
+function ensurePeerJS(callback, onStatus) {
   if (typeof window.Peer !== "undefined") {
     callback();
     return;
   }
-  setLobbyStatus("Loading multiplayer engine...");
+  if (onStatus) onStatus("Connecting to game server...");
   const s1 = document.createElement("script");
-  s1.src = "https:" + "//unpkg.com" + "/peerjs@1.5.4/dist/peerjs.min.js";
+  s1.src = "https:" + "jsdelivr.net" + "/npm/peerjs@1.5.4/dist/peerjs.min.js";
   s1.onload = () => {
     if (typeof window.Peer !== "undefined") callback();
-    else setLobbyStatus("Multiplayer failed to initialize. Refresh the page and try again!");
+    else if (onStatus) onStatus("Server error. Tap button again!");
   };
   s1.onerror = () => {
     const s2 = document.createElement("script");
-    s2.src = "https:" + "jsdelivr.net" + "/npm/peerjs@1.5.4/dist/peerjs.min.js";
+    s2.src = "https:" + "//unpkg.com" + "/peerjs@1.5.4/dist/peerjs.min.js";
     s2.onload = () => {
       if (typeof window.Peer !== "undefined") callback();
-      else setLobbyStatus("Multiplayer failed to initialize. Refresh the page and try again!");
+      else if (onStatus) onStatus("Server error. Tap button again!");
     };
-    s2.onerror = () => setLobbyStatus("Could not reach multiplayer server. Check your Wi-Fi or content blocker!");
+    s2.onerror = () => {
+      if (onStatus) onStatus("Could not connect to server. Check your internet!");
+    };
     document.head.appendChild(s2);
   };
   document.head.appendChild(s1);
@@ -172,30 +175,47 @@ function playTone(freq, type = "sine", duration = 0.12) {
 }
 
 // ==========================================
-// SCREEN NAVIGATION (HOME <-> GAME)
+// SCREEN NAVIGATION (HOME <-> HOST <-> GAME)
 // ==========================================
+function setActiveScreen(screenId) {
+  ["home-screen", "host-screen", "game-screen"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = id === screenId ? "block" : "none";
+  });
+}
+
 function showHomeScreen() {
   stopFastTimer();
-  const home = document.getElementById("home-screen");
-  const game = document.getElementById("game-screen");
-  if (home) home.style.display = "block";
-  if (game) game.style.display = "none";
+  if (peer) {
+    peer.destroy();
+    peer = null;
+    conn = null;
+  }
+  setActiveScreen("home-screen");
   updateStreakUI();
   renderEndings();
   renderBackgroundSelector();
 }
 
+function showHostScreen() {
+  stopFastTimer();
+  setActiveScreen("host-screen");
+  initOnlinePeer();
+}
+
 function showGameScreen(modeTitle) {
-  const home = document.getElementById("home-screen");
-  const game = document.getElementById("game-screen");
+  setActiveScreen("game-screen");
   const label = document.getElementById("active-mode-label");
-  if (home) home.style.display = "none";
-  if (game) game.style.display = "block";
   if (label) label.textContent = modeTitle;
 }
 
 function setLobbyStatus(msg) {
   const el = document.getElementById("lobby-status");
+  if (el) el.textContent = msg;
+}
+
+function setHostStatus(msg) {
+  const el = document.getElementById("host-status");
   if (el) el.textContent = msg;
 }
 
@@ -212,7 +232,18 @@ function bindUIEvents() {
   bind("btn-start-extreme", () => launchSoloMode("extreme", "🔥 50-Card Extreme"));
   bind("btn-start-fast", () => launchSoloMode("fast", "⚡ Fast Play (1m 30s)"));
 
-  bind("btn-host-room", initOnlinePeer);
+  bind("btn-open-host", showHostScreen);
+  bind("btn-host-back", showHomeScreen);
+  bind("btn-new-code", initOnlinePeer);
+  bind("btn-copy-code", () => {
+    if (!currentRoomCode) return;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(currentRoomCode).catch(() => {});
+    }
+    setHostStatus(`✅ Copied ${currentRoomCode}! Waiting for your friend to join...`);
+    playTone(720, "sine", 0.08);
+  });
+
   bind("btn-join-room", joinOnlinePeer);
   bind("btn-back-home", showHomeScreen);
   bind("btn-restart", startNewRound);
@@ -592,12 +623,14 @@ function renderBackgroundSelector() {
 }
 
 // ==========================================
-// ONLINE MULTIPLAYER (PEERJS - 4-DIGIT NUMBERS ONLY)
+// ONLINE MULTIPLAYER (HOST PAGE + JOIN)
 // ==========================================
 function initOnlinePeer() {
   gameMode = "online";
   playTone(540, "sine", 0.08);
-  setLobbyStatus("Generating 4-digit room code...");
+  const codeDisplay = document.getElementById("my-room-code");
+  if (codeDisplay) codeDisplay.textContent = "----";
+  setHostStatus("Generating 4-digit room code...");
 
   ensurePeerJS(() => {
     enemySecretUnit = null;
@@ -606,12 +639,9 @@ function initOnlinePeer() {
     peer = new window.Peer(roomCode);
 
     peer.on("open", id => {
-      const codeBanner = document.getElementById("my-room-code");
-      if (codeBanner) {
-        codeBanner.style.display = "block";
-        codeBanner.textContent = id;
-      }
-      setLobbyStatus("Share this 4-digit number with your friend! The game starts automatically when they join.");
+      currentRoomCode = id;
+      if (codeDisplay) codeDisplay.textContent = id;
+      setHostStatus("Waiting for your friend to enter this code and join...");
     });
 
     peer.on("connection", connection => {
@@ -623,10 +653,10 @@ function initOnlinePeer() {
       if (err.type === "unavailable-id") {
         initOnlinePeer();
       } else {
-        setLobbyStatus(`Connection notice: ${err.type}. Tap Host a Game again!`);
+        setHostStatus(`Connection notice: ${err.type}. Tap Generate New Code!`);
       }
     });
-  });
+  }, setHostStatus);
 }
 
 function joinOnlinePeer() {
@@ -649,7 +679,7 @@ function joinOnlinePeer() {
       conn = peer.connect(targetCode);
       setupConnectionHandlers();
     });
-  });
+  }, setLobbyStatus);
 }
 
 function setupConnectionHandlers() {
