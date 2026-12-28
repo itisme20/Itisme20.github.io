@@ -6,31 +6,124 @@
 <title>Ultimate TTD Guess Who!</title>
 <style>
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; text-align: center; }
-  h1 { margin: 0 0 12px; font-size: 1.6rem; color: #38bdf8; }
-  .lobby, .top-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-bottom: 14px; }
-  .pill { background: #1e293b; border: 1px solid #334155; padding: 9px 15px; border-radius: 999px; font-weight: 600; font-size: 0.95rem; }
-  input { background: #1e293b; border: 2px solid #38bdf8; color: white; padding: 9px 14px; border-radius: 999px; font-weight: 700; text-transform: uppercase; width: 145px; text-align: center; font-size: 0.95rem; }
-  button { background: #2563eb; color: white; border: none; padding: 10px 18px; border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
-  button:active { transform: scale(0.97); }
+  body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; text-align: center; transition: background 0.4s; }
+  body.secret-mode { background: radial-gradient(circle at top, #311042, #090d16 80%); }
+  body.extreme-mode { background: radial-gradient(circle at top, #3b0d11, #090d16 80%); }
+  h1 { margin: 0 0 12px; font-size: 1.65rem; color: #38bdf8; }
+  body.extreme-mode h1 { color: #fb7185; }
+  body.secret-mode h1 { color: #facc15; text-shadow: 0 0 14px rgba(250, 204, 21, 0.5); }
+  #secretToilet { cursor: pointer; display: inline-block; user-select: none; transition: transform 0.1s; }
+  #secretToilet:active { transform: scale(1.3) rotate(15deg); }
+
+  .lobby, .top-bar, .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin-bottom: 12px; }
+  .pill { background: #1e293b; border: 1px solid #334155; padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 0.9rem; }
+  .pill.clickable { cursor: pointer; border-color: #38bdf8; }
+  .pill.clickable:hover { background: #26354d; }
+
+  input { background: #1e293b; border: 2px solid #38bdf8; color: white; padding: 8px 14px; border-radius: 999px; font-weight: 700; text-transform: uppercase; width: 145px; text-align: center; font-size: 0.9rem; }
+  input.search-input { text-transform: none; font-weight: 500; width: 195px; border-color: #475569; }
+  input.search-input:focus { outline: none; border-color: #38bdf8; }
+
+  button { background: #2563eb; color: white; border: none; padding: 9px 16px; border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 0.9rem; transition: 0.15s; }
+  button:hover { filter: brightness(1.1); }
+  button:active { transform: scale(0.96); }
   button.green { background: #16a34a; }
   button.purple { background: #7c3aed; }
   button.gray { background: #475569; }
+  button.extreme { background: linear-gradient(135deg, #e11d48, #ea580c); box-shadow: 0 0 12px rgba(225, 29, 72, 0.45); }
+  button.chip { background: #1e293b; border: 1px solid #334155; padding: 6px 12px; font-size: 0.8rem; font-weight: 600; }
+  button.chip.selected { background: #0284c7; border-color: #38bdf8; }
   button.active { background: #dc2626; animation: pulse 1s infinite; }
+
   @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
-  .banner { min-height: 28px; margin-bottom: 14px; font-weight: 700; color: #facc15; font-size: 1.05rem; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 10px; max-width: 880px; margin: 0 auto; }
-  .card { background: #1e293b; border: 2px solid #38bdf8; border-radius: 14px; padding: 12px 8px; cursor: pointer; user-select: none; transition: 0.15s; }
+  .banner { min-height: 26px; margin-bottom: 12px; font-weight: 700; color: #facc15; font-size: 1rem; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 9px; max-width: 1020px; margin: 0 auto; }
+  .card { background: #1e293b; border: 2px solid #38bdf8; border-radius: 14px; padding: 11px 7px; cursor: pointer; user-select: none; transition: 0.15s; }
+  body.extreme-mode .card { border-color: #fb7185; }
+  body.secret-mode .card { border-color: #c084fc; background: #1e152e; }
+  .card:hover { transform: translateY(-2px); }
   .card.eliminated { opacity: 0.22; border-color: #475569; text-decoration: line-through; transform: scale(0.95); }
-  .emoji { font-size: 2.1rem; display: block; margin-bottom: 6px; }
-  .name { font-size: 0.85rem; font-weight: 700; line-height: 1.2; }
-  .tag { display: inline-block; margin-top: 6px; font-size: 0.7rem; padding: 2px 7px; border-radius: 6px; background: #0f172a; color: #94a3b8; }
+  .card.guess-ready:not(.eliminated) { border-color: #facc15; box-shadow: 0 0 12px rgba(250, 204, 21, 0.35); }
+  .card.dimmed { opacity: 0.32; }
+  .emoji { font-size: 2rem; display: block; margin-bottom: 5px; }
+  .name { font-size: 0.82rem; font-weight: 700; line-height: 1.2; }
+  .tag { display: inline-block; margin-top: 5px; font-size: 0.68rem; padding: 2px 6px; border-radius: 6px; background: #0f172a; color: #94a3b8; }
+
+  /* MODALS (ENDINGS & COLLECTION) */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 20px;
+  }
+  .overlay.show { display: flex; }
+  .modal-card {
+    background: #1e293b;
+    border: 3px solid #38bdf8;
+    border-radius: 22px;
+    padding: 24px 20px;
+    max-width: 450px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    animation: popIn 0.25s ease-out;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.82); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-card.win { border-color: #16a34a; box-shadow: 0 0 35px rgba(22, 163, 74, 0.45); }
+  .modal-card.lose { border-color: #dc2626; box-shadow: 0 0 35px rgba(220, 38, 38, 0.45); }
+  .modal-card.secret {
+    border-color: #facc15;
+    background: radial-gradient(circle at top, #422006, #1e293b 75%);
+    box-shadow: 0 0 45px rgba(250, 204, 21, 0.6);
+  }
+  .ending-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .win .ending-badge { background: #16a34a; color: white; }
+  .lose .ending-badge { background: #dc2626; color: white; }
+  .secret .ending-badge { background: #facc15; color: #0f172a; }
+  .ending-icon { font-size: 3.8rem; margin: 6px 0; }
+  .ending-title { font-size: 1.55rem; font-weight: 800; margin-bottom: 8px; }
+  .ending-desc { color: #cbd5e1; font-size: 0.95rem; line-height: 1.45; margin-bottom: 18px; }
+  .ending-sub { font-size: 0.8rem; color: #94a3b8; margin-top: 10px; }
+
+  .collection-list { text-align: left; display: flex; flex-direction: column; gap: 8px; margin: 14px 0 18px; }
+  .collection-item {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+  }
+  .collection-item.unlocked { border-color: #38bdf8; }
+  .collection-item .c-icon { font-size: 1.4rem; }
+  .collection-item .c-name { font-weight: 700; color: #f8fafc; }
+  .collection-item .c-hint { font-size: 0.76rem; color: #94a3b8; }
 </style>
 </head>
 <body>
-  <h1>🚽 Ultimate TTD Guess Who!</h1>
+  <h1><span id="secretToilet" title="Don't tap me...">🚽</span> Ultimate TTD Guess Who!</h1>
 
   <div class="lobby" id="lobby">
+    <button class="gray" id="deckToggleBtn">🃏 Deck: Standard (24)</button>
     <button class="purple" id="localBtn">Play Solo / In-Person</button>
     <button class="green" id="hostBtn">Create Online Room</button>
     <input id="codeInput" maxlength="4" placeholder="ROOM CODE" />
@@ -38,17 +131,59 @@
   </div>
 
   <div class="top-bar" id="gameBar" style="display:none;">
-    <div class="pill" id="roomDisplay">Mode: Solo</div>
+    <div class="pill clickable" id="roomDisplay" title="Click to copy room code">Mode: Solo</div>
+    <button class="gray" id="inGameDeckBtn">🃏 24 Cards</button>
     <div class="pill" id="mySecret">Your Secret: ...</div>
+    <div class="pill" id="leftCount">24 / 24 Left</div>
     <button id="guessBtn">Mode: Eliminate Cards</button>
     <button class="gray" id="resetBtn">New Round</button>
+  </div>
+
+  <div class="top-bar">
+    <div class="pill clickable" id="endingsPill">🏆 Endings: 0/10</div>
+    <button class="chip" id="soundBtn">🔊 Sound: ON</button>
+    <button class="chip" id="secretModeBtn" style="display:none;">🌌 Secret Mode: ON</button>
+  </div>
+
+  <div class="filter-bar" id="filterBar" style="display:none;">
+    <input class="search-input" id="searchInput" placeholder="Search unit or secret code..." />
+    <button class="chip selected" data-filter="ALL">All</button>
+    <button class="chip" data-filter="Camera">📷 Camera</button>
+    <button class="chip" data-filter="Speaker">🔊 Speaker</button>
+    <button class="chip" data-filter="TV">📺 TV</button>
+    <button class="chip" data-filter="Titan">🤖 Titan</button>
+    <button class="chip" data-filter="Clock">⏰ Clock</button>
+    <button class="chip" data-filter="Drill">🔩 Drill</button>
+    <button class="chip" data-filter="Ultimate">🔥 Ultimate</button>
   </div>
 
   <div class="banner" id="banner">Choose a mode above to start playing!</div>
   <div class="grid" id="grid"></div>
 
+  <!-- ENDING MODAL -->
+  <div class="overlay" id="endingOverlay">
+    <div class="modal-card" id="endingCard">
+      <div class="ending-badge" id="endingBadge">ENDING</div>
+      <div class="ending-icon" id="endingIcon">🏆</div>
+      <div class="ending-title" id="endingTitle">You Win!</div>
+      <div class="ending-desc" id="endingDesc">You guessed the secret unit!</div>
+      <button class="green" id="playAgainBtn">Play Next Round</button>
+      <div class="ending-sub" id="endingSub"></div>
+    </div>
+  </div>
+
+  <!-- ENDINGS COLLECTION MODAL -->
+  <div class="overlay" id="collectionOverlay">
+    <div class="modal-card">
+      <div class="ending-title">🏆 Unlocked Endings (10 Total)</div>
+      <div class="collection-list" id="collectionList"></div>
+      <button id="closeCollectionBtn">Close</button>
+    </div>
+  </div>
+
 <script>
-const UNITS = [
+const UNITS_50 = [
+  // ORIGINAL 24 UNITS (STANDARD DECK)
   { name: "Titan Santa TV Man", type: "TV • Titan • Money", icon: "🎅📺" },
   { name: "Titan Clockman", type: "Clock • Titan", icon: "⏰🤖" },
   { name: "Titan Speakerman", type: "Speaker • Titan", icon: "🔊🤖" },
@@ -72,12 +207,234 @@ const UNITS = [
   { name: "Katana Speakerman", type: "Speaker • Melee", icon: "⚔️🔊" },
   { name: "Large Speakerman", type: "Speaker • Large", icon: "📢🤖" },
   { name: "Ninja Cameraman", type: "Camera • Stealth", icon: "🥷📷" },
-  { name: "Hyper Titan Speakerman", type: "Speaker • Ultimate", icon: "🔥🔊" }
+  { name: "Hyper Titan Speakerman", type: "Speaker • Ultimate", icon: "🔥🔊" },
+
+  // +26 EXTREME MODE UNITS (50 TOTAL)
+  { name: "Titan Yeti TV Man", type: "TV • Titan • Ultimate", icon: "❄️📺" },
+  { name: "Mafia Boss Cameraman", type: "Camera • Boost", icon: "🕶️📷" },
+  { name: "Cyber Titan Cameraman", type: "Camera • Titan • Sci-Fi", icon: "🦾📷" },
+  { name: "Larry", type: "TV • Mythic", icon: "📺🧢" },
+  { name: "Upgraded Titan Drillman", type: "Drill • Titan • Ultimate", icon: "🔩🤖" },
+  { name: "Clockwoman", type: "Clock • Boost", icon: "⏳👩" },
+  { name: "Chief Clockman", type: "Clock • Mythic", icon: "🕰️🎩" },
+  { name: "Guardian Clockman", type: "Clock • Defense", icon: "🛡️⏰" },
+  { name: "Titan Pencilwoman", type: "Pencil • Titan • Ultimate", icon: "✏️🤖" },
+  { name: "Assassin Drillman", type: "Drill • Melee", icon: "🗡️🔩" },
+  { name: "Drillwoman", type: "Drill • Mythic", icon: "⚙️👩" },
+  { name: "Sergeant Drillman", type: "Drill • Boost", icon: "🎖️🔩" },
+  { name: "DJ TV Man", type: "TV • Boost • Ultimate", icon: "🎛️📺" },
+  { name: "Large TV Man", type: "TV • Large", icon: "🖥️🤖" },
+  { name: "TV Woman", type: "TV • Mythic", icon: "💜📺" },
+  { name: "Polycephaly", type: "TV • Multi-Screen", icon: "📺📺" },
+  { name: "Plungerman", type: "Camera • Melee", icon: "🪠📷" },
+  { name: "Camera Repair Drone", type: "Camera • Support", icon: "🛸📷" },
+  { name: "Engineer Cameraman", type: "Camera • Spawner", icon: "🛠️📷" },
+  { name: "Forcefield Cameraman", type: "Camera • Shield", icon: "🔵📷" },
+  { name: "Camerawoman", type: "Camera • Sniper", icon: "🎯📷" },
+  { name: "Speakerwoman", type: "Speaker • Agile", icon: "🎶🔊" },
+  { name: "Announcer Cameraman", type: "Camera • Boost", icon: "🎙️📷" },
+  { name: "Ramen Chef TV Man", type: "TV • Cooking", icon: "🍜📺" },
+  { name: "Golden Future Large Clockman", type: "Clock • Ultimate", icon: "✨⏰" },
+  { name: "Axe Upgraded Titan Speakerman", type: "Speaker • Titan • Melee", icon: "🪓🔊" }
 ];
 
-let peer, conn, myUnit, friendUnit, isOnline = false, guessMode = false, locked = false;
+const ENDING_CATALOG = [
+  { id: "win", icon: "🏆", name: "Ending 1: Victory", hint: "Correctly guess the secret unit." },
+  { id: "lose", icon: "💀", name: "Ending 2: Defeat", hint: "Guess wrong or let your opponent guess your unit first." },
+  { id: "bad_empty", icon: "🤡", name: "Ending 3: Nobody Left", hint: "Eliminate every single unit on the board." },
+  { id: "secret_toilet", icon: "👑🚽", name: "Secret 1: Golden Skibidi", hint: "Tap the toilet emoji in the title 5 times." },
+  { id: "secret_sinister", icon: "😈📺", name: "Secret 2: Sinister Glitch", hint: "Tap Sinister Titan TV Man 3 times in a row." },
+  { id: "secret_psychic", icon: "🔮✨", name: "Secret 3: Telepathic Mastermind", hint: "Win on Turn 1 with 0 cards eliminated." },
+  { id: "secret_mirror", icon: "🪞🤖", name: "Secret 4: Mirror Dimension", hint: "Make a Final Guess on YOUR OWN secret unit." },
+  { id: "secret_code", icon: "🕶️📡", name: "Secret 5: Secret Mode Unlocked", hint: "Type a hidden TTD code (GMAN or SKIBIDI) into the search bar." },
+  { id: "secret_money", icon: "🎅💎", name: "Secret 6: Infinite Gem Farm", hint: "Eliminate all 3 Money units (Santa TV, Titan Santa, Scientist)." },
+  { id: "secret_true", icon: "🌌👑", name: "Secret 7: True Ultimate Champion", hint: "Unlock the first 9 endings, then win one final match!" }
+];
+
+let unlockedEndings = new Set(JSON.parse(localStorage.getItem("ttd_endings") || "[]"));
+let secretModeUnlocked = localStorage.getItem("ttd_secret_mode") === "true";
+let secretModeActive = secretModeUnlocked;
+let isExtreme = false;
+
+let peer, conn, myUnit, friendUnit, roomCode = "", isOnline = false, guessMode = false, locked = false, gameStarted = false;
+let toiletTaps = 0, sinisterTaps = 0, autoResetTimer = null, soundOn = true, activeFilter = "ALL";
+
 const banner = document.getElementById("banner");
 const guessBtn = document.getElementById("guessBtn");
+const endingOverlay = document.getElementById("endingOverlay");
+const endingCard = document.getElementById("endingCard");
+
+function getActiveDeck() {
+  return isExtreme ? UNITS_50 : UNITS_50.slice(0, 24);
+}
+
+function updateDeckButtons() {
+  const lobbyBtn = document.getElementById("deckToggleBtn");
+  const gameBtn = document.getElementById("inGameDeckBtn");
+  document.body.classList.toggle("extreme-mode", isExtreme);
+
+  if (isExtreme) {
+    lobbyBtn.textContent = "🔥 Extreme Mode (50 Cards)";
+    lobbyBtn.className = "extreme";
+    gameBtn.textContent = "🔥 Extreme (50)";
+    gameBtn.className = "extreme";
+  } else {
+    lobbyBtn.textContent = "🃏 Deck: Standard (24)";
+    lobbyBtn.className = "gray";
+    gameBtn.textContent = "🃏 Standard (24)";
+    gameBtn.className = "gray";
+  }
+}
+
+document.getElementById("deckToggleBtn").onclick = () => {
+  isExtreme = !isExtreme;
+  updateDeckButtons();
+  playTone(isExtreme ? [330, 494, 659] : [440, 330], 0.08);
+};
+
+document.getElementById("inGameDeckBtn").onclick = () => {
+  isExtreme = !isExtreme;
+  updateDeckButtons();
+  playTone(isExtreme ? [330, 494, 659] : [440, 330], 0.08);
+  if (isOnline && conn && conn.open) conn.send({ type: "SET_EXTREME", extreme: isExtreme });
+  startRound();
+};
+
+// BUILT-IN WEB AUDIO SOUND EFFECTS
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freqs, duration = 0.12, type = "sine") {
+  if (!soundOn) return;
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  freqs.forEach((f, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = f;
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime + i * duration);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (i + 1) * duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + i * duration);
+    osc.stop(audioCtx.currentTime + (i + 1) * duration);
+  });
+}
+
+function applySecretModeTheme() {
+  document.body.classList.toggle("secret-mode", secretModeActive);
+  const btn = document.getElementById("secretModeBtn");
+  if (secretModeUnlocked) {
+    btn.style.display = "inline-block";
+    btn.textContent = secretModeActive ? "🌌 Secret Mode: ON" : "🌌 Secret Mode: OFF";
+  }
+}
+applySecretModeTheme();
+
+document.getElementById("secretModeBtn").onclick = () => {
+  secretModeActive = !secretModeActive;
+  applySecretModeTheme();
+  playTone(secretModeActive ? [440, 660, 880] : [440, 330], 0.08);
+};
+
+document.getElementById("soundBtn").onclick = () => {
+  soundOn = !soundOn;
+  document.getElementById("soundBtn").textContent = soundOn ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+  if (soundOn) playTone([520]);
+};
+
+function updateEndingsBadge() {
+  document.getElementById("endingsPill").textContent = `🏆 Endings: ${unlockedEndings.size}/${ENDING_CATALOG.length}`;
+}
+updateEndingsBadge();
+
+function recordEnding(id) {
+  if (!id) return;
+  unlockedEndings.add(id);
+  localStorage.setItem("ttd_endings", JSON.stringify([...unlockedEndings]));
+  updateEndingsBadge();
+}
+
+document.getElementById("endingsPill").onclick = () => {
+  const list = document.getElementById("collectionList");
+  list.innerHTML = "";
+  ENDING_CATALOG.forEach(item => {
+    const isUnlocked = unlockedEndings.has(item.id);
+    const row = document.createElement("div");
+    row.className = "collection-item" + (isUnlocked ? " unlocked" : "");
+    row.innerHTML = `
+      <span class="c-icon">${isUnlocked ? item.icon : "🔒"}</span>
+      <div>
+        <div class="c-name">${isUnlocked ? item.name : "Locked Ending"}</div>
+        <div class="c-hint">${item.hint}</div>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+  document.getElementById("collectionOverlay").classList.add("show");
+};
+
+document.getElementById("closeCollectionBtn").onclick = () => {
+  document.getElementById("collectionOverlay").classList.remove("show");
+};
+
+// COPY ROOM CODE ON CLICK
+document.getElementById("roomDisplay").onclick = () => {
+  if (!isOnline || !roomCode) return;
+  navigator.clipboard?.writeText(roomCode);
+  banner.textContent = `📋 Copied Room Code "${roomCode}" to clipboard!`;
+  playTone([600, 800], 0.08);
+};
+
+// SECRET ENDING #1: Tap the toilet emoji 5 times during a round
+document.getElementById("secretToilet").onclick = () => {
+  if (!gameStarted || locked) return;
+  toiletTaps++;
+  playTone([220 + toiletTaps * 60], 0.07, "triangle");
+  if (toiletTaps >= 5) {
+    toiletTaps = 0;
+    const endingData = {
+      id: "secret_toilet",
+      kind: "secret",
+      badge: "SECRET ENDING 1/7",
+      icon: "👑🚽",
+      title: "Golden Skibidi Overload!",
+      desc: "You tapped the forbidden toilet 5 times and flushed the entire board into the Golden Toilet Dimension!"
+    };
+    if (isOnline && conn && conn.open) conn.send({ type: "ENDING", ending: endingData });
+    showEnding(endingData);
+  }
+};
+
+function showEnding(data) {
+  locked = true;
+  clearTimeout(autoResetTimer);
+  recordEnding(data.id);
+
+  if (data.kind === "win") playTone([523, 659, 784, 1046], 0.11, "triangle");
+  else if (data.kind === "lose") playTone([330, 277, 220], 0.16, "sawtooth");
+  else if (data.kind === "secret") playTone([440, 554, 659, 880, 1108], 0.1, "square");
+
+  endingCard.className = "modal-card " + data.kind;
+  document.getElementById("endingBadge").textContent = data.badge;
+  document.getElementById("endingIcon").textContent = data.icon;
+  document.getElementById("endingTitle").textContent = data.title;
+  document.getElementById("endingDesc").textContent = data.desc;
+  document.getElementById("endingSub").textContent = isOnline ? "Auto-starting next round in 6s..." : "";
+  endingOverlay.classList.add("show");
+
+  if (isOnline) {
+    autoResetTimer = setTimeout(() => {
+      endingOverlay.classList.remove("show");
+      startRound();
+    }, 6000);
+  }
+}
+
+document.getElementById("playAgainBtn").onclick = () => {
+  clearTimeout(autoResetTimer);
+  endingOverlay.classList.remove("show");
+  if (isOnline && conn && conn.open) conn.send({ type: "RESET" });
+  startRound();
+};
 
 function loadPeerLibrary() {
   return new Promise((resolve, reject) => {
@@ -96,32 +453,49 @@ function makeCode() {
   return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
 }
 
-document.getElementById("localBtn").onclick = () => {
-  isOnline = false;
+function enterGameUI() {
   document.getElementById("lobby").style.display = "none";
   document.getElementById("gameBar").style.display = "flex";
+  document.getElementById("filterBar").style.display = "flex";
+  updateDeckButtons();
+}
+
+document.getElementById("localBtn").onclick = () => {
+  isOnline = false;
+  enterGameUI();
   document.getElementById("roomDisplay").textContent = "Mode: Solo / Local";
   startRound();
 };
 
-function setupConnection(connection, code) {
+function setupConnection(connection, code, isHost) {
   conn = connection;
   isOnline = true;
-  document.getElementById("lobby").style.display = "none";
-  document.getElementById("gameBar").style.display = "flex";
-  document.getElementById("roomDisplay").textContent = "Room: " + code;
+  roomCode = code;
+  enterGameUI();
+  document.getElementById("roomDisplay").textContent = "📋 Room: " + code;
 
-  conn.on("open", () => startRound());
-  if (conn.open) startRound();
+  const beginOnline = () => {
+    if (isHost) conn.send({ type: "SET_EXTREME", extreme: isExtreme });
+    startRound();
+  };
+
+  conn.on("open", beginOnline);
+  if (conn.open) beginOnline();
 
   conn.on("data", data => {
-    if (data.type === "SECRET") {
+    if (data.type === "SET_EXTREME") {
+      isExtreme = data.extreme;
+      updateDeckButtons();
+      startRound();
+    } else if (data.type === "SECRET") {
       friendUnit = data.unit;
-      banner.textContent = "Connected! Ask questions and tap cards to eliminate them.";
-    } else if (data.type === "RESULT") {
-      locked = true;
-      banner.textContent = data.text + " Auto-resetting in 4s...";
-      setTimeout(startRound, 4000);
+      banner.textContent = `Connected (${getActiveDeck().length} cards)! Ask questions and tap cards to eliminate them.`;
+    } else if (data.type === "ENDING") {
+      showEnding(data.ending);
+    } else if (data.type === "RESET") {
+      clearTimeout(autoResetTimer);
+      endingOverlay.classList.remove("show");
+      startRound();
     }
   });
 }
@@ -135,7 +509,7 @@ document.getElementById("hostBtn").onclick = async () => {
     peer.on("open", () => {
       banner.textContent = `Room Code: ${code} — tell your friend to enter ${code} and tap Join Room!`;
     });
-    peer.on("connection", connection => setupConnection(connection, code));
+    peer.on("connection", connection => setupConnection(connection, code, true));
     peer.on("error", err => { banner.textContent = "Room error: " + err.type + ". Tap Create Online Room again!"; });
   } catch (e) {
     banner.textContent = "Could not connect to multiplayer server. Check Wi-Fi or use Play Solo!";
@@ -151,7 +525,7 @@ document.getElementById("joinBtn").onclick = async () => {
     peer = new PeerClass();
     peer.on("open", () => {
       const connection = peer.connect("ttd-gw-" + code);
-      setupConnection(connection, code);
+      setupConnection(connection, code, false);
     });
     peer.on("error", err => { banner.textContent = "Could not find room " + code + ". Double-check the code!"; });
   } catch (e) {
@@ -159,58 +533,262 @@ document.getElementById("joinBtn").onclick = async () => {
   }
 };
 
+// SEARCH, FACTION FILTERING & SECRET CODE TRIGGER
+function applyFilters() {
+  const raw = document.getElementById("searchInput").value.trim();
+  const query = raw.toLowerCase();
+
+  // SECRET ENDING #5: Typing "GMAN" or "SKIBIDI" unlocks Secret Mode
+  if (gameStarted && !locked && (query === "gman" || query === "g-man" || query === "skibidi")) {
+    document.getElementById("searchInput").value = "";
+    secretModeUnlocked = true;
+    secretModeActive = true;
+    localStorage.setItem("ttd_secret_mode", "true");
+    applySecretModeTheme();
+    showEnding({
+      id: "secret_code",
+      kind: "secret",
+      badge: "SECRET ENDING 5/7",
+      icon: "🕶️📡",
+      title: "Secret Mode Activated!",
+      desc: "You entered the classified TTD transmission code and permanently unlocked Secret Mode theme!"
+    });
+    return;
+  }
+
+  document.querySelectorAll(".card").forEach(card => {
+    const name = card.dataset.name.toLowerCase();
+    const type = card.dataset.type;
+    const matchesSearch = !query || name.includes(query);
+    const matchesChip = activeFilter === "ALL" || type.includes(activeFilter);
+    card.classList.toggle("dimmed", !(matchesSearch && matchesChip));
+  });
+}
+
+document.getElementById("searchInput").oninput = applyFilters;
+document.querySelectorAll("#filterBar .chip").forEach(chip => {
+  chip.onclick = () => {
+    document.querySelectorAll("#filterBar .chip").forEach(c => c.classList.remove("selected"));
+    chip.classList.add("selected");
+    activeFilter = chip.dataset.filter;
+    applyFilters();
+  };
+});
+
 guessBtn.onclick = () => {
   if (locked) return;
   guessMode = !guessMode;
+  playTone(guessMode ? [440, 660] : [440, 330], 0.08);
   guessBtn.textContent = guessMode ? "🎯 TAP CARD TO FINAL GUESS!" : "Mode: Eliminate Cards";
   guessBtn.classList.toggle("active", guessMode);
+  document.querySelectorAll(".card").forEach(c => c.classList.toggle("guess-ready", guessMode));
 };
 
-document.getElementById("resetBtn").onclick = () => startRound();
+document.getElementById("resetBtn").onclick = () => {
+  if (isOnline && conn && conn.open) conn.send({ type: "RESET" });
+  startRound();
+};
+
+function updateRemainingCount() {
+  const deck = getActiveDeck();
+  const elim = document.querySelectorAll(".card.eliminated").length;
+  document.getElementById("leftCount").textContent = `${deck.length - elim} / ${deck.length} Left`;
+  return elim;
+}
 
 function startRound() {
+  const deck = getActiveDeck();
+  gameStarted = true;
   locked = false;
   guessMode = false;
+  toiletTaps = 0;
+  sinisterTaps = 0;
+  endingOverlay.classList.remove("show");
   guessBtn.textContent = "Mode: Eliminate Cards";
   guessBtn.classList.remove("active");
-  myUnit = UNITS[Math.floor(Math.random() * UNITS.length)];
+  document.getElementById("searchInput").value = "";
+  activeFilter = "ALL";
+  document.querySelectorAll("#filterBar .chip").forEach((c, idx) => c.classList.toggle("selected", idx === 0));
+
+  myUnit = deck[Math.floor(Math.random() * deck.length)];
   document.getElementById("mySecret").textContent = `Your Secret: ${myUnit.icon} ${myUnit.name}`;
 
   if (isOnline) {
+    friendUnit = null;
     banner.textContent = "Syncing secret units with friend...";
     if (conn && conn.open) conn.send({ type: "SECRET", unit: myUnit });
   } else {
-    friendUnit = UNITS[Math.floor(Math.random() * UNITS.length)];
-    banner.textContent = "Tap any card to cross it off. Switch mode when ready to guess!";
+    friendUnit = deck[Math.floor(Math.random() * deck.length)];
+    banner.textContent = isExtreme
+      ? "🔥 EXTREME MODE (50 Cards)! Tap cards to cross them off, or switch mode to guess!"
+      : "Tap any card to cross it off. Switch mode when ready to guess!";
   }
 
   const grid = document.getElementById("grid");
   grid.innerHTML = "";
-  UNITS.forEach(u => {
+  deck.forEach(u => {
     const div = document.createElement("div");
     div.className = "card";
+    div.dataset.name = u.name;
+    div.dataset.type = u.type;
     div.innerHTML = `<span class="emoji">${u.icon}</span><div class="name">${u.name}</div><span class="tag">${u.type}</span>`;
     div.onclick = () => {
       if (locked) return;
       if (!guessMode) {
         div.classList.toggle("eliminated");
+        playTone([div.classList.contains("eliminated") ? 280 : 420], 0.06);
+        const eliminatedCount = updateRemainingCount();
+
+        // SECRET ENDING #2: Tap Sinister Titan TV Man 3 times in a row
+        if (u.name === "Sinister Titan TV Man") {
+          sinisterTaps++;
+          if (sinisterTaps >= 3) {
+            const sinisterEnding = {
+              id: "secret_sinister",
+              kind: "secret",
+              badge: "SECRET ENDING 2/7",
+              icon: "😈📺",
+              title: "Sinister Glitch Overload!",
+              desc: "You disturbed Sinister Titan TV Man 3 times and triggered a reality-warping TV screen distortion!"
+            };
+            if (isOnline && conn && conn.open) conn.send({ type: "ENDING", ending: sinisterEnding });
+            showEnding(sinisterEnding);
+            return;
+          }
+        } else {
+          sinisterTaps = 0;
+        }
+
+        // SECRET ENDING #6: Eliminate all 3 Money units
+        const eliminatedNames = [...document.querySelectorAll(".card.eliminated")].map(c => c.dataset.name);
+        if (
+          !unlockedEndings.has("secret_money") &&
+          eliminatedNames.includes("Titan Santa TV Man") &&
+          eliminatedNames.includes("Santa TV Man") &&
+          eliminatedNames.includes("Scientist Cameraman")
+        ) {
+          showEnding({
+            id: "secret_money",
+            kind: "secret",
+            badge: "SECRET ENDING 6/7",
+            icon: "🎅💎",
+            title: "Infinite Gem Farm!",
+            desc: "You wiped out all 3 Money units (Titan Santa, Santa TV, and Scientist) and maxed out your wave cash!"
+          });
+          return;
+        }
+
+        // ENDING 3 (BAD ENDING): Eliminated every single card on the board
+        if (eliminatedCount === deck.length) {
+          showEnding({
+            id: "bad_empty",
+            kind: "lose",
+            badge: "BAD ENDING",
+            icon: "🤡",
+            title: "Nobody Left!",
+            desc: `You eliminated all ${deck.length} units on the board! The secret unit was ${friendUnit ? friendUnit.icon + " " + friendUnit.name : "hidden"}.`
+          });
+        }
       } else {
         if (isOnline && !friendUnit) {
           banner.textContent = "Still waiting for your friend's unit to sync!";
           return;
         }
-        locked = true;
+        const eliminatedCount = document.querySelectorAll(".card.eliminated").length;
         const won = u.name === friendUnit.name;
-        const msg = won
-          ? `🎉 Guessed ${u.name} — CORRECT!`
-          : `❌ Guessed ${u.name}, but secret unit was ${friendUnit.name}!`;
-        banner.textContent = msg + " Auto-resetting in 4s...";
-        if (isOnline && conn && conn.open) conn.send({ type: "RESULT", text: msg });
-        setTimeout(startRound, 4000);
+
+        // SECRET ENDING #4: Guessing your OWN secret unit (when it isn't the target)
+        if (!won && u.name === myUnit.name) {
+          showEnding({
+            id: "secret_mirror",
+            kind: "secret",
+            badge: "SECRET ENDING 4/7",
+            icon: "🪞🤖",
+            title: "Mirror Dimension!",
+            desc: `You guessed YOUR OWN secret unit (${myUnit.icon} ${myUnit.name}) and created a time paradox!`
+          });
+          return;
+        }
+
+        // SECRET ENDING #7: True Ultimate Champion (unlocked after getting the other 9 endings and winning)
+        const otherNineDone = ENDING_CATALOG.filter(e => e.id !== "secret_true").every(e => unlockedEndings.has(e.id));
+        if (won && otherNineDone) {
+          const trueEnding = {
+            id: "secret_true",
+            kind: "secret",
+            badge: "SECRET ENDING 7/7 • 100%",
+            icon: "🌌👑",
+            title: "True Ultimate Champion!",
+            desc: `10/10 ENDINGS UNLOCKED! You mastered every secret in Ultimate TTD Guess Who by guessing ${u.icon} ${u.name}!`
+          };
+          if (isOnline && conn && conn.open) conn.send({ type: "ENDING", ending: trueEnding });
+          showEnding(trueEnding);
+          return;
+        }
+
+        if (won && eliminatedCount === 0) {
+          const selfEnding = {
+            id: "secret_psychic",
+            kind: "secret",
+            badge: "SECRET ENDING 3/7",
+            icon: "🔮✨",
+            title: "Telepathic Mastermind!",
+            desc: `UNBELIEVABLE! You guessed ${u.icon} ${u.name} on the very first turn with ZERO cards eliminated!`
+          };
+          const friendEnding = {
+            id: "lose",
+            kind: "lose",
+            badge: "SECRET DEFEAT",
+            icon: "🤯",
+            title: "Mind-Read on Turn 1!",
+            desc: `Your opponent guessed ${u.icon} ${u.name} without eliminating a single card!`
+          };
+          if (isOnline && conn && conn.open) conn.send({ type: "ENDING", ending: friendEnding });
+          showEnding(selfEnding);
+        } else if (won) {
+          const selfEnding = {
+            id: "win",
+            kind: "win",
+            badge: isExtreme ? "EXTREME VICTORY" : "VICTORY ENDING",
+            icon: "🏆",
+            title: "You Win!",
+            desc: `Spot on! The secret unit was ${u.icon} ${u.name}!`
+          };
+          const friendEnding = {
+            id: "lose",
+            kind: "lose",
+            badge: "DEFEAT ENDING",
+            icon: "💀",
+            title: "You Lose!",
+            desc: `Your opponent correctly guessed your secret unit (${myUnit.icon} ${myUnit.name})!`
+          };
+          if (isOnline && conn && conn.open) conn.send({ type: "ENDING", ending: friendEnding });
+          showEnding(selfEnding);
+        } else {
+          const selfEnding = {
+            id: "lose",
+            kind: "lose",
+            badge: "DEFEAT ENDING",
+            icon: "💀",
+            title: "Wrong Guess — You Lose!",
+            desc: `You guessed ${u.icon} ${u.name}, but the secret unit was ${friendUnit.icon} ${friendUnit.name}!`
+          };
+          const friendEnding = {
+            id: "win",
+            kind: "win",
+            badge: isExtreme ? "EXTREME VICTORY" : "VICTORY ENDING",
+            icon: "🏆",
+            title: "Opponent Missed — You Win!",
+            desc: `Your opponent guessed ${u.icon} ${u.name} instead of your secret unit (${myUnit.icon} ${myUnit.name})!`
+          };
+          if (isOnline && conn && conn.open) conn.send({ type: "ENDING", ending: friendEnding });
+          showEnding(selfEnding);
+        }
       }
     };
     grid.appendChild(div);
   });
+  updateRemainingCount();
 }
 </script>
 </body>
