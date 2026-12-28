@@ -100,7 +100,9 @@ const ENDINGS = [
   { id: "chef_win", name: "Order Up!", desc: "Win when the secret unit is Chef TV Man." },
   { id: "pizza_party", name: "It's Raining Pizzas!", desc: "Tap the pizza icon 5 times and sing the Pizza Rain song." },
   { id: "wait_1m", name: "Still Here?", desc: "Wait 1 minute in You Literally Can't Beat This." },
+  { id: "wait_2_5m", name: "Halfway to Madness", desc: "Wait 2.5 minutes in You Literally Can't Beat This." },
   { id: "wait_5m", name: "5 Bots vs. You", desc: "Wait 5 minutes in You Literally Can't Beat This." },
+  { id: "wait_7_5m", name: "Almost Broken", desc: "Wait 7.5 minutes in You Literally Can't Beat This." },
   { id: "wait_10m", name: "Patience of a Lifetime", desc: "Wait 10 minutes to unlock the Host Admin Troll Panel." },
   { id: "overtime_5m", name: "Overtime Chaos", desc: "Survive a 5-minute random board event." },
   { id: "mp_win", name: "Friend Rival", desc: "Win an online multiplayer game." },
@@ -162,15 +164,21 @@ function updateMenuUI() {
   });
 }
 
+function showImpossibleCard(title, subtitle) {
+  const feed = document.getElementById("impossible-feed");
+  if (!feed) return;
+  const card = document.createElement("div");
+  card.style.cssText = "background: rgba(18, 22, 31, 0.85); border: 1px solid rgba(255,255,255,0.2); border-radius: 16px; padding: 16px 24px; width: 100%; box-shadow: 0 12px 30px rgba(0,0,0,0.5);";
+  card.innerHTML = `<div style="font-size: 18px; font-weight: 800; color: #facc15; margin-bottom: 4px;">${title}</div><div style="font-size: 13px; color: #e2e8f0;">${subtitle}</div>`;
+  feed.appendChild(card);
+}
+
 function unlockEnding(id) {
   if (!state.unlockedEndings.includes(id)) {
     state.unlockedEndings.push(id);
     const e = ENDINGS.find(x => x.id === id);
     if (currentMode === "impossible") {
-      const feed = document.getElementById("impossible-feed");
-      if (feed) {
-        feed.innerHTML += `<div style="background:rgba(255,255,255,0.1); border:1px solid #facc15; padding:12px; border-radius:12px; margin-top:12px; font-weight:800;">🏆 ENDING UNLOCKED: ${e ? e.name : id}!<br/><span style="font-size:12px; font-weight:400; color:#cbd5e1;">${e ? e.desc : ""}</span></div>`;
-      }
+      showImpossibleCard(`🏆 ENDING UNLOCKED: ${e ? e.name : id}!`, e ? e.desc : "");
     } else {
       addChat(`🏆 ENDING UNLOCKED: ${e ? e.name : id}!`);
     }
@@ -211,18 +219,20 @@ function startGame(mode, sharedUnits = null) {
   secondsElapsed = 0;
   fastTimeLeft = 90;
 
-  document.getElementById("menu-screen").classList.add("hidden");
-
   if (mode === "impossible") {
-    document.getElementById("game-screen").classList.add("hidden");
-    const impScreen = document.getElementById("impossible-screen");
-    impScreen.classList.remove("hidden");
-    document.getElementById("impossible-feed").innerHTML = "";
+    document.getElementById("main-panel").classList.add("hidden");
+    document.getElementById("imp-menu-btn").classList.remove("hidden");
+    const feed = document.getElementById("impossible-feed");
+    feed.classList.remove("hidden");
+    feed.innerHTML = "";
     startTimer();
     return;
   }
 
-  document.getElementById("impossible-screen").classList.add("hidden");
+  document.getElementById("main-panel").classList.remove("hidden");
+  document.getElementById("imp-menu-btn").classList.add("hidden");
+  document.getElementById("impossible-feed").classList.add("hidden");
+  document.getElementById("menu-screen").classList.add("hidden");
   document.getElementById("game-screen").classList.remove("hidden");
 
   const statusEl = document.getElementById("game-status");
@@ -386,21 +396,25 @@ function startTimer() {
     }
 
     if (currentMode === "impossible") {
-      const feed = document.getElementById("impossible-feed");
       if (secondsElapsed === 60) {
         unlockEnding("wait_1m");
-        if (feed) feed.innerHTML += `<div style="margin-top:10px; color:#cbd5e1;">👀 1 Minute Wait: Why are you still here?</div>`;
+      }
+      if (secondsElapsed === 150) {
+        unlockEnding("wait_2_5m");
       }
       if (secondsElapsed === 300) {
         unlockEnding("wait_5m");
         unlockBg("bg-troll");
-        if (feed) feed.innerHTML += `<div style="margin-top:10px; color:#f472b6; font-weight:700;">🤖🤖🤖🤖🤖 5 Bots vs. You + TROLL TROLL TROLL background unlocked!</div>`;
+        showImpossibleCard("🎨 Secret Background Unlocked!", "TROLL TROLL TROLL theme is now unlocked in Custom Backgrounds!");
+      }
+      if (secondsElapsed === 450) {
+        unlockEnding("wait_7_5m");
       }
       if (secondsElapsed === 600) {
         unlockEnding("wait_10m");
         state.trollUnlocked = true;
         saveState();
-        if (feed) feed.innerHTML += `<div style="margin-top:10px; color:#ef4444; font-weight:800;">😈 10 MINUTES REACHED! Host Admin Troll Panel unlocked on the Main Menu!</div>`;
+        showImpossibleCard("😈 Host Admin Troll Panel Unlocked!", "Return to the Menu to open the Host Admin Troll Panel!");
       }
     }
   }, 1000);
@@ -446,7 +460,9 @@ function addChat(msg) {
 function returnToMenu() {
   clearInterval(timerInterval);
   document.getElementById("game-screen").classList.add("hidden");
-  document.getElementById("impossible-screen").classList.add("hidden");
+  document.getElementById("imp-menu-btn").classList.add("hidden");
+  document.getElementById("impossible-feed").classList.add("hidden");
+  document.getElementById("main-panel").classList.remove("hidden");
   document.getElementById("menu-screen").classList.remove("hidden");
   updateMenuUI();
 }
@@ -480,7 +496,7 @@ function openEndings() {
       <span style="font-size:12px; color:#cbd5e1;">${done ? e.desc : "??? (Keep playing to unlock)"}</span>
     </div>`;
   }).join("");
-  showPopup(`🏆 Endings (${state.unlockedEndings.length}/16)`, html);
+  showPopup(`🏆 Endings (${state.unlockedEndings.length}/18)`, html);
 }
 
 function openCodesModal() {
