@@ -60,15 +60,16 @@ const UNITS = [
 
 const ENDINGS = [
   { id: "win_first", title: "1. Rookie Detective", desc: "Win your very first game.", secret: false },
-  { id: "lose_first", title: "2. Wrong Unit!", desc: "Lose a round by guessing the wrong unit.", secret: false },
+  { id: "lose_first", title: "2. Wrong Unit!", desc: "Lose a round by guessing the wrong unit or running out of time.", secret: false },
   { id: "win_streak", title: "3. Unstoppable Streak", desc: "Win 3 games in a row.", secret: false },
   { id: "win_extreme", title: "4. Extreme Survivor", desc: "Win a match in 50-Card Extreme Mode.", secret: false },
-  { id: "win_online", title: "5. Plaza Champion", desc: "Win an online multiplayer match against a friend.", secret: false },
-  { id: "secret_mirror", title: "6. Mirror Match", desc: "Win a game when your secret unit and the enemy's secret unit are identical!", secret: true },
-  { id: "secret_psychic", title: "7. Psychic Speedrun", desc: "Guess the exact secret unit correctly without eliminating any cards first.", secret: true },
-  { id: "secret_sinister", title: "8. Sinister Timeline", desc: "Win a match while Sinister Titan Clockman is your secret unit.", secret: true },
-  { id: "secret_toilet", title: "9. Skibidi Victory", desc: "Win a match using any Toilet faction unit.", secret: true },
-  { id: "secret_master", title: "10. Ultimate Collector", desc: "Unlock all 9 other endings!", secret: true }
+  { id: "win_fastplay", title: "5. Lightning Detective", desc: "Beat Fast Play mode before the 30-second timer runs out!", secret: false },
+  { id: "win_online", title: "6. Plaza Champion", desc: "Win an online multiplayer match against a friend.", secret: false },
+  { id: "secret_mirror", title: "7. Mirror Match", desc: "Win a game when your secret unit and the enemy's secret unit are identical!", secret: true },
+  { id: "secret_psychic", title: "8. Psychic Speedrun", desc: "Guess the exact secret unit correctly without eliminating any cards first.", secret: true },
+  { id: "secret_sinister", title: "9. Sinister Timeline", desc: "Win a match while Sinister Titan Clockman is your secret unit.", secret: true },
+  { id: "secret_toilet", title: "10. Skibidi Victory", desc: "Win a match using any Toilet faction unit.", secret: true },
+  { id: "secret_master", title: "11. Ultimate Collector", desc: "Unlock all 10 other endings!", secret: true }
 ];
 
 const BACKGROUNDS = [
@@ -107,8 +108,7 @@ const BOT_QUESTIONS = [
 ];
 
 // Game State
-let mode = "solo";
-let isExtreme = false;
+let gameMode = "standard"; // 'standard', 'extreme', 'fast', or 'online'
 let activeRoster = [];
 let eliminatedIds = new Set();
 let mySecretUnit = null;
@@ -118,39 +118,66 @@ let winStreak = parseInt(localStorage.getItem("ttd_streak") || "0", 10);
 let unlockedEndings = new Set(JSON.parse(localStorage.getItem("ttd_endings") || "[]"));
 let currentBg = localStorage.getItem("ttd_bg") || "bg-default";
 
+// Fast Play Timer State
+let fastTimerInterval = null;
+let fastTimeLeft = 30;
+
 // PeerJS Multiplayer State
 let peer = null;
 let conn = null;
 
-// Sound Effects (Web Audio API)
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+// Sound Effects (Web Audio API - iPad Safari Safe)
+let audioCtx = null;
 function playTone(freq, type = "sine", duration = 0.12) {
-  if (audioCtx.state === "suspended") audioCtx.resume();
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-  gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + duration);
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (e) {}
 }
 
 // ==========================================
-// INITIALIZATION & RENDERING
+// INITIALIZATION & GAME MODE SELECTION
 // ==========================================
 function initGame() {
   applyBackground(currentBg);
   renderEndings();
   renderBackgroundSelector();
-  startNewRound();
+  selectGameMode("standard");
+}
+
+function selectGameMode(selected) {
+  gameMode = selected;
+
+  // Highlight active mode button
+  ["standard", "extreme", "fast", "online"].forEach(m => {
+    const btn = document.getElementById(`btn-mode-${m}`);
+    if (btn) btn.classList.toggle("active", m === selected);
+  });
+
+  if (selected === "online") {
+    stopFastTimer();
+    addChatMessage("System", "Online Multiplayer selected! Click 'Host Online Room' to get a code or enter your friend's code to join.");
+  } else {
+    startNewRound();
+  }
 }
 
 function startNewRound() {
   gameOver = false;
   eliminatedIds.clear();
+  stopFastTimer();
+
+  const isExtreme = gameMode === "extreme";
   activeRoster = isExtreme ? [...UNITS] : UNITS.slice(0, 24);
   mySecretUnit = activeRoster[Math.floor(Math.random() * activeRoster.length)];
   enemySecretUnit = activeRoster[Math.floor(Math.random() * activeRoster.length)];
@@ -159,14 +186,73 @@ function startNewRound() {
   renderBoard();
   clearChat();
 
-  if (mode === "solo") {
-    addChatMessage("System", `Solo Round Started! (${activeRoster.length} cards). Ask the Bot a question or click cards to eliminate.`);
-  } else if (conn && conn.open) {
-    conn.send({ type: "NEW_ROUND", secret: mySecretUnit, extreme: isExtreme });
-    addChatMessage("System", "Online round synced with your friend!");
+  if (gameMode === "fast") {
+    startFastTimer();
+    addChatMessage("System", "⚡ FAST PLAY STARTED! You have 30 seconds to question the Bot and guess the secret unit!");
+  } else if (gameMode === "online") {
+    if (conn && conn.open) {
+      conn.send({ type: "NEW_ROUND", secret: mySecretUnit });
+      addChatMessage("System", "Online round synced with your friend!");
+    } else {
+      addChatMessage("System", "Host a room or enter a friend's room code above to start!");
+    }
+  } else {
+    addChatMessage("System", `${isExtreme ? "50-Card Extreme" : "Standard Solo"} Round Started! Ask the Bot a question or tap cards to eliminate.`);
   }
 }
 
+// ==========================================
+// FAST PLAY TIMER LOGIC
+// ==========================================
+function startFastTimer() {
+  const timerEl = document.getElementById("timer-display");
+  fastTimeLeft = 30;
+  if (timerEl) {
+    timerEl.style.display = "block";
+    timerEl.style.color = "#facc15";
+    timerEl.textContent = `⚡ Time Left: ${fastTimeLeft}s`;
+  }
+
+  fastTimerInterval = setInterval(() => {
+    if (gameOver) {
+      stopFastTimer();
+      return;
+    }
+    fastTimeLeft--;
+    if (timerEl) {
+      timerEl.textContent = `⚡ Time Left: ${fastTimeLeft}s`;
+      if (fastTimeLeft <= 10) {
+        timerEl.style.color = "#ef4444";
+        playTone(440, "sine", 0.05);
+      }
+    }
+
+    if (fastTimeLeft <= 0) {
+      stopFastTimer();
+      gameOver = true;
+      winStreak = 0;
+      localStorage.setItem("ttd_streak", "0");
+      unlockEnding("lose_first");
+      playTone(180, "sawtooth", 0.35);
+      showResultBanner(`⏰ TIME'S UP! You ran out of time in Fast Play. The secret unit was ${enemySecretUnit.name}.`, false);
+    }
+  }, 1000);
+}
+
+function stopFastTimer() {
+  if (fastTimerInterval) {
+    clearInterval(fastTimerInterval);
+    fastTimerInterval = null;
+  }
+  const timerEl = document.getElementById("timer-display");
+  if (timerEl && gameMode !== "fast") {
+    timerEl.style.display = "none";
+  }
+}
+
+// ==========================================
+// BOARD & CARDS
+// ==========================================
 function renderBoard() {
   const board = document.getElementById("board");
   if (!board) return;
@@ -183,7 +269,7 @@ function renderBoard() {
       <div style="font-size: 0.72rem; opacity: 0.85;">${unit.faction} • ${unit.rarity}</div>
       <div style="font-size: 0.7rem; opacity: 0.75;">${unit.size} • ${unit.fly ? "Flies" : "Ground"}</div>
       <button onclick="event.stopPropagation(); makeFinalGuess(${unit.id})" 
-        style="margin-top:6px; padding:3px 8px; font-size:0.7rem; border-radius:6px; border:none; background:#eab308; color:#0f172a; font-weight:bold; cursor:pointer;">
+        style="margin-top:6px; padding:4px 10px; font-size:0.75rem; border-radius:6px; border:none; background:#eab308; color:#0f172a; font-weight:bold; cursor:pointer;">
         Guess!
       </button>
     `;
@@ -218,7 +304,7 @@ function makeFinalGuess(unitId) {
   const guessed = activeRoster.find(u => u.id === unitId);
   if (!guessed) return;
 
-  if (mode === "online" && (!conn || !conn.open)) {
+  if (gameMode === "online" && (!conn || !conn.open)) {
     addChatMessage("System", "Connect to a friend first to guess in Online Mode!");
     return;
   }
@@ -229,9 +315,10 @@ function makeFinalGuess(unitId) {
   }
 
   gameOver = true;
+  stopFastTimer();
   const won = guessed.id === enemySecretUnit.id;
 
-  if (mode === "online" && conn && conn.open) {
+  if (gameMode === "online" && conn && conn.open) {
     conn.send({ type: "OPPONENT_GUESSED", won, guessedName: guessed.name });
   }
 
@@ -243,8 +330,9 @@ function makeFinalGuess(unitId) {
 
     unlockEnding("win_first");
     if (winStreak >= 3) unlockEnding("win_streak");
-    if (isExtreme) unlockEnding("win_extreme");
-    if (mode === "online") unlockEnding("win_online");
+    if (gameMode === "extreme") unlockEnding("win_extreme");
+    if (gameMode === "fast") unlockEnding("win_fastplay");
+    if (gameMode === "online") unlockEnding("win_online");
     if (mySecretUnit.id === enemySecretUnit.id) unlockEnding("secret_mirror");
     if (eliminatedIds.size === 0) unlockEnding("secret_psychic");
     if (mySecretUnit.name === "Sinister Titan Clockman") unlockEnding("secret_sinister");
@@ -258,16 +346,12 @@ function makeFinalGuess(unitId) {
     unlockEnding("lose_first");
     showResultBanner(`❌ YOU LOSE! You guessed ${guessed.name}, but it was ${enemySecretUnit.name}.`, false);
   }
-
-  setTimeout(() => {
-    if (confirm("Play another round?")) startNewRound();
-  }, 1800);
 }
 
 function unlockEnding(id) {
   if (!unlockedEndings.has(id)) {
     unlockedEndings.add(id);
-    if (unlockedEndings.size >= 9 && !unlockedEndings.has("secret_master")) {
+    if (unlockedEndings.size >= 10 && !unlockedEndings.has("secret_master")) {
       unlockedEndings.add("secret_master");
     }
     localStorage.setItem("ttd_endings", JSON.stringify([...unlockedEndings]));
@@ -302,7 +386,7 @@ function showResultBanner(text, won) {
 // CHAT & BOT QUESTION SYSTEM
 // ==========================================
 function askBotQuestion(index) {
-  if (gameOver || mode !== "solo") return;
+  if (gameOver || gameMode === "online") return;
   const item = BOT_QUESTIONS[index];
   if (!item) return;
 
@@ -312,10 +396,12 @@ function askBotQuestion(index) {
     playTone(answer.includes("YES") ? 660 : 340, "sine", 0.1);
     addChatMessage("TTD Bot", answer);
 
-    const botQ = BOT_QUESTIONS[Math.floor(Math.random() * BOT_QUESTIONS.length)];
-    const yourAns = botQ.check(mySecretUnit) ? "YES" : "NO";
-    addChatMessage("TTD Bot", `My turn: "${botQ.q}" -> (Auto-answered: ${yourAns})`);
-  }, 350);
+    if (gameMode !== "fast") {
+      const botQ = BOT_QUESTIONS[Math.floor(Math.random() * BOT_QUESTIONS.length)];
+      const yourAns = botQ.check(mySecretUnit) ? "YES" : "NO";
+      addChatMessage("TTD Bot", `My turn: "${botQ.q}" -> (Auto-answered: ${yourAns})`);
+    }
+  }, 200);
 }
 
 function sendChatText() {
@@ -325,16 +411,16 @@ function sendChatText() {
   input.value = "";
 
   addChatMessage("You", text);
-  if (mode === "online" && conn && conn.open) {
+  if (gameMode === "online" && conn && conn.open) {
     conn.send({ type: "CHAT", text });
-  } else if (mode === "solo") {
+  } else if (gameMode !== "online") {
     handleSoloFreeText(text);
   }
 }
 
 function sendQuickAnswer(ans) {
   addChatMessage("You", ans);
-  if (mode === "online" && conn && conn.open) {
+  if (gameMode === "online" && conn && conn.open) {
     conn.send({ type: "CHAT", text: ans });
   }
 }
@@ -357,7 +443,7 @@ function handleSoloFreeText(text) {
   else if (lower.includes("large")) reply = enemySecretUnit.size === "Large" ? "YES ✅" : "NO ❌";
   else if (lower.includes("normal")) reply = enemySecretUnit.size === "Normal" ? "YES ✅" : "NO ❌";
 
-  setTimeout(() => addChatMessage("TTD Bot", reply), 300);
+  setTimeout(() => addChatMessage("TTD Bot", reply), 200);
 }
 
 function addChatMessage(sender, text) {
@@ -390,7 +476,7 @@ function renderBackgroundSelector() {
   container.innerHTML = BACKGROUNDS.map(bg => {
     const unlocked = !bg.req || unlockedEndings.has(bg.req);
     return `<button ${unlocked ? "" : "disabled"} onclick="applyBackground('${bg.id}')"
-      style="margin:3px; padding:5px 10px; border-radius:6px; border:1px solid #475569; cursor:${unlocked ? "pointer" : "not-allowed"}; opacity:${unlocked ? "1" : "0.4"};">
+      style="margin:3px; padding:6px 10px; border-radius:6px; border:1px solid #475569; cursor:${unlocked ? "pointer" : "not-allowed"}; opacity:${unlocked ? "1" : "0.4"};">
       ${unlocked ? bg.label : "🔒 Locked Theme"}
     </button>`;
   }).join("");
@@ -400,18 +486,19 @@ function renderBackgroundSelector() {
 // ONLINE MULTIPLAYER (PEERJS)
 // ==========================================
 function initOnlinePeer() {
+  selectGameMode("online");
   if (typeof Peer === "undefined") {
-    addChatMessage("System", "PeerJS library not loaded in index.html.");
+    addChatMessage("System", "PeerJS library is still loading. Wait 2 seconds and tap Host again!");
     return;
   }
-  mode = "online";
   enemySecretUnit = null;
   const roomCode = "TTD-" + Math.floor(1000 + Math.random() * 9000);
+  if (peer) peer.destroy();
   peer = new Peer(roomCode);
 
   peer.on("open", id => {
     const codeDisplay = document.getElementById("my-room-code");
-    if (codeDisplay) codeDisplay.textContent = id;
+    if (codeDisplay) codeDisplay.textContent = `Code: ${id}`;
     addChatMessage("System", `Room created! Share code: ${id}`);
   });
 
@@ -419,40 +506,50 @@ function initOnlinePeer() {
     conn = connection;
     setupConnectionHandlers();
   });
+
+  peer.on("error", err => {
+    addChatMessage("System", `Connection notice: ${err.type}. Try hosting again!`);
+  });
 }
 
 function joinOnlinePeer() {
   const input = document.getElementById("join-code-input");
-  if (!input || !input.value.trim()) return;
-  mode = "online";
+  if (!input || !input.value.trim()) {
+    addChatMessage("System", "Type your friend's TTD-1234 code into the box first!");
+    return;
+  }
+  selectGameMode("online");
+  if (typeof Peer === "undefined") {
+    addChatMessage("System", "PeerJS library is still loading. Wait 2 seconds and tap Join again!");
+    return;
+  }
   enemySecretUnit = null;
-  if (!peer) peer = new Peer();
+  if (peer) peer.destroy();
+  peer = new Peer();
   peer.on("open", () => {
-    conn = peer.connect(input.value.trim().toUpperCase());
+    const targetCode = input.value.trim().toUpperCase();
+    addChatMessage("System", `Connecting to ${targetCode}...`);
+    conn = peer.connect(targetCode);
     setupConnectionHandlers();
   });
 }
 
 function setupConnectionHandlers() {
   conn.on("open", () => {
+    activeRoster = UNITS.slice(0, 24);
+    eliminatedIds.clear();
+    mySecretUnit = activeRoster[Math.floor(Math.random() * activeRoster.length)];
+    updateSecretCardUI();
+    renderBoard();
     addChatMessage("System", "Connected to friend! Syncing secret units...");
-    conn.send({ type: "SYNC_SECRET", secret: mySecretUnit, extreme: isExtreme });
+    conn.send({ type: "SYNC_SECRET", secret: mySecretUnit });
   });
 
   conn.on("data", data => {
     if (data.type === "SYNC_SECRET" || data.type === "NEW_ROUND") {
-      if (data.extreme !== isExtreme) {
-        isExtreme = data.extreme;
-        activeRoster = isExtreme ? [...UNITS] : UNITS.slice(0, 24);
-        eliminatedIds.clear();
-        mySecretUnit = activeRoster[Math.floor(Math.random() * activeRoster.length)];
-        updateSecretCardUI();
-        renderBoard();
-        conn.send({ type: "SYNC_SECRET", secret: mySecretUnit, extreme: isExtreme });
-      }
       enemySecretUnit = data.secret;
       gameOver = false;
-      addChatMessage("System", "Opponent is ready! Start asking YES/NO questions.");
+      addChatMessage("System", "Opponent is ready! Ask YES/NO questions in chat and tap 'Guess!' on a card when ready.");
     } else if (data.type === "CHAT") {
       playTone(600, "sine", 0.08);
       addChatMessage("Friend", data.text);
@@ -466,11 +563,6 @@ function setupConnectionHandlers() {
       }
     }
   });
-}
-
-function toggleExtremeMode() {
-  isExtreme = !isExtreme;
-  startNewRound();
 }
 
 window.addEventListener("DOMContentLoaded", initGame);
