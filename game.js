@@ -402,12 +402,8 @@ function startTimer() {
     }
 
     if (currentMode === "impossible") {
-      if (secondsElapsed === 60) {
-        unlockEnding("wait_1m");
-      }
-      if (secondsElapsed === 150) {
-        unlockEnding("wait_2_5m");
-      }
+      if (secondsElapsed === 60) unlockEnding("wait_1m");
+      if (secondsElapsed === 150) unlockEnding("wait_2_5m");
       if (secondsElapsed === 300) {
         unlockEnding("wait_5m");
         unlockBg("bg-troll");
@@ -415,9 +411,7 @@ function startTimer() {
         saveState();
         showImpossibleCard("🤖 5 Bots vs. You Unlocked!", "New game mode unlocked on the Main Menu + TROLL TROLL TROLL background!");
       }
-      if (secondsElapsed === 450) {
-        unlockEnding("wait_7_5m");
-      }
+      if (secondsElapsed === 450) unlockEnding("wait_7_5m");
       if (secondsElapsed === 600) {
         unlockEnding("wait_10m");
         state.trollUnlocked = true;
@@ -618,49 +612,61 @@ function sendTroll(action) {
   showPopup("😈 Troll Sent!", `Sent <strong>${action}</strong> troll to your friend!`);
 }
 
+function loadPeerLibrary(callback) {
+  if (typeof Peer !== "undefined") return callback();
+  const s = document.createElement("script");
+  s.src = "https://" + "unpkg.com" + "/peerjs@1.5.2/dist/peerjs.min.js";
+  s.onload = callback;
+  s.onerror = () => {
+    const s2 = document.createElement("script");
+    s2.src = "https://" + "cloudflare.com" + "/ajax/libs/peerjs/1.5.2/peerjs.min.js";
+    s2.onload = callback;
+    s2.onerror = () => showPopup("⚠️ Wi-Fi Blocked Online Rooms", "Your current Wi-Fi blocks PeerJS servers. Try switching to a phone hotspot or home Wi-Fi!");
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s);
+}
+
 function hostMultiplayer() {
-  if (typeof Peer === "undefined") {
-    const s = document.createElement("script");
-    s.src = "https://cloudflare.com";
-    s.onload = hostMultiplayer;
-    s.onerror = () => showPopup("⚠️ Network Blocked", "Your Wi-Fi is blocking PeerJS multiplayer servers. Try on home Wi-Fi or hotspot!");
-    document.head.appendChild(s);
-    return;
-  }
-  const shortCode = "TTD-" + Math.floor(100 + Math.random() * 900);
-  peer = new Peer(shortCode);
-  isHost = true;
-  peer.on("open", id => {
-    showPopup("🌐 Room Created!", `Tell your friend to enter code:<div style="font-size:28px; font-weight:800; color:#38bdf8; margin-top:8px;">${id}</div>`);
-  });
-  peer.on("connection", connection => {
-    conn = connection;
-    setupConn();
-    const shared = [...UNITS].sort(() => Math.random() - 0.5).slice(0, 24);
-    conn.on("open", () => {
-      closeModal();
-      conn.send({ type: "start", units: shared });
-      startGame("mp", shared);
+  showPopup("⏳ Creating Room...", "Connecting to multiplayer server...");
+  loadPeerLibrary(() => {
+    const shortCode = "TTD-" + Math.floor(100 + Math.random() * 900);
+    peer = new Peer(shortCode);
+    isHost = true;
+    peer.on("open", id => {
+      showPopup("🌐 Room Created!", `Tell your friend to enter code:<div style="font-size:28px; font-weight:800; color:#38bdf8; margin-top:8px;">${id}</div>`);
+    });
+    peer.on("error", err => {
+      showPopup("⚠️ Connection Error", `Could not create room (${err.type}). Try tapping Host a Game again!`);
+    });
+    peer.on("connection", connection => {
+      conn = connection;
+      setupConn();
+      const shared = [...UNITS].sort(() => Math.random() - 0.5).slice(0, 24);
+      conn.on("open", () => {
+        closeModal();
+        conn.send({ type: "start", units: shared });
+        startGame("mp", shared);
+      });
     });
   });
 }
 
 function joinMultiplayer() {
-  if (typeof Peer === "undefined") {
-    const s = document.createElement("script");
-    s.src = "https://cloudflare.com";
-    s.onload = joinMultiplayer;
-    s.onerror = () => showPopup("⚠️ Network Blocked", "Your Wi-Fi is blocking PeerJS multiplayer servers. Try on home Wi-Fi or hotspot!");
-    document.head.appendChild(s);
-    return;
-  }
   const code = document.getElementById("join-code-input").value.trim().toUpperCase();
   if (!code) return showPopup("⚠️ Missing Code", "Enter a TTD-123 room code first!");
-  peer = new Peer();
-  isHost = false;
-  peer.on("open", () => {
-    conn = peer.connect(code);
-    setupConn();
+  showPopup("⏳ Joining Room...", `Connecting to <strong>${code}</strong>...`);
+  loadPeerLibrary(() => {
+    peer = new Peer();
+    isHost = false;
+    peer.on("open", () => {
+      conn = peer.connect(code);
+      setupConn();
+      conn.on("open", () => closeModal());
+    });
+    peer.on("error", err => {
+      showPopup("❌ Could Not Join", `Room <strong>${code}</strong> not found (${err.type}). Check the code and try again!`);
+    });
   });
 }
 
