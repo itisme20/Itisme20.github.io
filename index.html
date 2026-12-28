@@ -18,28 +18,7 @@
     body.bg-pizza { background: repeating-linear-gradient(45deg, #b45309 0, #b45309 20px, #991b1b 20px, #991b1b 40px); }
     body.bg-troll { background: repeating-linear-gradient(-45deg, #ff007f 0, #ff007f 18px, #00ffcc 18px, #00ffcc 36px, #ffee00 36px, #ffee00 54px); }
 
-    /* Classic Animated Loading Screen */
-    #loadingScreen {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at center, #1e293b 0%, #05080f 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 500;
-      text-align: center;
-      padding: 20px;
-      transition: opacity 0.4s ease;
-    }
-    .load-logo { font-size: 4rem; margin-bottom: 10px; animation: bounceLogo 1s infinite alternate; }
-    @keyframes bounceLogo { from { transform: translateY(0); } to { transform: translateY(-10px); } }
-    .load-title { font-size: 2rem; font-weight: 900; color: #38bdf8; margin-bottom: 8px; }
-    .load-status { color: #94a3b8; font-size: 0.92rem; margin-bottom: 16px; }
-    .progress-wrap { width: 100%; max-width: 380px; height: 18px; background: #0f172a; border: 2px solid #38bdf8; border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0284c7, #38bdf8, #22c55e); transition: width 0.25s ease; }
-
-    /* Classic Welcome Title Screen */
+    /* Classic Welcome Screen (Opens Immediately) */
     #titleScreen {
       min-height: 100vh;
       display: flex;
@@ -152,17 +131,8 @@
 </head>
 <body class="bg-default">
 
-  <!-- ANIMATED LOADING SCREEN -->
-  <div id="loadingScreen">
-    <div class="load-logo">🚽</div>
-    <div class="load-title">Ultimate TTD Guess Who!</div>
-    <div class="load-status" id="loadStatusText">Loading 67 TTD Units & Secret Endings...</div>
-    <div class="progress-wrap"><div class="progress-fill" id="loadProgressBar"></div></div>
-    <button id="skipLoadBtn" class="btn btn-blue" style="margin-top:16px;" onclick="finishLoading()">Enter Game Now ▶</button>
-  </div>
-
-  <!-- CLASSIC WELCOME TITLE SCREEN -->
-  <div id="titleScreen" class="hidden">
+  <!-- CLASSIC WELCOME SCREEN -->
+  <div id="titleScreen">
     <div class="lobby-card">
       <div class="lobby-title">🚽 Welcome to Ultimate TTD Guess Who!</div>
       <div class="lobby-sub">67-Unit Roster • Win Streak: <strong id="winStreakDisplay">0</strong> • Last Secret: <strong id="menuSecretName">None</strong></div>
@@ -223,7 +193,7 @@
   <!-- ACTIVE GAME SCREEN -->
   <div id="gameView" class="hidden">
     <div class="hud-bar">
-      <button class="btn" onclick="returnToMenu()">🏠 Title Screen</button>
+      <button class="btn" onclick="returnToMenu()">🏠 Welcome Screen</button>
       <button class="btn btn-blue" onclick="toggleBoostTab()">⚡ Boosts (<span id="gameBoostBadge">0</span>)</button>
       <span class="pill" id="modeBadge">CLASSIC</span>
       <span class="pill" id="timerBadge">⏱️ 00:00</span>
