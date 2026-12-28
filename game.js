@@ -225,6 +225,38 @@ function buildQuickClearBar() {
   `;
 }
 
+function buildQuickAskBar() {
+  let askBar = document.getElementById("quick-ask-bar");
+  if (!askBar) {
+    askBar = document.createElement("div");
+    askBar.id = "quick-ask-bar";
+    askBar.className = "btn-row";
+    askBar.style.cssText = "margin-top: 8px; margin-bottom: 0; gap: 6px;";
+    document.getElementById("game-screen").appendChild(askBar);
+  }
+  const presets = [
+    "Is it a Titan?", "Does it fly?", "Is it purple?", "Is it red?",
+    "Is it blue?", "Is it gold?", "Is it orange?", "Is it black?",
+    "Is it white?", "Is it green?", "Is it yellow?",
+    "Is it Camera?", "Is it Speaker?", "Is it TV?",
+    "Is it Clock?", "Is it Drill?", "Is it Astro?", "Is it Toilet?"
+  ];
+  askBar.innerHTML = presets.map(q => `<button class="btn-dark" style="padding:7px 11px; font-size:12px;" onclick="quickAsk('${q}')">${q}</button>`).join("");
+
+  const chatInput = document.getElementById("chat-input");
+  chatInput.onkeydown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      sendQuestion();
+    }
+  };
+}
+
+function quickAsk(questionText) {
+  document.getElementById("chat-input").value = questionText;
+  sendQuestion();
+}
+
 function startNewMpMatch() {
   if (!conn) return;
   const shared = [...UNITS].sort(() => Math.random() - 0.5).slice(0, 24);
@@ -263,6 +295,7 @@ function startGame(mode, sharedUnits = null) {
   const chatEl = document.getElementById("chat-box");
   chatEl.innerHTML = "";
   buildQuickClearBar();
+  buildQuickAskBar();
   document.getElementById("mp-yes-btn").classList.toggle("hidden", mode !== "mp");
   document.getElementById("mp-no-btn").classList.toggle("hidden", mode !== "mp");
 
@@ -280,7 +313,7 @@ function startGame(mode, sharedUnits = null) {
     addChat(`🌐 Connected! Your secret unit is ${mySecretUnit.emoji} ${mySecretUnit.name}. Stay as long as you want & tap New Match anytime!`);
   } else {
     statusEl.textContent = mode === "extreme" ? "🔥 50-Card Extreme" : mode === "fast" ? "⚡ Fast Play" : "👤 Solo Standard";
-    addChat("🤖 Bot: I picked a secret unit! Ask about color, faction, Titan, or flying.");
+    addChat("🤖 Bot: I picked a secret unit! Tap a fast question button below or type your own.");
   }
 
   renderBoard();
