@@ -6,18 +6,14 @@
 <title>Ultimate TTD Guess Who!</title>
 <style>
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body {
-    margin: 0;
-    background: #0f172a;
-    color: #f8fafc;
-    padding: 16px;
-    text-align: center;
-    min-height: 100vh;
-    transition: background 0.45s ease;
-  }
+  body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; text-align: center; min-height: 100vh; transition: background 0.45s ease; }
 
-  /* CUSTOM UNLOCKABLE BACKGROUNDS */
   body.bg-default { background: #0f172a; }
+  body.bg-camera { background: radial-gradient(circle at top, #0c4a6e, #081226 82%); }
+  body.bg-speaker { background: radial-gradient(circle at top, #7f1d1d, #14080c 82%); }
+  body.bg-tv { background: radial-gradient(circle at top, #4c1d95, #0c071c 82%); }
+  body.bg-clock { background: radial-gradient(circle at top, #78350f, #140e05 82%); }
+  body.bg-drill { background: radial-gradient(circle at top, #334155, #090d16 82%); }
   body.bg-extreme { background: radial-gradient(circle at top, #3b0d11, #090d16 80%); }
   body.bg-toilet { background: radial-gradient(circle at top, #5c3d04, #140d02 82%); }
   body.bg-sinister { background: radial-gradient(circle at top, #082f6e, #02040a 80%); }
@@ -53,6 +49,7 @@
   button:hover { filter: brightness(1.1); }
   button:active { transform: scale(0.96); }
   button.green { background: #16a34a; }
+  button.red { background: #dc2626; }
   button.purple { background: #7c3aed; }
   button.gray { background: #475569; }
   button.extreme { background: linear-gradient(135deg, #e11d48, #ea580c); box-shadow: 0 0 12px rgba(225, 29, 72, 0.45); }
@@ -63,47 +60,24 @@
   @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
   .banner { min-height: 26px; margin-bottom: 12px; font-weight: 700; color: #facc15; font-size: 1rem; }
 
-  /* BOT CHAT PANEL */
-  .bot-panel {
-    max-width: 760px;
-    margin: 0 auto 14px;
-    background: rgba(30, 41, 59, 0.92);
-    border: 2px solid #7c3aed;
-    border-radius: 16px;
-    padding: 12px;
-    text-align: left;
-    display: none;
-  }
-  .bot-panel.show { display: block; }
-  .bot-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: #c4b5fd;
-    margin-bottom: 8px;
-  }
-  .bot-log {
-    background: #0f172a;
-    border: 1px solid #334155;
-    border-radius: 12px;
-    padding: 10px;
-    max-height: 135px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 8px;
-    font-size: 0.88rem;
-  }
+  .chat-panel { max-width: 760px; margin: 0 auto 14px; background: rgba(30, 41, 59, 0.92); border: 2px solid #7c3aed; border-radius: 16px; padding: 12px; text-align: left; display: none; }
+  .chat-panel.show { display: block; }
+  .chat-panel.online-chat { border-color: #16a34a; }
+  .chat-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 700; color: #c4b5fd; margin-bottom: 8px; }
+  .chat-panel.online-chat .chat-header { color: #86efac; }
+  .chat-log { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 10px; max-height: 145px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; font-size: 0.88rem; }
   .msg-you { color: #38bdf8; font-weight: 600; }
-  .msg-bot { color: #e2e8f0; }
-  .bot-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .bot-input-row { display: flex; gap: 8px; }
+  .msg-other { color: #e2e8f0; }
+  .chat-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chat-input-row { display: flex; gap: 8px; }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 9px; max-width: 1020px; margin: 0 auto; }
   .card { background: #1e293b; border: 2px solid #38bdf8; border-radius: 14px; padding: 11px 7px; cursor: pointer; user-select: none; transition: 0.15s; }
+  body.bg-camera .card { border-color: #0ea5e9; }
+  body.bg-speaker .card { border-color: #f87171; }
+  body.bg-tv .card { border-color: #a855f7; }
+  body.bg-clock .card { border-color: #fbbf24; }
+  body.bg-drill .card { border-color: #94a3b8; }
   body.bg-extreme .card { border-color: #fb7185; }
   body.bg-toilet .card { border-color: #facc15; background: #261b07; }
   body.bg-sinister .card { border-color: #2563eb; background: #050b1a; box-shadow: inset 0 0 10px rgba(37, 99, 235, 0.25); }
@@ -121,159 +95,97 @@
   .name { font-size: 0.82rem; font-weight: 700; line-height: 1.2; }
   .tag { display: inline-block; margin-top: 5px; font-size: 0.68rem; padding: 2px 6px; border-radius: 6px; background: #0f172a; color: #94a3b8; }
 
-  /* MODALS */
-  .overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(2, 6, 23, 0.9);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 999;
-    padding: 20px;
-  }
+  .overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.9); display: none; align-items: center; justify-content: center; z-index: 999; padding: 20px; }
   .overlay.show { display: flex; }
-  .modal-card {
-    background: #1e293b;
-    border: 3px solid #38bdf8;
-    border-radius: 22px;
-    padding: 24px 20px;
-    max-width: 460px;
-    width: 100%;
-    max-height: 88vh;
-    overflow-y: auto;
-    animation: popIn 0.25s ease-out;
-  }
-  @keyframes popIn {
-    from { transform: scale(0.82); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
-  }
+  .modal-card { background: #1e293b; border: 3px solid #38bdf8; border-radius: 22px; padding: 24px 20px; max-width: 460px; width: 100%; max-height: 88vh; overflow-y: auto; animation: popIn 0.25s ease-out; }
+  @keyframes popIn { from { transform: scale(0.82); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   .modal-card.win { border-color: #16a34a; box-shadow: 0 0 35px rgba(22, 163, 74, 0.45); }
   .modal-card.lose { border-color: #dc2626; box-shadow: 0 0 35px rgba(220, 38, 38, 0.45); }
-  .modal-card.secret {
-    border-color: #facc15;
-    background: radial-gradient(circle at top, #422006, #1e293b 75%);
-    box-shadow: 0 0 45px rgba(250, 204, 21, 0.6);
-  }
-  .ending-badge {
-    display: inline-block;
-    font-size: 0.75rem;
-    font-weight: 800;
-    letter-spacing: 1px;
-    padding: 4px 12px;
-    border-radius: 999px;
-    margin-bottom: 10px;
-    text-transform: uppercase;
-  }
+  .modal-card.secret { border-color: #facc15; background: radial-gradient(circle at top, #422006, #1e293b 75%); box-shadow: 0 0 45px rgba(250, 204, 21, 0.6); }
+  .ending-badge { display: inline-block; font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px; text-transform: uppercase; }
   .win .ending-badge { background: #16a34a; color: white; }
   .lose .ending-badge { background: #dc2626; color: white; }
   .secret .ending-badge { background: #facc15; color: #0f172a; }
   .ending-icon { font-size: 3.8rem; margin: 6px 0; }
   .ending-title { font-size: 1.55rem; font-weight: 800; margin-bottom: 8px; }
   .ending-desc { color: #cbd5e1; font-size: 0.95rem; line-height: 1.45; margin-bottom: 14px; }
-  .bg-unlock-note {
-    background: rgba(250, 204, 21, 0.15);
-    border: 1px solid #facc15;
-    color: #fde047;
-    padding: 7px 12px;
-    border-radius: 10px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    margin-bottom: 14px;
-    display: none;
-  }
+  .bg-unlock-note { background: rgba(250, 204, 21, 0.15); border: 1px solid #facc15; color: #fde047; padding: 7px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; margin-bottom: 14px; display: none; }
   .ending-sub { font-size: 0.8rem; color: #94a3b8; margin-top: 10px; }
 
   .collection-list { text-align: left; display: flex; flex-direction: column; gap: 8px; margin: 14px 0 18px; }
-  .collection-item {
-    background: #0f172a;
-    border: 1px solid #334155;
-    border-radius: 12px;
-    padding: 9px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 0.85rem;
-  }
+  .collection-item { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.85rem; }
   .collection-item.unlocked { border-color: #38bdf8; }
   .collection-item.equipped { border-color: #facc15; background: #1c1917; }
   .collection-left { display: flex; align-items: center; gap: 10px; }
   .collection-item .c-icon { font-size: 1.4rem; }
   .collection-item .c-name { font-weight: 700; color: #f8fafc; }
   .collection-item .c-hint { font-size: 0.76rem; color: #94a3b8; }
-  .swatch {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    border: 2px solid #cbd5e1;
-    flex-shrink: 0;
-  }
+  .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #cbd5e1; flex-shrink: 0; }
 </style>
 </head>
 <body class="bg-default">
   <h1><span id="secretToilet" title="Don't tap me...">🚽</span> Ultimate TTD Guess Who!</h1>
 
   <div class="lobby" id="lobby">
-    <button class="gray" id="deckToggleBtn">🃏 Deck: Standard (24)</button>
-    <button class="purple" id="localBtn">🤖 Play vs. Bot (Solo)</button>
-    <button class="green" id="hostBtn">Create Online Room</button>
+    <button type="button" class="gray" id="deckToggleBtn">🃏 Deck: Standard (24)</button>
+    <button type="button" class="purple" id="localBtn">🤖 Play vs. Bot (Solo)</button>
+    <button type="button" class="green" id="hostBtn">Create Online Room</button>
     <input id="codeInput" maxlength="4" placeholder="ROOM CODE" />
-    <button id="joinBtn">Join Room</button>
+    <button type="button" id="joinBtn">Join Room</button>
   </div>
 
   <div class="top-bar" id="gameBar" style="display:none;">
     <div class="pill clickable" id="roomDisplay" title="Click to copy room code">Mode: vs. Bot</div>
-    <button class="gray" id="inGameDeckBtn">🃏 Standard (24)</button>
+    <button type="button" class="gray" id="inGameDeckBtn">🃏 Standard (24)</button>
     <div class="pill" id="mySecret">Your Secret: ...</div>
     <div class="pill" id="leftCount">24 / 24 Left</div>
-    <button id="guessBtn">Mode: Eliminate Cards</button>
-    <button class="gray" id="resetBtn">New Round</button>
+    <button type="button" id="guessBtn">Mode: Eliminate Cards</button>
+    <button type="button" class="gray" id="resetBtn">New Round</button>
   </div>
 
   <div class="top-bar">
     <div class="pill clickable" id="endingsPill">🏆 Endings: 0/10</div>
-    <div class="pill clickable" id="bgPill">🎨 Backgrounds: 1/8</div>
-    <button class="chip" id="soundBtn">🔊 Sound: ON</button>
+    <div class="pill clickable" id="bgPill">🎨 Backgrounds: 6/13</div>
+    <button type="button" class="chip" id="soundBtn">🔊 Sound: ON</button>
   </div>
 
-  <!-- SOLO VS. BOT TEXT CHAT PANEL -->
-  <div class="bot-panel" id="botPanel">
-    <div class="bot-header">
-      <span>🤖 TTD Bot Chat (Ask Yes/No questions or type "hint")</span>
-      <span id="botStatus">Bot Cards Left: 24</span>
+  <div class="chat-panel" id="chatPanel">
+    <div class="chat-header">
+      <span id="chatTitle">🤖 TTD Bot Chat (Ask Yes/No questions or type "hint")</span>
+      <span id="chatStatus">Bot Cards Left: 24</span>
     </div>
-    <div class="bot-log" id="botLog"></div>
-    <div class="bot-quick">
-      <button class="chip" data-ask="Is it a Titan?">Is it a Titan?</button>
-      <button class="chip" data-ask="Is it a Camera unit?">Camera?</button>
-      <button class="chip" data-ask="Is it a Speaker unit?">Speaker?</button>
-      <button class="chip" data-ask="Is it a TV unit?">TV?</button>
-      <button class="chip" data-ask="Is it Ultimate or Mythic?">Ultimate/Mythic?</button>
-      <button class="chip" data-ask="hint">💡 Give me a hint</button>
+    <div class="chat-log" id="chatLog"></div>
+    <div class="chat-quick">
+      <button type="button" class="chip" data-ask="Is it a Titan?">Is it a Titan?</button>
+      <button type="button" class="chip" data-ask="Is it a Camera unit?">Camera?</button>
+      <button type="button" class="chip" data-ask="Is it a Speaker unit?">Speaker?</button>
+      <button type="button" class="chip" data-ask="Is it a TV unit?">TV?</button>
+      <button type="button" class="chip" data-ask="Is it Ultimate or Mythic?">Ultimate/Mythic?</button>
+      <button type="button" class="chip" id="hintQuickBtn" data-ask="hint">💡 Give me a hint</button>
+      <button type="button" class="green" id="onlineYesBtn" style="display:none; padding:5px 12px; font-size:0.8rem;">✅ YES</button>
+      <button type="button" class="red" id="onlineNoBtn" style="display:none; padding:5px 12px; font-size:0.8rem;">❌ NO</button>
     </div>
-    <div class="bot-input-row">
-      <input class="chat-input" id="botInput" placeholder="Text the bot (e.g. Is it a Titan? or hint)..." />
-      <button class="purple" id="botSendBtn">Send</button>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chatInput" placeholder="Text a question or message..." />
+      <button type="button" class="purple" id="chatSendBtn">Send</button>
     </div>
   </div>
 
   <div class="filter-bar" id="filterBar" style="display:none;">
     <input class="search-input" id="searchInput" placeholder="Search unit or secret code..." />
-    <button class="chip selected" data-filter="ALL">All</button>
-    <button class="chip" data-filter="Camera">📷 Camera</button>
-    <button class="chip" data-filter="Speaker">🔊 Speaker</button>
-    <button class="chip" data-filter="TV">📺 TV</button>
-    <button class="chip" data-filter="Titan">🤖 Titan</button>
-    <button class="chip" data-filter="Clock">⏰ Clock</button>
-    <button class="chip" data-filter="Drill">🔩 Drill</button>
-    <button class="chip" data-filter="Ultimate">🔥 Ultimate</button>
+    <button type="button" class="chip selected" data-filter="ALL">All</button>
+    <button type="button" class="chip" data-filter="Camera">📷 Camera</button>
+    <button type="button" class="chip" data-filter="Speaker">🔊 Speaker</button>
+    <button type="button" class="chip" data-filter="TV">📺 TV</button>
+    <button type="button" class="chip" data-filter="Titan">🤖 Titan</button>
+    <button type="button" class="chip" data-filter="Clock">⏰ Clock</button>
+    <button type="button" class="chip" data-filter="Drill">🔩 Drill</button>
+    <button type="button" class="chip" data-filter="Ultimate">🔥 Ultimate</button>
   </div>
 
   <div class="banner" id="banner">Choose a mode above to start playing!</div>
   <div class="grid" id="grid"></div>
 
-  <!-- ENDING MODAL -->
   <div class="overlay" id="endingOverlay">
     <div class="modal-card" id="endingCard">
       <div class="ending-badge" id="endingBadge">ENDING</div>
@@ -281,27 +193,25 @@
       <div class="ending-title" id="endingTitle">You Win!</div>
       <div class="ending-desc" id="endingDesc">You guessed the secret unit!</div>
       <div class="bg-unlock-note" id="bgUnlockNote">🎨 New Background Unlocked!</div>
-      <button class="green" id="playAgainBtn">Play Next Round</button>
+      <button type="button" class="green" id="playAgainBtn">Play Next Round</button>
       <div class="ending-sub" id="endingSub"></div>
     </div>
   </div>
 
-  <!-- ENDINGS COLLECTION MODAL -->
   <div class="overlay" id="collectionOverlay">
     <div class="modal-card">
       <div class="ending-title">🏆 Unlocked Endings (10 Total)</div>
       <div class="collection-list" id="collectionList"></div>
-      <button id="closeCollectionBtn">Close</button>
+      <button type="button" id="closeCollectionBtn">Close</button>
     </div>
   </div>
 
-  <!-- BACKGROUNDS LOCKER MODAL -->
   <div class="overlay" id="bgOverlay">
     <div class="modal-card">
       <div class="ending-title">🎨 Custom Backgrounds</div>
-      <p style="font-size:0.84rem; color:#94a3b8; margin:0 0 10px;">Discover Secret Endings to unlock hidden backgrounds!</p>
+      <p style="font-size:0.84rem; color:#94a3b8; margin:0 0 10px;">6 Free themes ready now — discover Secret Endings to unlock 7 more!</p>
       <div class="collection-list" id="bgList"></div>
-      <button id="closeBgBtn">Close</button>
+      <button type="button" id="closeBgBtn">Close</button>
     </div>
   </div>
 
@@ -331,7 +241,6 @@ const UNITS_50 = [
   { name: "Large Speakerman", type: "Speaker • Large", icon: "📢🤖" },
   { name: "Ninja Cameraman", type: "Camera • Stealth", icon: "🥷📷" },
   { name: "Hyper Titan Speakerman", type: "Speaker • Ultimate", icon: "🔥🔊" },
-
   { name: "Titan Yeti TV Man", type: "TV • Titan • Ultimate", icon: "❄️📺" },
   { name: "Mafia Boss Cameraman", type: "Camera • Boost", icon: "🕶️📷" },
   { name: "Cyber Titan Cameraman", type: "Camera • Titan • Sci-Fi", icon: "🦾📷" },
@@ -374,7 +283,12 @@ const ENDING_CATALOG = [
 ];
 
 const BACKGROUNDS = [
-  { id: "bg-default", unlockBy: null, name: "Default Midnight", desc: "Classic slate & sky blue", swatch: "linear-gradient(135deg, #0f172a, #38bdf8)" },
+  { id: "bg-default", unlockBy: null, name: "Default Midnight", desc: "Free • Classic slate & sky blue", swatch: "linear-gradient(135deg, #0f172a, #38bdf8)" },
+  { id: "bg-camera", unlockBy: null, name: "📷 Camera Base Blue", desc: "Free • Cameraman HQ theme", swatch: "linear-gradient(135deg, #0c4a6e, #0ea5e9)" },
+  { id: "bg-speaker", unlockBy: null, name: "🔊 Speaker Crimson", desc: "Free • Speakerman bass stage", swatch: "linear-gradient(135deg, #7f1d1d, #f87171)" },
+  { id: "bg-tv", unlockBy: null, name: "📺 TV Void Violet", desc: "Free • TV Man shadow realm", swatch: "linear-gradient(135deg, #4c1d95, #a855f7)" },
+  { id: "bg-clock", unlockBy: null, name: "⏰ Clockwork Gold", desc: "Free • Clockman brass & amber", swatch: "linear-gradient(135deg, #78350f, #fbbf24)" },
+  { id: "bg-drill", unlockBy: null, name: "🔩 Drillman Steel", desc: "Free • Underground iron theme", swatch: "linear-gradient(135deg, #334155, #94a3b8)" },
   { id: "bg-toilet", unlockBy: "secret_toilet", name: "Golden Skibidi", desc: "Unlocked from Secret Ending 1", swatch: "linear-gradient(135deg, #5c3d04, #facc15)" },
   { id: "bg-sinister", unlockBy: "secret_sinister", name: "Sinister Blue & Black", desc: "Unlocked from Secret Ending 2", swatch: "linear-gradient(135deg, #082f6e, #02040a)" },
   { id: "bg-psychic", unlockBy: "secret_psychic", name: "Cosmic Psychic", desc: "Unlocked from Secret Ending 3", swatch: "linear-gradient(135deg, #3b0764, #c084fc)" },
@@ -398,11 +312,6 @@ let isExtreme = false;
 let peer, conn, myUnit, friendUnit, roomCode = "", isOnline = false, guessMode = false, locked = false, gameStarted = false;
 let toiletTaps = 0, sinisterTaps = 0, autoResetTimer = null, soundOn = true, activeFilter = "ALL";
 let botCandidates = [], botHintsGiven = 0;
-
-const banner = document.getElementById("banner");
-const guessBtn = document.getElementById("guessBtn");
-const endingOverlay = document.getElementById("endingOverlay");
-const endingCard = document.getElementById("endingCard");
 
 let audioCtx = null;
 function playTone(freqs, duration = 0.12, type = "sine") {
@@ -445,7 +354,6 @@ function applyBackgroundTheme() {
   const unlockedCount = BACKGROUNDS.filter(isBgUnlocked).length;
   document.getElementById("bgPill").textContent = `🎨 Backgrounds: ${unlockedCount}/${BACKGROUNDS.length}`;
 }
-applyBackgroundTheme();
 
 function getActiveDeck() {
   return isExtreme ? UNITS_50 : UNITS_50.slice(0, 24);
@@ -455,7 +363,6 @@ function updateDeckButtons() {
   const lobbyBtn = document.getElementById("deckToggleBtn");
   const gameBtn = document.getElementById("inGameDeckBtn");
   applyBackgroundTheme();
-
   if (isExtreme) {
     lobbyBtn.textContent = "🔥 Extreme Mode (50 Cards)";
     lobbyBtn.className = "extreme";
@@ -469,38 +376,16 @@ function updateDeckButtons() {
   }
 }
 
-document.getElementById("deckToggleBtn").onclick = () => {
-  isExtreme = !isExtreme;
-  updateDeckButtons();
-  playTone(isExtreme ? [330, 494, 659] : [440, 330], 0.08);
-};
-
-document.getElementById("inGameDeckBtn").onclick = () => {
-  isExtreme = !isExtreme;
-  updateDeckButtons();
-  playTone(isExtreme ? [330, 494, 659] : [440, 330], 0.08);
-  if (isOnline && conn && conn.open) conn.send({ type: "SET_EXTREME", extreme: isExtreme });
-  startRound();
-};
-
-document.getElementById("soundBtn").onclick = () => {
-  soundOn = !soundOn;
-  document.getElementById("soundBtn").textContent = soundOn ? "🔊 Sound: ON" : "🔇 Sound: OFF";
-  if (soundOn) playTone([520]);
-};
-
 function updateEndingsBadge() {
   document.getElementById("endingsPill").textContent = `🏆 Endings: ${unlockedEndings.size}/${ENDING_CATALOG.length}`;
   applyBackgroundTheme();
 }
-updateEndingsBadge();
 
 function recordEnding(id) {
   if (!id) return false;
   const wasNew = !unlockedEndings.has(id);
   unlockedEndings.add(id);
   safeSetStorage("ttd_endings", JSON.stringify([...unlockedEndings]));
-
   const unlockedBg = BACKGROUNDS.find(b => b.unlockBy === id);
   if (unlockedBg && wasNew) {
     equippedBg = unlockedBg.id;
@@ -510,33 +395,6 @@ function recordEnding(id) {
   return wasNew && Boolean(unlockedBg);
 }
 
-// ENDINGS COLLECTION MODAL (HIDES UNLOCK HINTS FOR LOCKED ENDINGS)
-document.getElementById("endingsPill").onclick = () => {
-  const list = document.getElementById("collectionList");
-  list.innerHTML = "";
-  ENDING_CATALOG.forEach(item => {
-    const isUnlocked = unlockedEndings.has(item.id);
-    const row = document.createElement("div");
-    row.className = "collection-item" + (isUnlocked ? " unlocked" : "");
-    row.innerHTML = `
-      <div class="collection-left">
-        <span class="c-icon">${isUnlocked ? item.icon : "🔒"}</span>
-        <div>
-          <div class="c-name">${isUnlocked ? item.name : "???"}</div>
-          <div class="c-hint">${isUnlocked ? item.hint : "Secret locked — keep playing to discover!"}</div>
-        </div>
-      </div>
-    `;
-    list.appendChild(row);
-  });
-  document.getElementById("collectionOverlay").classList.add("show");
-};
-
-document.getElementById("closeCollectionBtn").onclick = () => {
-  document.getElementById("collectionOverlay").classList.remove("show");
-};
-
-// CUSTOM BACKGROUNDS LOCKER MODAL (HIDES LOCKED NAMES & HOW TO UNLOCK)
 function renderBgLocker() {
   const list = document.getElementById("bgList");
   list.innerHTML = "";
@@ -555,7 +413,7 @@ function renderBgLocker() {
       </div>
       ${
         unlocked
-          ? `<button class="chip ${isEquipped ? "selected" : ""}">${isEquipped ? "Equipped" : "Equip"}</button>`
+          ? `<button type="button" class="chip ${isEquipped ? "selected" : ""}">${isEquipped ? "Equipped" : "Equip"}</button>`
           : `<span style="font-size:0.75rem; color:#64748b; font-weight:700;">LOCKED</span>`
       }
     `;
@@ -572,28 +430,17 @@ function renderBgLocker() {
   });
 }
 
-document.getElementById("bgPill").onclick = () => {
-  renderBgLocker();
-  document.getElementById("bgOverlay").classList.add("show");
-};
-
-document.getElementById("closeBgBtn").onclick = () => {
-  document.getElementById("bgOverlay").classList.remove("show");
-};
-
-document.getElementById("roomDisplay").onclick = () => {
-  if (!isOnline || !roomCode) return;
-  navigator.clipboard?.writeText(roomCode);
-  banner.textContent = `📋 Copied Room Code "${roomCode}" to clipboard!`;
-  playTone([600, 800], 0.08);
-};
-
-// BOT CHAT ENGINE (SOLO MODE)
-function addBotMessage(sender, text) {
-  const log = document.getElementById("botLog");
+function addChatMessage(sender, text) {
+  const log = document.getElementById("chatLog");
   const line = document.createElement("div");
-  line.className = sender === "you" ? "msg-you" : "msg-bot";
-  line.textContent = sender === "you" ? `You: ${text}` : `🤖 TTD Bot: ${text}`;
+  line.className = sender === "you" ? "msg-you" : "msg-other";
+  if (sender === "you") {
+    line.textContent = `You: ${text}`;
+  } else if (isOnline) {
+    line.textContent = `🎮 Friend: ${text}`;
+  } else {
+    line.textContent = `🤖 TTD Bot: ${text}`;
+  }
   log.appendChild(line);
   log.scrollTop = log.scrollHeight;
 }
@@ -660,7 +507,7 @@ function takeBotTurn() {
     const removed = nonMatches.splice(idx, 1)[0];
     botCandidates = botCandidates.filter(u => u.name !== removed.name);
   }
-  document.getElementById("botStatus").textContent = `Bot Cards Left: ${botCandidates.length}`;
+  document.getElementById("chatStatus").textContent = `Bot Cards Left: ${botCandidates.length}`;
 
   if (botCandidates.length === 1) {
     setTimeout(() => {
@@ -677,53 +524,27 @@ function takeBotTurn() {
   }
 }
 
-function sendBotQuestion(text) {
-  if (isOnline || locked || !gameStarted) return;
+function handleChatSend(text) {
+  if (locked || !gameStarted) return;
   const clean = text.trim();
   if (!clean) return;
-  addBotMessage("you", clean);
-  const reply = evaluateBotQuestion(clean);
-  addBotMessage("bot", reply);
-  playTone(reply.startsWith("✅") ? [523, 659] : [360, 300], 0.08);
-  takeBotTurn();
+
+  if (isOnline) {
+    if (!conn || !conn.open) {
+      document.getElementById("banner").textContent = "Waiting for your friend to connect before chatting!";
+      return;
+    }
+    addChatMessage("you", clean);
+    conn.send({ type: "CHAT", text: clean });
+    playTone([520], 0.06);
+  } else {
+    addChatMessage("you", clean);
+    const reply = evaluateBotQuestion(clean);
+    addChatMessage("bot", reply);
+    playTone(reply.startsWith("✅") ? [523, 659] : [360, 300], 0.08);
+    takeBotTurn();
+  }
 }
-
-document.getElementById("botSendBtn").onclick = () => {
-  const input = document.getElementById("botInput");
-  sendBotQuestion(input.value);
-  input.value = "";
-};
-
-document.getElementById("botInput").addEventListener("keydown", e => {
-  if (e.key === "Enter") {
-    sendBotQuestion(e.target.value);
-    e.target.value = "";
-  }
-});
-
-document.querySelectorAll(".bot-quick .chip").forEach(btn => {
-  btn.onclick = () => sendBotQuestion(btn.dataset.ask);
-});
-
-// SECRET ENDING #1: Tap the toilet emoji 5 times during a round
-document.getElementById("secretToilet").onclick = () => {
-  if (!gameStarted || locked) return;
-  toiletTaps++;
-  playTone([220 + toiletTaps * 60], 0.07, "triangle");
-  if (toiletTaps >= 5) {
-    toiletTaps = 0;
-    const endingData = {
-      id: "secret_toilet",
-      kind: "secret",
-      badge: "SECRET ENDING 1/7",
-      icon: "👑🚽",
-      title: "Golden Skibidi Overload!",
-      desc: "You tapped the forbidden toilet 5 times and flushed the entire board into the Golden Toilet Dimension!"
-    };
-    if (isOnline && conn && conn.open) conn.send({ type: "ENDING", ending: endingData });
-    showEnding(endingData);
-  }
-};
 
 function showEnding(data) {
   locked = true;
@@ -735,6 +556,7 @@ function showEnding(data) {
   else if (data.kind === "lose") playTone([330, 277, 220], 0.16, "sawtooth");
   else if (data.kind === "secret") playTone([440, 554, 659, 880, 1108], 0.1, "square");
 
+  const endingCard = document.getElementById("endingCard");
   endingCard.className = "modal-card " + data.kind;
   document.getElementById("endingBadge").textContent = data.badge;
   document.getElementById("endingIcon").textContent = data.icon;
@@ -750,22 +572,15 @@ function showEnding(data) {
   }
 
   document.getElementById("endingSub").textContent = isOnline ? "Auto-starting next round in 6s..." : "";
-  endingOverlay.classList.add("show");
+  document.getElementById("endingOverlay").classList.add("show");
 
   if (isOnline) {
     autoResetTimer = setTimeout(() => {
-      endingOverlay.classList.remove("show");
+      document.getElementById("endingOverlay").classList.remove("show");
       startRound();
     }, 6000);
   }
 }
-
-document.getElementById("playAgainBtn").onclick = () => {
-  clearTimeout(autoResetTimer);
-  endingOverlay.classList.remove("show");
-  if (isOnline && conn && conn.open) conn.send({ type: "RESET" });
-  startRound();
-};
 
 function loadPeerLibrary() {
   return new Promise((resolve, reject) => {
@@ -787,16 +602,26 @@ function enterGameUI() {
   document.getElementById("lobby").style.display = "none";
   document.getElementById("gameBar").style.display = "flex";
   document.getElementById("filterBar").style.display = "flex";
-  document.getElementById("botPanel").classList.toggle("show", !isOnline);
+
+  const chatPanel = document.getElementById("chatPanel");
+  chatPanel.classList.add("show");
+  chatPanel.classList.toggle("online-chat", isOnline);
+
+  document.getElementById("hintQuickBtn").style.display = isOnline ? "none" : "inline-block";
+  document.getElementById("onlineYesBtn").style.display = isOnline ? "inline-block" : "none";
+  document.getElementById("onlineNoBtn").style.display = isOnline ? "inline-block" : "none";
+
+  if (isOnline) {
+    document.getElementById("chatTitle").textContent = "💬 Online Friend Chat (Ask questions or tap YES / NO)";
+    document.getElementById("chatStatus").textContent = "Live Room Chat";
+    document.getElementById("chatInput").placeholder = "Text your friend a Yes/No question...";
+  } else {
+    document.getElementById("chatTitle").textContent = '🤖 TTD Bot Chat (Ask Yes/No questions or type "hint")';
+    document.getElementById("chatInput").placeholder = "Text the bot (e.g. Is it a Titan? or hint)...";
+  }
+
   updateDeckButtons();
 }
-
-document.getElementById("localBtn").onclick = () => {
-  isOnline = false;
-  enterGameUI();
-  document.getElementById("roomDisplay").textContent = "Mode: vs. Bot";
-  startRound();
-};
 
 function setupConnection(connection, code, isHost) {
   conn = connection;
@@ -820,49 +645,19 @@ function setupConnection(connection, code, isHost) {
       startRound();
     } else if (data.type === "SECRET") {
       friendUnit = data.unit;
-      banner.textContent = `Connected (${getActiveDeck().length} cards)! Ask questions and tap cards to eliminate them.`;
+      document.getElementById("banner").textContent = `Connected (${getActiveDeck().length} cards)! Chat above & tap cards to eliminate them.`;
+    } else if (data.type === "CHAT") {
+      addChatMessage("friend", data.text);
+      playTone([587, 740], 0.08);
     } else if (data.type === "ENDING") {
       showEnding(data.ending);
     } else if (data.type === "RESET") {
       clearTimeout(autoResetTimer);
-      endingOverlay.classList.remove("show");
+      document.getElementById("endingOverlay").classList.remove("show");
       startRound();
     }
   });
 }
-
-document.getElementById("hostBtn").onclick = async () => {
-  banner.textContent = "Loading online multiplayer...";
-  try {
-    const PeerClass = await loadPeerLibrary();
-    const code = makeCode();
-    peer = new PeerClass("ttd-gw-" + code);
-    peer.on("open", () => {
-      banner.textContent = `Room Code: ${code} — tell your friend to enter ${code} and tap Join Room!`;
-    });
-    peer.on("connection", connection => setupConnection(connection, code, true));
-    peer.on("error", err => { banner.textContent = "Room error: " + err.type + ". Tap Create Online Room again!"; });
-  } catch (e) {
-    banner.textContent = "Could not connect to multiplayer server. Check Wi-Fi or use Play vs. Bot!";
-  }
-};
-
-document.getElementById("joinBtn").onclick = async () => {
-  const code = document.getElementById("codeInput").value.trim().toUpperCase();
-  if (code.length < 4) { banner.textContent = "Type the 4-letter Room Code first!"; return; }
-  banner.textContent = `Connecting to room ${code}...`;
-  try {
-    const PeerClass = await loadPeerLibrary();
-    peer = new PeerClass();
-    peer.on("open", () => {
-      const connection = peer.connect("ttd-gw-" + code);
-      setupConnection(connection, code, false);
-    });
-    peer.on("error", err => { banner.textContent = "Could not find room " + code + ". Double-check the code!"; });
-  } catch (e) {
-    banner.textContent = "Could not connect to multiplayer server. Check Wi-Fi or use Play vs. Bot!";
-  }
-};
 
 function applyFilters() {
   const raw = document.getElementById("searchInput").value.trim();
@@ -890,30 +685,6 @@ function applyFilters() {
   });
 }
 
-document.getElementById("searchInput").oninput = applyFilters;
-document.querySelectorAll("#filterBar .chip").forEach(chip => {
-  chip.onclick = () => {
-    document.querySelectorAll("#filterBar .chip").forEach(c => c.classList.remove("selected"));
-    chip.classList.add("selected");
-    activeFilter = chip.dataset.filter;
-    applyFilters();
-  };
-});
-
-guessBtn.onclick = () => {
-  if (locked) return;
-  guessMode = !guessMode;
-  playTone(guessMode ? [440, 660] : [440, 330], 0.08);
-  guessBtn.textContent = guessMode ? "🎯 TAP CARD TO FINAL GUESS!" : "Mode: Eliminate Cards";
-  guessBtn.classList.toggle("active", guessMode);
-  document.querySelectorAll(".card").forEach(c => c.classList.toggle("guess-ready", guessMode));
-};
-
-document.getElementById("resetBtn").onclick = () => {
-  if (isOnline && conn && conn.open) conn.send({ type: "RESET" });
-  startRound();
-};
-
 function updateRemainingCount() {
   const deck = getActiveDeck();
   const elim = document.querySelectorAll(".card.eliminated").length;
@@ -923,13 +694,16 @@ function updateRemainingCount() {
 
 function startRound() {
   const deck = getActiveDeck();
+  const banner = document.getElementById("banner");
+  const guessBtn = document.getElementById("guessBtn");
+
   gameStarted = true;
   locked = false;
   guessMode = false;
   toiletTaps = 0;
   sinisterTaps = 0;
   botHintsGiven = 0;
-  endingOverlay.classList.remove("show");
+  document.getElementById("endingOverlay").classList.remove("show");
   guessBtn.textContent = "Mode: Eliminate Cards";
   guessBtn.classList.remove("active");
   document.getElementById("searchInput").value = "";
@@ -938,17 +712,18 @@ function startRound() {
 
   myUnit = deck[Math.floor(Math.random() * deck.length)];
   document.getElementById("mySecret").textContent = `Your Secret: ${myUnit.icon} ${myUnit.name}`;
+  document.getElementById("chatLog").innerHTML = "";
 
   if (isOnline) {
     friendUnit = null;
+    addChatMessage("friend", `New ${deck.length}-card round started! Text your friend a Yes/No question below.`);
     banner.textContent = "Syncing secret units with friend...";
     if (conn && conn.open) conn.send({ type: "SECRET", unit: myUnit });
   } else {
     friendUnit = deck[Math.floor(Math.random() * deck.length)];
     botCandidates = [...deck];
-    document.getElementById("botStatus").textContent = `Bot Cards Left: ${botCandidates.length}`;
-    document.getElementById("botLog").innerHTML = "";
-    addBotMessage("bot", `I've picked my secret unit from the ${deck.length}-card deck! Ask me a Yes/No question or type "hint".`);
+    document.getElementById("chatStatus").textContent = `Bot Cards Left: ${botCandidates.length}`;
+    addChatMessage("bot", `I've picked my secret unit from the ${deck.length}-card deck! Ask me a Yes/No question or type "hint".`);
     banner.textContent = isExtreme
       ? "🔥 EXTREME MODE vs. BOT (50 Cards)! Text the bot questions, then switch to Final Guess!"
       : "🤖 Text the bot Yes/No questions above, tap cards to cross them off, then make your Final Guess!";
@@ -1115,6 +890,179 @@ function startRound() {
   });
   updateRemainingCount();
 }
-</script>
-</body>
-</html>
+
+window.addEventListener("DOMContentLoaded", () => {
+  updateEndingsBadge();
+
+  document.getElementById("deckToggleBtn").onclick = () => {
+    isExtreme = !isExtreme;
+    updateDeckButtons();
+    playTone(isExtreme ? [330, 494, 659] : [440, 330], 0.08);
+  };
+
+  document.getElementById("inGameDeckBtn").onclick = () => {
+    isExtreme = !isExtreme;
+    updateDeckButtons();
+    playTone(isExtreme ? [330, 494, 659] : [440, 330], 0.08);
+    if (isOnline && conn && conn.open) conn.send({ type: "SET_EXTREME", extreme: isExtreme });
+    startRound();
+  };
+
+  document.getElementById("soundBtn").onclick = () => {
+    soundOn = !soundOn;
+    document.getElementById("soundBtn").textContent = soundOn ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+    if (soundOn) playTone([520]);
+  };
+
+  document.getElementById("endingsPill").onclick = () => {
+    const list = document.getElementById("collectionList");
+    list.innerHTML = "";
+    ENDING_CATALOG.forEach(item => {
+      const isUnlocked = unlockedEndings.has(item.id);
+      const row = document.createElement("div");
+      row.className = "collection-item" + (isUnlocked ? " unlocked" : "");
+      row.innerHTML = `
+        <div class="collection-left">
+          <span class="c-icon">${isUnlocked ? item.icon : "🔒"}</span>
+          <div>
+            <div class="c-name">${isUnlocked ? item.name : "???"}</div>
+            <div class="c-hint">${isUnlocked ? item.hint : "Secret locked — keep playing to discover!"}</div>
+          </div>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+    document.getElementById("collectionOverlay").classList.add("show");
+  };
+
+  document.getElementById("closeCollectionBtn").onclick = () => {
+    document.getElementById("collectionOverlay").classList.remove("show");
+  };
+
+  document.getElementById("bgPill").onclick = () => {
+    renderBgLocker();
+    document.getElementById("bgOverlay").classList.add("show");
+  };
+
+  document.getElementById("closeBgBtn").onclick = () => {
+    document.getElementById("bgOverlay").classList.remove("show");
+  };
+
+  document.getElementById("roomDisplay").onclick = () => {
+    if (!isOnline || !roomCode) return;
+    navigator.clipboard?.writeText(roomCode);
+    document.getElementById("banner").textContent = `📋 Copied Room Code "${roomCode}" to clipboard!`;
+    playTone([600, 800], 0.08);
+  };
+
+  document.getElementById("chatSendBtn").onclick = () => {
+    const input = document.getElementById("chatInput");
+    handleChatSend(input.value);
+    input.value = "";
+  };
+
+  document.getElementById("chatInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      handleChatSend(e.target.value);
+      e.target.value = "";
+    }
+  });
+
+  document.querySelectorAll(".chat-quick .chip").forEach(btn => {
+    btn.onclick = () => handleChatSend(btn.dataset.ask);
+  });
+
+  document.getElementById("onlineYesBtn").onclick = () => handleChatSend("✅ YES!");
+  document.getElementById("onlineNoBtn").onclick = () => handleChatSend("❌ NO!");
+
+  document.getElementById("secretToilet").onclick = () => {
+    if (!gameStarted || locked) return;
+    toiletTaps++;
+    playTone([220 + toiletTaps * 60], 0.07, "triangle");
+    if (toiletTaps >= 5) {
+      toiletTaps = 0;
+      const endingData = {
+        id: "secret_toilet",
+        kind: "secret",
+        badge: "SECRET ENDING 1/7
+Use code with caution.
+",
+icon: "👑🚽",
+title: "Golden Skibidi Overload!",
+desc: "You tapped the forbidden toilet 5 times and flushed the entire board into the Golden Toilet Dimension!"
+};
+if (isOnline && conn && conn.open) conn.send({ type: "ENDING", ending: endingData });
+showEnding(endingData);
+}
+};
+document.getElementById("playAgainBtn").onclick = () => {
+clearTimeout(autoResetTimer);
+document.getElementById("endingOverlay").classList.remove("show");
+if (isOnline && conn && conn.open) conn.send({ type: "RESET" });
+startRound();
+};
+document.getElementById("localBtn").onclick = () => {
+isOnline = false;
+enterGameUI();
+document.getElementById("roomDisplay").textContent = "Mode: vs. Bot";
+startRound();
+};
+document.getElementById("hostBtn").onclick = async () => {
+const banner = document.getElementById("banner");
+banner.textContent = "Loading online multiplayer...";
+try {
+const PeerClass = await loadPeerLibrary();
+const code = makeCode();
+peer = new PeerClass("ttd-gw-" + code);
+peer.on("open", () => {
+banner.textContent = Room Code: ${code} — tell your friend to enter ${code} and tap Join Room!;
+});
+peer.on("connection", connection => setupConnection(connection, code, true));
+peer.on("error", err => { banner.textContent = "Room error: " + err.type + ". Tap Create Online Room again!"; });
+} catch (e) {
+banner.textContent = "Could not connect to multiplayer server. Check Wi-Fi or use Play vs. Bot!";
+}
+};
+document.getElementById("joinBtn").onclick = async () => {
+const banner = document.getElementById("banner");
+const code = document.getElementById("codeInput").value.trim().toUpperCase();
+if (code.length < 4) { banner.textContent = "Type the 4-letter Room Code first!"; return; }
+banner.textContent = Connecting to room ${code}...;
+try {
+const PeerClass = await loadPeerLibrary();
+peer = new PeerClass();
+peer.on("open", () => {
+const connection = peer.connect("ttd-gw-" + code);
+setupConnection(connection, code, false);
+});
+peer.on("error", err => { banner.textContent = "Could not find room " + code + ". Double-check the code!"; });
+} catch (e) {
+banner.textContent = "Could not connect to multiplayer server. Check Wi-Fi or use Play vs. Bot!";
+}
+};
+document.getElementById("searchInput").oninput = applyFilters;
+document.querySelectorAll("#filterBar .chip").forEach(chip => {
+chip.onclick = () => {
+document.querySelectorAll("#filterBar .chip").forEach(c => c.classList.remove("selected"));
+chip.classList.add("selected");
+activeFilter = chip.dataset.filter;
+applyFilters();
+};
+});
+document.getElementById("guessBtn").onclick = () => {
+if (locked) return;
+guessMode = !guessMode;
+playTone(guessMode ? [440, 660] : [440, 330], 0.08);
+const guessBtn = document.getElementById("guessBtn");
+guessBtn.textContent = guessMode ? "🎯 TAP CARD TO FINAL GUESS!" : "Mode: Eliminate Cards";
+guessBtn.classList.toggle("active", guessMode);
+document.querySelectorAll(".card").forEach(c => c.classList.toggle("guess-ready", guessMode));
+};
+document.getElementById("resetBtn").onclick = () => {
+if (isOnline && conn && conn.open) conn.send({ type: "RESET" });
+startRound();
+};
+});
+
+
+```
