@@ -2,12 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Ultimate TTD Guess Who!</title>
-  <script src="https://unpkg.com"></script>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; text-align: center; min-height: 100vh; transition: background 0.3s ease; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 14px; text-align: center; min-height: 100vh; transition: background 0.3s ease; }
 
     /* Free Backgrounds */
     body.bg-default { background: #0f172a; }
@@ -32,19 +31,19 @@
     body.bg-psychic { background: radial-gradient(circle at top, #3b0764, #090514 82%); }
     body.bg-mirror { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 45%, #090d16 100%); }
 
-    .panel { max-width: 1000px; margin: 12px auto; padding: 14px; background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 12px; }
+    .panel { max-width: 1000px; margin: 12px auto; padding: 14px; background: rgba(15, 23, 42, 0.88); border: 1px solid #334155; border-radius: 12px; }
     .mode-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }
     .mode-btn.active { border-color: #38bdf8; background: #0284c7; color: #ffffff; }
     .online-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid #334155; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
-    
-    button { padding: 9px 14px; margin: 3px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; font-weight: 600; cursor: pointer; touch-action: manipulation; }
-    button:active { transform: scale(0.97); }
-    input { padding: 9px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
 
-    #timer-display { font-size: 1.3rem; font-weight: 800; color: #facc15; margin-top: 8px; display: none; }
+    button { padding: 10px 14px; margin: 3px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; font-weight: 600; font-size: 0.9rem; cursor: pointer; touch-action: manipulation; }
+    button:active { transform: scale(0.96); }
+    input { padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 0.95rem; }
+
+    #timer-display { font-size: 1.35rem; font-weight: 800; color: #facc15; margin-top: 8px; display: none; }
     #board { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 10px; max-width: 1000px; margin: 16px auto; }
-    .card { background: rgba(30, 41, 59, 0.92); border: 2px solid #38bdf8; border-radius: 12px; padding: 10px 6px; cursor: pointer; user-select: none; touch-action: manipulation; }
-    .card.eliminated { border-color: #475569; }
+    .card { background: rgba(30, 41, 59, 0.95); border: 2px solid #38bdf8; border-radius: 12px; padding: 10px 6px; cursor: pointer; user-select: none; touch-action: manipulation; }
+    .card.eliminated { border-color: #475569; opacity: 0.35; }
     #chat-log { height: 150px; overflow-y: auto; text-align: left; background: #020617; padding: 10px; border-radius: 8px; border: 1px solid #1e293b; margin-bottom: 8px; font-size: 0.9rem; }
   </style>
 </head>
@@ -54,26 +53,32 @@
 
   <!-- Game Mode & Multiplayer Lobby Panel -->
   <div class="panel">
-    <h3 style="margin-top: 0;">🎮 Choose Game Mode</h3>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+      <h3 style="margin: 0;">🎮 Choose Game Mode</h3>
+      <div id="streak-display" style="background: rgba(234, 179, 8, 0.2); border: 1px solid #eab308; color: #fde047; padding: 4px 10px; border-radius: 999px; font-weight: bold; font-size: 0.85rem;">
+        🔥 Win Streak: 0
+      </div>
+    </div>
+
     <div class="mode-grid">
-      <button id="btn-mode-standard" class="mode-btn active" onclick="selectGameMode('standard')">👤 Solo Standard (24)</button>
-      <button id="btn-mode-extreme" class="mode-btn" onclick="selectGameMode('extreme')">🔥 50-Card Extreme</button>
-      <button id="btn-mode-fast" class="mode-btn" onclick="selectGameMode('fast')">⚡ Fast Play (1m 30s)</button>
-      <button id="btn-mode-online" class="mode-btn" onclick="selectGameMode('online')">🌐 Play With Friend</button>
+      <button type="button" id="btn-mode-standard" class="mode-btn active">👤 Solo Standard (24)</button>
+      <button type="button" id="btn-mode-extreme" class="mode-btn">🔥 50-Card Extreme</button>
+      <button type="button" id="btn-mode-fast" class="mode-btn">⚡ Fast Play (1m 30s)</button>
+      <button type="button" id="btn-mode-online" class="mode-btn">🌐 Play With Friend</button>
     </div>
 
     <div id="online-lobby" class="online-box">
-      <button onclick="initOnlinePeer()" style="background:#0369a1;">Host Online Room</button>
+      <button type="button" id="btn-host-room" style="background:#0369a1;">Host Online Room</button>
       <span id="my-room-code" style="font-weight: bold; color: #38bdf8;"></span>
       <span>|</span>
       <input id="join-code-input" placeholder="Enter TTD-1234" style="width: 135px; text-transform: uppercase;" />
-      <button onclick="joinOnlinePeer()" style="background:#15803d;">Join Friend</button>
+      <button type="button" id="btn-join-room" style="background:#15803d;">Join Friend</button>
     </div>
 
     <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #334155;">
       <div>Your Secret Unit: <span id="my-secret">Loading...</span></div>
       <div id="timer-display">⚡ Time Left: 1:30</div>
-      <button onclick="startNewRound()" style="margin-top: 8px; background: #334155;">🔄 Restart Current Round</button>
+      <button type="button" id="btn-restart" style="margin-top: 8px; background: #334155;">🔄 Restart Current Round</button>
     </div>
   </div>
 
@@ -81,18 +86,18 @@
   <div class="panel">
     <div id="chat-log"></div>
     <div>
-      <input id="chat-input" placeholder="Ask a question (e.g. Is it a Titan?)" style="width: 60%; max-width: 340px;" onkeydown="if(event.key==='Enter') sendChatText()" />
-      <button onclick="sendChatText()">Send</button>
-      <button onclick="sendQuickAnswer('YES ✅')" style="background:#15803d;">YES ✅</button>
-      <button onclick="sendQuickAnswer('NO ❌')" style="background:#b91c1c;">NO ❌</button>
+      <input id="chat-input" placeholder="Ask a question (e.g. Is it a Titan?)" style="width: 58%; max-width: 340px;" />
+      <button type="button" id="btn-send-chat">Send</button>
+      <button type="button" id="btn-yes" style="background:#15803d;">YES ✅</button>
+      <button type="button" id="btn-no" style="background:#b91c1c;">NO ❌</button>
     </div>
     <div style="margin-top: 8px;">
-      <button onclick="askBotQuestion(0)">Bot: Titan?</button>
-      <button onclick="askBotQuestion(7)">Bot: Flies?</button>
-      <button onclick="askBotQuestion(8)">Bot: Godly/Ult?</button>
-      <button onclick="askBotQuestion(1)">Bot: Camera?</button>
-      <button onclick="askBotQuestion(3)">Bot: TV?</button>
-      <button onclick="askBotQuestion(4)">Bot: Clock?</button>
+      <button type="button" class="bot-q-btn" data-q="0">Bot: Titan?</button>
+      <button type="button" class="bot-q-btn" data-q="7">Bot: Flies?</button>
+      <button type="button" class="bot-q-btn" data-q="8">Bot: Godly/Ult?</button>
+      <button type="button" class="bot-q-btn" data-q="1">Bot: Camera?</button>
+      <button type="button" class="bot-q-btn" data-q="3">Bot: TV?</button>
+      <button type="button" class="bot-q-btn" data-q="4">Bot: Clock?</button>
     </div>
   </div>
 
@@ -105,9 +110,9 @@
     <div id="bg-selector"></div>
   </div>
 
-  <!-- 11 Endings Tracker Panel -->
+  <!-- 12 Endings & Achievements Tracker Panel -->
   <div class="panel" style="text-align: left;">
-    <h3 style="text-align: center;">🏆 11 Endings Tracker</h3>
+    <h3 style="text-align: center;">🏆 12 Endings & Achievements</h3>
     <div id="endings-list"></div>
   </div>
 
