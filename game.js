@@ -1,71 +1,71 @@
 const UNITS = [
   { name: "Cameraman", emoji: "📷", faction: "Camera", color: "Black", titan: false, flying: false, desc: "Black suit • Ground • Starter" },
-  { name: "Large Cameraman", emoji: "📸", faction: "Camera", color: "Black", titan: false, flying: false, desc: "Black suit • Heavy Ground" },
-  { name: "Titan Cameraman", emoji: "🤖", faction: "Camera", color: "Blue", titan: true, flying: true, desc: "Blue core • Titan • Flying" },
-  { name: "Upgraded Titan Cameraman", emoji: "🛡️", faction: "Camera", color: "Blue", titan: true, flying: true, desc: "Blue hammer • Titan • Flying" },
-  { name: "Cyber Titan Cameraman", emoji: "🦾", faction: "Camera", color: "Blue", titan: true, flying: true, desc: "Neon Blue • Titan • Flying" },
-  { name: "Forcefield Cameraman", emoji: "🔵", faction: "Camera", color: "Blue", titan: false, flying: false, desc: "Blue shield • Ground" },
-  { name: "Mafia Boss Cameraman", emoji: "🕶️", faction: "Camera", color: "Black", titan: false, flying: false, desc: "Black suit • Boosts DMG" },
-  { name: "Large Scientist Cameraman", emoji: "🔬", faction: "Camera", color: "White", titan: false, flying: false, desc: "White coat • Ground Support" },
-  { name: "Green Laser Cameraman", emoji: "🟢", faction: "Camera", color: "Green", titan: false, flying: false, desc: "Green laser • Ground DPS" },
-  { name: "Medic Cameraman", emoji: "🩺", faction: "Camera", color: "White", titan: false, flying: false, desc: "White coat • Unstuns units" },
-  { name: "Announcer Cameraman", emoji: "🎙️", faction: "Camera", color: "Red", titan: false, flying: false, desc: "Red tie • Cooldown boost" },
-  { name: "Camera Helicopter", emoji: "🚁", faction: "Camera", color: "Black", titan: false, flying: true, desc: "Black rotors • Flying" },
-  { name: "Spider Camera", emoji: "🕷️", faction: "Camera", color: "Black", titan: false, flying: false, desc: "Black legs • Ground Walker" },
-  { name: "Mech Cameraman", emoji: "🦿", faction: "Camera", color: "Blue", titan: false, flying: false, desc: "Blue armor • Ground Mech" },
+  { name: "Large Cameraman", emoji: "📷💪", faction: "Camera", color: "Black", titan: false, flying: false, desc: "Black suit • Heavy Ground" },
+  { name: "Titan Cameraman", emoji: "📷🤖", faction: "Camera", color: "Blue", titan: true, flying: true, desc: "Blue core • Titan • Flying" },
+  { name: "Upgraded Titan Cameraman", emoji: "📷🛡️", faction: "Camera", color: "Blue", titan: true, flying: true, desc: "Blue hammer • Titan • Flying" },
+  { name: "Cyber Titan Cameraman", emoji: "📷🦾", faction: "Camera", color: "Blue", titan: true, flying: true, desc: "Neon Blue • Titan • Flying" },
+  { name: "Forcefield Cameraman", emoji: "📷🔵", faction: "Camera", color: "Blue", titan: false, flying: false, desc: "Blue shield • Ground" },
+  { name: "Mafia Boss Cameraman", emoji: "📷🕶️", faction: "Camera", color: "Black", titan: false, flying: false, desc: "Black suit • Boosts DMG" },
+  { name: "Large Scientist Cameraman", emoji: "📷🔬", faction: "Camera", color: "White", titan: false, flying: false, desc: "White coat • Ground Support" },
+  { name: "Green Laser Cameraman", emoji: "📷🟢", faction: "Camera", color: "Green", titan: false, flying: false, desc: "Green laser • Ground DPS" },
+  { name: "Medic Cameraman", emoji: "📷🩺", faction: "Camera", color: "White", titan: false, flying: false, desc: "White coat • Unstuns units" },
+  { name: "Announcer Cameraman", emoji: "📷🎙️", faction: "Camera", color: "Red", titan: false, flying: false, desc: "Red tie • Cooldown boost" },
+  { name: "Camera Helicopter", emoji: "📷🚁", faction: "Camera", color: "Black", titan: false, flying: true, desc: "Black rotors • Flying" },
+  { name: "Spider Camera", emoji: "📷🕷️", faction: "Camera", color: "Black", titan: false, flying: false, desc: "Black legs • Ground Walker" },
+  { name: "Mech Cameraman", emoji: "📷🦿", faction: "Camera", color: "Blue", titan: false, flying: false, desc: "Blue armor • Ground Mech" },
   { name: "Speakerman", emoji: "🔊", faction: "Speaker", color: "Red", titan: false, flying: false, desc: "Red tie • Ground" },
-  { name: "Large Speakerman", emoji: "📢", faction: "Speaker", color: "Red", titan: false, flying: false, desc: "Red shirt • Heavy Ground" },
-  { name: "Titan Speakerman", emoji: "🎸", faction: "Speaker", color: "Red", titan: true, flying: true, desc: "Red armor • Titan • Flying" },
-  { name: "Upgraded Titan Speakerman", emoji: "🔥", faction: "Speaker", color: "Red", titan: true, flying: true, desc: "Red blasters • Titan • Flying" },
-  { name: "Axe Upgraded Titan Speakerman", emoji: "🪓", faction: "Speaker", color: "Red", titan: true, flying: true, desc: "Red axe • Titan • Flying" },
-  { name: "Dark Speakerman", emoji: "🗡️", faction: "Speaker", color: "Black", titan: false, flying: false, desc: "Black knives • Ground" },
-  { name: "Speakerwoman", emoji: "💃", faction: "Speaker", color: "Red", titan: false, flying: false, desc: "Red skirt • Ground" },
-  { name: "Physician Speakerman", emoji: "💉", faction: "Speaker", color: "White", titan: false, flying: false, desc: "White coat • Healer" },
-  { name: "Speaker Spider", emoji: "🕸️", faction: "Speaker", color: "Red", titan: false, flying: false, desc: "Red bass • Ground Walker" },
-  { name: "Speaker Helicopter", emoji: "🛩️", faction: "Speaker", color: "Red", titan: false, flying: true, desc: "Red blades • Flying" },
+  { name: "Large Speakerman", emoji: "🔊💪", faction: "Speaker", color: "Red", titan: false, flying: false, desc: "Red shirt • Heavy Ground" },
+  { name: "Titan Speakerman", emoji: "🔊🎸", faction: "Speaker", color: "Red", titan: true, flying: true, desc: "Red armor • Titan • Flying" },
+  { name: "Upgraded Titan Speakerman", emoji: "🔊🔥", faction: "Speaker", color: "Red", titan: true, flying: true, desc: "Red blasters • Titan • Flying" },
+  { name: "Axe Upgraded Titan Speakerman", emoji: "🔊🪓", faction: "Speaker", color: "Red", titan: true, flying: true, desc: "Red axe • Titan • Flying" },
+  { name: "Dark Speakerman", emoji: "🔊🗡️", faction: "Speaker", color: "Black", titan: false, flying: false, desc: "Black knives • Ground" },
+  { name: "Speakerwoman", emoji: "🔊💃", faction: "Speaker", color: "Red", titan: false, flying: false, desc: "Red skirt • Ground" },
+  { name: "Physician Speakerman", emoji: "🔊💉", faction: "Speaker", color: "White", titan: false, flying: false, desc: "White coat • Healer" },
+  { name: "Speaker Spider", emoji: "🔊🕸️", faction: "Speaker", color: "Red", titan: false, flying: false, desc: "Red bass • Ground Walker" },
+  { name: "Speaker Helicopter", emoji: "🔊🚁", faction: "Speaker", color: "Red", titan: false, flying: true, desc: "Red blades • Flying" },
   { name: "TV Man", emoji: "📺", faction: "TV", color: "Purple", titan: false, flying: false, desc: "Purple screen • Ground" },
-  { name: "Large TV Man", emoji: "🖥️", faction: "TV", color: "Purple", titan: false, flying: false, desc: "Purple glow • Heavy Ground" },
-  { name: "Titan TV Man", emoji: "🟣", faction: "TV", color: "Purple", titan: true, flying: false, desc: "Purple core • Titan • Ground" },
-  { name: "Upgraded Titan TV Man", emoji: "⚔️", faction: "TV", color: "Purple", titan: true, flying: true, desc: "Purple blade • Titan • Flying" },
-  { name: "Titan Cinemaman", emoji: "🎬", faction: "TV", color: "Purple", titan: true, flying: false, desc: "Purple speakers • Titan" },
-  { name: "Titan Yeti TV Man", emoji: "❄️", faction: "TV", color: "Blue", titan: true, flying: false, desc: "Ice Blue • Ultimate Titan" },
-  { name: "Santa TV Man", emoji: "🎅", faction: "TV", color: "Red", titan: false, flying: false, desc: "Red suit • Money Farm" },
-  { name: "Titan Santa TV Man", emoji: "🎄", faction: "TV", color: "Red", titan: true, flying: true, desc: "Red sleigh • Titan Farm" },
-  { name: "Chef TV Man", emoji: "🍕", faction: "TV", color: "White", titan: false, flying: false, desc: "White hat • Pizza & Secret" },
-  { name: "DJ TV Man", emoji: "🎧", faction: "TV", color: "Purple", titan: false, flying: true, desc: "Purple booth • Flying Boost" },
-  { name: "TV Woman", emoji: "💜", faction: "TV", color: "Purple", titan: false, flying: false, desc: "Purple screen • Ground" },
-  { name: "Scientist TV Man", emoji: "🧪", faction: "TV", color: "Purple", titan: false, flying: false, desc: "Purple visor • Ground" },
-  { name: "Watcher", emoji: "👁️", faction: "TV", color: "Purple", titan: false, flying: true, desc: "Purple eye • Flying" },
+  { name: "Large TV Man", emoji: "📺💪", faction: "TV", color: "Purple", titan: false, flying: false, desc: "Purple glow • Heavy Ground" },
+  { name: "Titan TV Man", emoji: "📺🟣", faction: "TV", color: "Purple", titan: true, flying: false, desc: "Purple core • Titan • Ground" },
+  { name: "Upgraded Titan TV Man", emoji: "📺⚔️", faction: "TV", color: "Purple", titan: true, flying: true, desc: "Purple blade • Titan • Flying" },
+  { name: "Titan Cinemaman", emoji: "📺🎬", faction: "TV", color: "Purple", titan: true, flying: false, desc: "Purple speakers • Titan" },
+  { name: "Titan Yeti TV Man", emoji: "📺❄️", faction: "TV", color: "Blue", titan: true, flying: false, desc: "Ice Blue • Ultimate Titan" },
+  { name: "Santa TV Man", emoji: "📺🎅", faction: "TV", color: "Red", titan: false, flying: false, desc: "Red suit • Money Farm" },
+  { name: "Titan Santa TV Man", emoji: "📺🎄", faction: "TV", color: "Red", titan: true, flying: true, desc: "Red sleigh • Titan Farm" },
+  { name: "Chef TV Man", emoji: "📺🍕", faction: "TV", color: "White", titan: false, flying: false, desc: "White hat • Pizza & Secret" },
+  { name: "DJ TV Man", emoji: "📺🎧", faction: "TV", color: "Purple", titan: false, flying: true, desc: "Purple booth • Flying Boost" },
+  { name: "TV Woman", emoji: "📺💜", faction: "TV", color: "Purple", titan: false, flying: false, desc: "Purple screen • Ground" },
+  { name: "Scientist TV Man", emoji: "📺🧪", faction: "TV", color: "Purple", titan: false, flying: false, desc: "Purple visor • Ground" },
+  { name: "Watcher", emoji: "📺👁️", faction: "TV", color: "Purple", titan: false, flying: true, desc: "Purple eye • Flying" },
   { name: "Clockman", emoji: "⏰", faction: "Clock", color: "Gold", titan: false, flying: false, desc: "Gold gears • Ground" },
-  { name: "Large Clockman", emoji: "🕰️", faction: "Clock", color: "Gold", titan: false, flying: false, desc: "Gold armor • Heavy Ground" },
-  { name: "Titan Clockman", emoji: "⏳", faction: "Clock", color: "Gold", titan: true, flying: true, desc: "Gold wings • Titan • Flying" },
-  { name: "Upgraded Titan Clockman", emoji: "👑", faction: "Clock", color: "Gold", titan: true, flying: true, desc: "Gold crown • Titan • Flying" },
-  { name: "Titan Rewind Clockman", emoji: "⏪", faction: "Clock", color: "Gold", titan: true, flying: true, desc: "Gold time • Titan • Flying" },
-  { name: "Clockwoman", emoji: "⌚", faction: "Clock", color: "Gold", titan: false, flying: false, desc: "Gold time • Cooldown boost" },
-  { name: "Scientist Clockman", emoji: "🧭", faction: "Clock", color: "Gold", titan: false, flying: false, desc: "Gold monocle • Ground" },
-  { name: "Upgraded Scientist Clockman", emoji: "⚙️", faction: "Clock", color: "Gold", titan: false, flying: true, desc: "Gold hover • Flying Boost" },
+  { name: "Large Clockman", emoji: "⏰💪", faction: "Clock", color: "Gold", titan: false, flying: false, desc: "Gold armor • Heavy Ground" },
+  { name: "Titan Clockman", emoji: "⏰⏳", faction: "Clock", color: "Gold", titan: true, flying: true, desc: "Gold wings • Titan • Flying" },
+  { name: "Upgraded Titan Clockman", emoji: "⏰👑", faction: "Clock", color: "Gold", titan: true, flying: true, desc: "Gold crown • Titan • Flying" },
+  { name: "Titan Rewind Clockman", emoji: "⏰⏪", faction: "Clock", color: "Gold", titan: true, flying: true, desc: "Gold time • Titan • Flying" },
+  { name: "Clockwoman", emoji: "⏰⌚", faction: "Clock", color: "Gold", titan: false, flying: false, desc: "Gold time • Cooldown boost" },
+  { name: "Scientist Clockman", emoji: "⏰🧭", faction: "Clock", color: "Gold", titan: false, flying: false, desc: "Gold monocle • Ground" },
+  { name: "Upgraded Scientist Clockman", emoji: "⏰⚙️", faction: "Clock", color: "Gold", titan: false, flying: true, desc: "Gold hover • Flying Boost" },
   { name: "Drillman", emoji: "🔩", faction: "Drill", color: "Orange", titan: false, flying: false, desc: "Orange drill • Ground" },
-  { name: "Large Drillman", emoji: "⛏️", faction: "Drill", color: "Orange", titan: false, flying: false, desc: "Orange heavy • Ground" },
-  { name: "Titan Drillman", emoji: "🦖", faction: "Drill", color: "Orange", titan: true, flying: false, desc: "Orange beast • Titan" },
-  { name: "Upgraded Titan Drillman", emoji: "🌋", faction: "Drill", color: "Orange", titan: true, flying: true, desc: "Orange dragon • Titan • Flying" },
-  { name: "Drillwoman", emoji: "🛠️", faction: "Drill", color: "Orange", titan: false, flying: false, desc: "Orange drills • Ground" },
-  { name: "Sergeant Drillman", emoji: "🎖️", faction: "Drill", color: "Green", titan: false, flying: false, desc: "Green helmet • Boosts CD" },
+  { name: "Large Drillman", emoji: "🔩⛏️", faction: "Drill", color: "Orange", titan: false, flying: false, desc: "Orange heavy • Ground" },
+  { name: "Titan Drillman", emoji: "🔩🦖", faction: "Drill", color: "Orange", titan: true, flying: false, desc: "Orange beast • Titan" },
+  { name: "Upgraded Titan Drillman", emoji: "🔩🌋", faction: "Drill", color: "Orange", titan: true, flying: true, desc: "Orange dragon • Titan • Flying" },
+  { name: "Drillwoman", emoji: "🔩🛠️", faction: "Drill", color: "Orange", titan: false, flying: false, desc: "Orange drills • Ground" },
+  { name: "Sergeant Drillman", emoji: "🔩🎖️", faction: "Drill", color: "Green", titan: false, flying: false, desc: "Green helmet • Boosts CD" },
   { name: "Pencilman", emoji: "✏️", faction: "Pencil", color: "Yellow", titan: false, flying: false, desc: "Yellow wood • Ground" },
-  { name: "Titan Pencilwoman", emoji: "🖌️", faction: "Pencil", color: "Yellow", titan: true, flying: true, desc: "Yellow art • Titan • Flying" },
-  { name: "Hammer Pencilman", emoji: "🔨", faction: "Pencil", color: "Yellow", titan: false, flying: false, desc: "Yellow mallet • Ground" },
-  { name: "Astro Toilet", emoji: "🛸", faction: "Astro", color: "Red", titan: false, flying: true, desc: "Red warp • Flying" },
-  { name: "Titan Astro Toilet", emoji: "🪐", faction: "Astro", color: "Red", titan: true, flying: true, desc: "Red rings • Titan • Flying" },
-  { name: "Juggernaut Astro Toilet", emoji: "🪖", faction: "Astro", color: "Red", titan: true, flying: true, desc: "Red cannon • Titan • Flying" },
-  { name: "Detainer Astro Toilet", emoji: "🦾", faction: "Astro", color: "Orange", titan: true, flying: true, desc: "Orange claws • Titan • Flying" },
-  { name: "Assailant Astro Toilet", emoji: "🚀", faction: "Astro", color: "Red", titan: false, flying: true, desc: "Red blaster • Flying" },
-  { name: "G-Man Toilet", emoji: "😎", faction: "Toilet", color: "Yellow", titan: true, flying: true, desc: "Yellow lasers • Titan • Flying" },
-  { name: "Upgraded G-Man Toilet", emoji: "⚡", faction: "Toilet", color: "Yellow", titan: true, flying: true, desc: "Yellow armor • Titan • Flying" },
-  { name: "Scientist Toilet", emoji: "🧑‍🔬", faction: "Toilet", color: "White", titan: true, flying: false, desc: "White mech • Titan • Ground" },
-  { name: "DJ Toilet", emoji: "🎶", faction: "Toilet", color: "Black", titan: false, flying: true, desc: "Black shades • Flying" },
-  { name: "Bartholomew", emoji: "🐻", faction: "Exclusive", color: "Brown", titan: false, flying: false, desc: "Brown bear • Ground" },
-  { name: "Terrance", emoji: "👹", faction: "Exclusive", color: "Red", titan: true, flying: false, desc: "Red demon • Titan • Ground" },
-  { name: "Larry", emoji: "💀", faction: "Exclusive", color: "White", titan: false, flying: false, desc: "White skeleton • Ground" },
-  { name: "Corrupted Titan Cameraman", emoji: "☣️", faction: "Exclusive", color: "Purple", titan: true, flying: true, desc: "Purple virus • Titan • Flying" }
+  { name: "Titan Pencilwoman", emoji: "✏️🖌️", faction: "Pencil", color: "Yellow", titan: true, flying: true, desc: "Yellow art • Titan • Flying" },
+  { name: "Hammer Pencilman", emoji: "✏️🔨", faction: "Pencil", color: "Yellow", titan: false, flying: false, desc: "Yellow mallet • Ground" },
+  { name: "Astro Toilet", emoji: "🛸🚽", faction: "Astro", color: "Red", titan: false, flying: true, desc: "Red warp • Flying" },
+  { name: "Titan Astro Toilet", emoji: "🪐🚽", faction: "Astro", color: "Red", titan: true, flying: true, desc: "Red rings • Titan • Flying" },
+  { name: "Juggernaut Astro Toilet", emoji: "🪖🚽", faction: "Astro", color: "Red", titan: true, flying: true, desc: "Red cannon • Titan • Flying" },
+  { name: "Detainer Astro Toilet", emoji: "🦾🚽", faction: "Astro", color: "Orange", titan: true, flying: true, desc: "Orange claws • Titan • Flying" },
+  { name: "Assailant Astro Toilet", emoji: "🚀🚽", faction: "Astro", color: "Red", titan: false, flying: true, desc: "Red blaster • Flying" },
+  { name: "G-Man Toilet", emoji: "😎🚽", faction: "Toilet", color: "Yellow", titan: true, flying: true, desc: "Yellow lasers • Titan • Flying" },
+  { name: "Upgraded G-Man Toilet", emoji: "⚡🚽", faction: "Toilet", color: "Yellow", titan: true, flying: true, desc: "Yellow armor • Titan • Flying" },
+  { name: "Scientist Toilet", emoji: "🔬🚽", faction: "Toilet", color: "White", titan: true, flying: false, desc: "White mech • Titan • Ground" },
+  { name: "DJ Toilet", emoji: "🎧🚽", faction: "Toilet", color: "Black", titan: false, flying: true, desc: "Black shades • Flying" },
+  { name: "Bartholomew", emoji: "📺🐻", faction: "Exclusive", color: "Brown", titan: false, flying: false, desc: "Brown bear • Ground" },
+  { name: "Terrance", emoji: "📺👹", faction: "Exclusive", color: "Red", titan: true, flying: false, desc: "Red demon • Titan • Ground" },
+  { name: "Larry", emoji: "📺💀", faction: "Exclusive", color: "White", titan: false, flying: false, desc: "White skeleton • Ground" },
+  { name: "Corrupted Titan Cameraman", emoji: "📷☣️", faction: "Exclusive", color: "Purple", titan: true, flying: true, desc: "Purple virus • Titan • Flying" }
 ];
 const BACKGROUNDS = [
   { id: "bg-default", name: "Default Dark", locked: false },
@@ -98,7 +98,7 @@ const ENDINGS = [
   { id: "streak_3", name: "On Fire", desc: "Reach a 3-game win streak." },
   { id: "streak_5", name: "Unstoppable", desc: "Reach a 5-game win streak." },
   { id: "chef_win", name: "Order Up!", desc: "Win when the secret unit is Chef TV Man." },
-  { id: "pizza_party", name: "Pizza Party!", desc: "Tap the pizza icon 5 times and trigger Pizza Rain." },
+  { id: "pizza_party", name: "It's Raining Pizzas!", desc: "Tap the pizza icon 5 times and sing the Pizza Rain song." },
   { id: "wait_1m", name: "Still Here?", desc: "Wait 1 minute in You Literally Can't Beat This." },
   { id: "wait_5m", name: "5 Bots vs. You", desc: "Wait 5 minutes in You Literally Can't Beat This." },
   { id: "wait_10m", name: "Patience of a Lifetime", desc: "Wait 10 minutes to unlock the Host Admin Troll Panel." },
@@ -113,7 +113,7 @@ let state = JSON.parse(localStorage.getItem("ttd_guess_state")) || {
   unlockedBgs: [], unlockedEndings: [], trollUnlocked: false
 };
 
-let boardUnits = [], eliminatedSet = new Set(), targetUnit = null, mySecretUnit = null;
+let boardUnits = [], eliminatedSet = new Set(), historyStack = [], targetUnit = null, mySecretUnit = null;
 let currentMode = "solo", guessMode = false, timerInterval = null, secondsElapsed = 0, fastTimeLeft = 90;
 let peer = null, conn = null, isHost = false, pizzaClicks = 0;
 
@@ -162,17 +162,36 @@ function unlockBg(id) {
   }
 }
 
+function buildQuickClearBar() {
+  const bar = document.getElementById("quick-clear-bar");
+  bar.innerHTML = `
+    <button class="btn-green" onclick="restoreAll()">🔄 Un-remove All</button>
+    <button class="btn-dark" onclick="undoClear()">↩️ Undo</button>
+    <button class="btn-dark" onclick="quickClear('not_titan')">🚫 No Titans</button>
+    <button class="btn-dark" onclick="quickClear('only_titan')">🚫 Only Titans</button>
+    <button class="btn-dark" onclick="quickClear('not_flying')">🚫 No Ground</button>
+    <button class="btn-dark" onclick="quickClear('only_flying')">🚫 No Flying</button>
+    <button class="btn-dark" onclick="quickClear('Camera')">🚫 No 📷</button>
+    <button class="btn-dark" onclick="quickClear('Speaker')">🚫 No 🔊</button>
+    <button class="btn-dark" onclick="quickClear('TV')">🚫 No 📺</button>
+    <button class="btn-dark" onclick="quickClear('Clock')">🚫 No ⏰</button>
+    <button class="btn-blue" onclick="useBoost()">⚡ Smart Hint (<span id="game-boost-count">${state.boosts}</span>)</button>
+    <button id="guess-mode-btn" class="btn-gold" onclick="toggleGuessMode()">🎯 Make Final Guess</button>
+  `;
+}
+
 function startGame(mode, sharedUnits = null) {
   currentMode = mode;
   guessMode = false;
   eliminatedSet.clear();
+  historyStack = [];
   secondsElapsed = 0;
   fastTimeLeft = 90;
 
   document.getElementById("menu-screen").classList.add("hidden");
   document.getElementById("game-screen").classList.remove("hidden");
   document.getElementById("chat-box").innerHTML = "";
-  document.getElementById("guess-mode-btn").textContent = "🎯 Make Final Guess";
+  buildQuickClearBar();
   document.getElementById("mp-yes-btn").classList.toggle("hidden", mode !== "mp");
   document.getElementById("mp-no-btn").classList.toggle("hidden", mode !== "mp");
 
@@ -181,7 +200,7 @@ function startGame(mode, sharedUnits = null) {
   targetUnit = boardUnits[Math.floor(Math.random() * boardUnits.length)];
 
   if (mode === "impossible") {
-    targetUnit = { name: "Impossible Glitch Toilet", emoji: "💀", faction: "None", color: "None", titan: false, flying: false, desc: "Unbeatable" };
+    targetUnit = { name: "Impossible Glitch Toilet", emoji: "💀🚽", faction: "None", color: "None", titan: false, flying: false, desc: "Unbeatable" };
     document.getElementById("game-status").textContent = "💀 You Literally Can't Beat This";
     addChat("😈 Bot: You will NEVER guess my unit. Give up... or wait.");
   } else if (mode === "mp") {
@@ -211,6 +230,35 @@ function renderBoard() {
     card.onclick = () => handleCardClick(idx, u);
     grid.appendChild(card);
   });
+}
+
+function saveHistory() {
+  historyStack.push(new Set(eliminatedSet));
+  if (historyStack.length > 20) historyStack.shift();
+}
+
+function restoreAll() {
+  saveHistory();
+  eliminatedSet.clear();
+  renderBoard();
+}
+
+function undoClear() {
+  if (historyStack.length === 0) return;
+  eliminatedSet = historyStack.pop();
+  renderBoard();
+}
+
+function quickClear(type) {
+  saveHistory();
+  boardUnits.forEach((u, idx) => {
+    if (type === "not_titan" && !u.titan) eliminatedSet.add(idx);
+    if (type === "only_titan" && u.titan) eliminatedSet.add(idx);
+    if (type === "not_flying" && !u.flying) eliminatedSet.add(idx);
+    if (type === "only_flying" && u.flying) eliminatedSet.add(idx);
+    if (["Camera", "Speaker", "TV", "Clock"].includes(type) && u.faction === type) eliminatedSet.add(idx);
+  });
+  renderBoard();
 }
 
 function handleCardClick(idx, unit) {
@@ -245,6 +293,7 @@ function handleCardClick(idx, unit) {
     return;
   }
 
+  saveHistory();
   if (eliminatedSet.has(idx)) eliminatedSet.delete(idx);
   else eliminatedSet.add(idx);
   renderBoard();
@@ -254,15 +303,6 @@ function toggleGuessMode() {
   guessMode = !guessMode;
   document.getElementById("guess-mode-btn").textContent = guessMode ? "❌ Cancel Guess (Tap a Card)" : "🎯 Make Final Guess";
 }
-
-function quickClear(type) {
-  boardUnits.forEach((u, idx) => {
-    if (type === "titan" && !u.titan) eliminatedSet.add(idx);
-    if (type === "flying" && !u.flying) eliminatedSet.add(idx);
-  });
-  renderBoard();
-}
-
 function useBoost() {
   if (document.getElementById("game-screen").classList.contains("hidden")) {
     return alert(`You have ${state.boosts} Boosts! Start a game and tap Smart Hint to eliminate 4 wrong cards.`);
@@ -270,6 +310,7 @@ function useBoost() {
   if (state.boosts <= 0) return alert("No boosts left! Win games or redeem codes for more.");
   state.boosts--;
   saveState();
+  saveHistory();
   let cleared = 0;
   boardUnits.forEach((u, idx) => {
     if (cleared < 4 && !eliminatedSet.has(idx) && u.name !== targetUnit.name) {
@@ -280,6 +321,7 @@ function useBoost() {
   renderBoard();
   addChat("⚡ Smart Hint eliminated 4 wrong units!");
 }
+
 function startTimer() {
   clearInterval(timerInterval);
   timerInterval = setInterval(() => {
@@ -414,30 +456,35 @@ function openEndings() {
   document.getElementById("modal-backdrop").classList.remove("hidden");
 }
 
+function tapSecretPizza() {
+  pizzaClicks++;
+  const btn = document.getElementById("secret-pizza-btn");
+  if (btn) {
+    btn.style.transform = `scale(${1 + pizzaClicks * 0.12})`;
+    btn.textContent = `🍕 (${pizzaClicks}/5)`;
+  }
+  if (pizzaClicks >= 5) {
+    pizzaClicks = 0;
+    openSecretPizzaPanel();
+  }
+}
+
 function openCodesModal() {
   pizzaClicks = 0;
-  document.getElementById("modal-title").innerHTML = `🎟️ Active Codes <span id="secret-pizza-icon" style="cursor:pointer; user-select:none;">🍕</span>`;
+  document.getElementById("modal-title").innerHTML = `🎟️ Active Codes <button id="secret-pizza-btn" onclick="tapSecretPizza()" style="touch-action:manipulation; background:rgba(255,255,255,0.12); padding:4px 10px; font-size:20px; border-radius:8px; margin-left:6px;">🍕</button>`;
   document.getElementById("modal-body").innerHTML = `
     <p style="margin-bottom:10px;">Enter these codes in the red Redeem box:</p>
     <div style="background:rgba(255,255,255,0.08); padding:10px; border-radius:8px; margin-bottom:8px;"><strong>TTD2026</strong> — +3 Free Smart Hints</div>
     <div style="background:rgba(255,255,255,0.08); padding:10px; border-radius:8px;"><strong>RAINBOW</strong> — Unlocks Admin Rainbow Theme</div>
   `;
   document.getElementById("modal-backdrop").classList.remove("hidden");
-
-  document.getElementById("secret-pizza-icon").onclick = () => {
-    pizzaClicks++;
-    if (pizzaClicks >= 5) {
-      pizzaClicks = 0;
-      openSecretPizzaPanel();
-    }
-  };
 }
 
 function openSecretPizzaPanel() {
   document.getElementById("modal-title").textContent = "🍕 Secret Achievement Admin Command Panel";
   document.getElementById("modal-body").innerHTML = `
-    <p style="margin-bottom:12px;">You tapped the pizza 5 times! Run secret admin commands:</p>
-    <button class="btn-gold" style="width:100%; margin-bottom:8px;" onclick="triggerPizzaRain()">🍕 Trigger Pizza Rain (Unlock Pizza Party)</button>
+    <p style="margin-bottom:12px;">You unlocked the Secret Panel! Run secret admin commands:</p>
+    <button class="btn-gold" style="width:100%; margin-bottom:8px;" onclick="triggerPizzaRain()">🍕 It's Raining Pizzas! (Sing + Pizza Rain)</button>
     <button class="btn-purple" style="width:100%; margin-bottom:8px;" onclick="state.boosts+=10; saveState(); alert('+10 Boosts Added!')">⚡ Grant +10 Boosts</button>
     <button class="btn-green" style="width:100%;" onclick="BACKGROUNDS.forEach(b=>unlockBg(b.id)); alert('All 19 Backgrounds Unlocked!')">🎨 Unlock All Backgrounds</button>
   `;
@@ -446,7 +493,23 @@ function openSecretPizzaPanel() {
 function triggerPizzaRain() {
   unlockEnding("pizza_party");
   unlockBg("bg-pizza");
-  for (let i = 0; i < 35; i++) {
+  const lyric = "It's raining pizzas, from out of the sky! No need to ask why, eat them up or you will die!";
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(lyric);
+    utter.pitch = 1.35;
+    utter.rate = 1.05;
+    window.speechSynthesis.speak(utter);
+  }
+
+  const banner = document.createElement("div");
+  banner.style.cssText = "position:fixed; top:18px; left:50%; transform:translateX(-50%); background:linear-gradient(90deg,#dc2626,#ea580c); color:#fff; padding:14px 20px; border-radius:14px; font-weight:800; font-size:15px; z-index:1000; box-shadow:0 10px 30px rgba(0,0,0,0.6); text-align:center; max-width:90vw;";
+  banner.textContent = `🎶 "${lyric}" 🍕`;
+  document.body.appendChild(banner);
+  setTimeout(() => banner.remove(), 5500);
+
+  for (let i = 0; i < 45; i++) {
     setTimeout(() => {
       const p = document.createElement("div");
       p.className = "pizza-drop";
@@ -455,7 +518,7 @@ function triggerPizzaRain() {
       p.style.animationDuration = (2 + Math.random() * 2) + "s";
       document.body.appendChild(p);
       setTimeout(() => p.remove(), 4000);
-    }, i * 90);
+    }, i * 80);
   }
 }
 
