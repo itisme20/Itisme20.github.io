@@ -101,7 +101,7 @@ const ENDINGS = [
   { id: "pizza_party", name: "It's Raining Pizzas!", desc: "Tap the pizza icon 5 times and sing the Pizza Rain song." },
   { id: "wait_1m", name: "Still Here?", desc: "Wait 1 minute in You Literally Can't Beat This." },
   { id: "wait_2_5m", name: "Halfway to Madness", desc: "Wait 2.5 minutes in You Literally Can't Beat This." },
-  { id: "wait_5m", name: "5 Bots vs. You", desc: "Wait 5 minutes in You Literally Can't Beat This." },
+  { id: "wait_5m", name: "5 Bots vs. You", desc: "Wait 5 minutes to unlock the 5 Bots vs. You game mode." },
   { id: "wait_7_5m", name: "Almost Broken", desc: "Wait 7.5 minutes in You Literally Can't Beat This." },
   { id: "wait_10m", name: "Patience of a Lifetime", desc: "Wait 10 minutes to unlock the Host Admin Troll Panel." },
   { id: "overtime_5m", name: "Overtime Chaos", desc: "Survive a 5-minute random board event." },
@@ -112,12 +112,12 @@ const ENDINGS = [
 
 let state = JSON.parse(localStorage.getItem("ttd_guess_state")) || {
   streak: 0, boosts: 2, activeBg: "bg-redorange",
-  unlockedBgs: [], unlockedEndings: [], trollUnlocked: false
+  unlockedBgs: [], unlockedEndings: [], trollUnlocked: false, fiveBotsUnlocked: false
 };
 
 let boardUnits = [], eliminatedSet = new Set(), historyStack = [], targetUnit = null, mySecretUnit = null;
 let currentMode = "solo", guessMode = false, timerInterval = null, secondsElapsed = 0, fastTimeLeft = 90;
-let peer = null, conn = null, isHost = false, pizzaClicks = 0, returnAfterModal = false;
+let peer = null, conn = null, isHost = false, pizzaClicks = 0, returnAfterModal = false, botLeftCount = 24;
 
 function saveState() {
   localStorage.setItem("ttd_guess_state", JSON.stringify(state));
@@ -147,6 +147,7 @@ function updateMenuUI() {
   document.getElementById("endings-count").textContent = state.unlockedEndings.length;
   document.body.className = state.activeBg;
   if (state.trollUnlocked) document.getElementById("troll-panel-btn").classList.remove("hidden");
+  if (state.fiveBotsUnlocked) document.getElementById("five-bots-btn").classList.remove("hidden");
 
   const bgGrid = document.getElementById("bg-grid");
   bgGrid.innerHTML = "";
@@ -218,6 +219,7 @@ function startGame(mode, sharedUnits = null) {
   historyStack = [];
   secondsElapsed = 0;
   fastTimeLeft = 90;
+  botLeftCount = 24;
 
   if (mode === "impossible") {
     document.getElementById("main-panel").classList.add("hidden");
@@ -246,7 +248,11 @@ function startGame(mode, sharedUnits = null) {
   boardUnits = sharedUnits || [...UNITS].sort(() => Math.random() - 0.5).slice(0, count);
   targetUnit = boardUnits[Math.floor(Math.random() * boardUnits.length)];
 
-  if (mode === "mp") {
+  if (mode === "fivebots") {
+    mySecretUnit = boardUnits[Math.floor(Math.random() * boardUnits.length)];
+    statusEl.textContent = `🤖 5 Bots vs. You | Your Unit: ${mySecretUnit.emoji} ${mySecretUnit.name}`;
+    addChat(`🤖🤖🤖🤖🤖 5 Bots vs. You! All 5 bots are scanning for your ${mySecretUnit.emoji} ${mySecretUnit.name}—ask fast and guess theirs first!`);
+  } else if (mode === "mp") {
     mySecretUnit = boardUnits[Math.floor(Math.random() * boardUnits.length)];
     statusEl.textContent = `🌐 Multiplayer | Your Unit: ${mySecretUnit.emoji} ${mySecretUnit.name}`;
     addChat(`🌐 Connected! Your secret unit is ${mySecretUnit.emoji} ${mySecretUnit.name}. Ask YES/NO questions!`);
@@ -405,7 +411,9 @@ function startTimer() {
       if (secondsElapsed === 300) {
         unlockEnding("wait_5m");
         unlockBg("bg-troll");
-        showImpossibleCard("🎨 Secret Background Unlocked!", "TROLL TROLL TROLL theme is now unlocked in Custom Backgrounds!");
+        state.fiveBotsUnlocked = true;
+        saveState();
+        showImpossibleCard("🤖 5 Bots vs. You Unlocked!", "New game mode unlocked on the Main Menu + TROLL TROLL TROLL background!");
       }
       if (secondsElapsed === 450) {
         unlockEnding("wait_7_5m");
@@ -418,6 +426,24 @@ function startTimer() {
       }
     }
   }, 1000);
+}
+
+function runFiveBotsTurn() {
+  const botNum = Math.floor(Math.random() * 5) + 1;
+  botLeftCount = Math.max(1, botLeftCount - Math.floor(Math.random() * 4 + 2));
+  if (botLeftCount <= 2) {
+    clearInterval(timerInterval);
+    state.streak = 0;
+    saveState();
+    showPopup("🤖 Bot " + botNum + " Won!", `<div style="font-size:46px; margin:8px 0;">${targetUnit.emoji}</div><p>Bot ${botNum} guessed your unit first!</p><p style="margin-top:6px;">Their unit was <strong>${targetUnit.name}</strong>.</p>`, true);
+    return;
+  }
+  const botLines = [
+    `🤖 Bot ${botNum}: Eliminated 3 cards! (${botLeftCount} left)`,
+    `🤖 Bot ${botNum}: Checked ${mySecretUnit.faction} faction! (${botLeftCount} left)`,
+    `🤖 Bot ${botNum}: Getting closer to ${mySecretUnit.name}... (${botLeftCount} left)`
+  ];
+  addChat(botLines[Math.floor(Math.random() * botLines.length)]);
 }
 
 function sendQuestion() {
@@ -443,7 +469,10 @@ function sendQuestion() {
     const f = ["camera","speaker","tv","clock","drill","pencil","astro","toilet","exclusive"].find(x => low.includes(x));
     ans = targetUnit.faction.toLowerCase() === f ? `✅ YES, it is in the ${targetUnit.faction} faction!` : `❌ NO, it is not ${f}.`;
   }
-  setTimeout(() => addChat(`🤖 Bot: ${ans}`), 250);
+  setTimeout(() => {
+    addChat(`🤖 Bot: ${ans}`);
+    if (currentMode === "fivebots") runFiveBotsTurn();
+  }, 250);
 }
 
 function sendMpAnswer(ans) {
@@ -590,7 +619,14 @@ function sendTroll(action) {
 }
 
 function hostMultiplayer() {
-  if (typeof Peer === "undefined") return showPopup("⏳ Loading...", "Multiplayer server is still loading—try again in 3 seconds!");
+  if (typeof Peer === "undefined") {
+    const s = document.createElement("script");
+    s.src = "https://cloudflare.com";
+    s.onload = hostMultiplayer;
+    s.onerror = () => showPopup("⚠️ Network Blocked", "Your Wi-Fi is blocking PeerJS multiplayer servers. Try on home Wi-Fi or hotspot!");
+    document.head.appendChild(s);
+    return;
+  }
   const shortCode = "TTD-" + Math.floor(100 + Math.random() * 900);
   peer = new Peer(shortCode);
   isHost = true;
@@ -610,7 +646,14 @@ function hostMultiplayer() {
 }
 
 function joinMultiplayer() {
-  if (typeof Peer === "undefined") return showPopup("⏳ Loading...", "Multiplayer server is still loading—try again in 3 seconds!");
+  if (typeof Peer === "undefined") {
+    const s = document.createElement("script");
+    s.src = "https://cloudflare.com";
+    s.onload = joinMultiplayer;
+    s.onerror = () => showPopup("⚠️ Network Blocked", "Your Wi-Fi is blocking PeerJS multiplayer servers. Try on home Wi-Fi or hotspot!");
+    document.head.appendChild(s);
+    return;
+  }
   const code = document.getElementById("join-code-input").value.trim().toUpperCase();
   if (!code) return showPopup("⚠️ Missing Code", "Enter a TTD-123 room code first!");
   peer = new Peer();
