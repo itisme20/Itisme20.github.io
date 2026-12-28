@@ -5,73 +5,73 @@
 })();
 
 const UNITS = [
-  { id: 1, name: "Cameraman", faction: "camera", rarity: "Basic", titan: false, icon: "📷" },
-  { id: 2, name: "Speakerman", faction: "speaker", rarity: "Basic", titan: false, icon: "🔊" },
-  { id: 3, name: "TV Man", faction: "tv", rarity: "Uncommon", titan: false, icon: "📺" },
-  { id: 4, name: "Large Cameraman", faction: "camera", rarity: "Uncommon", titan: false, icon: "📹" },
-  { id: 5, name: "Large Speakerman", faction: "speaker", rarity: "Rare", titan: false, icon: "📢" },
-  { id: 6, name: "Medic Cameraman", faction: "camera", rarity: "Rare", titan: false, icon: "🩺" },
-  { id: 7, name: "Scientist Cameraman", faction: "camera", rarity: "Rare", titan: false, icon: "🧪" },
-  { id: 8, name: "Dark Speakerman", faction: "speaker", rarity: "Epic", titan: false, icon: "🕶️" },
-  { id: 9, name: "Plungerman", faction: "camera", rarity: "Epic", titan: false, icon: "🪠" },
-  { id: 10, name: "Camerawoman", faction: "camera", rarity: "Epic", titan: false, icon: "📸" },
-  { id: 11, name: "Speakerwoman", faction: "speaker", rarity: "Epic", titan: false, icon: "🎶" },
-  { id: 12, name: "TV Woman", faction: "tv", rarity: "Legendary", titan: false, icon: "💜" },
-  { id: 13, name: "Ninja Cameraman", faction: "camera", rarity: "Legendary", titan: false, icon: "🥷" },
-  { id: 14, name: "Jetpack Cameraman", faction: "camera", rarity: "Legendary", titan: false, icon: "🚀" },
-  { id: 15, name: "Large TV Man", faction: "tv", rarity: "Legendary", titan: false, icon: "🖥️" },
-  { id: 16, name: "Titan Cameraman", faction: "camera", rarity: "Mythic", titan: true, icon: "🤖" },
-  { id: 17, name: "Titan Speakerman", faction: "speaker", rarity: "Mythic", titan: true, icon: "🔥" },
-  { id: 18, name: "Titan TV Man", faction: "tv", rarity: "Mythic", titan: true, icon: "⚡" },
-  { id: 19, name: "Upgraded Titan Cameraman", faction: "camera", rarity: "Godly", titan: true, icon: "🛡️" },
-  { id: 20, name: "Upgraded Titan Speakerman", faction: "speaker", rarity: "Godly", titan: true, icon: "💥" },
-  { id: 21, name: "Upgraded Titan Cinemaman", faction: "tv", rarity: "Godly", titan: true, icon: "🎬" },
-  { id: 22, name: "Chef TV Man", faction: "tv", rarity: "Godly", titan: false, chef: true, icon: "👨‍🍳" },
-  { id: 23, name: "Ramen Chef TV Man", faction: "tv", rarity: "Mythic", titan: false, chef: true, icon: "🍜" },
-  { id: 24, name: "Santa TV Man", faction: "tv", rarity: "Mythic", titan: false, icon: "🎅" },
-  { id: 25, name: "Titan Santa TV Man", faction: "tv", rarity: "Godly", titan: true, icon: "🎄" },
-  { id: 26, name: "Titan Yeti TV Man", faction: "tv", rarity: "Ultimate", titan: true, icon: "❄️" },
-  { id: 27, name: "Cyber Titan Cameraman", faction: "camera", rarity: "Godly", titan: true, icon: "🦾" },
-  { id: 28, name: "Mafia Boss Cameraman", faction: "camera", rarity: "Mythic", titan: false, icon: "🎩" },
-  { id: 29, name: "Green Laser Cameraman", faction: "camera", rarity: "Legendary", titan: false, icon: "🔫" },
-  { id: 30, name: "Camera Repair Drone", faction: "camera", rarity: "Epic", titan: false, icon: "🚁" },
-  { id: 31, name: "Clockman", faction: "clock", rarity: "Rare", titan: false, icon: "⏰" },
-  { id: 32, name: "Large Clockman", faction: "clock", rarity: "Epic", titan: false, icon: "🕰️" },
-  { id: 33, name: "Clockwoman", faction: "clock", rarity: "Legendary", titan: false, icon: "⌛" },
-  { id: 34, name: "Chief Clockman", faction: "clock", rarity: "Mythic", titan: false, icon: "🧐" },
-  { id: 35, name: "Titan Clockman", faction: "clock", rarity: "Godly", titan: true, icon: "⏳" },
-  { id: 36, name: "Upgraded Titan Clockman", faction: "clock", rarity: "Ultimate", titan: true, icon: "🌟" },
-  { id: 37, name: "Titan Rewind Clockman", faction: "clock", rarity: "Godly", titan: true, icon: "⏪" },
-  { id: 38, name: "Drillman", faction: "drill", rarity: "Rare", titan: false, icon: "🔩" },
-  { id: 39, name: "Large Drillman", faction: "drill", rarity: "Epic", titan: false, icon: "⚙️" },
-  { id: 40, name: "Drillwoman", faction: "drill", rarity: "Legendary", titan: false, icon: "💎" },
-  { id: 41, name: "Assassin Drillman", faction: "drill", rarity: "Mythic", titan: false, icon: "🗡️" },
-  { id: 42, name: "Titan Drillman", faction: "drill", rarity: "Godly", titan: true, icon: "🌋" },
-  { id: 43, name: "Upgraded Titan Drillman", faction: "drill", rarity: "Ultimate", titan: true, icon: "🐉" },
-  { id: 44, name: "Hyper Upgraded Titan Speakerman", faction: "speaker", rarity: "Ultimate", titan: true, icon: "☄️" },
-  { id: 45, name: "DJ TV Man", faction: "tv", rarity: "Exclusive", titan: false, icon: "🎧" },
-  { id: 46, name: "Announcer Cameraman", faction: "camera", rarity: "Exclusive", titan: false, icon: "🎙️" },
-  { id: 47, name: "Forcefield Cameraman", faction: "camera", rarity: "Exclusive", titan: false, icon: "🔵" },
-  { id: 48, name: "Large Forcefield Cameraman", faction: "camera", rarity: "Exclusive", titan: false, icon: "🛡️" },
-  { id: 49, name: "Physician Speakerman", faction: "speaker", rarity: "Exclusive", titan: false, icon: "💊" },
-  { id: 50, name: "Sergeant Drillman", faction: "drill", rarity: "Exclusive", titan: false, icon: "🪖" },
-  { id: 51, name: "Axe Upgraded Titan Speakerman", faction: "speaker", rarity: "Godly", titan: true, icon: "🪓" },
-  { id: 52, name: "Engineer Cameraman", faction: "camera", rarity: "Exclusive", titan: false, icon: "🔧" },
-  { id: 53, name: "Spider TV", faction: "tv", rarity: "Exclusive", titan: false, icon: "🕷️" },
-  { id: 54, name: "Strider Cameraman", faction: "camera", rarity: "Rare", titan: false, icon: "🦿" },
-  { id: 55, name: "Speaker Strider", faction: "speaker", rarity: "Epic", titan: false, icon: "📡" },
-  { id: 56, name: "Sinister Titan TV Man", faction: "tv", rarity: "Ultimate", titan: true, icon: "👁️" },
-  { id: 57, name: "Golden Future Large Clockman", faction: "clock", rarity: "Godly", titan: false, icon: "👑" },
-  { id: 58, name: "Saw Upgraded Titan Cameraman", faction: "camera", rarity: "Godly", titan: true, icon: "🪚" },
-  { id: 59, name: "Leprechaun Cameraman", faction: "camera", rarity: "Exclusive", titan: false, icon: "🍀" },
-  { id: 60, name: "Firework Cameraman", faction: "camera", rarity: "Exclusive", titan: false, icon: "🎆" },
-  { id: 61, name: "Turkey Speakerman", faction: "speaker", rarity: "Exclusive", titan: false, icon: "🦃" },
-  { id: 62, name: "Pumpkin Farmer Cameraman", faction: "camera", rarity: "Exclusive", titan: false, icon: "🎃" },
-  { id: 63, name: "Ghost Cameraman", faction: "camera", rarity: "Legendary", titan: false, icon: "👻" },
-  { id: 64, name: "Corrupted Cameraman", faction: "camera", rarity: "Mythic", titan: false, icon: "☣️" },
-  { id: 65, name: "Healer TV Woman", faction: "tv", rarity: "Exclusive", titan: false, icon: "💖" },
-  { id: 66, name: "Shadow TV Man", faction: "tv", rarity: "Mythic", titan: false, icon: "🌑" },
-  { id: 67, name: "Frost DJ Speakerman", faction: "speaker", rarity: "Exclusive", titan: false, icon: "🧊" }
+  { id: 1, name: "Cameraman", faction: "camera", rarity: "Basic", titan: false, flies: false, color: "Black & White", icon: "📷", desc: "Black suit • Ground • Basic CCTV head" },
+  { id: 2, name: "Speakerman", faction: "speaker", rarity: "Basic", titan: false, flies: false, color: "Black & Gray", icon: "🔊", desc: "Black suit • Ground • Soundwave blast" },
+  { id: 3, name: "TV Man", faction: "tv", rarity: "Uncommon", titan: false, flies: false, color: "Black & Purple", icon: "📺", desc: "Black coat • Ground • Purple screen stun" },
+  { id: 4, name: "Large Cameraman", faction: "camera", rarity: "Uncommon", titan: false, flies: false, color: "Black & Blue", icon: "📹", desc: "Dark blue tie • Ground • Heavy punch" },
+  { id: 5, name: "Large Speakerman", faction: "speaker", rarity: "Rare", titan: false, flies: false, color: "Black & Red", icon: "📢", desc: "Red tie • Ground • Giant bass speaker" },
+  { id: 6, name: "Medic Cameraman", faction: "camera", rarity: "Rare", titan: false, flies: false, color: "White & Green", icon: "🩺", desc: "White coat • Ground • Heals stunned units" },
+  { id: 7, name: "Scientist Cameraman", faction: "camera", rarity: "Rare", titan: false, flies: false, color: "White & Blue", icon: "🧪", desc: "White lab coat • Ground • Earns bonus cash" },
+  { id: 8, name: "Dark Speakerman", faction: "speaker", rarity: "Epic", titan: false, flies: false, color: "Black & Red", icon: "🕶️", desc: "All-black • Ground • Twin red knives" },
+  { id: 9, name: "Plungerman", faction: "camera", rarity: "Epic", titan: false, flies: false, color: "Black & Blue", icon: "🪠", desc: "Black & blue • Ground • Dual plungers" },
+  { id: 10, name: "Camerawoman", faction: "camera", rarity: "Epic", titan: false, flies: false, color: "Black & Blue", icon: "📸", desc: "Dark blue • Ground • Rapid sniper shots" },
+  { id: 11, name: "Speakerwoman", faction: "speaker", rarity: "Epic", titan: false, flies: false, color: "Red & Black", icon: "🎶", desc: "Red jacket • Ground • Katana & speaker" },
+  { id: 12, name: "TV Woman", faction: "tv", rarity: "Legendary", titan: false, flies: false, color: "Purple & Black", icon: "💜", desc: "Purple glow • Ground • Burns & hypnotizes" },
+  { id: 13, name: "Ninja Cameraman", faction: "camera", rarity: "Legendary", titan: false, flies: false, color: "Black & Blue", icon: "🥷", desc: "Black stealth • Ground • Blue energy blade" },
+  { id: 14, name: "Jetpack Cameraman", faction: "camera", rarity: "Legendary", titan: false, flies: true, color: "Black & Blue", icon: "🚀", desc: "Blue lens • Flies (Jetpack) • Rocket launcher" },
+  { id: 15, name: "Large TV Man", faction: "tv", rarity: "Legendary", titan: false, flies: false, color: "Black & Purple", icon: "🖥️", desc: "Purple screen • Ground • Wide AoE glare" },
+  { id: 16, name: "Titan Cameraman", faction: "camera", rarity: "Mythic", titan: true, flies: true, color: "Blue & Black", icon: "🤖", desc: "Blue core • TITAN • Flies • Core flame" },
+  { id: 17, name: "Titan Speakerman", faction: "speaker", rarity: "Mythic", titan: true, flies: true, color: "Red & Black", icon: "🔥", desc: "Red armor • TITAN • Flies • Plasma cannon" },
+  { id: 18, name: "Titan TV Man", faction: "tv", rarity: "Mythic", titan: true, flies: false, color: "Purple & Black", icon: "⚡", desc: "Purple screens • TITAN • Ground • Red beam" },
+  { id: 19, name: "Upgraded Titan Cameraman", faction: "camera", rarity: "Godly", titan: true, flies: true, color: "Blue & Gold", icon: "🛡️", desc: "Blue & gold • TITAN • Flies • Gravity hammer" },
+  { id: 20, name: "Upgraded Titan Speakerman", faction: "speaker", rarity: "Godly", titan: true, flies: true, color: "Red & Black", icon: "💥", desc: "Crimson red • TITAN • Flies • Dual blasters" },
+  { id: 21, name: "Upgraded Titan Cinemaman", faction: "tv", rarity: "Godly", titan: true, flies: true, color: "Purple & Red", icon: "🎬", desc: "Purple & red • TITAN • Flies • Speaker armor" },
+  { id: 22, name: "Chef TV Man", faction: "tv", rarity: "Godly", titan: false, chef: true, flies: false, color: "White & Purple", icon: "👨‍🍳", desc: "White chef hat • Ground • Throws hot pizzas" },
+  { id: 23, name: "Ramen Chef TV Man", faction: "tv", rarity: "Mythic", titan: false, chef: true, flies: false, color: "Orange & White", icon: "🍜", desc: "Orange apron • Ground • Spicy noodle AoE" },
+  { id: 24, name: "Santa TV Man", faction: "tv", rarity: "Mythic", titan: false, flies: false, color: "Red & White", icon: "🎅", desc: "Red Santa suit • Ground • Drops gift money" },
+  { id: 25, name: "Titan Santa TV Man", faction: "tv", rarity: "Godly", titan: true, flies: true, color: "Red & Gold", icon: "🎄", desc: "Red & gold • TITAN • Flies • Holiday laser" },
+  { id: 26, name: "Titan Yeti TV Man", faction: "tv", rarity: "Ultimate", titan: true, flies: true, color: "White & Cyan", icon: "❄️", desc: "Icy white & cyan • TITAN • Flies • Blizzard" },
+  { id: 27, name: "Cyber Titan Cameraman", faction: "camera", rarity: "Godly", titan: true, flies: true, color: "Cyan & Silver", icon: "🦾", desc: "Cyan & silver • TITAN • Flies • Cyber railgun" },
+  { id: 28, name: "Mafia Boss Cameraman", faction: "camera", rarity: "Mythic", titan: false, flies: false, color: "Black & Gold", icon: "🎩", desc: "Black pinstripe • Ground • Gold Tommy gun" },
+  { id: 29, name: "Green Laser Cameraman", faction: "camera", rarity: "Legendary", titan: false, flies: false, color: "Green & Black", icon: "🔫", desc: "Neon green • Ground • Rapid green laser" },
+  { id: 30, name: "Camera Repair Drone", faction: "camera", rarity: "Epic", titan: false, flies: true, color: "Blue & White", icon: "🚁", desc: "Blue & white • Flies • Repairs stuns in air" },
+  { id: 31, name: "Clockman", faction: "clock", rarity: "Rare", titan: false, flies: false, color: "Gold & Brown", icon: "⏰", desc: "Gold clock • Ground • Slows nearby toilets" },
+  { id: 32, name: "Large Clockman", faction: "clock", rarity: "Epic", titan: false, flies: false, color: "Gold & Black", icon: "🕰️", desc: "Gold & black • Ground • Time-freeze bell" },
+  { id: 33, name: "Clockwoman", faction: "clock", rarity: "Legendary", titan: false, flies: false, color: "Gold & White", icon: "⌛", desc: "Gold & white • Ground • Time-stop sniper" },
+  { id: 34, name: "Chief Clockman", faction: "clock", rarity: "Mythic", titan: false, flies: false, color: "Gold & White", icon: "🧐", desc: "Gold & white • Ground • Rewinds wave time" },
+  { id: 35, name: "Titan Clockman", faction: "clock", rarity: "Godly", titan: true, flies: true, color: "Gold & Yellow", icon: "⏳", desc: "Bright gold • TITAN • Flies • Time sword" },
+  { id: 36, name: "Upgraded Titan Clockman", faction: "clock", rarity: "Ultimate", titan: true, flies: true, color: "Gold & Cyan", icon: "🌟", desc: "Gold & cyan • TITAN • Flies • Stops all time" },
+  { id: 37, name: "Titan Rewind Clockman", faction: "clock", rarity: "Godly", titan: true, flies: true, color: "Gold & Blue", icon: "⏪", desc: "Gold & blue • TITAN • Flies • Rewind blast" },
+  { id: 38, name: "Drillman", faction: "drill", rarity: "Rare", titan: false, flies: false, color: "Orange & Gray", icon: "🔩", desc: "Orange & gray • Ground • Digs & pierces" },
+  { id: 39, name: "Large Drillman", faction: "drill", rarity: "Epic", titan: false, flies: false, color: "Orange & Black", icon: "⚙️", desc: "Orange & black • Ground • Heavy twin drills" },
+  { id: 40, name: "Drillwoman", faction: "drill", rarity: "Legendary", titan: false, flies: false, color: "Orange & Pink", icon: "💎", desc: "Orange & pink • Ground • Fast drill dash" },
+  { id: 41, name: "Assassin Drillman", faction: "drill", rarity: "Mythic", titan: false, flies: false, color: "Orange & Black", icon: "🗡️", desc: "Orange & black • Ground • Stealth drill blades" },
+  { id: 42, name: "Titan Drillman", faction: "drill", rarity: "Godly", titan: true, flies: false, color: "Orange & Red", icon: "🌋", desc: "Orange & lava red • TITAN • Ground • Magma roar" },
+  { id: 43, name: "Upgraded Titan Drillman", faction: "drill", rarity: "Ultimate", titan: true, flies: true, color: "Orange & Gold", icon: "🐉", desc: "Orange & gold • TITAN • Flies • Dragon mode" },
+  { id: 44, name: "Hyper Upgraded Titan Speakerman", faction: "speaker", rarity: "Ultimate", titan: true, flies: true, color: "Red & Yellow", icon: "☄️", desc: "Hyper red & yellow • TITAN • Flies • Overdrive" },
+  { id: 45, name: "DJ TV Man", faction: "tv", rarity: "Exclusive", titan: false, flies: true, color: "Purple & Neon", icon: "🎧", desc: "Purple & neon • Flies (DJ booth) • Boosts DPS" },
+  { id: 46, name: "Announcer Cameraman", faction: "camera", rarity: "Exclusive", titan: false, flies: false, color: "Blue & White", icon: "🎙️", desc: "Blue & white • Ground • Boosts unit range" },
+  { id: 47, name: "Forcefield Cameraman", faction: "camera", rarity: "Exclusive", titan: false, flies: false, color: "Cyan & Blue", icon: "🔵", desc: "Cyan & blue • Ground • Energy shield bubble" },
+  { id: 48, name: "Large Forcefield Cameraman", faction: "camera", rarity: "Exclusive", titan: false, flies: false, color: "Cyan & Black", icon: "🛡️", desc: "Cyan & black • Ground • Giant shield wall" },
+  { id: 49, name: "Physician Speakerman", faction: "speaker", rarity: "Exclusive", titan: false, flies: false, color: "White & Red", icon: "💊", desc: "White & red • Ground • Medic sound pulse" },
+  { id: 50, name: "Sergeant Drillman", faction: "drill", rarity: "Exclusive", titan: false, flies: false, color: "Green & Orange", icon: "🪖", desc: "Army green & orange • Ground • Drill mortar" },
+  { id: 51, name: "Axe Upgraded Titan Speakerman", faction: "speaker", rarity: "Godly", titan: true, flies: true, color: "Red & Silver", icon: "🪓", desc: "Red & silver • TITAN • Flies • Giant battle axe" },
+  { id: 52, name: "Engineer Cameraman", faction: "camera", rarity: "Exclusive", titan: false, flies: false, color: "Yellow & Blue", icon: "🔧", desc: "Yellow hard hat • Ground • Builds sentry turrets" },
+  { id: 53, name: "Spider TV", faction: "tv", rarity: "Exclusive", titan: false, flies: false, color: "Black & Purple", icon: "🕷️", desc: "Black & purple • Ground • 4-legged purple beam" },
+  { id: 54, name: "Strider Cameraman", faction: "camera", rarity: "Rare", titan: false, flies: false, color: "Blue & Gray", icon: "🦿", desc: "Blue & gray • Ground • 3-legged laser walker" },
+  { id: 55, name: "Speaker Strider", faction: "speaker", rarity: "Epic", titan: false, flies: false, color: "Red & Gray", icon: "📡", desc: "Red & gray • Ground • 3-legged bass walker" },
+  { id: 56, name: "Sinister Titan TV Man", faction: "tv", rarity: "Ultimate", titan: true, flies: true, color: "Black & Crimson", icon: "👁️", desc: "Black & crimson • TITAN • Flies • Black hole" },
+  { id: 57, name: "Golden Future Large Clockman", faction: "clock", rarity: "Godly", titan: false, flies: true, color: "Gold & Yellow", icon: "👑", desc: "Pure gold • Flies • Chrono energy blades" },
+  { id: 58, name: "Saw Upgraded Titan Cameraman", faction: "camera", rarity: "Godly", titan: true, flies: true, color: "Blue & Orange", icon: "🪚", desc: "Blue & orange • TITAN • Flies • Buzzsaw arm" },
+  { id: 59, name: "Leprechaun Cameraman", faction: "camera", rarity: "Exclusive", titan: false, flies: false, color: "Green & Gold", icon: "🍀", desc: "Green & gold • Ground • Lucky clover cash" },
+  { id: 60, name: "Firework Cameraman", faction: "camera", rarity: "Exclusive", titan: false, flies: false, color: "Red, White & Blue", icon: "🎆", desc: "Red, white & blue • Ground • Rocket barrage" },
+  { id: 61, name: "Turkey Speakerman", faction: "speaker", rarity: "Exclusive", titan: false, flies: false, color: "Brown & Orange", icon: "🦃", desc: "Brown & orange • Ground • Gobble shockwave" },
+  { id: 62, name: "Pumpkin Farmer Cameraman", faction: "camera", rarity: "Exclusive", titan: false, flies: false, color: "Orange & Green", icon: "🎃", desc: "Orange & green • Ground • Grows pumpkin cash" },
+  { id: 63, name: "Ghost Cameraman", faction: "camera", rarity: "Legendary", titan: false, flies: true, color: "Cyan & White", icon: "👻", desc: "Spooky cyan • Flies (Floats) • Phase dodge" },
+  { id: 64, name: "Corrupted Cameraman", faction: "camera", rarity: "Mythic", titan: false, flies: false, color: "Purple & Green", icon: "☣️", desc: "Toxic purple & green • Ground • Acid splash" },
+  { id: 65, name: "Healer TV Woman", faction: "tv", rarity: "Exclusive", titan: false, flies: false, color: "Pink & White", icon: "💖", desc: "Pink & white • Ground • Heart screen heal" },
+  { id: 66, name: "Shadow TV Man", faction: "tv", rarity: "Mythic", titan: false, flies: false, color: "Black & Purple", icon: "🌑", desc: "Shadow black • Ground • Dark teleport slash" },
+  { id: 67, name: "Frost DJ Speakerman", faction: "speaker", rarity: "Exclusive", titan: false, flies: true, color: "Cyan & Blue", icon: "🧊", desc: "Ice cyan & blue • Flies • Freezes & buffs" }
 ];
 const BOOST_CODES = {
   HALFBOARD: { name: "Remove Half Board (50%)", type: "fraction", ratio: 0.50 },
@@ -331,10 +331,7 @@ function gameTick() {
     const m = Math.floor(currentGame.fastTimeLeft / 60);
     const s = String(currentGame.fastTimeLeft % 60).padStart(2, "0");
     document.getElementById("timerBadge").textContent = "⚡ " + m + ":" + s;
-    if (currentGame.fastTimeLeft <= 0) {
-      endMatch(false, "Time ran out in Fast Play!", "timeout_fast");
-      return;
-    }
+    if (currentGame.fastTimeLeft <= 0) { endMatch(false, "Time ran out in Fast Play!", "timeout_fast"); return; }
   } else {
     const m = String(Math.floor(currentGame.secondsElapsed / 60)).padStart(2, "0");
     const s = String(currentGame.secondsElapsed % 60).padStart(2, "0");
@@ -347,24 +344,9 @@ function gameTick() {
     shuffleBoardPositions();
   }
   if (currentGame.mode === "impossible") {
-    if (currentGame.secondsElapsed >= 60 && !currentGame.wait1Triggered) {
-      currentGame.wait1Triggered = true;
-      unlockEnding("wait_1m");
-      addChatMessage("⏳ 1m Survived! Unlocked Testing Patience ending!", "sys");
-    }
-    if (currentGame.secondsElapsed >= 300 && !currentGame.wait5Triggered) {
-      currentGame.wait5Triggered = true;
-      unlockEnding("wait_5m");
-      renderBgGrid();
-      addChatMessage("🔥 5m Survived! Unlocked TROLL TROLL TROLL background!", "sys");
-    }
-    if (currentGame.secondsElapsed >= 600 && !currentGame.wait10Triggered) {
-      currentGame.wait10Triggered = true;
-      saveState.trollUnlocked = true;
-      persistSave();
-      unlockEnding("wait_10m");
-      addChatMessage("👑 10m Survived! Unlocked 10m Admin Instant Win!", "sys");
-    }
+    if (currentGame.secondsElapsed >= 60 && !currentGame.wait1Triggered) { currentGame.wait1Triggered = true; unlockEnding("wait_1m"); addChatMessage("⏳ 1m Survived! Unlocked Testing Patience ending!", "sys"); }
+    if (currentGame.secondsElapsed >= 300 && !currentGame.wait5Triggered) { currentGame.wait5Triggered = true; unlockEnding("wait_5m"); renderBgGrid(); addChatMessage("🔥 5m Survived! Unlocked TROLL TROLL TROLL background!", "sys"); }
+    if (currentGame.secondsElapsed >= 600 && !currentGame.wait10Triggered) { currentGame.wait10Triggered = true; saveState.trollUnlocked = true; persistSave(); unlockEnding("wait_10m"); addChatMessage("👑 10m Survived! Unlocked 10m Admin Instant Win!", "sys"); }
   }
 }
 
@@ -375,7 +357,8 @@ function renderBoard() {
   currentGame.board.forEach(unit => {
     const card = document.createElement("div");
     card.className = "unit-card" + (currentGame.eliminatedIds.has(unit.id) ? " eliminated" : "") + (currentGame.mySecret && unit.id === currentGame.mySecret.id ? " secret-pick" : "");
-    card.innerHTML = '<div class="unit-icon">' + unit.icon + '</div><div class="unit-name">' + unit.name + '</div><span class="unit-rarity r-' + unit.rarity + '">' + unit.rarity + '</span>';
+    const traits = '<div style="font-size:0.63rem;color:#cbd5e1;margin:3px 0;line-height:1.25;">' + unit.desc + '</div>';
+    card.innerHTML = '<div class="unit-icon">' + unit.icon + '</div><div class="unit-name">' + unit.name + '</div>' + traits + '<span class="unit-rarity r-' + unit.rarity + '">' + unit.rarity + '</span>';
     card.onclick = () => handleCardClick(unit);
     grid.appendChild(card);
   });
@@ -386,10 +369,7 @@ function renderBoard() {
 
 function handleCardClick(unit) {
   if (!currentGame.active) return;
-  if (currentGame.frozen) {
-    addChatMessage("❄️ Board is frozen! Wait for it to thaw...", "sys");
-    return;
-  }
+  if (currentGame.frozen) { addChatMessage("❄️ Board is frozen! Wait for it to thaw...", "sys"); return; }
   if (currentGame.guessMode) {
     if (!confirm("🎯 Lock in final guess: " + unit.name + "?")) return;
     if (currentGame.mode === "online" && conn && conn.open) {
@@ -421,19 +401,14 @@ function toggleGuessMode() {
   btn.classList.toggle("btn-red", currentGame.guessMode);
 }
 
-function resetBoardEliminations() {
-  currentGame.eliminatedIds.clear();
-  renderBoard();
-}
+function resetBoardEliminations() { currentGame.eliminatedIds.clear(); renderBoard(); }
+
 function quickClear(s) {
   if (!currentGame.active) return;
   let c = 0;
   currentGame.board.forEach(u => {
     const match = (s === "titan" && u.titan) || (s === "camera" && u.faction === "camera") || (s === "speaker" && u.faction === "speaker") || (s === "tv" && u.faction === "tv") || (s === "clock" && u.faction === "clock") || (s === "drill" && u.faction === "drill") || (s === "ultimate" && u.rarity === "Ultimate") || (s === "godly" && u.rarity === "Godly") || (s === "chef" && u.chef);
-    if (match && !currentGame.eliminatedIds.has(u.id)) {
-      currentGame.eliminatedIds.add(u.id);
-      c++;
-    }
+    if (match && !currentGame.eliminatedIds.has(u.id)) { currentGame.eliminatedIds.add(u.id); c++; }
   });
   addChatMessage("⚡ Quick-Cleared " + c + " " + s.toUpperCase() + " cards!", "sys");
   renderBoard();
@@ -477,29 +452,21 @@ function sendChat() {
   if (!text) return;
   input.value = "";
   addChatMessage("You: " + text, "friend");
-  if (currentGame.mode === "online" && conn && conn.open) {
-    conn.send({ type: "chat", text });
-    return;
-  }
+  if (currentGame.mode === "online" && conn && conn.open) { conn.send({ type: "chat", text }); return; }
   setTimeout(() => respondAsBot(text), 400);
 }
 
-function askPreset(q) {
-  document.getElementById("chatInput").value = q;
-  sendChat();
-}
-
-function sendQuickReply(r) {
-  addChatMessage("You: " + r, "friend");
-  if (currentGame.mode === "online" && conn && conn.open) conn.send({ type: "chat", text: r });
-}
+function askPreset(q) { document.getElementById("chatInput").value = q; sendChat(); }
+function sendQuickReply(r) { addChatMessage("You: " + r, "friend"); if (currentGame.mode === "online" && conn && conn.open) conn.send({ type: "chat", text: r }); }
 
 function respondAsBot(question) {
   const s = currentGame.opponentSecret;
   if (!s) return;
   const q = question.toLowerCase();
+  const col = s.color.toLowerCase();
   let ans = null;
   if (q.includes("titan")) ans = s.titan;
+  else if (q.includes("fly") || q.includes("flies") || q.includes("air")) ans = Boolean(s.flies);
   else if (q.includes("camera")) ans = s.faction === "camera";
   else if (q.includes("speaker")) ans = s.faction === "speaker";
   else if (q.includes("tv")) ans = s.faction === "tv";
@@ -508,7 +475,11 @@ function respondAsBot(question) {
   else if (q.includes("chef") || q.includes("pizza")) ans = Boolean(s.chef);
   else if (q.includes("ultimate")) ans = s.rarity === "Ultimate";
   else if (q.includes("godly")) ans = s.rarity === "Godly";
-  addChatMessage(ans !== null ? "🤖 Bot: " + (ans ? "YES ✅" : "NO ❌") : "🤖 Bot: Ask about Titan, Camera, Speaker, TV, Clock, Drill, Godly, or Ultimate!", "bot");
+  else if (q.includes("blue") || q.includes("red") || q.includes("purple") || q.includes("gold") || q.includes("orange") || q.includes("black") || q.includes("green") || q.includes("white") || q.includes("cyan")) {
+    const matchedColor = ["blue", "red", "purple", "gold", "orange", "black", "green", "white", "cyan"].find(c => q.includes(c));
+    ans = col.includes(matchedColor);
+  }
+  addChatMessage(ans !== null ? "🤖 Bot: " + (ans ? "YES ✅" : "NO ❌") : "🤖 Bot: Ask if it's a Titan, if it flies, its color (blue/red/gold/purple), or its faction!", "bot");
 }
 
 function unlockEnding(id) {
