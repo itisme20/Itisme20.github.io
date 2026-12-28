@@ -70,7 +70,10 @@ const UNITS = [
   { id: 68, name: "Hourglass Large Clockman", color: "Gold", titan: false, flying: false },
   { id: 69, name: "Evolved Hourglass Large Clockman", color: "Gold", titan: false, flying: false },
   { id: 70, name: "Stopwatch Clockman", color: "Gold", titan: false, flying: false },
-  { id: 71, name: "Time Traveler Clockman", color: "Gold", titan: false, flying: true }
+  { id: 71, name: "Time Traveler Clockman", color: "Gold", titan: false, flying: true },
+  { id: 72, name: "Jeffrey", color: "Purple", titan: false, flying: false },
+  { id: 73, name: "John", color: "Purple", titan: false, flying: false },
+  { id: 74, name: "Henry", color: "Purple", titan: false, flying: false }
 ];
 
 const BACKGROUNDS = [
@@ -302,7 +305,6 @@ function startTimer() {
       returnToMenu();
     }
 
-    // Impossible Mode Patience Milestones (1m, 2.5m, 5m, 7.5m, 10m)
     if (state.mode === "impossible") {
       if (state.secondsElapsed === 60) {
         state.unlocked5Bots = true;
