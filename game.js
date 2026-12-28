@@ -115,11 +115,26 @@ let state = JSON.parse(localStorage.getItem("ttd_guess_state")) || {
 
 let boardUnits = [], eliminatedSet = new Set(), historyStack = [], targetUnit = null, mySecretUnit = null;
 let currentMode = "solo", guessMode = false, timerInterval = null, secondsElapsed = 0, fastTimeLeft = 90;
-let peer = null, conn = null, isHost = false, pizzaClicks = 0;
+let peer = null, conn = null, isHost = false, pizzaClicks = 0, returnAfterModal = false;
 
 function saveState() {
   localStorage.setItem("ttd_guess_state", JSON.stringify(state));
   updateMenuUI();
+}
+
+function showPopup(title, htmlBody, goMenuOnClose = false) {
+  returnAfterModal = goMenuOnClose;
+  document.getElementById("modal-title").innerHTML = title;
+  document.getElementById("modal-body").innerHTML = htmlBody;
+  document.getElementById("modal-backdrop").classList.remove("hidden");
+}
+
+function closeModal() {
+  document.getElementById("modal-backdrop").classList.add("hidden");
+  if (returnAfterModal) {
+    returnAfterModal = false;
+    returnToMenu();
+  }
 }
 
 function updateMenuUI() {
@@ -138,7 +153,7 @@ function updateMenuUI() {
     btn.className = `bg-btn ${state.activeBg === bg.id ? "active" : ""} ${!isUnlocked ? "locked" : ""}`;
     btn.textContent = isUnlocked ? bg.name : "🔒 Locked Theme";
     btn.onclick = () => {
-      if (!isUnlocked) return alert("Unlock this theme through secret endings or codes!");
+      if (!isUnlocked) return showPopup("🔒 Locked Theme", "Unlock this theme through secret endings or codes!");
       state.activeBg = bg.id;
       saveState();
     };
@@ -270,6 +285,7 @@ function handleCardClick(idx, unit) {
       addChat(`🎯 You guessed: ${unit.emoji} ${unit.name}! Waiting for opponent check...`);
       return;
     }
+    clearInterval(timerInterval);
     if (unit.name === targetUnit.name) {
       state.streak++;
       state.boosts++;
@@ -281,14 +297,12 @@ function handleCardClick(idx, unit) {
       if (unit.name === "Chef TV Man") unlockEnding("chef_win");
       if (eliminatedSet.size >= boardUnits.length - 1) unlockEnding("all_cleared");
       saveState();
-      alert(`🎉 YOU WIN! The secret unit was ${targetUnit.emoji} ${targetUnit.name}! (+1 Boost)`);
-      returnToMenu();
+      showPopup("🎉 You Won!", `<div style="font-size:46px; margin:8px 0;">${targetUnit.emoji}</div><p>The unit was <strong>${targetUnit.name}</strong>!</p><p style="color:#38bdf8; margin-top:6px;">+1 Smart Hint Boost & Streak: ${state.streak}</p>`, true);
     } else {
       state.streak = 0;
       unlockEnding("wrong_guess");
       saveState();
-      alert(`❌ WRONG! You guessed ${unit.name}, but it was ${targetUnit.emoji} ${targetUnit.name}.`);
-      returnToMenu();
+      showPopup("❌ You Lost!", `<div style="font-size:46px; margin:8px 0;">${targetUnit.emoji}</div><p>You guessed <strong>${unit.name}</strong>.</p><p style="margin-top:6px;">The unit was <strong>${targetUnit.name}</strong>.</p>`, true);
     }
     return;
   }
@@ -305,9 +319,9 @@ function toggleGuessMode() {
 }
 function useBoost() {
   if (document.getElementById("game-screen").classList.contains("hidden")) {
-    return alert(`You have ${state.boosts} Boosts! Start a game and tap Smart Hint to eliminate 4 wrong cards.`);
+    return showPopup("⚡ Smart Hint Boosts", `You have <strong>${state.boosts}</strong> Boosts! Start a game and tap Smart Hint to eliminate 4 wrong cards.`);
   }
-  if (state.boosts <= 0) return alert("No boosts left! Win games or redeem codes for more.");
+  if (state.boosts <= 0) return showPopup("⚡ Out of Boosts", "No boosts left! Win games or redeem codes for more.");
   state.boosts--;
   saveState();
   saveHistory();
@@ -336,8 +350,7 @@ function startTimer() {
         state.streak = 0;
         unlockEnding("fast_lose");
         saveState();
-        alert(`⏰ TIME'S UP! The unit was ${targetUnit.emoji} ${targetUnit.name}.`);
-        returnToMenu();
+        showPopup("⏰ You Lost!", `<div style="font-size:46px; margin:8px 0;">${targetUnit.emoji}</div><p>Time ran out! The unit was <strong>${targetUnit.name}</strong>.</p>`, true);
       }
       return;
     }
@@ -368,7 +381,7 @@ function startTimer() {
         unlockEnding("wait_10m");
         state.trollUnlocked = true;
         saveState();
-        alert("😈 10 MINUTES REACHED! Host Admin Troll Panel unlocked on the Main Menu!");
+        showPopup("😈 10 Minutes Reached!", "Host Admin Troll Panel is now unlocked on the Main Menu!");
       }
     }
   }, 1000);
@@ -434,44 +447,53 @@ function redeemCode() {
     state.boosts += 3;
     unlockEnding("code_hunter");
     saveState();
-    alert("🎉 Code redeemed! +3 Boosts!");
+    showPopup("🎉 Code Redeemed!", "+3 Smart Hint Boosts added!");
   } else if (code === "RAINBOW") {
     unlockBg("bg-rainbow");
     unlockEnding("code_hunter");
-    alert("🌈 Secret Admin Rainbow background unlocked!");
+    showPopup("🌈 Secret Unlocked!", "Admin Rainbow background unlocked!");
   } else {
-    alert("❌ Invalid code! Try TTD2026 or check the Codes button.");
+    showPopup("❌ Invalid Code", "Try <strong>TTD2026</strong> or tap the <strong>Codes</strong> button!");
   }
 }
 
 function openEndings() {
-  document.getElementById("modal-title").textContent = `🏆 Endings (${state.unlockedEndings.length}/16)`;
-  document.getElementById("modal-body").innerHTML = ENDINGS.map(e => {
+  const html = ENDINGS.map(e => {
     const done = state.unlockedEndings.includes(e.id);
     return `<div style="padding:8px; margin-bottom:6px; border-radius:8px; background:rgba(255,255,255,0.06); text-align:left;">
       <strong>${done ? "✅" : "🔒"} ${e.name}</strong><br/>
       <span style="font-size:12px; color:#cbd5e1;">${done ? e.desc : "??? (Keep playing to unlock)"}</span>
     </div>`;
   }).join("");
-  document.getElementById("modal-backdrop").classList.remove("hidden");
-}
-
-function tapSecretPizza() {
-  pizzaClicks++;
-  const btn = document.getElementById("secret-pizza-btn");
-  if (btn) {
-    btn.style.transform = `scale(${1 + pizzaClicks * 0.12})`;
-    btn.textContent = `🍕 (${pizzaClicks}/5)`;
-  }
-  if (pizzaClicks >= 5) {
-    pizzaClicks = 0;
-    openSecretPizzaPanel();
-  }
+  showPopup(`🏆 Endings (${state.unlockedEndings.length}/16)`, html);
 }
 
 function openCodesModal() {
   pizzaClicks = 0;
-  document.getElementById("modal-title").innerHTML = `🎟️ Active Codes <button id="secret-pizza-btn" onclick="tapSecretPizza()" style="touch-action:manipulation; background:rgba(255,255,255,0.12); padding:4px 10px; font-size:20px; border-radius:8px; margin-left:6px;">🍕</button>`;
+  const titleEl = document.getElementById("modal-title");
+  titleEl.innerHTML = "";
+  titleEl.appendChild(document.createTextNode("🎟️ Active Codes "));
+
+  const pizzaBtn = document.createElement("button");
+  pizzaBtn.textContent = "🍕";
+  pizzaBtn.style.cssText = "touch-action:manipulation; background:rgba(255,255,255,0.14); padding:6px 12px; font-size:22px; border-radius:10px; margin-left:6px; cursor:pointer;";
+  let lastTap = 0;
+  const handlePizzaTap = (e) => {
+    if (e) e.preventDefault();
+    const now = Date.now();
+    if (now - lastTap < 80) return;
+    lastTap = now;
+    pizzaClicks++;
+    pizzaBtn.style.transform = `scale(${1 + pizzaClicks * 0.12})`;
+    pizzaBtn.textContent = `🍕 ${pizzaClicks}/5`;
+    if (pizzaClicks >= 5) {
+      pizzaClicks = 0;
+      openSecretPizzaPanel();
+    }
+  };
+  pizzaBtn.addEventListener("pointerdown", handlePizzaTap);
+  titleEl.appendChild(pizzaBtn);
+
   document.getElementById("modal-body").innerHTML = `
     <p style="margin-bottom:10px;">Enter these codes in the red Redeem box:</p>
     <div style="background:rgba(255,255,255,0.08); padding:10px; border-radius:8px; margin-bottom:8px;"><strong>TTD2026</strong> — +3 Free Smart Hints</div>
@@ -481,13 +503,12 @@ function openCodesModal() {
 }
 
 function openSecretPizzaPanel() {
-  document.getElementById("modal-title").textContent = "🍕 Secret Achievement Admin Command Panel";
-  document.getElementById("modal-body").innerHTML = `
+  showPopup("🍕 Secret Achievement Admin Command Panel", `
     <p style="margin-bottom:12px;">You unlocked the Secret Panel! Run secret admin commands:</p>
     <button class="btn-gold" style="width:100%; margin-bottom:8px;" onclick="triggerPizzaRain()">🍕 It's Raining Pizzas! (Sing + Pizza Rain)</button>
-    <button class="btn-purple" style="width:100%; margin-bottom:8px;" onclick="state.boosts+=10; saveState(); alert('+10 Boosts Added!')">⚡ Grant +10 Boosts</button>
-    <button class="btn-green" style="width:100%;" onclick="BACKGROUNDS.forEach(b=>unlockBg(b.id)); alert('All 19 Backgrounds Unlocked!')">🎨 Unlock All Backgrounds</button>
-  `;
+    <button class="btn-purple" style="width:100%; margin-bottom:8px;" onclick="state.boosts+=10; saveState(); showPopup('⚡ Boosts Added!','+10 Smart Hint Boosts granted!');">⚡ Grant +10 Boosts</button>
+    <button class="btn-green" style="width:100%;" onclick="BACKGROUNDS.forEach(b=>unlockBg(b.id)); showPopup('🎨 Unlocked!','All 19 Custom Backgrounds unlocked!');">🎨 Unlock All Backgrounds</button>
+  `);
 }
 
 function triggerPizzaRain() {
@@ -523,39 +544,34 @@ function triggerPizzaRain() {
 }
 
 function openTrollPanel() {
-  document.getElementById("modal-title").textContent = "😈 Host Admin Troll Panel";
-  document.getElementById("modal-body").innerHTML = `
+  showPopup("😈 Host Admin Troll Panel", `
     <p style="margin-bottom:12px;">Send live trolls to your multiplayer friend's board:</p>
     <button class="btn-red" style="width:100%; margin-bottom:8px;" onclick="sendTroll('shuffle')">🔀 Shuffle Friend's Cards</button>
     <button class="btn-gold" style="width:100%; margin-bottom:8px;" onclick="sendTroll('jumpscare')">👻 Trigger Toilet Jumpscare</button>
     <button class="btn-purple" style="width:100%;" onclick="sendTroll('pizza')">🍕 Flood Friend's Screen with Pizza</button>
-  `;
-  document.getElementById("modal-backdrop").classList.remove("hidden");
+  `);
 }
 
 function sendTroll(action) {
-  if (!conn) return alert("Host a multiplayer game first to troll your friend!");
+  if (!conn) return showPopup("🌐 Not Connected", "Host a multiplayer game first to troll your friend!");
   conn.send({ type: "troll", action });
-  alert(`😈 Sent ${action} troll to your friend!`);
-}
-
-function closeModal() {
-  document.getElementById("modal-backdrop").classList.add("hidden");
+  showPopup("😈 Troll Sent!", `Sent <strong>${action}</strong> troll to your friend!`);
 }
 
 function hostMultiplayer() {
-  if (typeof Peer === "undefined") return alert("Multiplayer server is still loading—try again in 3 seconds!");
+  if (typeof Peer === "undefined") return showPopup("⏳ Loading...", "Multiplayer server is still loading—try again in 3 seconds!");
   const shortCode = "TTD-" + Math.floor(100 + Math.random() * 900);
   peer = new Peer(shortCode);
   isHost = true;
   peer.on("open", id => {
-    alert(`🌐 Room Created! Tell your friend to enter code: ${id}`);
+    showPopup("🌐 Room Created!", `Tell your friend to enter code:<div style="font-size:28px; font-weight:800; color:#38bdf8; margin-top:8px;">${id}</div>`);
   });
   peer.on("connection", connection => {
     conn = connection;
     setupConn();
     const shared = [...UNITS].sort(() => Math.random() - 0.5).slice(0, 24);
     conn.on("open", () => {
+      closeModal();
       conn.send({ type: "start", units: shared });
       startGame("mp", shared);
     });
@@ -563,9 +579,9 @@ function hostMultiplayer() {
 }
 
 function joinMultiplayer() {
-  if (typeof Peer === "undefined") return alert("Multiplayer server is still loading—try again in 3 seconds!");
+  if (typeof Peer === "undefined") return showPopup("⏳ Loading...", "Multiplayer server is still loading—try again in 3 seconds!");
   const code = document.getElementById("join-code-input").value.trim().toUpperCase();
-  if (!code) return alert("Enter a TTD-123 room code first!");
+  if (!code) return showPopup("⚠️ Missing Code", "Enter a TTD-123 room code first!");
   peer = new Peer();
   isHost = false;
   peer.on("open", () => {
@@ -581,7 +597,7 @@ function setupConn() {
     if (data.type === "guess") {
       const correct = data.unit === mySecretUnit.name;
       conn.send({ type: "guess_result", correct, actual: `${mySecretUnit.emoji} ${mySecretUnit.name}` });
-      if (correct) alert(`😢 Your friend guessed your unit (${mySecretUnit.name}) and won!`);
+      if (correct) showPopup("❌ You Lost!", `Your friend guessed your unit (<strong>${mySecretUnit.name}</strong>) and won!`, true);
       else addChat(`😅 Friend guessed ${data.unit} — WRONG!`);
     }
     if (data.type === "guess_result") {
@@ -589,15 +605,14 @@ function setupConn() {
         state.streak++;
         unlockEnding("mp_win");
         saveState();
-        alert(`🎉 YOU WIN! You guessed ${data.actual}!`);
-        returnToMenu();
+        showPopup("🎉 You Won!", `The unit was <strong>${data.actual}</strong>!`, true);
       } else {
-        alert(`❌ Wrong guess! Keep asking questions.`);
+        showPopup("❌ Wrong Guess!", "That wasn't your friend's unit—keep asking questions!");
       }
     }
     if (data.type === "troll") {
       if (data.action === "shuffle") { boardUnits.sort(() => Math.random() - 0.5); renderBoard(); addChat("😈 HOST TROLLED YOU: Cards shuffled!"); }
-      if (data.action === "jumpscare") alert("🚽💀 BOO! SKIBIDI JUMPSCARE!");
+      if (data.action === "jumpscare") showPopup("🚽💀 BOO!", "SKIBIDI JUMPSCARE!");
       if (data.action === "pizza") triggerPizzaRain();
     }
   });
