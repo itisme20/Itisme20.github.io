@@ -165,7 +165,14 @@ function unlockEnding(id) {
   if (!state.unlockedEndings.includes(id)) {
     state.unlockedEndings.push(id);
     const e = ENDINGS.find(x => x.id === id);
-    addChat(`🏆 ENDING UNLOCKED: ${e ? e.name : id}!`);
+    if (currentMode === "impossible") {
+      const feed = document.getElementById("impossible-feed");
+      if (feed) {
+        feed.innerHTML += `<div style="background:rgba(255,255,255,0.1); border:1px solid #facc15; padding:12px; border-radius:12px; margin-top:12px; font-weight:800;">🏆 ENDING UNLOCKED: ${e ? e.name : id}!<br/><span style="font-size:12px; font-weight:400; color:#cbd5e1;">${e ? e.desc : ""}</span></div>`;
+      }
+    } else {
+      addChat(`🏆 ENDING UNLOCKED: ${e ? e.name : id}!`);
+    }
     saveState();
   }
 }
@@ -205,7 +212,41 @@ function startGame(mode, sharedUnits = null) {
 
   document.getElementById("menu-screen").classList.add("hidden");
   document.getElementById("game-screen").classList.remove("hidden");
-  document.getElementById("chat-box").innerHTML = "";
+
+  const statusEl = document.getElementById("game-status");
+  const timerEl = document.getElementById("timer-display");
+  const barEl = document.getElementById("quick-clear-bar");
+  const gridEl = document.getElementById("board-grid");
+  const chatEl = document.getElementById("chat-box");
+  const chatInputRow = document.getElementById("chat-input").parentElement;
+
+  const oldFeed = document.getElementById("impossible-feed");
+  if (oldFeed) oldFeed.remove();
+
+  if (mode === "impossible") {
+    statusEl.classList.add("hidden");
+    timerEl.classList.add("hidden");
+    barEl.classList.add("hidden");
+    gridEl.classList.add("hidden");
+    chatEl.classList.add("hidden");
+    chatInputRow.classList.add("hidden");
+
+    const blankFeed = document.createElement("div");
+    blankFeed.id = "impossible-feed";
+    blankFeed.style.cssText = "min-height: 260px; display: flex; flex-direction: column; justify-content: center; align-items: center;";
+    document.getElementById("game-screen").appendChild(blankFeed);
+    startTimer();
+    return;
+  }
+
+  statusEl.classList.remove("hidden");
+  timerEl.classList.remove("hidden");
+  barEl.classList.remove("hidden");
+  gridEl.classList.remove("hidden");
+  chatEl.classList.remove("hidden");
+  chatInputRow.classList.remove("hidden");
+
+  chatEl.innerHTML = "";
   buildQuickClearBar();
   document.getElementById("mp-yes-btn").classList.toggle("hidden", mode !== "mp");
   document.getElementById("mp-no-btn").classList.toggle("hidden", mode !== "mp");
@@ -214,16 +255,12 @@ function startGame(mode, sharedUnits = null) {
   boardUnits = sharedUnits || [...UNITS].sort(() => Math.random() - 0.5).slice(0, count);
   targetUnit = boardUnits[Math.floor(Math.random() * boardUnits.length)];
 
-  if (mode === "impossible") {
-    targetUnit = { name: "Impossible Glitch Toilet", emoji: "💀🚽", faction: "None", color: "None", titan: false, flying: false, desc: "Unbeatable" };
-    document.getElementById("game-status").textContent = "💀 You Literally Can't Beat This";
-    addChat("😈 Bot: You will NEVER guess my unit. Give up... or wait.");
-  } else if (mode === "mp") {
+  if (mode === "mp") {
     mySecretUnit = boardUnits[Math.floor(Math.random() * boardUnits.length)];
-    document.getElementById("game-status").textContent = `🌐 Multiplayer | Your Unit: ${mySecretUnit.emoji} ${mySecretUnit.name}`;
+    statusEl.textContent = `🌐 Multiplayer | Your Unit: ${mySecretUnit.emoji} ${mySecretUnit.name}`;
     addChat(`🌐 Connected! Your secret unit is ${mySecretUnit.emoji} ${mySecretUnit.name}. Ask YES/NO questions!`);
   } else {
-    document.getElementById("game-status").textContent = mode === "extreme" ? "🔥 50-Card Extreme" : mode === "fast" ? "⚡ Fast Play" : "👤 Solo Standard";
+    statusEl.textContent = mode === "extreme" ? "🔥 50-Card Extreme" : mode === "fast" ? "⚡ Fast Play" : "👤 Solo Standard";
     addChat("🤖 Bot: I picked a secret unit! Ask about color, faction, Titan, or flying.");
   }
 
@@ -368,20 +405,21 @@ function startTimer() {
     }
 
     if (currentMode === "impossible") {
+      const feed = document.getElementById("impossible-feed");
       if (secondsElapsed === 60) {
         unlockEnding("wait_1m");
-        addChat("👀 1 Minute Wait: Why are you still here?");
+        if (feed) feed.innerHTML += `<div style="margin-top:8px; color:#cbd5e1;">👀 1 Minute Wait: Why are you still here?</div>`;
       }
       if (secondsElapsed === 300) {
         unlockEnding("wait_5m");
         unlockBg("bg-troll");
-        addChat("🤖🤖🤖🤖🤖 5 Bots vs. You unlocked + TROLL TROLL TROLL background!");
+        if (feed) feed.innerHTML += `<div style="margin-top:8px; color:#f472b6; font-weight:700;">🤖🤖🤖🤖🤖 5 Bots vs. You + TROLL TROLL TROLL background unlocked!</div>`;
       }
       if (secondsElapsed === 600) {
         unlockEnding("wait_10m");
         state.trollUnlocked = true;
         saveState();
-        showPopup("😈 10 Minutes Reached!", "Host Admin Troll Panel is now unlocked on the Main Menu!");
+        if (feed) feed.innerHTML += `<div style="margin-top:8px; color:#ef4444; font-weight:800;">😈 10 MINUTES REACHED! Host Admin Troll Panel unlocked on the Main Menu!</div>`;
       }
     }
   }, 1000);
@@ -396,11 +434,6 @@ function sendQuestion() {
 
   if (currentMode === "mp") {
     if (conn) conn.send({ type: "chat", text: q });
-    return;
-  }
-
-  if (currentMode === "impossible") {
-    addChat("💀 Bot: NO. Never. Not even close.");
     return;
   }
 
