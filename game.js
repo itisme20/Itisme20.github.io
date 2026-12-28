@@ -1,151 +1,191 @@
-const UNITS = [
-  { id: 1, name: "Cameraman", faction: "camera", rarity: "Basic", titan: false, icon: "📷" },
-  { id: 2, name: "Speakerman", faction: "speaker", rarity: "Basic", titan: false, icon: "🔊" },
-  { id: 3, name: "TV Man", faction: "tv", rarity: "Uncommon", titan: false, icon: "📺" },
-  { id: 4, name: "Large Cameraman", faction: "camera", rarity: "Uncommon", titan: false, icon: "📹" },
-  { id: 5, name: "Large Speakerman", faction: "speaker", rarity: "Rare", titan: false, icon: "📢" },
-  { id: 6, name: "Medic Cameraman", faction: "camera", rarity: "Rare", titan: false, icon: "🩺" },
-  { id: 7, name: "Scientist Cameraman", faction: "camera", rarity: "Rare", titan: false, icon: "🧪" },
-  { id: 8, name: "Dark Speakerman", faction: "speaker", rarity: "Epic", titan: false, icon: "🕶️" },
-  { id: 9, name: "Plungerman", faction: "camera", rarity: "Epic", titan: false, icon: "🪠" },
-  { id: 10, name: "Camerawoman", faction: "camera", rarity: "Epic", titan: false, icon: "📸" },
-  { id: 11, name: "Speakerwoman", faction: "speaker", rarity: "Epic", titan: false, icon: "🎶" },
-  { id: 12, name: "TV Woman", faction: "tv", rarity: "Legendary", titan: false, icon: "💜" },
-  { id: 13, name: "Ninja Cameraman", faction: "camera", rarity: "Legendary", titan: false, icon: "🥷" },
-  { id: 14, name: "Jetpack Cameraman", faction: "camera", rarity: "Legendary", titan: false, icon: "🚀" },
-  { id: 15, name: "Large TV Man", faction: "tv", rarity: "Legendary", titan: false, icon: "🖥️" },
-  { id: 16, name: "Titan Cameraman", faction: "camera", rarity: "Mythic", titan: true, icon: "🤖" },
-  { id: 17, name: "Titan Speakerman", faction: "speaker", rarity: "Mythic", titan: true, icon: "🔥" },
-  { id: 18, name: "Titan TV Man", faction: "tv", rarity: "Mythic", titan: true, icon: "⚡" },
-  { id: 19, name: "Upgraded Titan Cameraman", faction: "camera", rarity: "Godly", titan: true, icon: "🛡️" },
-  { id: 20, name: "Upgraded Titan Speakerman", faction: "speaker", rarity: "Godly", titan: true, icon: "💥" },
-  { id: 21, name: "Upgraded Titan Cinemaman", faction: "tv", rarity: "Godly", titan: true, icon: "🎬" },
-  { id: 22, name: "Chef TV Man", faction: "tv", rarity: "Godly", titan: false, chef: true, icon: "👨‍🍳" },
-  { id: 23, name: "Ramen Chef TV Man", faction: "tv", rarity: "Mythic", titan: false, chef: true, icon: "🍜" },
-  { id: 24, name: "Santa TV Man", faction: "tv", rarity: "Mythic", titan: false, icon: "🎅" },
-  { id: 25, name: "Titan Santa TV Man", faction: "tv", rarity: "Godly", titan: true, icon: "🎄" },
-  { id: 26, name: "Titan Yeti TV Man", faction: "tv", rarity: "Ultimate", titan: true, icon: "❄️" },
-  { id: 27, name: "Cyber Titan Cameraman", faction: "camera", rarity: "Godly", titan: true, icon: "🦾" },
-  { id: 28, name: "Mafia Boss Cameraman", faction: "camera", rarity: "Mythic", titan: false, icon: "🎩" },
-  { id: 29, name: "Green Laser Cameraman", faction: "camera", rarity: "Legendary", titan: false, icon: "🔫" },
-  { id: 30, name: "Camera Repair Drone", faction: "camera", rarity: "Epic", titan: false, icon: "🚁" },
-  { id: 31, name: "Clockman", faction: "clock", rarity: "Rare", titan: false, icon: "⏰" },
-  { id: 32, name: "Large Clockman", faction: "clock", rarity: "Epic", titan: false, icon: "🕰️" },
-  { id: 33, name: "Clockwoman", faction: "clock", rarity: "Legendary", titan: false, icon: "⌛" },
-  { id: 34, name: "Chief Clockman", faction: "clock", rarity: "Mythic", titan: false, icon: "🧐" },
-  { id: 35, name: "Titan Clockman", faction: "clock", rarity: "Godly", titan: true, icon: "⏳" },
-  { id: 36, name: "Upgraded Titan Clockman", faction: "clock", rarity: "Ultimate", titan: true, icon: "🌟" },
-  { id: 37, name: "Titan Rewind Clockman", faction: "clock", rarity: "Godly", titan: true, icon: "⏪" },
-  { id: 38, name: "Drillman", faction: "drill", rarity: "Rare", titan: false, icon: "🔩" },
-  { id: 39, name: "Large Drillman", faction: "drill", rarity: "Epic", titan: false, icon: "⚙️" },
-  { id: 40, name: "Drillwoman", faction: "drill", rarity: "Legendary", titan: false, icon: "💎" },
-  { id: 41, name: "Assassin Drillman", faction: "drill", rarity: "Mythic", titan: false, icon: "🗡️" },
-  { id: 42, name: "Titan Drillman", faction: "drill", rarity: "Godly", titan: true, icon: "🌋" },
-  { id: 43, name: "Upgraded Titan Drillman", faction: "drill", rarity: "Ultimate", titan: true, icon: "🐉" },
-  { id: 44, name: "Hyper Upgraded Titan Speakerman", faction: "speaker", rarity: "Ultimate", titan: true, icon: "☄️" },
-  { id: 45, name: "DJ TV Man", faction: "tv", rarity: "Exclusive", titan: false, icon: "🎧" },
-  { id: 46, name: "Announcer Cameraman", faction: "camera", rarity: "Exclusive", titan: false, icon: "🎙️" },
-  { id: 47, name: "Forcefield Cameraman", faction: "camera", rarity: "Exclusive", titan: false, icon: "🔵" },
-  { id: 48, name: "Large Forcefield Cameraman", faction: "camera", rarity: "Exclusive", titan: false, icon: "🛡️" },
-  { id: 49, name: "Physician Speakerman", faction: "speaker", rarity: "Exclusive", titan: false, icon: "💊" },
-  { id: 50, name: "Sergeant Drillman", faction: "drill", rarity: "Exclusive", titan: false, icon: "🪖" },
-  { id: 51, name: "Axe Upgraded Titan Speakerman", faction: "speaker", rarity: "Godly", titan: true, icon: "🪓" },
-  { id: 52, name: "Engineer Cameraman", faction: "camera", rarity: "Exclusive", titan: false, icon: "🔧" },
-  { id: 53, name: "Spider TV", faction: "tv", rarity: "Exclusive", titan: false, icon: "🕷️" },
-  { id: 54, name: "Strider Cameraman", faction: "camera", rarity: "Rare", titan: false, icon: "🦿" },
-  { id: 55, name: "Speaker Strider", faction: "speaker", rarity: "Epic", titan: false, icon: "📡" },
-  { id: 56, name: "Sinister Titan TV Man", faction: "tv", rarity: "Ultimate", titan: true, icon: "👁️" },
-  { id: 57, name: "Golden Future Large Clockman", faction: "clock", rarity: "Godly", titan: false, icon: "👑" },
-  { id: 58, name: "Saw Upgraded Titan Cameraman", faction: "camera", rarity: "Godly", titan: true, icon: "🪚" },
-  { id: 59, name: "Leprechaun Cameraman", faction: "camera", rarity: "Exclusive", titan: false, icon: "🍀" },
-  { id: 60, name: "Firework Cameraman", faction: "camera", rarity: "Exclusive", titan: false, icon: "🎆" },
-  { id: 61, name: "Turkey Speakerman", faction: "speaker", rarity: "Exclusive", titan: false, icon: "🦃" },
-  { id: 62, name: "Pumpkin Farmer Cameraman", faction: "camera", rarity: "Exclusive", titan: false, icon: "🎃" },
-  { id: 63, name: "Ghost Cameraman", faction: "camera", rarity: "Legendary", titan: false, icon: "👻" },
-  { id: 64, name: "Corrupted Cameraman", faction: "camera", rarity: "Mythic", titan: false, icon: "☣️" },
-  { id: 65, name: "Healer TV Woman", faction: "tv", rarity: "Exclusive", titan: false, icon: "💖" },
-  { id: 66, name: "Shadow TV Man", faction: "tv", rarity: "Mythic", titan: false, icon: "🌑" },
-  { id: 67, name: "Frost DJ Speakerman", faction: "speaker", rarity: "Exclusive", titan: false, icon: "🧊" }
-];
+    /* Active Game View */
+    #gameView { max-width: 1220px; margin: 0 auto; padding: 14px; text-align: center; }
+    .hud-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; background: rgba(15,23,42,0.92); padding: 10px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 10px; }
+    .pill { background: #1e293b; border: 1px solid #475569; padding: 5px 11px; border-radius: 999px; font-size: 0.83rem; font-weight: 700; }
 
-const BOOST_CODES = {
-  HALFBOARD: { name: "Remove Half Board (50%)", type: "fraction", ratio: 0.50 },
-  QUARTER: { name: "Remove Quarter Board (25%)", type: "fraction", ratio: 0.25 },
-  SNIPER: { name: "Snipe 3 Cards", type: "count", count: 3 },
-  PIZZATIME: { name: "Chef's Pizza Slice (30%)", type: "pizza", ratio: 0.30 },
-  FREEZE: { name: "Titan Freeze (+30s / -4 Cards)", type: "freeze", count: 4 },
-  ADMIN: { name: "Admin Nuke (75%)", type: "fraction", ratio: 0.75 }
-};
+    .qc-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; align-items: center; background: rgba(15,23,42,0.9); border: 1px solid #475569; border-radius: 10px; padding: 8px; margin-bottom: 12px; }
+    .qc-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: 4px 8px; font-size: 0.76rem; cursor: pointer; }
+    .qc-btn:hover { border-color: #38bdf8; }
 
-const ENDINGS_DATA = [
-  { id: "win_classic", title: "1. First Victory", desc: "Win a Classic match against the Bot." },
-  { id: "lose_classic", title: "2. Outsmarted", desc: "Guess the wrong unit and lose a match." },
-  { id: "win_extreme", title: "3. 50-Card Master", desc: "Win a match in 50-Card Extreme Mode." },
-  { id: "win_fast", title: "4. Speedrunner", desc: "Beat Fast Play before the 1:30 timer runs out." },
-  { id: "timeout_fast", title: "5. Out of Time", desc: "Run out of time in Fast Play mode." },
-  { id: "streak_5", title: "6. Unstoppable (5 Streak)", desc: "Win 5 games in a row." },
-  { id: "pizza_secret", title: "7. Chef TV Man's Kitchen", desc: "Trigger the secret Pizza Rain command or boost." },
-  { id: "boost_user", title: "8. Code Breaker", desc: "Activate and use a redeemed board boost." },
-  { id: "overtime_5m", title: "9. Overtime Survivor", desc: "Trigger a 5-minute overtime random board event." },
-  { id: "online_win", title: "10. Friend Destroyer", desc: "Win an online multiplayer match." },
-  { id: "wait_1m", title: "11. Testing Patience (1m)", desc: "Wait 1 minute in 'You Literally Can't Beat This'." },
-  { id: "wait_5m", title: "12. Iron Will (5m)", desc: "Wait 5 minutes in 'You Literally Can't Beat This' (Unlocks TROLL BG)." },
-  { id: "wait_10m", title: "13. Patience of a Lifetime (10m)", desc: "Wait 10 minutes in 'You Literally Can't Beat This' (Unlocks Troll Admin Panel!)." },
-  { id: "beat_impossible", title: "14. IMPOSSIBLE VICTORY", desc: "Actually beat 'You Literally Can't Beat This'!" },
-  { id: "clear_all_wrong", title: "15. Blindfolded", desc: "Eliminate every single card except 1." },
-  { id: "ultimate_pick", title: "16. Ultimate Destiny", desc: "Win when the secret unit is an Ultimate rarity." }
-];
+    .board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 9px; margin-bottom: 14px; }
+    .unit-card { background: #1e293b; border: 2px solid #475569; border-radius: 11px; padding: 9px 6px; cursor: pointer; position: relative; user-select: none; }
+    .unit-card:hover { border-color: #38bdf8; }
+    .unit-card.eliminated { opacity: 0.28; filter: grayscale(100%); }
+    .unit-card.eliminated::after { content: "✖"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2.3rem; color: #ef4444; font-weight: 900; }
+    .unit-card.secret-pick { border-color: #22c55e; box-shadow: 0 0 12px rgba(34,197,94,0.5); }
+    .unit-icon { font-size: 1.9rem; }
+    .unit-name { font-size: 0.78rem; font-weight: 700; margin: 4px 0; }
+    .unit-rarity { font-size: 0.64rem; padding: 2px 6px; border-radius: 99px; font-weight: 700; background: #334155; }
+    .r-Ultimate { background: linear-gradient(90deg, #db2777, #7c3aed, #2563eb); }
+    .r-Godly { background: #854d0e; color: #fef08a; }
+    .r-Mythic { background: #991b1b; }
+    .r-Exclusive { background: #065f46; }
 
-const BACKGROUNDS_DATA = [
-  { id: "bg-default", name: "Default Dark", free: true },
-  { id: "bg-cameraman", name: "Camera Blue", free: true },
-  { id: "bg-speakerman", name: "Speaker Crimson", free: true },
-  { id: "bg-tvman", name: "TV Void Purple", free: true },
-  { id: "bg-clock", name: "Golden Clockwork", unlockEnding: "win_fast", hint: "Unlock: Beat Fast Play" },
-  { id: "bg-pizza", name: "Chef's Pizzeria", unlockEnding: "pizza_secret", hint: "Unlock: Secret Pizza Ending" },
-  { id: "bg-troll", name: "TROLL TROLL TROLL", unlockEnding: "wait_5m", hint: "Unlock: Wait 5m in Impossible Mode" }
-];
+    .chat-panel { text-align: left; background: rgba(15,23,42,0.95); border: 2px solid #334155; border-radius: 12px; padding: 12px; }
+    .chat-log { height: 170px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; font-size: 0.85rem; }
+    .chat-msg { background: #1e293b; padding: 6px 10px; border-radius: 7px; }
+    .chat-msg.bot { border-left: 3px solid #38bdf8; }
+    .chat-msg.sys { border-left: 3px solid #f59e0b; color: #fde68a; }
+    .chat-msg.friend { border-left: 3px solid #22c55e; }
+    .chat-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chat-row input { flex: 1; background: #1e293b; border: 1px solid #475569; color: #fff; padding: 7px 10px; border-radius: 8px; }
+    .quick-qs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 
-let saveState = JSON.parse(localStorage.getItem("ttdGuessWhoSave") || "null") || {
-  unlockedEndings: [],
-  winStreak: 0,
-  selectedBg: "bg-default",
-  activeBoost: null,
-  unactiveBoosts: [],
-  trollUnlocked: false
-};
-if (!Array.isArray(saveState.unactiveBoosts)) saveState.unactiveBoosts = [];
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px; text-align: left; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #1e293b; border: 2px solid #475569; border-radius: 14px; max-width: 600px; width: 100%; max-height: 82vh; overflow-y: auto; padding: 16px; }
+    .ending-item { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; margin-bottom: 7px; }
+    .ending-item.unlocked { border-color: #22c55e; }
 
-function persistSave() {
-  localStorage.setItem("ttdGuessWhoSave", JSON.stringify(saveState));
-  updateGlobalUI();
-}
+    .pizza-drop { position: fixed; top: -40px; font-size: 2rem; z-index: 200; pointer-events: none; animation: fallPizza 2.5s linear forwards; }
+    @keyframes fallPizza { to { transform: translateY(110vh) rotate(360deg); } }
+    #jumpscareOverlay { position: fixed; inset: 0; background: #000; color: #ef4444; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 999; font-size: 3rem; font-weight: 900; text-align: center; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body class="bg-default">
 
-let currentGame = { active: false, mode: "classic", board: [], eliminatedIds: new Set(), mySecret: null, opponentSecret: null, guessMode: false, secondsElapsed: 0, fastTimeLeft: 90, timerInterval: null, overtimeTriggered: false, wait1Triggered: false, wait5Triggered: false, wait10Triggered: false };
-let peer = null, conn = null;
+  <!-- CLASSIC WELCOME SCREEN -->
+  <div id="titleScreen">
+    <div class="lobby-card">
+      <div class="lobby-title">🚽 Welcome to Ultimate TTD Guess Who!</div>
+      <div class="lobby-sub">67-Unit Roster • Win Streak: <strong id="winStreakDisplay">0</strong> • Last Secret: <strong id="menuSecretName">None</strong></div>
 
-// Animated Loading Screen Boot Sequence
-let loadPct = 0;
-const loadMessages = ["Loading 67 TTD Units...", "Preparing Chef TV Man's Kitchen...", "Syncing 16 Secret Endings...", "Ready!"];
-const loadTimer = setInterval(() => {
-  loadPct += 25;
-  const bar = document.getElementById("loadProgressBar");
-  const txt = document.getElementById("loadStatusText");
-  if (bar) bar.style.width = Math.min(100, loadPct) + "%";
-  if (txt) txt.textContent = loadMessages[Math.min(3, Math.floor(loadPct / 26))];
-  if (loadPct >= 100) {
-    clearInterval(loadTimer);
-    setTimeout(finishLoading, 300);
-  }
-}, 280);
+      <div class="lobby-stack">
+        <button class="lobby-btn host" onclick="toggleLobbyPanel('hostPanel')">🌐 Host a Game</button>
+        <div id="hostPanel" class="sub-box hidden">
+          <div>Share this Room Code with your friend:</div>
+          <div style="font-size:1.3rem; font-weight:900; color:#38bdf8; margin:6px 0;" id="myPeerId">Not Created Yet</div>
+          <button class="btn btn-blue" onclick="hostOnlineRoom()">Generate Room Code</button>
+        </div>
 
-function finishLoading() {
-  clearInterval(loadTimer);
-  const ls = document.getElementById("loadingScreen");
-  const ts = document.getElementById("titleScreen");
-  if (ls) ls.classList.add("hidden");
-  if (ts && !currentGame.active) ts.classList.remove("hidden");
-}
+        <button class="lobby-btn join" onclick="toggleLobbyPanel('joinPanel')">🔗 Join a Game</button>
+        <div id="joinPanel" class="sub-box hidden">
+          <input type="text" id="joinPeerInput" placeholder="Enter Friend's Room Code..." style="background:#0f172a; border:1px solid #475569; color:#fff; padding:8px 12px; border-radius:8px; width:210px;" />
+          <button class="btn btn-green" onclick="joinOnlineRoom()">Connect</button>
+        </div>
+
+        <button class="lobby-btn modes" onclick="toggleLobbyPanel('modesPanel')">🎮 Game Modes</button>
+        <div id="modesPanel" class="sub-box hidden" style="grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-blue" onclick="startGame('classic')">🤖 Classic (24 Cards)</button>
+          <button class="btn btn-gold" onclick="startGame('extreme')">🔥 Extreme (50 Cards)</button>
+          <button class="btn btn-purple" onclick="startGame('fast')">⚡ Fast Play (1:30)</button>
+          <button class="btn btn-red" onclick="startGame('impossible')">💀 You Literally Can't Beat This</button>
+        </div>
+
+        <button class="lobby-btn boosts" onclick="toggleBoostTab()">⚡ Boosts (<span id="headerBoostBadge">0</span>)</button>
+        <button class="lobby-btn endings" onclick="openModal('endingsModal')">🏆 Endings (<span id="endingCount">0</span>/16)</button>
+        <button class="lobby-btn bgs" onclick="openModal('bgModal')">🎨 Backgrounds</button>
+        <button id="trollPanelBtn" class="lobby-btn troll hidden" onclick="openModal('trollModal')">😈 Host Admin Troll Panel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TINY BOOSTS TAB DRAWER -->
+  <div id="boostTabDrawer" class="boost-drawer hidden">
+    <div class="boost-top">
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <strong style="color:#2dd4bf;">⚡ Boosts Tab:</strong>
+        <input type="text" id="redeemCodeInput" placeholder="Enter Code..." onkeydown="if(event.key==='Enter') redeemCode()" />
+        <button class="btn btn-gold" onclick="redeemCode()">🎟️ Redeem</button>
+        <button class="btn" onclick="openModal('codesModal')">📜 Codes</button>
+      </div>
+      <button class="btn" onclick="toggleBoostTab()">▲ Hide</button>
+    </div>
+    <div class="boost-cols">
+      <div class="boost-col">
+        <strong style="color:#4ade80; font-size:0.82rem;">🟢 ACTIVE BOOST (Max 1)</strong>
+        <div id="activeBoostSlot"></div>
+      </div>
+      <div class="boost-col">
+        <strong style="color:#94a3b8; font-size:0.82rem;">⚪ UNACTIVE BOOSTS (Redeemed)</strong>
+        <div id="unactiveBoostList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVE GAME SCREEN -->
+  <div id="gameView" class="hidden">
+    <div class="hud-bar">
+      <button class="btn" onclick="returnToMenu()">🏠 Welcome Screen</button>
+      <button class="btn btn-blue" onclick="toggleBoostTab()">⚡ Boosts (<span id="gameBoostBadge">0</span>)</button>
+      <span class="pill" id="modeBadge">CLASSIC</span>
+      <span class="pill" id="timerBadge">⏱️ 00:00</span>
+      <span class="pill" id="remainingBadge">Cards Left: 24</span>
+      <span class="pill" style="border-color:#22c55e;">🤫 Secret: <span id="yourSecretUnit">?</span></span>
+      <button id="quickTriggerActiveBtn" class="btn btn-green hidden" onclick="triggerActiveBoost()">⚡ Use Active Boost</button>
+      <button class="btn btn-blue" onclick="toggleGuessMode()" id="guessModeBtn">🎯 Make Final Guess</button>
+      <button class="btn" onclick="resetBoardEliminations()">🔄 Unflip All</button>
+    </div>
+
+    <div class="qc-bar">
+      <span style="font-size:0.78rem; color:#94a3b8; font-weight:700;">⚡ Quick-Clear:</span>
+      <button class="qc-btn" onclick="quickClear('titan')">Titans</button>
+      <button class="qc-btn" onclick="quickClear('camera')">Camera</button>
+      <button class="qc-btn" onclick="quickClear('speaker')">Speaker</button>
+      <button class="qc-btn" onclick="quickClear('tv')">TV</button>
+      <button class="qc-btn" onclick="quickClear('clock')">Clock</button>
+      <button class="qc-btn" onclick="quickClear('drill')">Drill</button>
+      <button class="qc-btn" onclick="quickClear('ultimate')">Ultimates</button>
+      <button class="qc-btn" onclick="quickClear('godly')">Godlies</button>
+      <button class="qc-btn" onclick="quickClear('chef')">Chefs</button>
+    </div>
+
+    <div id="boardGrid" class="board-grid"></div>
+
+    <div class="chat-panel">
+      <div class="chat-log" id="chatLog"></div>
+      <div class="chat-row">
+        <input type="text" id="chatInput" placeholder="Ask a question (e.g. Is it a Titan?) or type /pizza..." onkeydown="if(event.key==='Enter') sendChat()" />
+        <button class="btn btn-blue" onclick="sendChat()">Send</button>
+        <button class="btn btn-green" onclick="sendQuickReply('YES ✅')">YES</button>
+        <button class="btn btn-red" onclick="sendQuickReply('NO ❌')">NO</button>
+      </div>
+      <div class="quick-qs">
+        <button class="qc-btn" onclick="askPreset('Is your unit a Titan?')">Is it a Titan?</button>
+        <button class="qc-btn" onclick="askPreset('Is it a Camera unit?')">Camera?</button>
+        <button class="qc-btn" onclick="askPreset('Is it a TV unit?')">TV?</button>
+        <button class="qc-btn" onclick="askPreset('Is it a Speaker unit?')">Speaker?</button>
+        <button class="qc-btn" onclick="askPreset('Is it Clock or Drill?')">Clock/Drill?</button>
+        <button class="qc-btn" onclick="askPreset('Is it Godly or Ultimate?')">Godly/Ultimate?</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div id="endingsModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('endingsModal')">
+    <div class="modal"><div style="display:flex;justify-content:space-between;"><h2 style="margin:0;">🏆 Endings</h2><button class="btn" onclick="closeModal('endingsModal')">✖</button></div><div id="endingsList" style="margin-top:10px;"></div></div>
+  </div>
+  <div id="bgModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('bgModal')">
+    <div class="modal"><div style="display:flex;justify-content:space-between;"><h2 style="margin:0;">🎨 Backgrounds</h2><button class="btn" onclick="closeModal('bgModal')">✖</button></div><div id="bgList" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;"></div></div>
+  </div>
+  <div id="codesModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('codesModal')">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;"><h2 style="margin:0;">🎟️ Boost Codes</h2><button class="btn" onclick="closeModal('codesModal')">✖</button></div>
+      <p style="font-size:0.84rem; color:#cbd5e1;">Redeem codes into your <strong>UNACTIVE</strong> tab. Activate 1 at a time—once used, redeem another code!</p>
+      <div class="ending-item"><strong>HALFBOARD</strong> — Remove Half Board (50% of remaining non-secret cards)</div>
+      <div class="ending-item"><strong>QUARTER</strong> — Remove Quarter Board (25% of remaining non-secret cards)</div>
+      <div class="ending-item"><strong>SNIPER</strong> — Snipe 3 random non-secret cards</div>
+      <div class="ending-item"><strong>PIZZATIME</strong> — Remove 30% of cards + Pizza Rain</div>
+      <div class="ending-item"><strong>FREEZE</strong> — +30s in Fast Play or remove 4 cards</div>
+      <div class="ending-item"><strong>ADMIN</strong> — Admin Nuke (75% of remaining non-secret cards)</div>
+    </div>
+  </div>
+  <div id="trollModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('trollModal')">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;"><h2 style="margin:0;color:#f87171;">😈 Troll Admin Panel</h2><button class="btn" onclick="closeModal('trollModal')">✖</button></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+        <button class="btn btn-red" onclick="triggerJumpscare(true)">👻 Jumpscare</button>
+        <button class="btn btn-gold" onclick="triggerPizzaRain()">🍕 Pizza Rain</button>
+        <button class="btn btn-purple" onclick="shuffleBoardPositions()">🔀 Scramble Board</button>
+        <button class="btn btn-blue" onclick="autoWinMatch()">👑 Instant Win</button>
+      </div>
+    </div>
+  </div>
+  <div id="jumpscareOverlay"><div>🚽 SKIBIDI JUMPSCARE! 👁️</div></div>
+  <script src="game.js"></script>
+</body>
+</html>
 function toggleLobbyPanel(id) {
   ["hostPanel", "joinPanel", "modesPanel"].forEach(p => {
     const el = document.getElementById(p);
@@ -236,7 +276,6 @@ function renderBoostTab() {
 }
 
 function startGame(mode, sharedBoardIds = null) {
-  finishLoading();
   clearInterval(currentGame.timerInterval);
   const deckSize = (mode === "extreme" || mode === "impossible") ? 50 : 24;
   const chosenUnits = sharedBoardIds ? sharedBoardIds.map(id => UNITS.find(u => u.id === id)).filter(Boolean) : [...UNITS].sort(() => Math.random() - 0.5).slice(0, deckSize);
@@ -256,6 +295,7 @@ function startGame(mode, sharedBoardIds = null) {
   updateGlobalUI();
   currentGame.timerInterval = setInterval(gameTick, 1000);
 }
+
 function gameTick() {
   if (!currentGame.active) return;
   currentGame.secondsElapsed++;
