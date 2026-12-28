@@ -33,10 +33,15 @@
     body.bg-mirror { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 45%, #090d16 100%); }
 
     .panel { max-width: 1000px; margin: 12px auto; padding: 14px; background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 12px; }
-    button { padding: 8px 14px; margin: 4px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+    .mode-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }
+    .mode-btn.active { border-color: #38bdf8; background: #0284c7; color: #ffffff; }
+    .online-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid #334155; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+    
+    button { padding: 9px 14px; margin: 3px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; font-weight: 600; cursor: pointer; touch-action: manipulation; }
     button:active { transform: scale(0.97); }
-    input { padding: 8px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
+    input { padding: 9px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
 
+    #timer-display { font-size: 1.3rem; font-weight: 800; color: #facc15; margin-top: 8px; display: none; }
     #board { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 10px; max-width: 1000px; margin: 16px auto; }
     .card { background: rgba(30, 41, 59, 0.92); border: 2px solid #38bdf8; border-radius: 12px; padding: 10px 6px; cursor: pointer; user-select: none; touch-action: manipulation; }
     .card.eliminated { border-color: #475569; }
@@ -47,18 +52,32 @@
 
   <h1>🚽 Ultimate TTD Guess Who!</h1>
 
+  <!-- Game Mode & Multiplayer Lobby Panel -->
   <div class="panel">
-    <div>Your Secret Unit: <span id="my-secret">Loading...</span></div>
-    <div style="margin-top: 10px;">
-      <button onclick="startNewRound()">🔄 New Round</button>
-      <button onclick="toggleExtremeMode()">🔥 Toggle 50-Card Extreme</button>
-      <button onclick="initOnlinePeer()">🌐 Host Online Room</button>
-      <input id="join-code-input" placeholder="Enter TTD-1234" style="width: 130px;" />
-      <button onclick="joinOnlinePeer()">Join Friend</button>
-      <span id="my-room-code" style="font-weight: bold; color: #38bdf8; margin-left: 6px;"></span>
+    <h3 style="margin-top: 0;">🎮 Choose Game Mode</h3>
+    <div class="mode-grid">
+      <button id="btn-mode-standard" class="mode-btn active" onclick="selectGameMode('standard')">👤 Solo Standard (24)</button>
+      <button id="btn-mode-extreme" class="mode-btn" onclick="selectGameMode('extreme')">🔥 50-Card Extreme</button>
+      <button id="btn-mode-fast" class="mode-btn" onclick="selectGameMode('fast')">⚡ Fast Play (30s)</button>
+      <button id="btn-mode-online" class="mode-btn" onclick="selectGameMode('online')">🌐 Play With Friend</button>
+    </div>
+
+    <div id="online-lobby" class="online-box">
+      <button onclick="initOnlinePeer()" style="background:#0369a1;">Host Online Room</button>
+      <span id="my-room-code" style="font-weight: bold; color: #38bdf8;"></span>
+      <span>|</span>
+      <input id="join-code-input" placeholder="Enter TTD-1234" style="width: 135px; text-transform: uppercase;" />
+      <button onclick="joinOnlinePeer()" style="background:#15803d;">Join Friend</button>
+    </div>
+
+    <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #334155;">
+      <div>Your Secret Unit: <span id="my-secret">Loading...</span></div>
+      <div id="timer-display">⚡ Time Left: 30s</div>
+      <button onclick="startNewRound()" style="margin-top: 8px; background: #334155;">🔄 Restart Current Round</button>
     </div>
   </div>
 
+  <!-- Chat & Question Panel -->
   <div class="panel">
     <div id="chat-log"></div>
     <div>
@@ -77,25 +96,20 @@
     </div>
   </div>
 
+  <!-- Character Card Board -->
   <div id="board"></div>
 
+  <!-- Custom Backgrounds Panel -->
   <div class="panel">
     <h3>🎨 Custom Backgrounds</h3>
     <div id="bg-selector"></div>
   </div>
 
+  <!-- 11 Endings Tracker Panel -->
   <div class="panel" style="text-align: left;">
-    <h3 style="text-align: center;">🏆 10 Endings Tracker</h3>
+    <h3 style="text-align: center;">🏆 11 Endings Tracker</h3>
     <div id="endings-list"></div>
   </div>
-  <div class="panel" style="text-align: left;">
-    <h3 style="text-align: center;">🏆 10 Endings Tracker</h3>
-    <div id="endings-list"></div>
-  </div>
-
-  <script src="game.js"></script>
-</body>
-</html>
 
   <script src="game.js"></script>
 </body>
