@@ -715,3 +715,120 @@ function setupConn() {
 }
 
 updateMenuUI();
+function triggerPizzaRain() {
+  unlockEnding("pizza_party"); unlockBg("bg-pizza");
+  const lyric = "It's raining pizzas, from out of the sky! No need to ask why, eat them up or you will die!";
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(lyric);
+    u.pitch = 1.35; u.rate = 1.05;
+    window.speechSynthesis.speak(u);
+  }
+  const banner = document.createElement("div");
+  banner.style.cssText = "position:fixed; top:18px; left:50%; transform:translateX(-50%); background:linear-gradient(90deg,#dc2626,#ea580c); color:#fff; padding:14px 20px; border-radius:14px; font-weight:800; font-size:15px; z-index:1000; box-shadow:0 10px 30px rgba(0,0,0,0.6); text-align:center; max-width:90vw;";
+  banner.textContent = `🎶 "${lyric}" 🍕`;
+  document.body.appendChild(banner);
+  setTimeout(() => banner.remove(), 5500);
+  for (let i = 0; i < 45; i++) {
+    setTimeout(() => {
+      const p = document.createElement("div");
+      p.className = "pizza-drop"; p.textContent = "🍕";
+      p.style.left = Math.random() * 95 + "vw";
+      p.style.animationDuration = (2 + Math.random() * 2) + "s";
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 4000);
+    }, i * 80);
+  }
+}
+
+function openTrollPanel() {
+  showPopup("😈 Host Admin Troll Panel", `
+    <p style="margin-bottom:12px;">Send live trolls to your friend's screen:</p>
+    <button class="btn-red" style="width:100%; margin-bottom:8px;" onclick="sendTroll('shuffle')">🔀 Shuffle Friend's Cards</button>
+    <button class="btn-blue" style="width:100%; margin-bottom:8px;" onclick="sendTroll('flip_screen')">🙃 Flip Friend's Screen Upside Down (8s)</button>
+    <button class="btn-dark" style="width:100%; margin-bottom:8px;" onclick="sendTroll('scramble')">🎲 Scramble Friend's Eliminated Cards</button>
+    <button class="btn-gold" style="width:100%; margin-bottom:8px;" onclick="sendTroll('jumpscare')">👻 Trigger Giant Toilet Jumpscare</button>
+    <button class="btn-purple" style="width:100%; margin-bottom:8px;" onclick="sendTroll('pizza')">🍕 Flood Friend's Screen with Singing Pizza</button>
+    <button class="btn-green" style="width:100%;" onclick="sendTroll('peek')">👁️ Peek at Friend's Secret Unit</button>
+  `);
+}
+
+function sendTroll(action) {
+  if (!conn) return showPopup("🌐 Not Connected", "Host a multiplayer game first to troll your friend!");
+  conn.send({ type: "troll", action });
+  if (action !== "peek") showPopup("😈 Troll Sent!", `Sent <strong>${action}</strong> troll to your friend!`);
+}
+
+function loadPeerLibrary(callback) {
+  if (typeof Peer !== "undefined") return callback();
+  const s = document.createElement("script");
+  s.src = "https://" + "unpkg.com" + "/peerjs@1.5.2/dist/peerjs.min.js";
+  s.onload = callback;
+  s.onerror = () => {
+    const s2 = document.createElement("script");
+    s2.src = "https://" + "cloudflare.com" + "/ajax/libs/peerjs/1.5.2/peerjs.min.js";
+    s2.onload = callback;
+    s2.onerror = () => showPopup("⚠️ Wi-Fi Blocked Online Rooms", "Your current Wi-Fi blocks PeerJS servers.");
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s);
+}
+
+function hostMultiplayer() {
+  showPopup("⏳ Creating Room...", "Connecting to multiplayer server...");
+  loadPeerLibrary(() => {
+    const fourDigit = String(Math.floor(1000 + Math.random() * 9000));
+    peer = new Peer("ttd-room-" + fourDigit); isHost = true;
+    peer.on("open", () => showPopup("🌐 Room Created!", `Tell your friend to enter code:<div style="font-size:34px; font-weight:800; color:#38bdf8; letter-spacing:4px; margin-top:8px;">${fourDigit}</div>`));
+    peer.on("error", err => showPopup("⚠️ Connection Error", `Could not create room (${err.type}).`));
+    peer.on("connection", connection => {
+      conn = connection; setupConn();
+      const shared = [...UNITS].sort(() => Math.random() - 0.5).slice(0, 24);
+      conn.on("open", () => { closeModal(); conn.send({ type: "start", units: shared }); startGame("mp", shared); });
+    });
+  });
+}
+
+function joinMultiplayer() {
+  const code = document.getElementById("join-code-input").value.trim().replace(/\D/g, "");
+  if (code.length !== 4) return showPopup("⚠️ Invalid Code", "Enter the <strong>4-digit number</strong> room code!");
+  showPopup("⏳ Joining Room...", `Connecting to room <strong>${code}</strong>...`);
+  loadPeerLibrary(() => {
+    peer = new Peer(); isHost = false;
+    peer.on("open", () => { conn = peer.connect("ttd-room-" + code); setupConn(); conn.on("open", () => closeModal()); });
+    peer.on("error", err => showPopup("❌ Could Not Join", `Room <strong>${code}</strong> not found (${err.type}).`));
+  });
+}
+
+function setupConn() {
+  conn.on("data", data => {
+    if (data.type === "start") { closeModal(); startGame("mp", data.units); }
+    if (data.type === "chat") addChat(`👤 Friend: ${data.text}`);
+    if (data.type === "guess") {
+      const correct = data.unit === mySecretUnit.name;
+      conn.send({ type: "guess_result", correct, actual: `${mySecretUnit.emoji} ${mySecretUnit.name}` });
+      if (correct) {
+        addChat(`😢 Your friend guessed your unit (${mySecretUnit.name}) and won! Tap New Match to play again.`);
+        showPopup("❌ You Lost This Round!", `Your friend guessed your unit (<strong>${mySecretUnit.name}</strong>) and won!`, false);
+      } else addChat(`😅 Friend guessed ${data.unit} — WRONG!`);
+    }
+    if (data.type === "guess_result") {
+      if (data.correct) {
+        state.streak++; unlockEnding("mp_win"); saveState();
+        addChat(`🎉 YOU WON THIS ROUND! The unit was ${data.actual}!`);
+        showPopup("🎉 You Won This Round!", `The unit was <strong>${data.actual}</strong>!`, false);
+      } else showPopup("❌ Wrong Guess!", "That wasn't your friend's unit—keep asking questions!");
+    }
+    if (data.type === "troll") {
+      if (data.action === "shuffle") { boardUnits.sort(() => Math.random() - 0.5); renderBoard(); addChat("😈 HOST TROLLED YOU: Cards shuffled!"); }
+      if (data.action === "flip_screen") { document.body.classList.add("upside-down"); addChat("🙃 HOST TROLLED YOU: Screen flipped!"); setTimeout(() => document.body.classList.remove("upside-down"), 8000); }
+      if (data.action === "scramble") { eliminatedSet.clear(); boardUnits.forEach((_, i) => { if (Math.random() < 0.45) eliminatedSet.add(i); }); renderBoard(); addChat("🎲 HOST TROLLED YOU: Cards scrambled!"); }
+      if (data.action === "jumpscare") showPopup("🚽💀 BOO!", "<div style='font-size:72px;'>🚽👹</div><p style='font-size:20px; font-weight:800; color:#ef4444;'>SKIBIDI JUMPSCARE!</p>");
+      if (data.action === "pizza") triggerPizzaRain();
+      if (data.action === "peek") conn.send({ type: "peek_reply", unit: `${mySecretUnit.emoji} ${mySecretUnit.name}` });
+    }
+    if (data.type === "peek_reply") showPopup("👁️ Secret Unit Revealed!", `<p>Your friend's secret unit is:</p><div style="font-size:28px; font-weight:800; color:#38bdf8; margin-top:8px;">${data.unit}</div>`);
+  });
+}
+
+updateMenuUI();
