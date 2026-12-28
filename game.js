@@ -133,19 +133,17 @@ function ensurePeerJS(callback) {
     return;
   }
   setLobbyStatus("Loading multiplayer engine...");
-  const s = document.createElement("script");
-  s.src = ["https:/", "/unpkg.com", "peerjs@1.5.4/", "dist/peerjs.min.js"].join("");
-  s.onload = () => {
-    if (typeof window.Peer !== "undefined") {
-      callback();
-    } else {
-      setLobbyStatus("Multiplayer failed to start. Refresh the page and try again!");
-    }
+  const s1 = document.createElement("script");
+  s1.src = "https:/" + "/unpkg.com";
+  s1.onload = () => callback();
+  s1.onerror = () => {
+    const s2 = document.createElement("script");
+    s2.src = "https:/" + "/cloudflare.com";
+    s2.onload = () => callback();
+    s2.onerror = () => setLobbyStatus("Could not reach multiplayer server. Check your internet connection!");
+    document.head.appendChild(s2);
   };
-  s.onerror = () => {
-    setLobbyStatus("Could not reach multiplayer server. Check your internet connection!");
-  };
-  document.head.appendChild(s);
+  document.head.appendChild(s1);
 }
 
 // Sound Effects (Web Audio API - iPad Safari Safe)
