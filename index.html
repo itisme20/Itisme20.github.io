@@ -41,6 +41,7 @@
     .big-btn.fast { border-color: #facc15; background: #ca8a04; color: #0f172a; }
 
     .online-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid #334155; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+    .code-banner { display: none; margin: 12px auto 0; padding: 10px 16px; max-width: 320px; border-radius: 10px; background: rgba(2, 132, 199, 0.25); border: 2px solid #38bdf8; font-size: 1.3rem; font-weight: 800; color: #7dd3fc; letter-spacing: 1px; }
 
     button { padding: 10px 14px; margin: 3px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; font-weight: 600; font-size: 0.9rem; cursor: pointer; touch-action: manipulation; }
     button:active { transform: scale(0.96); }
@@ -76,12 +77,14 @@
       <!-- Multiplayer Host & Join -->
       <div class="online-box">
         <button type="button" id="btn-host-room" style="background:#0369a1;">🌐 Host a Game</button>
-        <span id="my-room-code" style="font-weight: bold; color: #38bdf8;"></span>
         <span>|</span>
         <input id="join-code-input" placeholder="Enter TTD-1234" style="width: 140px; text-transform: uppercase;" />
         <button type="button" id="btn-join-room" style="background:#15803d;">Join a Game</button>
       </div>
-      <div id="lobby-status" style="margin-top: 8px; font-size: 0.88rem; color: #38bdf8;"></div>
+
+      <!-- Room Code Display Banner -->
+      <div id="my-room-code" class="code-banner"></div>
+      <div id="lobby-status" style="margin-top: 8px; font-size: 0.9rem; color: #93c5fd;"></div>
     </div>
 
     <!-- Custom Backgrounds Panel -->
