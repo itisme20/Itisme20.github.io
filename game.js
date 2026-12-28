@@ -630,11 +630,11 @@ function loadPeerLibrary(callback) {
 function hostMultiplayer() {
   showPopup("⏳ Creating Room...", "Connecting to multiplayer server...");
   loadPeerLibrary(() => {
-    const shortCode = "TTD-" + Math.floor(100 + Math.random() * 900);
-    peer = new Peer(shortCode);
+    const fourDigit = String(Math.floor(1000 + Math.random() * 9000));
+    peer = new Peer("ttd-room-" + fourDigit);
     isHost = true;
-    peer.on("open", id => {
-      showPopup("🌐 Room Created!", `Tell your friend to enter code:<div style="font-size:28px; font-weight:800; color:#38bdf8; margin-top:8px;">${id}</div>`);
+    peer.on("open", () => {
+      showPopup("🌐 Room Created!", `Tell your friend to enter code:<div style="font-size:34px; font-weight:800; color:#38bdf8; letter-spacing:4px; margin-top:8px;">${fourDigit}</div>`);
     });
     peer.on("error", err => {
       showPopup("⚠️ Connection Error", `Could not create room (${err.type}). Try tapping Host a Game again!`);
@@ -653,19 +653,19 @@ function hostMultiplayer() {
 }
 
 function joinMultiplayer() {
-  const code = document.getElementById("join-code-input").value.trim().toUpperCase();
-  if (!code) return showPopup("⚠️ Missing Code", "Enter a TTD-123 room code first!");
-  showPopup("⏳ Joining Room...", `Connecting to <strong>${code}</strong>...`);
+  const code = document.getElementById("join-code-input").value.trim().replace(/\D/g, "");
+  if (code.length !== 4) return showPopup("⚠️ Invalid Code", "Enter the <strong>4-digit number</strong> room code!");
+  showPopup("⏳ Joining Room...", `Connecting to room <strong>${code}</strong>...`);
   loadPeerLibrary(() => {
     peer = new Peer();
     isHost = false;
     peer.on("open", () => {
-      conn = peer.connect(code);
+      conn = peer.connect("ttd-room-" + code);
       setupConn();
       conn.on("open", () => closeModal());
     });
     peer.on("error", err => {
-      showPopup("❌ Could Not Join", `Room <strong>${code}</strong> not found (${err.type}). Check the code and try again!`);
+      showPopup("❌ Could Not Join", `Room <strong>${code}</strong> not found (${err.type}). Check the 4 numbers and try again!`);
     });
   });
 }
