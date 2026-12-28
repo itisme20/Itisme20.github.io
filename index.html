@@ -6,12 +6,36 @@
 <title>Ultimate TTD Guess Who!</title>
 <style>
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; text-align: center; transition: background 0.4s; }
-  body.secret-mode { background: radial-gradient(circle at top, #311042, #090d16 80%); }
-  body.extreme-mode { background: radial-gradient(circle at top, #3b0d11, #090d16 80%); }
+  body {
+    margin: 0;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 16px;
+    text-align: center;
+    min-height: 100vh;
+    transition: background 0.45s ease;
+  }
+
+  /* CUSTOM UNLOCKABLE BACKGROUNDS */
+  body.bg-default { background: #0f172a; }
+  body.bg-extreme { background: radial-gradient(circle at top, #3b0d11, #090d16 80%); }
+  body.bg-toilet { background: radial-gradient(circle at top, #5c3d04, #140d02 82%); }
+  body.bg-sinister { background: radial-gradient(circle at top, #082f6e, #02040a 80%); }
+  body.bg-psychic { background: radial-gradient(circle at top, #3b0764, #090514 82%); }
+  body.bg-mirror { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 45%, #090d16 100%); }
+  body.bg-code { background: radial-gradient(circle at top, #064e3b, #010a07 82%); }
+  body.bg-money { background: radial-gradient(circle at top, #7f1d1d, #064e3b 55%, #090d16 90%); }
+  body.bg-true { background: linear-gradient(135deg, #2e1065 0%, #701a75 35%, #78350f 70%, #090d16 100%); }
+
   h1 { margin: 0 0 12px; font-size: 1.65rem; color: #38bdf8; }
-  body.extreme-mode h1 { color: #fb7185; }
-  body.secret-mode h1 { color: #facc15; text-shadow: 0 0 14px rgba(250, 204, 21, 0.5); }
+  body.bg-extreme h1 { color: #fb7185; }
+  body.bg-toilet h1, body.bg-true h1 { color: #facc15; text-shadow: 0 0 14px rgba(250, 204, 21, 0.5); }
+  body.bg-sinister h1 { color: #3b82f6; text-shadow: 0 0 16px rgba(59, 130, 246, 0.75); }
+  body.bg-psychic h1 { color: #d8b4fe; text-shadow: 0 0 14px rgba(216, 180, 254, 0.5); }
+  body.bg-mirror h1 { color: #e2e8f0; text-shadow: 0 0 12px rgba(226, 232, 240, 0.5); }
+  body.bg-code h1 { color: #34d399; text-shadow: 0 0 14px rgba(52, 211, 153, 0.6); }
+  body.bg-money h1 { color: #fde047; }
+
   #secretToilet { cursor: pointer; display: inline-block; user-select: none; transition: transform 0.1s; }
   #secretToilet:active { transform: scale(1.3) rotate(15deg); }
 
@@ -43,7 +67,7 @@
   .bot-panel {
     max-width: 760px;
     margin: 0 auto 14px;
-    background: #1e293b;
+    background: rgba(30, 41, 59, 0.92);
     border: 2px solid #7c3aed;
     border-radius: 16px;
     padding: 12px;
@@ -80,8 +104,15 @@
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 9px; max-width: 1020px; margin: 0 auto; }
   .card { background: #1e293b; border: 2px solid #38bdf8; border-radius: 14px; padding: 11px 7px; cursor: pointer; user-select: none; transition: 0.15s; }
-  body.extreme-mode .card { border-color: #fb7185; }
-  body.secret-mode .card { border-color: #c084fc; background: #1e152e; }
+  body.bg-extreme .card { border-color: #fb7185; }
+  body.bg-toilet .card { border-color: #facc15; background: #261b07; }
+  body.bg-sinister .card { border-color: #2563eb; background: #050b1a; box-shadow: inset 0 0 10px rgba(37, 99, 235, 0.25); }
+  body.bg-psychic .card { border-color: #c084fc; background: #1e152e; }
+  body.bg-mirror .card { border-color: #94a3b8; background: #162236; }
+  body.bg-code .card { border-color: #10b981; background: #051c14; }
+  body.bg-money .card { border-color: #f59e0b; background: #261414; }
+  body.bg-true .card { border-color: #facc15; background: #1c1230; }
+
   .card:hover { transform: translateY(-2px); }
   .card.eliminated { opacity: 0.22; border-color: #475569; text-decoration: line-through; transform: scale(0.95); }
   .card.guess-ready:not(.eliminated) { border-color: #facc15; box-shadow: 0 0 12px rgba(250, 204, 21, 0.35); }
@@ -107,7 +138,7 @@
     border: 3px solid #38bdf8;
     border-radius: 22px;
     padding: 24px 20px;
-    max-width: 450px;
+    max-width: 460px;
     width: 100%;
     max-height: 88vh;
     overflow-y: auto;
@@ -139,7 +170,18 @@
   .secret .ending-badge { background: #facc15; color: #0f172a; }
   .ending-icon { font-size: 3.8rem; margin: 6px 0; }
   .ending-title { font-size: 1.55rem; font-weight: 800; margin-bottom: 8px; }
-  .ending-desc { color: #cbd5e1; font-size: 0.95rem; line-height: 1.45; margin-bottom: 18px; }
+  .ending-desc { color: #cbd5e1; font-size: 0.95rem; line-height: 1.45; margin-bottom: 14px; }
+  .bg-unlock-note {
+    background: rgba(250, 204, 21, 0.15);
+    border: 1px solid #facc15;
+    color: #fde047;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: none;
+  }
   .ending-sub { font-size: 0.8rem; color: #94a3b8; margin-top: 10px; }
 
   .collection-list { text-align: left; display: flex; flex-direction: column; gap: 8px; margin: 14px 0 18px; }
@@ -150,16 +192,26 @@
     padding: 9px 12px;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 10px;
     font-size: 0.85rem;
   }
   .collection-item.unlocked { border-color: #38bdf8; }
+  .collection-item.equipped { border-color: #facc15; background: #1c1917; }
+  .collection-left { display: flex; align-items: center; gap: 10px; }
   .collection-item .c-icon { font-size: 1.4rem; }
   .collection-item .c-name { font-weight: 700; color: #f8fafc; }
   .collection-item .c-hint { font-size: 0.76rem; color: #94a3b8; }
+  .swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    flex-shrink: 0;
+  }
 </style>
 </head>
-<body>
+<body class="bg-default">
   <h1><span id="secretToilet" title="Don't tap me...">🚽</span> Ultimate TTD Guess Who!</h1>
 
   <div class="lobby" id="lobby">
@@ -181,8 +233,8 @@
 
   <div class="top-bar">
     <div class="pill clickable" id="endingsPill">🏆 Endings: 0/10</div>
+    <div class="pill clickable" id="bgPill">🎨 Backgrounds: 1/8</div>
     <button class="chip" id="soundBtn">🔊 Sound: ON</button>
-    <button class="chip" id="secretModeBtn" style="display:none;">🌌 Secret Mode: ON</button>
   </div>
 
   <!-- SOLO VS. BOT TEXT CHAT PANEL -->
@@ -228,6 +280,7 @@
       <div class="ending-icon" id="endingIcon">🏆</div>
       <div class="ending-title" id="endingTitle">You Win!</div>
       <div class="ending-desc" id="endingDesc">You guessed the secret unit!</div>
+      <div class="bg-unlock-note" id="bgUnlockNote">🎨 New Background Unlocked!</div>
       <button class="green" id="playAgainBtn">Play Next Round</button>
       <div class="ending-sub" id="endingSub"></div>
     </div>
@@ -239,6 +292,16 @@
       <div class="ending-title">🏆 Unlocked Endings (10 Total)</div>
       <div class="collection-list" id="collectionList"></div>
       <button id="closeCollectionBtn">Close</button>
+    </div>
+  </div>
+
+  <!-- BACKGROUNDS LOCKER MODAL -->
+  <div class="overlay" id="bgOverlay">
+    <div class="modal-card">
+      <div class="ending-title">🎨 Custom Backgrounds</div>
+      <p style="font-size:0.84rem; color:#94a3b8; margin:0 0 10px;">Unlock Secret Endings to collect new themes!</p>
+      <div class="collection-list" id="bgList"></div>
+      <button id="closeBgBtn">Close</button>
     </div>
   </div>
 
@@ -305,9 +368,20 @@ const ENDING_CATALOG = [
   { id: "secret_sinister", icon: "😈📺", name: "Secret 2: Sinister Glitch", hint: "Tap Sinister Titan TV Man 3 times in a row." },
   { id: "secret_psychic", icon: "🔮✨", name: "Secret 3: Telepathic Mastermind", hint: "Win on Turn 1 with 0 cards eliminated." },
   { id: "secret_mirror", icon: "🪞🤖", name: "Secret 4: Mirror Dimension", hint: "Make a Final Guess on YOUR OWN secret unit." },
-  { id: "secret_code", icon: "🕶️📡", name: "Secret 5: Secret Mode Unlocked", hint: "Type GMAN or SKIBIDI into the search bar." },
+  { id: "secret_code", icon: "🕶️📡", name: "Secret 5: Classified Code", hint: "Type GMAN or SKIBIDI into the search bar." },
   { id: "secret_money", icon: "🎅💎", name: "Secret 6: Infinite Gem Farm", hint: "Eliminate all 3 Money units (Santa TV, Titan Santa, Scientist)." },
   { id: "secret_true", icon: "🌌👑", name: "Secret 7: True Ultimate Champion", hint: "Unlock the first 9 endings, then win one final match!" }
+];
+
+const BACKGROUNDS = [
+  { id: "bg-default", unlockBy: null, name: "Default Midnight", desc: "Classic slate & sky blue", swatch: "linear-gradient(135deg, #0f172a, #38bdf8)" },
+  { id: "bg-toilet", unlockBy: "secret_toilet", name: "Golden Skibidi", desc: "Unlocked by Secret 1 (Golden Skibidi)", swatch: "linear-gradient(135deg, #5c3d04, #facc15)" },
+  { id: "bg-sinister", unlockBy: "secret_sinister", name: "Sinister Blue & Black", desc: "Unlocked by Secret 2 (Sinister Glitch)", swatch: "linear-gradient(135deg, #082f6e, #02040a)" },
+  { id: "bg-psychic", unlockBy: "secret_psychic", name: "Cosmic Psychic", desc: "Unlocked by Secret 3 (Telepathic Mastermind)", swatch: "linear-gradient(135deg, #3b0764, #c084fc)" },
+  { id: "bg-mirror", unlockBy: "secret_mirror", name: "Mirror Chrome", desc: "Unlocked by Secret 4 (Mirror Dimension)", swatch: "linear-gradient(135deg, #1e3a5f, #94a3b8)" },
+  { id: "bg-code", unlockBy: "secret_code", name: "Hacker Emerald", desc: "Unlocked by Secret 5 (Classified Code)", swatch: "linear-gradient(135deg, #064e3b, #10b981)" },
+  { id: "bg-money", unlockBy: "secret_money", name: "Gem Vault Crimson", desc: "Unlocked by Secret 6 (Infinite Gem Farm)", swatch: "linear-gradient(135deg, #7f1d1d, #064e3b)" },
+  { id: "bg-true", unlockBy: "secret_true", name: "Ultimate Prismatic", desc: "Unlocked by Secret 7 (10/10 Champion)", swatch: "linear-gradient(135deg, #701a75, #facc15)" }
 ];
 
 function safeGetStorage(key, fallback) {
@@ -318,8 +392,7 @@ function safeSetStorage(key, val) {
 }
 
 let unlockedEndings = new Set(JSON.parse(safeGetStorage("ttd_endings", "[]")));
-let secretModeUnlocked = safeGetStorage("ttd_secret_mode", "false") === "true";
-let secretModeActive = secretModeUnlocked;
+let equippedBg = safeGetStorage("ttd_equipped_bg", "bg-default");
 let isExtreme = false;
 
 let peer, conn, myUnit, friendUnit, roomCode = "", isOnline = false, guessMode = false, locked = false, gameStarted = false;
@@ -356,6 +429,24 @@ function playTone(freqs, duration = 0.12, type = "sine") {
   } catch (e) {}
 }
 
+function isBgUnlocked(bg) {
+  return !bg.unlockBy || unlockedEndings.has(bg.unlockBy);
+}
+
+function applyBackgroundTheme() {
+  const validBg = BACKGROUNDS.find(b => b.id === equippedBg && isBgUnlocked(b)) ? equippedBg : "bg-default";
+  equippedBg = validBg;
+  document.body.className = "";
+  if (validBg === "bg-default" && isExtreme) {
+    document.body.classList.add("bg-extreme");
+  } else {
+    document.body.classList.add(validBg);
+  }
+  const unlockedCount = BACKGROUNDS.filter(isBgUnlocked).length;
+  document.getElementById("bgPill").textContent = `🎨 Backgrounds: ${unlockedCount}/${BACKGROUNDS.length}`;
+}
+applyBackgroundTheme();
+
 function getActiveDeck() {
   return isExtreme ? UNITS_50 : UNITS_50.slice(0, 24);
 }
@@ -363,7 +454,7 @@ function getActiveDeck() {
 function updateDeckButtons() {
   const lobbyBtn = document.getElementById("deckToggleBtn");
   const gameBtn = document.getElementById("inGameDeckBtn");
-  document.body.classList.toggle("extreme-mode", isExtreme);
+  applyBackgroundTheme();
 
   if (isExtreme) {
     lobbyBtn.textContent = "🔥 Extreme Mode (50 Cards)";
@@ -392,22 +483,6 @@ document.getElementById("inGameDeckBtn").onclick = () => {
   startRound();
 };
 
-function applySecretModeTheme() {
-  document.body.classList.toggle("secret-mode", secretModeActive);
-  const btn = document.getElementById("secretModeBtn");
-  if (secretModeUnlocked) {
-    btn.style.display = "inline-block";
-    btn.textContent = secretModeActive ? "🌌 Secret Mode: ON" : "🌌 Secret Mode: OFF";
-  }
-}
-applySecretModeTheme();
-
-document.getElementById("secretModeBtn").onclick = () => {
-  secretModeActive = !secretModeActive;
-  applySecretModeTheme();
-  playTone(secretModeActive ? [440, 660, 880] : [440, 330], 0.08);
-};
-
 document.getElementById("soundBtn").onclick = () => {
   soundOn = !soundOn;
   document.getElementById("soundBtn").textContent = soundOn ? "🔊 Sound: ON" : "🔇 Sound: OFF";
@@ -416,16 +491,26 @@ document.getElementById("soundBtn").onclick = () => {
 
 function updateEndingsBadge() {
   document.getElementById("endingsPill").textContent = `🏆 Endings: ${unlockedEndings.size}/${ENDING_CATALOG.length}`;
+  applyBackgroundTheme();
 }
 updateEndingsBadge();
 
 function recordEnding(id) {
-  if (!id) return;
+  if (!id) return false;
+  const wasNew = !unlockedEndings.has(id);
   unlockedEndings.add(id);
   safeSetStorage("ttd_endings", JSON.stringify([...unlockedEndings]));
+
+  const unlockedBg = BACKGROUNDS.find(b => b.unlockBy === id);
+  if (unlockedBg && wasNew) {
+    equippedBg = unlockedBg.id;
+    safeSetStorage("ttd_equipped_bg", equippedBg);
+  }
   updateEndingsBadge();
+  return wasNew && Boolean(unlockedBg);
 }
 
+// ENDINGS COLLECTION MODAL
 document.getElementById("endingsPill").onclick = () => {
   const list = document.getElementById("collectionList");
   list.innerHTML = "";
@@ -434,10 +519,12 @@ document.getElementById("endingsPill").onclick = () => {
     const row = document.createElement("div");
     row.className = "collection-item" + (isUnlocked ? " unlocked" : "");
     row.innerHTML = `
-      <span class="c-icon">${isUnlocked ? item.icon : "🔒"}</span>
-      <div>
-        <div class="c-name">${isUnlocked ? item.name : "Locked Ending"}</div>
-        <div class="c-hint">${item.hint}</div>
+      <div class="collection-left">
+        <span class="c-icon">${isUnlocked ? item.icon : "🔒"}</span>
+        <div>
+          <div class="c-name">${isUnlocked ? item.name : "Locked Ending"}</div>
+          <div class="c-hint">${item.hint}</div>
+        </div>
       </div>
     `;
     list.appendChild(row);
@@ -447,6 +534,51 @@ document.getElementById("endingsPill").onclick = () => {
 
 document.getElementById("closeCollectionBtn").onclick = () => {
   document.getElementById("collectionOverlay").classList.remove("show");
+};
+
+// CUSTOM BACKGROUNDS LOCKER MODAL
+function renderBgLocker() {
+  const list = document.getElementById("bgList");
+  list.innerHTML = "";
+  BACKGROUNDS.forEach(bg => {
+    const unlocked = isBgUnlocked(bg);
+    const isEquipped = equippedBg === bg.id;
+    const row = document.createElement("div");
+    row.className = "collection-item" + (unlocked ? " unlocked" : "") + (isEquipped ? " equipped" : "");
+    row.innerHTML = `
+      <div class="collection-left">
+        <div class="swatch" style="background:${bg.swatch};"></div>
+        <div>
+          <div class="c-name">${unlocked ? bg.name : "🔒 Locked Background"}</div>
+          <div class="c-hint">${bg.desc}</div>
+        </div>
+      </div>
+      ${
+        unlocked
+          ? `<button class="chip ${isEquipped ? "selected" : ""}">${isEquipped ? "Equipped" : "Equip"}</button>`
+          : `<span style="font-size:0.75rem; color:#64748b; font-weight:700;">LOCKED</span>`
+      }
+    `;
+    if (unlocked) {
+      row.querySelector("button").onclick = () => {
+        equippedBg = bg.id;
+        safeSetStorage("ttd_equipped_bg", equippedBg);
+        applyBackgroundTheme();
+        playTone([523, 659], 0.07);
+        renderBgLocker();
+      };
+    }
+    list.appendChild(row);
+  });
+}
+
+document.getElementById("bgPill").onclick = () => {
+  renderBgLocker();
+  document.getElementById("bgOverlay").classList.add("show");
+};
+
+document.getElementById("closeBgBtn").onclick = () => {
+  document.getElementById("bgOverlay").classList.remove("show");
 };
 
 document.getElementById("roomDisplay").onclick = () => {
@@ -596,7 +728,8 @@ document.getElementById("secretToilet").onclick = () => {
 function showEnding(data) {
   locked = true;
   clearTimeout(autoResetTimer);
-  recordEnding(data.id);
+  const unlockedNewBg = recordEnding(data.id);
+  const bgObj = BACKGROUNDS.find(b => b.unlockBy === data.id);
 
   if (data.kind === "win") playTone([523, 659, 784, 1046], 0.11, "triangle");
   else if (data.kind === "lose") playTone([330, 277, 220], 0.16, "sawtooth");
@@ -607,6 +740,15 @@ function showEnding(data) {
   document.getElementById("endingIcon").textContent = data.icon;
   document.getElementById("endingTitle").textContent = data.title;
   document.getElementById("endingDesc").textContent = data.desc;
+
+  const unlockNote = document.getElementById("bgUnlockNote");
+  if (unlockedNewBg && bgObj) {
+    unlockNote.textContent = `🎨 Unlocked & Equipped Background: ${bgObj.name}!`;
+    unlockNote.style.display = "block";
+  } else {
+    unlockNote.style.display = "none";
+  }
+
   document.getElementById("endingSub").textContent = isOnline ? "Auto-starting next round in 6s..." : "";
   endingOverlay.classList.add("show");
 
@@ -629,7 +771,7 @@ function loadPeerLibrary() {
   return new Promise((resolve, reject) => {
     if (window.Peer) return resolve(window.Peer);
     const script = document.createElement("script");
-    script.src = "https://cloudflare.com";
+    script.src = "https://unpkg.com";
     script.onload = () => resolve(window.Peer);
     script.onerror = () => reject(new Error("CDN failed"));
     document.head.appendChild(script);
@@ -728,17 +870,13 @@ function applyFilters() {
 
   if (gameStarted && !locked && (query === "gman" || query === "g-man" || query === "skibidi")) {
     document.getElementById("searchInput").value = "";
-    secretModeUnlocked = true;
-    secretModeActive = true;
-    safeSetStorage("ttd_secret_mode", "true");
-    applySecretModeTheme();
     showEnding({
       id: "secret_code",
       kind: "secret",
       badge: "SECRET ENDING 5/7",
       icon: "🕶️📡",
-      title: "Secret Mode Activated!",
-      desc: "You entered the classified TTD transmission code and permanently unlocked Secret Mode theme!"
+      title: "Classified Code Unlocked!",
+      desc: "You entered the secret TTD transmission code and unlocked the Hacker Emerald background!"
     });
     return;
   }
@@ -840,7 +978,7 @@ function startRound() {
               badge: "SECRET ENDING 2/7",
               icon: "😈📺",
               title: "Sinister Glitch Overload!",
-              desc: "You disturbed Sinister Titan TV Man 3 times and triggered a reality-warping TV screen distortion!"
+              desc: "You disturbed Sinister Titan TV Man 3 times and triggered the Blue & Black Sinister theme!"
             };
             if (isOnline && conn && conn.open) conn.send({ type: "ENDING", ending: sinisterEnding });
             showEnding(sinisterEnding);
@@ -863,7 +1001,7 @@ function startRound() {
             badge: "SECRET ENDING 6/7",
             icon: "🎅💎",
             title: "Infinite Gem Farm!",
-            desc: "You wiped out all 3 Money units (Titan Santa, Santa TV, and Scientist) and maxed out your wave cash!"
+            desc: "You wiped out all 3 Money units (Titan Santa, Santa TV, and Scientist) and unlocked the Gem Vault background!"
           });
           return;
         }
@@ -893,7 +1031,7 @@ function startRound() {
             badge: "SECRET ENDING 4/7",
             icon: "🪞🤖",
             title: "Mirror Dimension!",
-            desc: `You guessed YOUR OWN secret unit (${myUnit.icon} ${myUnit.name}) and created a time paradox!`
+            desc: `You guessed YOUR OWN secret unit (${myUnit.icon} ${myUnit.name}) and unlocked the Mirror Chrome background!`
           });
           return;
         }
@@ -975,8 +1113,4 @@ function startRound() {
     };
     grid.appendChild(div);
   });
-  updateRemainingCount();
-}
-</script>
-</body>
-</html>
+  update
