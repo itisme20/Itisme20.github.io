@@ -7,8 +7,9 @@
   <script src="https://unpkg.com"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { margin: 0; background: #0b1120; color: #f8fafc; min-height: 100vh; }
+    body { margin: 0; background: #090d16; color: #f8fafc; min-height: 100vh; overflow-x: hidden; }
 
+    /* Custom Backgrounds */
     body.bg-default { background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%); }
     body.bg-cameraman { background: linear-gradient(135deg, #0c4a6e, #0284c7, #0f172a); }
     body.bg-speakerman { background: linear-gradient(135deg, #7f1d1d, #dc2626, #111827); }
@@ -17,62 +18,63 @@
     body.bg-pizza { background: repeating-linear-gradient(45deg, #b45309 0, #b45309 20px, #991b1b 20px, #991b1b 40px); }
     body.bg-troll { background: repeating-linear-gradient(-45deg, #ff007f 0, #ff007f 18px, #00ffcc 18px, #00ffcc 36px, #ffee00 36px, #ffee00 54px); }
 
-    /* Classic Full-Screen Title / Loading Lobby */
+    /* Classic Animated Loading Screen */
+    #loadingScreen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #1e293b 0%, #05080f 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      text-align: center;
+      padding: 20px;
+      transition: opacity 0.4s ease;
+    }
+    .load-logo { font-size: 4rem; margin-bottom: 10px; animation: bounceLogo 1s infinite alternate; }
+    @keyframes bounceLogo { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+    .load-title { font-size: 2rem; font-weight: 900; color: #38bdf8; margin-bottom: 8px; }
+    .load-status { color: #94a3b8; font-size: 0.92rem; margin-bottom: 16px; }
+    .progress-wrap { width: 100%; max-width: 380px; height: 18px; background: #0f172a; border: 2px solid #38bdf8; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0284c7, #38bdf8, #22c55e); transition: width 0.25s ease; }
+
+    /* Classic Welcome Title Screen */
     #titleScreen {
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
+      padding: 20px 14px;
       text-align: center;
     }
-
     .lobby-card {
       background: rgba(15, 23, 42, 0.94);
       border: 2px solid #38bdf8;
       border-radius: 20px;
-      padding: 28px 22px;
+      padding: 26px 20px;
       max-width: 720px;
       width: 100%;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
     }
-
-    .lobby-title {
-      font-size: 2.2rem;
-      font-weight: 900;
-      margin: 0 0 6px;
-      color: #38bdf8;
-      text-shadow: 0 3px 14px rgba(56, 189, 248, 0.45);
-    }
-
-    .lobby-sub {
-      color: #94a3b8;
-      font-size: 0.95rem;
-      margin-bottom: 22px;
-    }
-
-    .lobby-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      max-width: 440px;
-      margin: 0 auto;
-    }
+    .lobby-title { font-size: 2.1rem; font-weight: 900; margin: 0 0 6px; color: #38bdf8; text-shadow: 0 3px 14px rgba(56, 189, 248, 0.45); }
+    .lobby-sub { color: #94a3b8; font-size: 0.92rem; margin-bottom: 20px; }
+    .lobby-stack { display: flex; flex-direction: column; gap: 10px; max-width: 440px; margin: 0 auto; }
 
     .lobby-btn {
       width: 100%;
-      padding: 14px 18px;
-      font-size: 1.05rem;
+      padding: 13px 16px;
+      font-size: 1.02rem;
       font-weight: 800;
       border-radius: 12px;
       border: 2px solid #475569;
       background: #1e293b;
       color: #fff;
       cursor: pointer;
-      transition: transform 0.12s, border-color 0.2s, background 0.2s;
+      transition: transform 0.12s, border-color 0.2s;
     }
-    .lobby-btn:hover { transform: translateY(-2px); border-color: #38bdf8; background: #283548; }
+    .lobby-btn:hover { transform: translateY(-2px); border-color: #38bdf8; }
     .lobby-btn.host { background: #0284c7; border-color: #38bdf8; }
     .lobby-btn.join { background: #16a34a; border-color: #4ade80; }
     .lobby-btn.modes { background: #d97706; border-color: #fbbf24; }
@@ -81,14 +83,7 @@
     .lobby-btn.bgs { background: #334155; border-color: #94a3b8; }
     .lobby-btn.troll { background: #dc2626; border-color: #f87171; }
 
-    .sub-box {
-      background: #1e293b;
-      border: 1px solid #475569;
-      border-radius: 12px;
-      padding: 14px;
-      margin-top: 14px;
-      text-align: center;
-    }
+    .sub-box { background: #1e293b; border: 1px solid #475569; border-radius: 12px; padding: 12px; margin-top: 6px; text-align: center; }
 
     .btn { background: #334155; color: #fff; border: 1px solid #475569; padding: 8px 13px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.85rem; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -99,15 +94,7 @@
     .btn-purple { background: #7c3aed; border-color: #c084fc; }
 
     /* Tiny Boosts Tab Drawer */
-    .boost-drawer {
-      background: #0f172a;
-      border: 2px solid #2dd4bf;
-      border-radius: 14px;
-      padding: 14px;
-      margin: 12px auto;
-      max-width: 1150px;
-      text-align: left;
-    }
+    .boost-drawer { background: #0f172a; border: 2px solid #2dd4bf; border-radius: 14px; padding: 14px; margin: 12px auto; max-width: 1150px; text-align: left; }
     .boost-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-bottom: 10px; }
     .boost-top input { background: #1e293b; border: 1px solid #475569; color: #fff; padding: 7px 10px; border-radius: 8px; text-transform: uppercase; font-weight: bold; width: 160px; }
     .boost-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -118,7 +105,7 @@
     .tag { font-size: 0.65rem; font-weight: 800; padding: 2px 5px; border-radius: 4px; }
     .tag-on { background: #16a34a; color: #fff; }
     .tag-off { background: #475569; color: #e2e8f0; }
-    /* Active Game Screen */
+    /* Active Game View */
     #gameView { max-width: 1220px; margin: 0 auto; padding: 14px; text-align: center; }
     .hud-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; background: rgba(15,23,42,0.92); padding: 10px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 10px; }
     .pill { background: #1e293b; border: 1px solid #475569; padding: 5px 11px; border-radius: 999px; font-size: 0.83rem; font-weight: 700; }
@@ -165,8 +152,17 @@
 </head>
 <body class="bg-default">
 
-  <!-- CLASSIC WELCOME / LOADING SCREEN -->
-  <div id="titleScreen">
+  <!-- ANIMATED LOADING SCREEN -->
+  <div id="loadingScreen">
+    <div class="load-logo">🚽</div>
+    <div class="load-title">Ultimate TTD Guess Who!</div>
+    <div class="load-status" id="loadStatusText">Loading 67 TTD Units & Secret Endings...</div>
+    <div class="progress-wrap"><div class="progress-fill" id="loadProgressBar"></div></div>
+    <button id="skipLoadBtn" class="btn btn-blue" style="margin-top:16px;" onclick="finishLoading()">Enter Game Now ▶</button>
+  </div>
+
+  <!-- CLASSIC WELCOME TITLE SCREEN -->
+  <div id="titleScreen" class="hidden">
     <div class="lobby-card">
       <div class="lobby-title">🚽 Welcome to Ultimate TTD Guess Who!</div>
       <div class="lobby-sub">67-Unit Roster • Win Streak: <strong id="winStreakDisplay">0</strong> • Last Secret: <strong id="menuSecretName">None</strong></div>
@@ -186,7 +182,7 @@
         </div>
 
         <button class="lobby-btn modes" onclick="toggleLobbyPanel('modesPanel')">🎮 Game Modes</button>
-        <div id="modesPanel" class="sub-box hidden" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div id="modesPanel" class="sub-box hidden" style="grid-template-columns:1fr 1fr; gap:8px;">
           <button class="btn btn-blue" onclick="startGame('classic')">🤖 Classic (24 Cards)</button>
           <button class="btn btn-gold" onclick="startGame('extreme')">🔥 Extreme (50 Cards)</button>
           <button class="btn btn-purple" onclick="startGame('fast')">⚡ Fast Play (1:30)</button>
@@ -201,7 +197,7 @@
     </div>
   </div>
 
-  <!-- TINY BOOSTS TAB DRAWER (Works on Title Screen & In-Game) -->
+  <!-- TINY BOOSTS TAB DRAWER -->
   <div id="boostTabDrawer" class="boost-drawer hidden">
     <div class="boost-top">
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
