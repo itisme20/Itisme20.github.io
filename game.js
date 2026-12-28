@@ -140,7 +140,8 @@ function closeModal() {
 function updateMenuUI() {
   document.getElementById("streak-count").textContent = state.streak;
   document.getElementById("boost-count").textContent = state.boosts;
-  document.getElementById("game-boost-count").textContent = state.boosts;
+  const gbc = document.getElementById("game-boost-count");
+  if (gbc) gbc.textContent = state.boosts;
   document.getElementById("endings-count").textContent = state.unlockedEndings.length;
   document.body.className = state.activeBg;
   if (state.trollUnlocked) document.getElementById("troll-panel-btn").classList.remove("hidden");
@@ -211,41 +212,21 @@ function startGame(mode, sharedUnits = null) {
   fastTimeLeft = 90;
 
   document.getElementById("menu-screen").classList.add("hidden");
-  document.getElementById("game-screen").classList.remove("hidden");
-
-  const statusEl = document.getElementById("game-status");
-  const timerEl = document.getElementById("timer-display");
-  const barEl = document.getElementById("quick-clear-bar");
-  const gridEl = document.getElementById("board-grid");
-  const chatEl = document.getElementById("chat-box");
-  const chatInputRow = document.getElementById("chat-input").parentElement;
-
-  const oldFeed = document.getElementById("impossible-feed");
-  if (oldFeed) oldFeed.remove();
 
   if (mode === "impossible") {
-    statusEl.classList.add("hidden");
-    timerEl.classList.add("hidden");
-    barEl.classList.add("hidden");
-    gridEl.classList.add("hidden");
-    chatEl.classList.add("hidden");
-    chatInputRow.classList.add("hidden");
-
-    const blankFeed = document.createElement("div");
-    blankFeed.id = "impossible-feed";
-    blankFeed.style.cssText = "min-height: 260px; display: flex; flex-direction: column; justify-content: center; align-items: center;";
-    document.getElementById("game-screen").appendChild(blankFeed);
+    document.getElementById("game-screen").classList.add("hidden");
+    const impScreen = document.getElementById("impossible-screen");
+    impScreen.classList.remove("hidden");
+    document.getElementById("impossible-feed").innerHTML = "";
     startTimer();
     return;
   }
 
-  statusEl.classList.remove("hidden");
-  timerEl.classList.remove("hidden");
-  barEl.classList.remove("hidden");
-  gridEl.classList.remove("hidden");
-  chatEl.classList.remove("hidden");
-  chatInputRow.classList.remove("hidden");
+  document.getElementById("impossible-screen").classList.add("hidden");
+  document.getElementById("game-screen").classList.remove("hidden");
 
+  const statusEl = document.getElementById("game-status");
+  const chatEl = document.getElementById("chat-box");
   chatEl.innerHTML = "";
   buildQuickClearBar();
   document.getElementById("mp-yes-btn").classList.toggle("hidden", mode !== "mp");
@@ -408,18 +389,18 @@ function startTimer() {
       const feed = document.getElementById("impossible-feed");
       if (secondsElapsed === 60) {
         unlockEnding("wait_1m");
-        if (feed) feed.innerHTML += `<div style="margin-top:8px; color:#cbd5e1;">👀 1 Minute Wait: Why are you still here?</div>`;
+        if (feed) feed.innerHTML += `<div style="margin-top:10px; color:#cbd5e1;">👀 1 Minute Wait: Why are you still here?</div>`;
       }
       if (secondsElapsed === 300) {
         unlockEnding("wait_5m");
         unlockBg("bg-troll");
-        if (feed) feed.innerHTML += `<div style="margin-top:8px; color:#f472b6; font-weight:700;">🤖🤖🤖🤖🤖 5 Bots vs. You + TROLL TROLL TROLL background unlocked!</div>`;
+        if (feed) feed.innerHTML += `<div style="margin-top:10px; color:#f472b6; font-weight:700;">🤖🤖🤖🤖🤖 5 Bots vs. You + TROLL TROLL TROLL background unlocked!</div>`;
       }
       if (secondsElapsed === 600) {
         unlockEnding("wait_10m");
         state.trollUnlocked = true;
         saveState();
-        if (feed) feed.innerHTML += `<div style="margin-top:8px; color:#ef4444; font-weight:800;">😈 10 MINUTES REACHED! Host Admin Troll Panel unlocked on the Main Menu!</div>`;
+        if (feed) feed.innerHTML += `<div style="margin-top:10px; color:#ef4444; font-weight:800;">😈 10 MINUTES REACHED! Host Admin Troll Panel unlocked on the Main Menu!</div>`;
       }
     }
   }, 1000);
@@ -465,6 +446,7 @@ function addChat(msg) {
 function returnToMenu() {
   clearInterval(timerInterval);
   document.getElementById("game-screen").classList.add("hidden");
+  document.getElementById("impossible-screen").classList.add("hidden");
   document.getElementById("menu-screen").classList.remove("hidden");
   updateMenuUI();
 }
