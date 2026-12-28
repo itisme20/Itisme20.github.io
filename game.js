@@ -134,13 +134,19 @@ function ensurePeerJS(callback) {
   }
   setLobbyStatus("Loading multiplayer engine...");
   const s1 = document.createElement("script");
-  s1.src = "https:/" + "/unpkg.com";
-  s1.onload = () => callback();
+  s1.src = decodeURIComponent("https%3A%2F%2Funpkg.com%2Fpeerjs%401.5.4%2Fdist%2Fpeerjs.min.js");
+  s1.onload = () => {
+    if (typeof window.Peer !== "undefined") callback();
+    else setLobbyStatus("Multiplayer failed to initialize. Refresh the page and try again!");
+  };
   s1.onerror = () => {
     const s2 = document.createElement("script");
-    s2.src = "https:/" + "/cloudflare.com";
-    s2.onload = () => callback();
-    s2.onerror = () => setLobbyStatus("Could not reach multiplayer server. Check your internet connection!");
+    s2.src = decodeURIComponent("https%3A%2F%cloudflare.com%2Fajax%2Flibs%2Fpeerjs%2F1.5.4%2Fpeerjs.min.js");
+    s2.onload = () => {
+      if (typeof window.Peer !== "undefined") callback();
+      else setLobbyStatus("Multiplayer failed to initialize. Refresh the page and try again!");
+    };
+    s2.onerror = () => setLobbyStatus("Could not reach multiplayer server. Check your Wi-Fi or content blocker!");
     document.head.appendChild(s2);
   };
   document.head.appendChild(s1);
