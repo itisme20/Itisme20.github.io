@@ -176,6 +176,10 @@
       font-size: 0.78rem; font-weight: 800; text-transform: uppercase;
       letter-spacing: 0.5px; color: #fde047; margin-bottom: 6px; display: block;
     }
+    .toolbar-subdivider {
+      margin-top: 9px; padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+    }
     .pill-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
     .mini-btn { padding: 5px 9px; font-size: 0.76rem; border-radius: 8px; }
     .letter-btn {
@@ -393,20 +397,20 @@
       </div>
     </div>
 
-    <!-- MOVED: QUICK-ASK, QUICK-REMOVE & A-Z LETTER BARS RIGHT ABOVE CARDS -->
+    <!-- QUICK-ASK TRAIT QUESTIONS + A-Z STARTING LETTERS INSIDE THE SAME BOX -->
     <div class="toolbar-box">
       <span class="toolbar-label">💬 Quick-Ask Trait Questions</span>
       <div id="quickAskBar" class="pill-wrap"></div>
+      <div class="toolbar-subdivider">
+        <span class="toolbar-label">🔤 Starting Letter (A–Z) — Ask First Letter</span>
+        <div id="alphabetBar" class="pill-wrap"></div>
+      </div>
     </div>
 
+    <!-- QUICK-REMOVE WRONG UNITS -->
     <div class="toolbar-box">
       <span class="toolbar-label">🧹 Quick-Remove Wrong Units</span>
       <div id="quickRemoveBar" class="pill-wrap"></div>
-    </div>
-
-    <div class="toolbar-box">
-      <span class="toolbar-label">🔤 Starting Letter (A–Z) — Ask First Letter</span>
-      <div id="alphabetBar" class="pill-wrap"></div>
     </div>
 
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
