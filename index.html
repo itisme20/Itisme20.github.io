@@ -6,12 +6,17 @@
   <title>Ultimate TTD Guess Who!</title>
   <script src="https://unpkg.com"></script>
   <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #c2410c, #991b1b, #581c87);
+      --panel-tint: rgba(153, 27, 27, 0.34);
+      --panel-border: rgba(255, 255, 255, 0.26);
+    }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
       margin: 0;
       min-height: 100vh;
       color: #ffffff;
-      background: linear-gradient(135deg, #c2410c, #991b1b, #581c87);
+      background: var(--bg-grad);
       background-size: cover;
       background-attachment: fixed;
       display: flex;
@@ -21,27 +26,57 @@
       padding: 18px;
       transition: background 0.35s ease;
     }
-    /* Custom Backgrounds */
-    body.bg-camera { background: linear-gradient(135deg, #0284c7, #1e3a8a, #0f172a); }
-    body.bg-speaker { background: linear-gradient(135deg, #dc2626, #7f1d1d, #18181b); }
-    body.bg-tv { background: linear-gradient(135deg, #7e22ce, #3b0764, #090d16); }
-    body.bg-clock { background: linear-gradient(135deg, #d97706, #78350f, #1c1917); }
-    body.bg-drill { background: linear-gradient(135deg, #ea580c, #9a3412, #18181b); }
-    body.bg-astro { background: linear-gradient(135deg, #312e81, #1e1b4b, #020617); }
-    body.bg-gold { background: linear-gradient(135deg, #f59e0b, #b45309, #451a03); }
-    body.bg-yeti { background: linear-gradient(135deg, #06b6d4, #0e7490, #164e63); }
-    body.bg-santa { background: linear-gradient(135deg, #dc2626, #15803d, #7f1d1d); }
-    body.bg-neon { background: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4); }
-    body.bg-void { background: linear-gradient(135deg, #1e1b4b, #09090b, #000000); }
-    body.bg-troll { background: repeating-linear-gradient(45deg, #ff007f 0 22px, #ffbe0b 22px 44px, #3a86ff 44px 66px); }
+
+    /* Custom & Clicker Milestone Backgrounds with Matching Tinted Glass */
+    body.bg-camera { --bg-grad: linear-gradient(135deg, #0284c7, #1e3a8a, #0f172a); --panel-tint: rgba(2, 132, 199, 0.32); }
+    body.bg-speaker { --bg-grad: linear-gradient(135deg, #dc2626, #7f1d1d, #18181b); --panel-tint: rgba(220, 38, 38, 0.32); }
+    body.bg-tv { --bg-grad: linear-gradient(135deg, #7e22ce, #3b0764, #090d16); --panel-tint: rgba(126, 34, 206, 0.34); }
+    body.bg-clock { --bg-grad: linear-gradient(135deg, #d97706, #78350f, #1c1917); --panel-tint: rgba(217, 119, 6, 0.32); }
+    body.bg-drill { --bg-grad: linear-gradient(135deg, #ea580c, #9a3412, #18181b); --panel-tint: rgba(234, 88, 12, 0.32); }
+    body.bg-astro { --bg-grad: linear-gradient(135deg, #312e81, #1e1b4b, #020617); --panel-tint: rgba(67, 56, 202, 0.34); }
+    body.bg-plaza { --bg-grad: linear-gradient(135deg, #059669, #065f46, #022c22); --panel-tint: rgba(5, 150, 105, 0.32); }
+    body.bg-gold { --bg-grad: linear-gradient(135deg, #f59e0b, #b45309, #451a03); --panel-tint: rgba(245, 158, 11, 0.32); }
+    body.bg-yeti { --bg-grad: linear-gradient(135deg, #06b6d4, #0e7490, #164e63); --panel-tint: rgba(6, 182, 212, 0.32); }
+    body.bg-santa { --bg-grad: linear-gradient(135deg, #dc2626, #15803d, #7f1d1d); --panel-tint: rgba(22, 163, 74, 0.32); }
+    body.bg-neon { --bg-grad: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4); --panel-tint: rgba(236, 72, 153, 0.32); }
+    body.bg-redorange { --bg-grad: linear-gradient(135deg, #ef4444, #f97316, #7c2d12); --panel-tint: rgba(249, 115, 22, 0.32); }
+    body.bg-blueyellow { --bg-grad: linear-gradient(135deg, #2563eb, #eab308, #1e3a8a); --panel-tint: rgba(37, 99, 235, 0.32); }
+    body.bg-void { --bg-grad: linear-gradient(135deg, #311042, #1e1b4b, #09090b); --panel-tint: rgba(88, 28, 135, 0.36); }
+    body.bg-godly { --bg-grad: linear-gradient(135deg, #fde047, #f97316, #ec4899); --panel-tint: rgba(249, 115, 22, 0.34); }
+    body.bg-rainbow { --bg-grad: linear-gradient(135deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6); --panel-tint: rgba(139, 92, 246, 0.32); }
+    body.bg-cookie { --bg-grad: linear-gradient(135deg, #92400e, #d97706, #451a03); --panel-tint: rgba(180, 83, 9, 0.34); }
+    body.bg-troll { --bg-grad: repeating-linear-gradient(45deg, #ff007f 0 22px, #ffbe0b 22px 44px, #3a86ff 44px 66px); --panel-tint: rgba(255, 0, 127, 0.34); }
+
+    /* Clicker 5K - 100K Backgrounds */
+    body.bg-c5k { --bg-grad: linear-gradient(135deg, #10b981, #047857, #064e3b); --panel-tint: rgba(16, 185, 129, 0.32); }
+    body.bg-c10k { --bg-grad: linear-gradient(135deg, #3b82f6, #1d4ed8, #1e3a8a); --panel-tint: rgba(59, 130, 246, 0.32); }
+    body.bg-c15k { --bg-grad: linear-gradient(135deg, #a855f7, #6d28d9, #4c1d95); --panel-tint: rgba(168, 85, 247, 0.32); }
+    body.bg-c20k { --bg-grad: linear-gradient(135deg, #f43f5e, #be123c, #881337); --panel-tint: rgba(244, 63, 94, 0.32); }
+    body.bg-c25k { --bg-grad: linear-gradient(135deg, #f59e0b, #d97706, #78350f); --panel-tint: rgba(245, 158, 11, 0.34); }
+    body.bg-c30k { --bg-grad: linear-gradient(135deg, #14b8a6, #0f766e, #134e4a); --panel-tint: rgba(20, 184, 166, 0.32); }
+    body.bg-c35k { --bg-grad: linear-gradient(135deg, #6366f1, #4338ca, #312e81); --panel-tint: rgba(99, 102, 241, 0.34); }
+    body.bg-c40k { --bg-grad: linear-gradient(135deg, #ec4899, #be185d, #831843); --panel-tint: rgba(236, 72, 153, 0.34); }
+    body.bg-c45k { --bg-grad: linear-gradient(135deg, #84cc16, #4d7c0f, #365314); --panel-tint: rgba(132, 204, 22, 0.32); }
+    body.bg-c50k { --bg-grad: linear-gradient(135deg, #06b6d4, #2563eb, #7c3aed); --panel-tint: rgba(37, 99, 235, 0.34); }
+    body.bg-c55k { --bg-grad: linear-gradient(135deg, #fb7185, #f43f5e, #4c0519); --panel-tint: rgba(244, 63, 94, 0.34); }
+    body.bg-c60k { --bg-grad: linear-gradient(135deg, #fbbf24, #ea580c, #7c2d12); --panel-tint: rgba(234, 88, 12, 0.34); }
+    body.bg-c65k { --bg-grad: linear-gradient(135deg, #34d399, #059669, #022c22); --panel-tint: rgba(5, 150, 105, 0.34); }
+    body.bg-c70k { --bg-grad: linear-gradient(135deg, #c084fc, #9333ea, #3b0764); --panel-tint: rgba(147, 51, 234, 0.34); }
+    body.bg-c75k { --bg-grad: linear-gradient(135deg, #38bdf8, #0284c7, #0c4a6e); --panel-tint: rgba(2, 132, 199, 0.34); }
+    body.bg-c80k { --bg-grad: linear-gradient(135deg, #f87171, #dc2626, #450a0a); --panel-tint: rgba(220, 38, 38, 0.34); }
+    body.bg-c85k { --bg-grad: linear-gradient(135deg, #facc15, #ca8a04, #422006); --panel-tint: rgba(202, 138, 4, 0.34); }
+    body.bg-c90k { --bg-grad: linear-gradient(135deg, #f472b6, #db2777, #500724); --panel-tint: rgba(219, 39, 119, 0.34); }
+    body.bg-c95k { --bg-grad: linear-gradient(135deg, #818cf8, #4f46e5, #1e1b4b); --panel-tint: rgba(79, 70, 229, 0.34); }
+    body.bg-c100k { --bg-grad: linear-gradient(135deg, #fde047, #ec4899, #3b82f6); --panel-tint: rgba(236, 72, 153, 0.36); }
 
     .top-corner-btn {
       position: fixed;
       top: 14px;
       right: 14px;
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.25);
+      background: var(--panel-tint);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--panel-border);
       color: #fff;
       padding: 8px 14px;
       border-radius: 10px;
@@ -50,43 +85,68 @@
       z-index: 40;
     }
 
+    .corner-toilet-btn {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      background: var(--panel-tint);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--panel-border);
+      color: #fff;
+      font-size: 1.5rem;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 40;
+    }
+
+    /* Tinted Translucent Center Card matching the background */
     .center-card {
       width: 100%;
-      max-width: 720px;
-      background: rgba(15, 18, 28, 0.84);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      max-width: 750px;
+      background: var(--panel-tint);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid var(--panel-border);
       border-radius: 22px;
-      padding: 26px 22px;
+      padding: 24px 20px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.36);
+      transition: background 0.35s ease;
     }
 
     .arena-card {
       width: 100%;
       max-width: 1120px;
-      background: rgba(15, 18, 28, 0.86);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: var(--panel-tint);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid var(--panel-border);
       border-radius: 22px;
       padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.36);
+      transition: background 0.35s ease;
     }
 
-    h1 { margin: 6px 0 4px; font-size: 1.75rem; font-weight: 800; }
-    .subtitle { color: #cbd5e1; font-size: 0.92rem; margin-bottom: 14px; }
+    h1 { margin: 4px 0 4px; font-size: 1.72rem; font-weight: 800; text-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+    .subtitle { color: #f8fafc; font-size: 0.9rem; margin-bottom: 12px; opacity: 0.92; }
 
     .stat-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    .stat-pill {
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(255,255,255,0.16);
-      padding: 5px 12px;
+    .streak-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255,255,255,0.24);
+      padding: 5px 13px;
       border-radius: 999px;
       font-size: 0.84rem;
       font-weight: 700;
@@ -96,20 +156,20 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 9px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 9px;
     }
 
     button {
       border: none;
       color: #fff;
-      padding: 9px 15px;
+      padding: 8px 14px;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       cursor: pointer;
       transition: transform 0.12s, filter 0.15s;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.25);
     }
     button:hover { filter: brightness(1.12); transform: translateY(-1px); }
     button:active { transform: scale(0.97); }
@@ -117,42 +177,43 @@
     .c-blue { background: #2563eb; }
     .c-red { background: #dc2626; }
     .c-orange { background: #d97706; }
-    .c-dark { background: #334155; }
+    .c-dark { background: rgba(15, 23, 42, 0.62); border: 1px solid rgba(255,255,255,0.22); }
     .c-green { background: #16a34a; }
     .c-purple { background: #7c3aed; }
-    .c-pink { background: #db2777; }
     .c-gold { background: linear-gradient(135deg, #f59e0b, #b45309); }
     .c-cyan { background: #0284c7; }
 
     input[type="text"] {
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255,255,255,0.28);
       color: #fff;
       padding: 8px 12px;
       border-radius: 9px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       text-align: center;
     }
+    input[type="text"]::placeholder { color: rgba(255,255,255,0.72); }
 
     .bg-drawer {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255,255,255,0.14);
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.2);
     }
     .bg-grid {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 6px;
-      margin-top: 10px;
+      margin-top: 9px;
     }
     .bg-chip {
-      background: rgba(30, 41, 59, 0.92);
-      border: 1px solid rgba(255,255,255,0.15);
-      padding: 6px 10px;
+      background: rgba(15, 23, 42, 0.52);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 5px 9px;
       border-radius: 8px;
-      font-size: 0.76rem;
+      font-size: 0.73rem;
     }
+    .bg-chip.locked { opacity: 0.45; cursor: not-allowed; }
 
     /* ARENA & CARDS */
     .board-grid {
@@ -162,8 +223,8 @@
       margin-top: 12px;
     }
     .unit-card {
-      background: rgba(30, 41, 59, 0.88);
-      border: 2px solid rgba(255,255,255,0.18);
+      background: rgba(15, 23, 42, 0.58);
+      border: 2px solid rgba(255,255,255,0.24);
       border-radius: 13px;
       padding: 9px 7px;
       text-align: center;
@@ -171,22 +232,22 @@
       transition: all 0.18s ease;
       user-select: none;
     }
-    .unit-card:hover { border-color: #38bdf8; transform: translateY(-2px); }
+    .unit-card:hover { border-color: #fde047; transform: translateY(-2px); }
     .unit-card.flipped { opacity: 0.25; filter: grayscale(100%); transform: scale(0.95); }
-    .unit-card.border-gold { border-color: #fbbf24; box-shadow: 0 0 12px rgba(251,191,36,0.45); }
-    .unit-card.border-elemental { border-color: #c084fc; box-shadow: 0 0 12px rgba(192,132,252,0.45); }
+    .unit-card.border-gold { border-color: #fbbf24; box-shadow: 0 0 12px rgba(251,191,36,0.55); }
+    .unit-card.border-elemental { border-color: #c084fc; box-shadow: 0 0 12px rgba(192,132,252,0.55); }
 
     .unit-visual {
       width: 58px; height: 58px; margin: 0 auto 5px;
       border-radius: 10px;
       display: flex; align-items: center; justify-content: center;
       font-size: 2rem;
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(255, 255, 255, 0.12);
       overflow: hidden;
     }
     .unit-visual img { width: 100%; height: 100%; object-fit: cover; }
     .unit-name { font-size: 0.79rem; font-weight: 700; line-height: 1.2; margin-bottom: 3px; }
-    .unit-tags { font-size: 0.7rem; color: #cbd5e1; }
+    .unit-tags { font-size: 0.7rem; color: #f1f5f9; opacity: 0.88; }
     .guess-btn {
       margin-top: 5px; width: 100%; padding: 4px;
       font-size: 0.72rem; background: #16a34a;
@@ -194,8 +255,8 @@
 
     .chat-box {
       max-height: 165px; overflow-y: auto;
-      background: rgba(9, 13, 22, 0.8);
-      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(15, 23, 42, 0.52);
+      border: 1px solid rgba(255,255,255,0.2);
       border-radius: 11px; padding: 10px;
       margin: 10px 0; text-align: left; font-size: 0.88rem;
     }
@@ -204,14 +265,14 @@
     /* MODALS */
     .modal-backdrop {
       display: none; position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.72);
       backdrop-filter: blur(6px);
       z-index: 100; align-items: center; justify-content: center; padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      background: #0f172a;
-      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(20, 24, 38, 0.94);
+      border: 1px solid rgba(255,255,255,0.24);
       border-radius: 18px;
       max-width: 650px; width: 100%;
       max-height: 84vh; overflow-y: auto;
@@ -222,15 +283,15 @@
       display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 9px;
     }
     .shop-item {
-      background: rgba(30, 41, 59, 0.88);
-      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255,255,255,0.18);
       border-radius: 12px; padding: 11px;
       display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
     }
     .deck-chip {
       padding: 7px; border-radius: 9px;
-      background: rgba(30, 41, 59, 0.85);
-      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255,255,255,0.18);
       cursor: pointer; font-size: 0.8rem;
     }
     .deck-chip.selected { background: #0284c7; border-color: #7dd3fc; }
@@ -244,75 +305,69 @@
 </head>
 <body>
   <button class="top-corner-btn" onclick="openModal('updateModal')">📜 Update Log</button>
+  <button class="corner-toilet-btn" onclick="clickCornerToilet()" title="Toilet Clicker">🚽</button>
 
-  <!-- CENTERED HOME CARD -->
+  <!-- ORIGINAL WELCOME SCREEN + NEW v2.6 BUTTONS -->
   <div id="menuPanel" class="center-card">
     <div style="font-size:2.3rem;">🚽</div>
     <h1>Welcome to Ultimate TTD Guess Who!</h1>
     <div class="subtitle">Pick a game mode or play with a friend to start guessing units.</div>
 
     <div class="stat-row">
-      <span class="stat-pill" style="color:#fbbf24;">🪙 Coins: <span id="coinCount">0</span></span>
-      <span class="stat-pill" style="color:#fb7185;">🔥 Win Streak: <span id="streakCount">0</span></span>
-      <span class="stat-pill" style="color:#38bdf8;">💣 Half-Wipes: <span id="wipeCount">0</span></span>
+      <span class="streak-pill">🔥 Win Streak: <span id="streakCount">0</span></span>
+      <span class="streak-pill" style="color:#fde047;">🪙 Coins: <span id="coinCount">0</span></span>
+      <span class="streak-pill" style="color:#38bdf8;">💣 Half-Wipes: <span id="wipeCount">0</span></span>
     </div>
 
-    <!-- ROW 1: CORE MODES -->
+    <!-- ROW 1: ORIGINAL CORE MODES -->
     <div class="btn-row">
       <button class="c-blue" onclick="startGame('normal')">🎮 Solo Standard (24)</button>
       <button class="c-red" onclick="startGame('extreme')">🔥 50-Card Extreme</button>
       <button class="c-orange" onclick="startGame('fast')">⚡ Fast Play (1m 30s)</button>
     </div>
 
-    <!-- ROW 2: SPECIAL & NEW MODES -->
+    <!-- ROW 2: ORIGINAL SPECIAL MODES + CLICKER -->
     <div class="btn-row">
       <button class="c-dark" onclick="startGame('impossible')">💀 You Literally Can't Beat This</button>
-      <button class="c-red" onclick="startGame('bossrush')">👹 Boss Rush (5 Bosses)</button>
-      <button class="c-purple" onclick="startGame('custom')">🃏 Custom Deck (24)</button>
+      <button id="fiveBotsBtn" class="c-red hidden" onclick="startGame('fivebots')">🤖 5 Bots vs. You</button>
       <button class="c-gold" onclick="openModal('clickerModal')">👆 Unit Clicker</button>
     </div>
 
-    <!-- ROW 3: SHORT 4-DIGIT MULTIPLAYER -->
+    <!-- ROW 3: NEW v2.6 GIANT UPDATE MODES & SHOP -->
+    <div class="btn-row">
+      <button class="c-red" onclick="startGame('bossrush')">👹 Boss Rush (5 Bosses)</button>
+      <button class="c-purple" onclick="startGame('custom')">🃏 Custom Deck (24)</button>
+      <button class="c-gold" onclick="openModal('shopModal')">🛒 Coin Shop</button>
+      <button class="c-cyan" onclick="openModal('deckModal')">🛠️ Deck Builder</button>
+    </div>
+
+    <!-- ROW 4: ORIGINAL 4-DIGIT MULTIPLAYER -->
     <div class="btn-row">
       <button class="c-cyan" onclick="hostShortRoom()">🌐 Host a Game</button>
       <input type="text" id="joinCodeInput" maxlength="4" placeholder="ENTER 1234" style="width:125px;" />
       <button class="c-green" onclick="joinShortRoom()">Join a Game</button>
     </div>
-    <div id="mpRoomBanner" class="hidden" style="margin-bottom:10px;font-size:0.86rem;color:#7dd3fc;"></div>
+    <div id="mpRoomBanner" class="hidden" style="margin-bottom:9px;font-size:0.86rem;font-weight:700;color:#fde047;"></div>
 
-    <!-- ROW 4: SHOP, ENDINGS, BACKGROUNDS & CODES -->
+    <!-- ROW 5: ORIGINAL BOOSTS, ENDINGS, BACKGROUNDS & CODES -->
     <div class="btn-row">
-      <button class="c-gold" onclick="openModal('shopModal')">🛒 Coin Shop</button>
-      <button class="c-purple" onclick="openModal('deckModal')">🛠️ Deck Builder</button>
-      <button class="c-orange" onclick="openModal('endingsModal')">🏆 Endings (<span id="endingProgress">0/18</span>)</button>
-      <input type="text" id="promoInput" placeholder="ENTER CODE" style="width:125px;" />
+      <button class="c-blue" onclick="openModal('boostsModal')">⚡ Boosts (<span id="boostCount">0</span>)</button>
+      <button class="c-orange" onclick="openModal('endingsModal')">🏆 Endings (<span id="endingProgress">0/22</span>)</button>
+      <button class="c-purple" onclick="toggleBgDrawer()">🎨 Custom Backgrounds</button>
+      <input type="text" id="promoInput" placeholder="ENTER BOOST CODE" style="width:150px;" />
       <button class="c-red" onclick="redeemPromo()">Redeem</button>
     </div>
 
+    <!-- ROW 6: CODES & TROLL PANEL -->
     <div class="btn-row">
-      <button class="c-dark" onclick="toggleBgDrawer()">🎨 Custom Backgrounds</button>
+      <button class="c-dark" onclick="openModal('codesModal')">🎟️ Codes</button>
       <button id="menuTrollBtn" class="c-red hidden" onclick="openModal('trollModal')">😈 Host Admin Troll Panel</button>
     </div>
 
     <!-- CUSTOM BACKGROUND SELECTOR -->
     <div id="bgDrawer" class="bg-drawer">
-      <div style="font-size:0.84rem;font-weight:700;color:#cbd5e1;">🎨 Select Custom Background</div>
-      <div class="bg-grid">
-        <button class="bg-chip" onclick="changeBackground('default')">Default Red-Purple</button>
-        <button class="bg-chip" onclick="changeBackground('bg-camera')">Camera Blue</button>
-        <button class="bg-chip" onclick="changeBackground('bg-speaker')">Speaker Red</button>
-        <button class="bg-chip" onclick="changeBackground('bg-tv')">TV Purple</button>
-        <button class="bg-chip" onclick="changeBackground('bg-clock')">Clock Gold</button>
-        <button class="bg-chip" onclick="changeBackground('bg-drill')">Drill Orange</button>
-        <button class="bg-chip" onclick="changeBackground('bg-astro')">Astro Galaxy</button>
-        <button class="bg-chip" onclick="changeBackground('bg-gold')">Ultimate Gold</button>
-        <button class="bg-chip" onclick="changeBackground('bg-yeti')">Yeti Blizzard</button>
-        <button class="bg-chip" onclick="changeBackground('bg-santa')">Santa Holiday</button>
-        <button class="bg-chip" onclick="changeBackground('bg-neon')">Neon Cyber</button>
-        <button class="bg-chip" onclick="changeBackground('bg-void')">Sinister Void</button>
-        <button class="bg-chip" onclick="triggerPizzaRain()">🍕 Pizza Party</button>
-        <button id="trollBgChip" class="bg-chip hidden" onclick="changeBackground('bg-troll')">🌈 TROLL TROLL TROLL</button>
-      </div>
+      <div style="font-size:0.84rem;font-weight:700;">🎨 Select Custom Background</div>
+      <div class="bg-grid" id="bgGridContainer"></div>
     </div>
   </div>
 
@@ -320,24 +375,25 @@
   <div id="gameArena" class="arena-card hidden">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
       <div>
-        <b id="modeTitle" style="font-size:1.15rem;color:#38bdf8;">Solo Standard (24)</b>
-        <span id="bossProgressBadge" class="stat-pill hidden" style="margin-left:6px;color:#fb7185;">Boss 1/5</span>
-        <span id="timerBadge" class="stat-pill hidden" style="margin-left:6px;color:#fbbf24;">⏱️ 90s</span>
+        <b id="modeTitle" style="font-size:1.15rem;">Solo Standard (24)</b>
+        <span id="bossProgressBadge" class="streak-pill hidden" style="margin-left:6px;color:#fb7185;">Boss 1/5</span>
+        <span id="timerBadge" class="streak-pill hidden" style="margin-left:6px;color:#fde047;">⏱️ 90s</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        <button class="c-blue" onclick="useSmartHintBoost()">⚡ Smart Hint (<span id="arenaBoostCount">0</span>)</button>
         <button class="c-gold" onclick="useHalfBoardWipe()">💣 Half-Board Wipe (<span id="arenaWipeCount">0</span>)</button>
         <button id="arenaTrollBtn" class="c-red hidden" onclick="openModal('trollModal')">😈 Troll Panel</button>
         <button class="c-dark" onclick="returnToMenu()">🚪 Back to Menu</button>
       </div>
     </div>
 
-    <!-- QUICK ASK SUBJECTS BAR -->
+    <!-- QUICK-CLEAR / QUICK-ASK SUBJECTS BAR -->
     <div id="quickAskBar" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
 
     <!-- CHAT BOX -->
     <div class="chat-box" id="chatBox"></div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <input type="text" id="questionInput" style="flex:1;text-align:left;" placeholder="Ask if it's a Titan, flying, color, faction, Food, Time Travel, or Elemental..." onkeydown="if(event.key==='Enter') sendQuestion()" />
+      <input type="text" id="questionInput" style="flex:1;text-align:left;" placeholder="Ask about faction, Titan, flying, color, woman, Food, Time Travel, or Elemental..." onkeydown="if(event.key==='Enter') sendQuestion()" />
       <button class="c-blue" onclick="sendQuestion()">Ask</button>
       <div id="mpAnswerBtns" class="hidden" style="display:flex;gap:6px;">
         <button class="c-green" onclick="sendMpReply('YES ✅')">YES</button>
@@ -346,8 +402,8 @@
     </div>
 
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
-      <span style="font-size:0.85rem;color:#cbd5e1;">Tap cards to flip down • Click <b>Guess</b> when ready</span>
-      <span class="stat-pill">Remaining: <b id="remainingCount">24</b></span>
+      <span style="font-size:0.85rem;">Tap cards to flip down • Click <b>Guess</b> when ready</span>
+      <span class="streak-pill">Remaining: <b id="remainingCount">24</b></span>
     </div>
     <div class="board-grid" id="boardGrid"></div>
   </div>
@@ -363,20 +419,7 @@
     </div>
   </div>
 
-  <!-- UNIT CLICKER MINI-GAME MODAL -->
-  <div id="clickerModal" class="modal-backdrop">
-    <div class="modal-card" style="text-align:center;">
-      <div class="modal-header">
-        <h3 style="margin:0;color:#fbbf24;">👆 TTD Unit Clicker</h3>
-        <button class="c-dark" onclick="closeModal('clickerModal')">✖</button>
-      </div>
-      <p style="font-size:0.88rem;color:#cbd5e1;">Tap the Titan to earn bonus Coins for the Coin Shop!</p>
-      <button class="c-gold" style="font-size:2.4rem;padding:22px 34px;border-radius:18px;" onclick="clickTitanCoin()">🤖 +1 Coin</button>
-      <div style="margin-top:12px;font-weight:700;">Total Clicks: <span id="clickerScore">0</span></div>
-    </div>
-  </div>
-
-  <!-- CUSTOM DECK MODAL -->
+  <!-- CUSTOM DECK BUILDER MODAL -->
   <div id="deckModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -391,14 +434,58 @@
     </div>
   </div>
 
+  <!-- BOOSTS MODAL -->
+  <div id="boostsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="margin:0;color:#38bdf8;">⚡ Active Boosts (<span id="modalBoostCount">0</span>)</h3>
+        <button class="c-dark" onclick="closeModal('boostsModal')">✖</button>
+      </div>
+      <p style="font-size:0.88rem;color:#e2e8f0;">Use Smart Hint boosts during any match to eliminate 4 wrong units on your board!</p>
+      <button class="c-gold" onclick="claimFreeDailyBoost()">🎁 Claim +3 Free Boosts</button>
+    </div>
+  </div>
+
+  <!-- UNIT CLICKER MODAL -->
+  <div id="clickerModal" class="modal-backdrop">
+    <div class="modal-card" style="text-align:center;">
+      <div class="modal-header">
+        <h3 style="margin:0;color:#fbbf24;">👆 TTD Unit Clicker</h3>
+        <button class="c-dark" onclick="closeModal('clickerModal')">✖</button>
+      </div>
+      <p style="font-size:0.88rem;color:#cbd5e1;">Click the Titan to unlock a new Custom Background every <b>5,000 clicks</b> (5K to 100K) plus <b>Cookie Clicker</b>!</p>
+      <button class="c-gold" style="font-size:2.3rem;padding:22px 34px;border-radius:18px;" onclick="clickTitanUnit(1)">🤖 Click Unit (+1)</button>
+      <div style="margin-top:12px;font-weight:700;font-size:1.1rem;">Total Clicks: <span id="clickerScore">0</span></div>
+      <div id="nextMilestoneText" style="margin-top:4px;font-size:0.84rem;color:#38bdf8;">Next Unlock: 5,000 Clicks</div>
+    </div>
+  </div>
+
   <!-- ENDINGS MODAL -->
   <div id="endingsModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 style="margin:0;">🏆 Endings & Secret Unlocks</h3>
+        <h3 style="margin:0;">🏆 Endings (<span id="modalEndingCount">0/22</span>)</h3>
         <button class="c-dark" onclick="closeModal('endingsModal')">✖</button>
       </div>
       <div id="endingsList" style="display:grid;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- CODES MODAL -->
+  <div id="codesModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="margin:0;color:#fbbf24;">🎟️ Secret Boost & Coin Codes</h3>
+        <button class="c-dark" onclick="closeModal('codesModal')">✖</button>
+      </div>
+      <ul style="line-height:1.7;color:#e2e8f0;padding-left:18px;">
+        <li><b>BOSS26</b> — +500 Coins for the Coin Shop</li>
+        <li><b>TTD2026</b> — +300 Coins & +3 Smart Hint Boosts</li>
+        <li><b>TIMETRAVEL</b> — +250 Coins</li>
+        <li><b>FOODUPDATE</b> — +5 Smart Hint Boosts</li>
+        <li><b>PIZZARAIN</b> — Triggers Raining Pizzas & Secret Achievement</li>
+        <li><b>CLICK5K</b> — +5,000 Unit Clicker Score</li>
+      </ul>
     </div>
   </div>
 
@@ -406,13 +493,12 @@
   <div id="updateModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 style="margin:0;color:#38bdf8;">📜 Update Log — v2.6 Mega Update</h3>
+        <h3 style="margin:0;color:#38bdf8;">📜 Update Log — v2.6 Giant Update</h3>
         <button class="c-dark" onclick="closeModal('updateModal')">✖</button>
       </div>
       <ul style="line-height:1.6;color:#e2e8f0;padding-left:18px;">
-        <li><b>Classic Centered Card Layout Restored:</b> Kept your colorful gradient backgrounds, Unit Clicker, Fast Play, and short 4-digit Host/Join room codes.</li>
-        <li><b>Coin Shop (+25 Coins/Win):</b> Buy Half-Board Wipes (1,000 Coins), Extra Unit Emojis, Official Unit Portraits, and Card Borders.</li>
-        <li><b>78-Unit Roster & Boss Rush:</b> Added Time Travel & Elemental units plus 5-Boss Rush mode (+100 Coins).</li>
+        <li><b>v2.6 Giant Update:</b> Added Coin Shop (+25 Coins per win), Half-Board Wipe booster (1,000 Coins), Extra Unit Emojis, Official Unit Portraits, Boss Rush Mode (+100 Coins), Custom Deck Builder, and 78 total units (Time Travel & Elemental)!</li>
+        <li><b>v2.5 Food Update:</b> Added Chef TV Man, Taco Cameraman, Burrito Speakerman, Cake TV Man, and Toilet Turkey, plus 5K–100K Unit Clicker backgrounds.</li>
       </ul>
     </div>
   </div>
@@ -427,7 +513,7 @@
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         <button class="c-gold" onclick="triggerPizzaRain()">🍕 Pizza Rain</button>
         <button class="c-red" onclick="shuffleBoardEvent()">🌀 Scramble Board</button>
-        <button class="c-purple" onclick="changeBackground('bg-troll')">🌈 TROLL TROLL TROLL BG</button>
+        <button class="c-purple" onclick="changeBackground('bg-troll')">🌈 TROLL TROLL TROLL</button>
       </div>
     </div>
   </div>
