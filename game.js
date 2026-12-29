@@ -18,9 +18,9 @@ const DEFAULT_SAVE = {
   redeemedCodes: []
 };
 
-let saveData = JSON.parse(localStorage.getItem("ttd_gw_v26_classic") || "null") || { ...DEFAULT_SAVE };
+let saveData = JSON.parse(localStorage.getItem("ttd_gw_v26_spacious") || "null") || { ...DEFAULT_SAVE };
 function persistSave() {
-  localStorage.setItem("ttd_gw_v26_classic", JSON.stringify(saveData));
+  localStorage.setItem("ttd_gw_v26_spacious", JSON.stringify(saveData));
   updateHud();
 }
 
@@ -85,7 +85,7 @@ const SHOP_ITEMS = [
     name: "🖼️ Official Unit Portraits",
     cost: 600,
     repeatable: false,
-    desc: "Replaces basic emojis with custom illustrated unit portraits across Normal & Multiplayer."
+    desc: "Upgrades cards with faction-colored portrait frames and Titan crowns across Normal & Multiplayer."
   },
   {
     id: "border_gold",
@@ -128,7 +128,6 @@ const ENDINGS_CATALOG = [
   { id: "rich_player", name: "💰 Coin Tycoon", desc: "Hold 1,000+ Coins at once." }
 ];
 
-// 78-UNIT ROSTER (Classic, Food Update, Time Travel, Elemental & Bosses)
 const UNITS = [
   { id: 1, name: "Cameraman", faction: "Camera", titan: false, flying: false, color: "Black", emoji: "📷", extra: "🎥", category: "Classic" },
   { id: 2, name: "Large Cameraman", faction: "Camera", titan: false, flying: false, color: "Black", emoji: "📹", extra: "💪", category: "Classic" },
@@ -182,7 +181,6 @@ const UNITS = [
   { id: 47, name: "Titan Pencilwoman", faction: "Pencil", titan: true, flying: true, color: "Pink", emoji: "🖌️", extra: "🎨", category: "Titan" },
   { id: 48, name: "Larry", faction: "Special", titan: false, flying: false, color: "Gray", emoji: "💀", extra: "🦴", category: "Special" },
 
-  // Food Update Units (49-56)
   { id: 49, name: "Chef TV Man", faction: "TV", titan: false, flying: false, color: "White", emoji: "👨‍🍳", extra: "🍳", category: "Food" },
   { id: 50, name: "Taco Cameraman", faction: "Camera", titan: false, flying: false, color: "Yellow", emoji: "🌮", extra: "🌶️", category: "Food" },
   { id: 51, name: "Burrito Speakerman", faction: "Speaker", titan: false, flying: false, color: "Brown", emoji: "🌯", extra: "🔥", category: "Food" },
@@ -192,13 +190,11 @@ const UNITS = [
   { id: 55, name: "Ramen Chef TV Man", faction: "TV", titan: false, flying: false, color: "Orange", emoji: "🍜", extra: "🥢", category: "Food" },
   { id: 56, name: "Bartholomew", faction: "Special", titan: false, flying: false, color: "Purple", emoji: "👾", extra: "👑", category: "Special" },
 
-  // v2.6 Time Travel Units (57-60)
   { id: 57, name: "Caveman Cameraman", faction: "Camera", titan: false, flying: false, color: "Brown", emoji: "🦴", extra: "🪨", category: "TimeTravel" },
   { id: 58, name: "Future Speakerman", faction: "Speaker", titan: false, flying: true, color: "Cyan", emoji: "🛸", extra: "🔮", category: "TimeTravel" },
   { id: 59, name: "Paradox TV Man", faction: "TV", titan: true, flying: true, color: "Purple", emoji: "🌀", extra: "⏳", category: "TimeTravel" },
   { id: 60, name: "Chrono Toilet", faction: "Toilet", titan: false, flying: true, color: "Gold", emoji: "⏱️", extra: "🚽", category: "TimeTravel" },
 
-  // v2.6 Elemental Chaos Units (61-66)
   { id: 61, name: "Lava Cameraman", faction: "Camera", titan: false, flying: false, color: "Red", emoji: "🌋", extra: "🔥", category: "Elemental" },
   { id: 62, name: "Frost Speakerman", faction: "Speaker", titan: false, flying: false, color: "Cyan", emoji: "🧊", extra: "❄️", category: "Elemental" },
   { id: 63, name: "Storm TV Man", faction: "TV", titan: false, flying: true, color: "Yellow", emoji: "⛈️", extra: "⚡", category: "Elemental" },
@@ -206,7 +202,6 @@ const UNITS = [
   { id: 65, name: "Glacier Titan Cameraman", faction: "Camera", titan: true, flying: true, color: "Blue", emoji: "🏔️", extra: "🧊", category: "Elemental" },
   { id: 66, name: "Thunder Clockman", faction: "Clock", titan: false, flying: true, color: "Yellow", emoji: "⚡", extra: "⏰", category: "Elemental" },
 
-  // Toilets & Bosses (67-78)
   { id: 67, name: "Skibidi Toilet", faction: "Toilet", titan: false, flying: false, color: "White", emoji: "🚽", extra: "🎶", category: "Toilet" },
   { id: 68, name: "G-Man Toilet", faction: "Toilet", titan: true, flying: true, color: "Gold", emoji: "😎", extra: "⚡", category: "Boss" },
   { id: 69, name: "Scientist Toilet", faction: "Toilet", titan: true, flying: false, color: "Gray", emoji: "🥽", extra: "🧪", category: "Boss" },
@@ -236,28 +231,16 @@ let peer = null;
 let conn = null;
 let isMultiplayer = false;
 
-function getUnitPortraitUrl(unit) {
-  const palette = {
-    Camera: ["#0284c7", "#1e293b"],
-    Speaker: ["#dc2626", "#1e1b18"],
-    TV: ["#9333ea", "#1e1b4b"],
-    Clock: ["#d97706", "#292524"],
-    Drill: ["#ca8a04", "#27272a"],
-    Pencil: ["#ec4899", "#1f2937"],
-    Toilet: ["#16a34a", "#14532d"],
-    Special: ["#6366f1", "#0f172a"]
-  };
-  const [c1, c2] = palette[unit.faction] || ["#38bdf8", "#0f172a"];
-  const crown = unit.titan ? "👑" : "";
-  const svg = `<svg xmlns="http://w3.org" width="120" height="120" viewBox="0 0 120 120">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
-    <rect width="120" height="120" rx="18" fill="url(#g)"/>
-    <circle cx="60" cy="58" r="38" fill="rgba(255,255,255,0.14)"/>
-    <text x="60" y="72" font-size="46" text-anchor="middle">${unit.emoji}</text>
-    <text x="95" y="28" font-size="22" text-anchor="middle">${crown}</text>
-  </svg>`;
-  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-}
+const FACTION_GRADIENTS = {
+  Camera: "linear-gradient(135deg, #0284c7, #1e293b)",
+  Speaker: "linear-gradient(135deg, #dc2626, #1e1b18)",
+  TV: "linear-gradient(135deg, #9333ea, #1e1b4b)",
+  Clock: "linear-gradient(135deg, #d97706, #292524)",
+  Drill: "linear-gradient(135deg, #ca8a04, #27272a)",
+  Pencil: "linear-gradient(135deg, #ec4899, #1f2937)",
+  Toilet: "linear-gradient(135deg, #16a34a, #14532d)",
+  Special: "linear-gradient(135deg, #6366f1, #0f172a)"
+};
 
 function updateHud() {
   document.getElementById("coinCount").textContent = saveData.coins;
@@ -464,12 +447,15 @@ function renderBoard() {
     card.className = `unit-card ${isFlipped ? "flipped" : ""} ${saveData.equippedBorder}`;
     card.onclick = () => toggleFlip(unit.id);
 
-    const visualHtml = hasPortraits
-      ? `<img src="${getUnitPortraitUrl(unit)}" alt="${unit.name}" />`
-      : `<span>${unit.emoji}${hasExtraEmojis ? unit.extra : ""}</span>`;
+    const portraitStyle = hasPortraits ? `style="background:${FACTION_GRADIENTS[unit.faction] || "#1e293b"};"` : "";
+    const portraitClass = hasPortraits ? "unit-visual portrait-mode" : "unit-visual";
+    const crownHtml = (hasPortraits && unit.titan) ? `<span class="portrait-crown">👑</span>` : "";
 
     card.innerHTML = `
-      <div class="unit-visual">${visualHtml}</div>
+      <div class="${portraitClass}" ${portraitStyle}>
+        <span>${unit.emoji}${hasExtraEmojis ? unit.extra : ""}</span>
+        ${crownHtml}
+      </div>
       <div class="unit-name">${unit.name}</div>
       <div class="unit-tags">${unit.faction} • ${unit.titan ? "Titan" : "Unit"}</div>
       <button class="guess-btn" onclick="event.stopPropagation(); makeFinalGuess(${unit.id})">🎯 Guess</button>
@@ -551,8 +537,8 @@ function renderQuickAskButtons() {
   questions.forEach(item => {
     const btn = document.createElement("button");
     btn.className = "c-dark";
-    btn.style.fontSize = "0.76rem";
-    btn.style.padding = "5px 9px";
+    btn.style.fontSize = "0.8rem";
+    btn.style.padding = "6px 10px";
     btn.textContent = item.label;
     btn.onclick = () => askSpecificQuestion(item.q);
     bar.appendChild(btn);
@@ -681,7 +667,6 @@ function returnToMenu() {
   document.getElementById("menuPanel").classList.remove("hidden");
 }
 
-// SHOP, CLICKER, DECK BUILDER, ENDINGS & PROMO CODES
 function openModal(id) {
   if (id === "shopModal") renderShop();
   if (id === "deckModal") renderDeckBuilder();
@@ -894,8 +879,11 @@ function shuffleBoardEvent() {
   addChatMessage("🌀 EVENT", "The board was scrambled!");
 }
 
-// SHORT 4-DIGIT PEERJS MULTIPLAYER
 function hostShortRoom() {
+  if (typeof Peer === "undefined") {
+    alert("Multiplayer library still loading—check your internet connection and try again!");
+    return;
+  }
   const shortCode = String(Math.floor(1000 + Math.random() * 9000));
   const banner = document.getElementById("mpRoomBanner");
   banner.classList.remove("hidden");
@@ -916,6 +904,10 @@ function hostShortRoom() {
 }
 
 function joinShortRoom() {
+  if (typeof Peer === "undefined") {
+    alert("Multiplayer library still loading—check your internet connection and try again!");
+    return;
+  }
   const code = document.getElementById("joinCodeInput").value.trim();
   if (code.length !== 4) {
     alert("Enter a 4-digit room code (like 1234)!");
