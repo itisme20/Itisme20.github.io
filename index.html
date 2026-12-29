@@ -9,7 +9,7 @@
     :root {
       --bg-grad: linear-gradient(135deg, #c2410c, #991b1b, #581c87);
       --panel-tint: rgba(153, 27, 27, 0.34);
-      --panel-border: rgba(255, 255, 255, 0.26);
+      --panel-border: rgba(255, 255, 255, 0.28);
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
@@ -23,79 +23,80 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 24px;
       transition: background 0.35s ease;
     }
 
     /* Custom & Clicker Milestone Backgrounds with Matching Tinted Glass */
-    body.bg-camera { --bg-grad: linear-gradient(135deg, #0284c7, #1e3a8a, #0f172a); --panel-tint: rgba(2, 132, 199, 0.32); }
-    body.bg-speaker { --bg-grad: linear-gradient(135deg, #dc2626, #7f1d1d, #18181b); --panel-tint: rgba(220, 38, 38, 0.32); }
-    body.bg-tv { --bg-grad: linear-gradient(135deg, #7e22ce, #3b0764, #090d16); --panel-tint: rgba(126, 34, 206, 0.34); }
-    body.bg-clock { --bg-grad: linear-gradient(135deg, #d97706, #78350f, #1c1917); --panel-tint: rgba(217, 119, 6, 0.32); }
-    body.bg-drill { --bg-grad: linear-gradient(135deg, #ea580c, #9a3412, #18181b); --panel-tint: rgba(234, 88, 12, 0.32); }
-    body.bg-astro { --bg-grad: linear-gradient(135deg, #312e81, #1e1b4b, #020617); --panel-tint: rgba(67, 56, 202, 0.34); }
-    body.bg-plaza { --bg-grad: linear-gradient(135deg, #059669, #065f46, #022c22); --panel-tint: rgba(5, 150, 105, 0.32); }
-    body.bg-gold { --bg-grad: linear-gradient(135deg, #f59e0b, #b45309, #451a03); --panel-tint: rgba(245, 158, 11, 0.32); }
-    body.bg-yeti { --bg-grad: linear-gradient(135deg, #06b6d4, #0e7490, #164e63); --panel-tint: rgba(6, 182, 212, 0.32); }
-    body.bg-santa { --bg-grad: linear-gradient(135deg, #dc2626, #15803d, #7f1d1d); --panel-tint: rgba(22, 163, 74, 0.32); }
-    body.bg-neon { --bg-grad: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4); --panel-tint: rgba(236, 72, 153, 0.32); }
-    body.bg-redorange { --bg-grad: linear-gradient(135deg, #ef4444, #f97316, #7c2d12); --panel-tint: rgba(249, 115, 22, 0.32); }
-    body.bg-blueyellow { --bg-grad: linear-gradient(135deg, #2563eb, #eab308, #1e3a8a); --panel-tint: rgba(37, 99, 235, 0.32); }
-    body.bg-void { --bg-grad: linear-gradient(135deg, #311042, #1e1b4b, #09090b); --panel-tint: rgba(88, 28, 135, 0.36); }
-    body.bg-godly { --bg-grad: linear-gradient(135deg, #fde047, #f97316, #ec4899); --panel-tint: rgba(249, 115, 22, 0.34); }
-    body.bg-rainbow { --bg-grad: linear-gradient(135deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6); --panel-tint: rgba(139, 92, 246, 0.32); }
-    body.bg-cookie { --bg-grad: linear-gradient(135deg, #92400e, #d97706, #451a03); --panel-tint: rgba(180, 83, 9, 0.34); }
-    body.bg-troll { --bg-grad: repeating-linear-gradient(45deg, #ff007f 0 22px, #ffbe0b 22px 44px, #3a86ff 44px 66px); --panel-tint: rgba(255, 0, 127, 0.34); }
+    body.bg-camera { --bg-grad: linear-gradient(135deg, #0284c7, #1e3a8a, #0f172a); --panel-tint: rgba(2, 132, 199, 0.34); }
+    body.bg-speaker { --bg-grad: linear-gradient(135deg, #dc2626, #7f1d1d, #18181b); --panel-tint: rgba(220, 38, 38, 0.34); }
+    body.bg-tv { --bg-grad: linear-gradient(135deg, #7e22ce, #3b0764, #090d16); --panel-tint: rgba(126, 34, 206, 0.36); }
+    body.bg-clock { --bg-grad: linear-gradient(135deg, #d97706, #78350f, #1c1917); --panel-tint: rgba(217, 119, 6, 0.34); }
+    body.bg-drill { --bg-grad: linear-gradient(135deg, #ea580c, #9a3412, #18181b); --panel-tint: rgba(234, 88, 12, 0.34); }
+    body.bg-astro { --bg-grad: linear-gradient(135deg, #312e81, #1e1b4b, #020617); --panel-tint: rgba(67, 56, 202, 0.36); }
+    body.bg-plaza { --bg-grad: linear-gradient(135deg, #059669, #065f46, #022c22); --panel-tint: rgba(5, 150, 105, 0.34); }
+    body.bg-gold { --bg-grad: linear-gradient(135deg, #f59e0b, #b45309, #451a03); --panel-tint: rgba(245, 158, 11, 0.34); }
+    body.bg-yeti { --bg-grad: linear-gradient(135deg, #06b6d4, #0e7490, #164e63); --panel-tint: rgba(6, 182, 212, 0.34); }
+    body.bg-santa { --bg-grad: linear-gradient(135deg, #dc2626, #15803d, #7f1d1d); --panel-tint: rgba(22, 163, 74, 0.34); }
+    body.bg-neon { --bg-grad: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4); --panel-tint: rgba(236, 72, 153, 0.34); }
+    body.bg-redorange { --bg-grad: linear-gradient(135deg, #ef4444, #f97316, #7c2d12); --panel-tint: rgba(249, 115, 22, 0.34); }
+    body.bg-blueyellow { --bg-grad: linear-gradient(135deg, #2563eb, #eab308, #1e3a8a); --panel-tint: rgba(37, 99, 235, 0.34); }
+    body.bg-void { --bg-grad: linear-gradient(135deg, #311042, #1e1b4b, #09090b); --panel-tint: rgba(88, 28, 135, 0.38); }
+    body.bg-godly { --bg-grad: linear-gradient(135deg, #fde047, #f97316, #ec4899); --panel-tint: rgba(249, 115, 22, 0.36); }
+    body.bg-rainbow { --bg-grad: linear-gradient(135deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6); --panel-tint: rgba(139, 92, 246, 0.34); }
+    body.bg-cookie { --bg-grad: linear-gradient(135deg, #92400e, #d97706, #451a03); --panel-tint: rgba(180, 83, 9, 0.36); }
+    body.bg-troll { --bg-grad: repeating-linear-gradient(45deg, #ff007f 0 22px, #ffbe0b 22px 44px, #3a86ff 44px 66px); --panel-tint: rgba(255, 0, 127, 0.36); }
 
     /* Clicker 5K - 100K Backgrounds */
-    body.bg-c5k { --bg-grad: linear-gradient(135deg, #10b981, #047857, #064e3b); --panel-tint: rgba(16, 185, 129, 0.32); }
-    body.bg-c10k { --bg-grad: linear-gradient(135deg, #3b82f6, #1d4ed8, #1e3a8a); --panel-tint: rgba(59, 130, 246, 0.32); }
-    body.bg-c15k { --bg-grad: linear-gradient(135deg, #a855f7, #6d28d9, #4c1d95); --panel-tint: rgba(168, 85, 247, 0.32); }
-    body.bg-c20k { --bg-grad: linear-gradient(135deg, #f43f5e, #be123c, #881337); --panel-tint: rgba(244, 63, 94, 0.32); }
-    body.bg-c25k { --bg-grad: linear-gradient(135deg, #f59e0b, #d97706, #78350f); --panel-tint: rgba(245, 158, 11, 0.34); }
-    body.bg-c30k { --bg-grad: linear-gradient(135deg, #14b8a6, #0f766e, #134e4a); --panel-tint: rgba(20, 184, 166, 0.32); }
-    body.bg-c35k { --bg-grad: linear-gradient(135deg, #6366f1, #4338ca, #312e81); --panel-tint: rgba(99, 102, 241, 0.34); }
-    body.bg-c40k { --bg-grad: linear-gradient(135deg, #ec4899, #be185d, #831843); --panel-tint: rgba(236, 72, 153, 0.34); }
-    body.bg-c45k { --bg-grad: linear-gradient(135deg, #84cc16, #4d7c0f, #365314); --panel-tint: rgba(132, 204, 22, 0.32); }
-    body.bg-c50k { --bg-grad: linear-gradient(135deg, #06b6d4, #2563eb, #7c3aed); --panel-tint: rgba(37, 99, 235, 0.34); }
-    body.bg-c55k { --bg-grad: linear-gradient(135deg, #fb7185, #f43f5e, #4c0519); --panel-tint: rgba(244, 63, 94, 0.34); }
-    body.bg-c60k { --bg-grad: linear-gradient(135deg, #fbbf24, #ea580c, #7c2d12); --panel-tint: rgba(234, 88, 12, 0.34); }
-    body.bg-c65k { --bg-grad: linear-gradient(135deg, #34d399, #059669, #022c22); --panel-tint: rgba(5, 150, 105, 0.34); }
-    body.bg-c70k { --bg-grad: linear-gradient(135deg, #c084fc, #9333ea, #3b0764); --panel-tint: rgba(147, 51, 234, 0.34); }
-    body.bg-c75k { --bg-grad: linear-gradient(135deg, #38bdf8, #0284c7, #0c4a6e); --panel-tint: rgba(2, 132, 199, 0.34); }
-    body.bg-c80k { --bg-grad: linear-gradient(135deg, #f87171, #dc2626, #450a0a); --panel-tint: rgba(220, 38, 38, 0.34); }
-    body.bg-c85k { --bg-grad: linear-gradient(135deg, #facc15, #ca8a04, #422006); --panel-tint: rgba(202, 138, 4, 0.34); }
-    body.bg-c90k { --bg-grad: linear-gradient(135deg, #f472b6, #db2777, #500724); --panel-tint: rgba(219, 39, 119, 0.34); }
-    body.bg-c95k { --bg-grad: linear-gradient(135deg, #818cf8, #4f46e5, #1e1b4b); --panel-tint: rgba(79, 70, 229, 0.34); }
-    body.bg-c100k { --bg-grad: linear-gradient(135deg, #fde047, #ec4899, #3b82f6); --panel-tint: rgba(236, 72, 153, 0.36); }
+    body.bg-c5k { --bg-grad: linear-gradient(135deg, #10b981, #047857, #064e3b); --panel-tint: rgba(16, 185, 129, 0.34); }
+    body.bg-c10k { --bg-grad: linear-gradient(135deg, #3b82f6, #1d4ed8, #1e3a8a); --panel-tint: rgba(59, 130, 246, 0.34); }
+    body.bg-c15k { --bg-grad: linear-gradient(135deg, #a855f7, #6d28d9, #4c1d95); --panel-tint: rgba(168, 85, 247, 0.34); }
+    body.bg-c20k { --bg-grad: linear-gradient(135deg, #f43f5e, #be123c, #881337); --panel-tint: rgba(244, 63, 94, 0.34); }
+    body.bg-c25k { --bg-grad: linear-gradient(135deg, #f59e0b, #d97706, #78350f); --panel-tint: rgba(245, 158, 11, 0.36); }
+    body.bg-c30k { --bg-grad: linear-gradient(135deg, #14b8a6, #0f766e, #134e4a); --panel-tint: rgba(20, 184, 166, 0.34); }
+    body.bg-c35k { --bg-grad: linear-gradient(135deg, #6366f1, #4338ca, #312e81); --panel-tint: rgba(99, 102, 241, 0.36); }
+    body.bg-c40k { --bg-grad: linear-gradient(135deg, #ec4899, #be185d, #831843); --panel-tint: rgba(236, 72, 153, 0.36); }
+    body.bg-c45k { --bg-grad: linear-gradient(135deg, #84cc16, #4d7c0f, #365314); --panel-tint: rgba(132, 204, 22, 0.34); }
+    body.bg-c50k { --bg-grad: linear-gradient(135deg, #06b6d4, #2563eb, #7c3aed); --panel-tint: rgba(37, 99, 235, 0.36); }
+    body.bg-c55k { --bg-grad: linear-gradient(135deg, #fb7185, #f43f5e, #4c0519); --panel-tint: rgba(244, 63, 94, 0.36); }
+    body.bg-c60k { --bg-grad: linear-gradient(135deg, #fbbf24, #ea580c, #7c2d12); --panel-tint: rgba(234, 88, 12, 0.36); }
+    body.bg-c65k { --bg-grad: linear-gradient(135deg, #34d399, #059669, #022c22); --panel-tint: rgba(5, 150, 105, 0.36); }
+    body.bg-c70k { --bg-grad: linear-gradient(135deg, #c084fc, #9333ea, #3b0764); --panel-tint: rgba(147, 51, 234, 0.36); }
+    body.bg-c75k { --bg-grad: linear-gradient(135deg, #38bdf8, #0284c7, #0c4a6e); --panel-tint: rgba(2, 132, 199, 0.36); }
+    body.bg-c80k { --bg-grad: linear-gradient(135deg, #f87171, #dc2626, #450a0a); --panel-tint: rgba(220, 38, 38, 0.36); }
+    body.bg-c85k { --bg-grad: linear-gradient(135deg, #facc15, #ca8a04, #422006); --panel-tint: rgba(202, 138, 4, 0.36); }
+    body.bg-c90k { --bg-grad: linear-gradient(135deg, #f472b6, #db2777, #500724); --panel-tint: rgba(219, 39, 119, 0.36); }
+    body.bg-c95k { --bg-grad: linear-gradient(135deg, #818cf8, #4f46e5, #1e1b4b); --panel-tint: rgba(79, 70, 229, 0.36); }
+    body.bg-c100k { --bg-grad: linear-gradient(135deg, #fde047, #ec4899, #3b82f6); --panel-tint: rgba(236, 72, 153, 0.38); }
 
     .top-corner-btn {
       position: fixed;
-      top: 14px;
-      right: 14px;
+      top: 16px;
+      right: 16px;
       background: var(--panel-tint);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--panel-border);
       color: #fff;
-      padding: 8px 14px;
-      border-radius: 10px;
+      padding: 10px 16px;
+      border-radius: 12px;
       font-weight: 700;
+      font-size: 0.95rem;
       cursor: pointer;
       z-index: 40;
     }
 
     .corner-toilet-btn {
       position: fixed;
-      bottom: 14px;
-      right: 14px;
+      bottom: 16px;
+      right: 16px;
       background: var(--panel-tint);
       backdrop-filter: blur(12px);
       border: 1px solid var(--panel-border);
       color: #fff;
-      font-size: 1.5rem;
-      width: 50px;
-      height: 50px;
+      font-size: 1.65rem;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -104,51 +105,51 @@
       z-index: 40;
     }
 
-    /* Tinted Translucent Center Card matching the background */
+    /* GIGANTIC SPACIOUS CENTER WELCOME SCREEN */
     .center-card {
-      width: 100%;
-      max-width: 750px;
+      width: 96%;
+      max-width: 1120px;
       background: var(--panel-tint);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
       border: 1px solid var(--panel-border);
-      border-radius: 22px;
-      padding: 24px 20px;
+      border-radius: 26px;
+      padding: 36px 34px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.36);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
       transition: background 0.35s ease;
     }
 
     .arena-card {
-      width: 100%;
-      max-width: 1120px;
+      width: 96%;
+      max-width: 1240px;
       background: var(--panel-tint);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
       border: 1px solid var(--panel-border);
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.36);
+      border-radius: 26px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
       transition: background 0.35s ease;
     }
 
-    h1 { margin: 4px 0 4px; font-size: 1.72rem; font-weight: 800; text-shadow: 0 2px 8px rgba(0,0,0,0.3); }
-    .subtitle { color: #f8fafc; font-size: 0.9rem; margin-bottom: 12px; opacity: 0.92; }
+    h1 { margin: 6px 0 6px; font-size: 2.15rem; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,0.32); }
+    .subtitle { color: #f8fafc; font-size: 1.05rem; margin-bottom: 18px; opacity: 0.94; }
 
     .stat-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 12px;
+      margin-bottom: 22px;
     }
     .streak-pill {
       display: inline-block;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255,255,255,0.24);
-      padding: 5px 13px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255,255,255,0.26);
+      padding: 7px 16px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.95rem;
       font-weight: 700;
     }
 
@@ -156,28 +157,42 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 8px;
-      margin-bottom: 9px;
+      gap: 14px;
+      margin-bottom: 16px;
     }
 
     button {
       border: none;
       color: #fff;
-      padding: 8px 14px;
-      border-radius: 10px;
+      padding: 11px 18px;
+      border-radius: 12px;
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 0.95rem;
       cursor: pointer;
       transition: transform 0.12s, filter 0.15s;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.26);
     }
-    button:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    button:hover { filter: brightness(1.12); transform: translateY(-2px); }
     button:active { transform: scale(0.97); }
+
+    /* Bigger Easy Modes vs Smaller Harder Modes */
+    button.btn-easy {
+      padding: 16px 28px;
+      font-size: 1.15rem;
+      border-radius: 15px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.32);
+    }
+    button.btn-hard {
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+      opacity: 0.94;
+    }
 
     .c-blue { background: #2563eb; }
     .c-red { background: #dc2626; }
     .c-orange { background: #d97706; }
-    .c-dark { background: rgba(15, 23, 42, 0.62); border: 1px solid rgba(255,255,255,0.22); }
+    .c-dark { background: rgba(15, 23, 42, 0.62); border: 1px solid rgba(255,255,255,0.24); }
     .c-green { background: #16a34a; }
     .c-purple { background: #7c3aed; }
     .c-gold { background: linear-gradient(135deg, #f59e0b, #b45309); }
@@ -187,46 +202,46 @@
       background: rgba(15, 23, 42, 0.55);
       border: 1px solid rgba(255,255,255,0.28);
       color: #fff;
-      padding: 8px 12px;
-      border-radius: 9px;
-      font-size: 0.84rem;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
       text-align: center;
     }
-    input[type="text"]::placeholder { color: rgba(255,255,255,0.72); }
+    input[type="text"]::placeholder { color: rgba(255,255,255,0.75); }
 
     .bg-drawer {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255,255,255,0.2);
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.22);
     }
     .bg-grid {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 6px;
-      margin-top: 9px;
+      gap: 8px;
+      margin-top: 12px;
     }
     .bg-chip {
-      background: rgba(15, 23, 42, 0.52);
-      border: 1px solid rgba(255,255,255,0.22);
-      padding: 5px 9px;
-      border-radius: 8px;
-      font-size: 0.73rem;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255,255,255,0.24);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.8rem;
     }
     .bg-chip.locked { opacity: 0.45; cursor: not-allowed; }
 
     /* ARENA & CARDS */
     .board-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-      gap: 9px;
-      margin-top: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 11px;
+      margin-top: 14px;
     }
     .unit-card {
       background: rgba(15, 23, 42, 0.58);
       border: 2px solid rgba(255,255,255,0.24);
-      border-radius: 13px;
-      padding: 9px 7px;
+      border-radius: 14px;
+      padding: 10px 8px;
       text-align: center;
       cursor: pointer;
       transition: all 0.18s ease;
@@ -238,29 +253,38 @@
     .unit-card.border-elemental { border-color: #c084fc; box-shadow: 0 0 12px rgba(192,132,252,0.55); }
 
     .unit-visual {
-      width: 58px; height: 58px; margin: 0 auto 5px;
-      border-radius: 10px;
+      width: 62px; height: 62px; margin: 0 auto 6px;
+      border-radius: 12px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 2rem;
-      background: rgba(255, 255, 255, 0.12);
-      overflow: hidden;
+      font-size: 2.1rem;
+      background: rgba(255, 255, 255, 0.14);
+      position: relative;
     }
-    .unit-visual img { width: 100%; height: 100%; object-fit: cover; }
-    .unit-name { font-size: 0.79rem; font-weight: 700; line-height: 1.2; margin-bottom: 3px; }
-    .unit-tags { font-size: 0.7rem; color: #f1f5f9; opacity: 0.88; }
+    .unit-visual.portrait-mode {
+      border: 2px solid rgba(255,255,255,0.45);
+      box-shadow: inset 0 0 12px rgba(255,255,255,0.25);
+    }
+    .portrait-crown {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      font-size: 1rem;
+    }
+    .unit-name { font-size: 0.82rem; font-weight: 700; line-height: 1.2; margin-bottom: 4px; }
+    .unit-tags { font-size: 0.72rem; color: #f1f5f9; opacity: 0.88; }
     .guess-btn {
-      margin-top: 5px; width: 100%; padding: 4px;
-      font-size: 0.72rem; background: #16a34a;
+      margin-top: 6px; width: 100%; padding: 5px;
+      font-size: 0.76rem; background: #16a34a;
     }
 
     .chat-box {
-      max-height: 165px; overflow-y: auto;
-      background: rgba(15, 23, 42, 0.52);
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 11px; padding: 10px;
-      margin: 10px 0; text-align: left; font-size: 0.88rem;
+      max-height: 175px; overflow-y: auto;
+      background: rgba(15, 23, 42, 0.54);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 12px; padding: 12px;
+      margin: 12px 0; text-align: left; font-size: 0.92rem;
     }
-    .chat-msg { margin-bottom: 5px; }
+    .chat-msg { margin-bottom: 6px; }
 
     /* MODALS */
     .modal-backdrop {
@@ -271,28 +295,28 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      background: rgba(20, 24, 38, 0.94);
+      background: rgba(20, 24, 38, 0.95);
       border: 1px solid rgba(255,255,255,0.24);
-      border-radius: 18px;
-      max-width: 650px; width: 100%;
+      border-radius: 20px;
+      max-width: 680px; width: 100%;
       max-height: 84vh; overflow-y: auto;
-      padding: 18px; text-align: left;
+      padding: 20px; text-align: left;
     }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .shop-grid, .deck-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 9px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px;
     }
     .shop-item {
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 12px; padding: 11px;
+      border-radius: 12px; padding: 12px;
       display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
     }
     .deck-chip {
-      padding: 7px; border-radius: 9px;
+      padding: 8px; border-radius: 9px;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255,255,255,0.18);
-      cursor: pointer; font-size: 0.8rem;
+      cursor: pointer; font-size: 0.82rem;
     }
     .deck-chip.selected { background: #0284c7; border-color: #7dd3fc; }
     .hidden { display: none !important; }
@@ -307,9 +331,9 @@
   <button class="top-corner-btn" onclick="openModal('updateModal')">📜 Update Log</button>
   <button class="corner-toilet-btn" onclick="clickCornerToilet()" title="Toilet Clicker">🚽</button>
 
-  <!-- ORIGINAL WELCOME SCREEN + NEW v2.6 BUTTONS -->
+  <!-- SPACIOUS WELCOME SCREEN -->
   <div id="menuPanel" class="center-card">
-    <div style="font-size:2.3rem;">🚽</div>
+    <div style="font-size:2.6rem;">🚽</div>
     <h1>Welcome to Ultimate TTD Guess Who!</h1>
     <div class="subtitle">Pick a game mode or play with a friend to start guessing units.</div>
 
@@ -319,46 +343,45 @@
       <span class="streak-pill" style="color:#38bdf8;">💣 Half-Wipes: <span id="wipeCount">0</span></span>
     </div>
 
-    <!-- ROW 1: ORIGINAL CORE MODES -->
+    <!-- EASY MODES (BIGGER & PROMINENT) -->
     <div class="btn-row">
-      <button class="c-blue" onclick="startGame('normal')">🎮 Solo Standard (24)</button>
-      <button class="c-red" onclick="startGame('extreme')">🔥 50-Card Extreme</button>
-      <button class="c-orange" onclick="startGame('fast')">⚡ Fast Play (1m 30s)</button>
+      <button class="c-blue btn-easy" onclick="startGame('normal')">🎮 Solo Standard (24)</button>
+      <button class="c-orange btn-easy" onclick="startGame('fast')">⚡ Fast Play (1m 30s)</button>
     </div>
 
-    <!-- ROW 2: ORIGINAL SPECIAL MODES + CLICKER -->
+    <!-- HARDER MODES (COMPACT & SLEEK) -->
     <div class="btn-row">
-      <button class="c-dark" onclick="startGame('impossible')">💀 You Literally Can't Beat This</button>
-      <button id="fiveBotsBtn" class="c-red hidden" onclick="startGame('fivebots')">🤖 5 Bots vs. You</button>
+      <button class="c-red btn-hard" onclick="startGame('extreme')">🔥 50-Card Extreme</button>
+      <button class="c-dark btn-hard" onclick="startGame('impossible')">💀 You Literally Can't Beat This</button>
+      <button class="c-red btn-hard" onclick="startGame('bossrush')">👹 Boss Rush (5 Bosses)</button>
+      <button id="fiveBotsBtn" class="c-red btn-hard hidden" onclick="startGame('fivebots')">🤖 5 Bots vs. You</button>
+    </div>
+
+    <!-- v2.6 SHOP, DECK & CLICKER -->
+    <div class="btn-row">
+      <button class="c-gold" onclick="openModal('shopModal')">🛒 Coin Shop</button>
+      <button class="c-purple" onclick="startGame('custom')">🃏 Custom Deck (24)</button>
+      <button class="c-cyan" onclick="openModal('deckModal')">🛠️ Deck Builder</button>
       <button class="c-gold" onclick="openModal('clickerModal')">👆 Unit Clicker</button>
     </div>
 
-    <!-- ROW 3: NEW v2.6 GIANT UPDATE MODES & SHOP -->
-    <div class="btn-row">
-      <button class="c-red" onclick="startGame('bossrush')">👹 Boss Rush (5 Bosses)</button>
-      <button class="c-purple" onclick="startGame('custom')">🃏 Custom Deck (24)</button>
-      <button class="c-gold" onclick="openModal('shopModal')">🛒 Coin Shop</button>
-      <button class="c-cyan" onclick="openModal('deckModal')">🛠️ Deck Builder</button>
-    </div>
-
-    <!-- ROW 4: ORIGINAL 4-DIGIT MULTIPLAYER -->
+    <!-- SHORT 4-DIGIT MULTIPLAYER -->
     <div class="btn-row">
       <button class="c-cyan" onclick="hostShortRoom()">🌐 Host a Game</button>
-      <input type="text" id="joinCodeInput" maxlength="4" placeholder="ENTER 1234" style="width:125px;" />
+      <input type="text" id="joinCodeInput" maxlength="4" placeholder="ENTER 1234" style="width:135px;" />
       <button class="c-green" onclick="joinShortRoom()">Join a Game</button>
     </div>
-    <div id="mpRoomBanner" class="hidden" style="margin-bottom:9px;font-size:0.86rem;font-weight:700;color:#fde047;"></div>
+    <div id="mpRoomBanner" class="hidden" style="margin-bottom:10px;font-size:0.9rem;font-weight:700;color:#fde047;"></div>
 
-    <!-- ROW 5: ORIGINAL BOOSTS, ENDINGS, BACKGROUNDS & CODES -->
+    <!-- BOOSTS, ENDINGS, CUSTOM BACKGROUNDS & CODES -->
     <div class="btn-row">
       <button class="c-blue" onclick="openModal('boostsModal')">⚡ Boosts (<span id="boostCount">0</span>)</button>
       <button class="c-orange" onclick="openModal('endingsModal')">🏆 Endings (<span id="endingProgress">0/22</span>)</button>
       <button class="c-purple" onclick="toggleBgDrawer()">🎨 Custom Backgrounds</button>
-      <input type="text" id="promoInput" placeholder="ENTER BOOST CODE" style="width:150px;" />
+      <input type="text" id="promoInput" placeholder="ENTER BOOST CODE" style="width:165px;" />
       <button class="c-red" onclick="redeemPromo()">Redeem</button>
     </div>
 
-    <!-- ROW 6: CODES & TROLL PANEL -->
     <div class="btn-row">
       <button class="c-dark" onclick="openModal('codesModal')">🎟️ Codes</button>
       <button id="menuTrollBtn" class="c-red hidden" onclick="openModal('trollModal')">😈 Host Admin Troll Panel</button>
@@ -366,20 +389,20 @@
 
     <!-- CUSTOM BACKGROUND SELECTOR -->
     <div id="bgDrawer" class="bg-drawer">
-      <div style="font-size:0.84rem;font-weight:700;">🎨 Select Custom Background</div>
+      <div style="font-size:0.9rem;font-weight:700;">🎨 Select Custom Background</div>
       <div class="bg-grid" id="bgGridContainer"></div>
     </div>
   </div>
 
   <!-- ACTIVE GAME ARENA -->
   <div id="gameArena" class="arena-card hidden">
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
       <div>
-        <b id="modeTitle" style="font-size:1.15rem;">Solo Standard (24)</b>
-        <span id="bossProgressBadge" class="streak-pill hidden" style="margin-left:6px;color:#fb7185;">Boss 1/5</span>
-        <span id="timerBadge" class="streak-pill hidden" style="margin-left:6px;color:#fde047;">⏱️ 90s</span>
+        <b id="modeTitle" style="font-size:1.25rem;">Solo Standard (24)</b>
+        <span id="bossProgressBadge" class="streak-pill hidden" style="margin-left:8px;color:#fb7185;">Boss 1/5</span>
+        <span id="timerBadge" class="streak-pill hidden" style="margin-left:8px;color:#fde047;">⏱️ 90s</span>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
         <button class="c-blue" onclick="useSmartHintBoost()">⚡ Smart Hint (<span id="arenaBoostCount">0</span>)</button>
         <button class="c-gold" onclick="useHalfBoardWipe()">💣 Half-Board Wipe (<span id="arenaWipeCount">0</span>)</button>
         <button id="arenaTrollBtn" class="c-red hidden" onclick="openModal('trollModal')">😈 Troll Panel</button>
@@ -387,10 +410,8 @@
       </div>
     </div>
 
-    <!-- QUICK-CLEAR / QUICK-ASK SUBJECTS BAR -->
-    <div id="quickAskBar" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
+    <div id="quickAskBar" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;"></div>
 
-    <!-- CHAT BOX -->
     <div class="chat-box" id="chatBox"></div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
       <input type="text" id="questionInput" style="flex:1;text-align:left;" placeholder="Ask about faction, Titan, flying, color, woman, Food, Time Travel, or Elemental..." onkeydown="if(event.key==='Enter') sendQuestion()" />
@@ -401,8 +422,8 @@
       </div>
     </div>
 
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
-      <span style="font-size:0.85rem;">Tap cards to flip down • Click <b>Guess</b> when ready</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+      <span style="font-size:0.9rem;">Tap cards to flip down • Click <b>Guess</b> when ready</span>
       <span class="streak-pill">Remaining: <b id="remainingCount">24</b></span>
     </div>
     <div class="board-grid" id="boardGrid"></div>
@@ -441,7 +462,7 @@
         <h3 style="margin:0;color:#38bdf8;">⚡ Active Boosts (<span id="modalBoostCount">0</span>)</h3>
         <button class="c-dark" onclick="closeModal('boostsModal')">✖</button>
       </div>
-      <p style="font-size:0.88rem;color:#e2e8f0;">Use Smart Hint boosts during any match to eliminate 4 wrong units on your board!</p>
+      <p style="font-size:0.9rem;color:#e2e8f0;">Use Smart Hint boosts during any match to eliminate 4 wrong units on your board!</p>
       <button class="c-gold" onclick="claimFreeDailyBoost()">🎁 Claim +3 Free Boosts</button>
     </div>
   </div>
@@ -453,10 +474,10 @@
         <h3 style="margin:0;color:#fbbf24;">👆 TTD Unit Clicker</h3>
         <button class="c-dark" onclick="closeModal('clickerModal')">✖</button>
       </div>
-      <p style="font-size:0.88rem;color:#cbd5e1;">Click the Titan to unlock a new Custom Background every <b>5,000 clicks</b> (5K to 100K) plus <b>Cookie Clicker</b>!</p>
+      <p style="font-size:0.9rem;color:#cbd5e1;">Click the Titan to unlock a new Custom Background every <b>5,000 clicks</b> (5K to 100K) plus <b>Cookie Clicker</b>!</p>
       <button class="c-gold" style="font-size:2.3rem;padding:22px 34px;border-radius:18px;" onclick="clickTitanUnit(1)">🤖 Click Unit (+1)</button>
       <div style="margin-top:12px;font-weight:700;font-size:1.1rem;">Total Clicks: <span id="clickerScore">0</span></div>
-      <div id="nextMilestoneText" style="margin-top:4px;font-size:0.84rem;color:#38bdf8;">Next Unlock: 5,000 Clicks</div>
+      <div id="nextMilestoneText" style="margin-top:4px;font-size:0.86rem;color:#38bdf8;">Next Unlock: 5,000 Clicks</div>
     </div>
   </div>
 
@@ -497,7 +518,7 @@
         <button class="c-dark" onclick="closeModal('updateModal')">✖</button>
       </div>
       <ul style="line-height:1.6;color:#e2e8f0;padding-left:18px;">
-        <li><b>v2.6 Giant Update:</b> Added Coin Shop (+25 Coins per win), Half-Board Wipe booster (1,000 Coins), Extra Unit Emojis, Official Unit Portraits, Boss Rush Mode (+100 Coins), Custom Deck Builder, and 78 total units (Time Travel & Elemental)!</li>
+        <li><b>v2.6 Giant Update:</b> Added Coin Shop (+25 Coins per win), Half-Board Wipe booster (1,000 Coins), Extra Unit Emojis, Official Unit Portraits, Boss Rush Mode (+100 Coins), Custom Deck Builder, and 78 total units!</li>
         <li><b>v2.5 Food Update:</b> Added Chef TV Man, Taco Cameraman, Burrito Speakerman, Cake TV Man, and Toilet Turkey, plus 5K–100K Unit Clicker backgrounds.</li>
       </ul>
     </div>
