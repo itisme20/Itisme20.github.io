@@ -24,47 +24,6 @@ function persistSave() {
   updateHud();
 }
 
-const BACKGROUNDS = [
-  { id: "default", label: "Default Dark-Red", reqClicks: 0 },
-  { id: "bg-camera", label: "Camera Blue", reqClicks: 0 },
-  { id: "bg-speaker", label: "Speaker Red", reqClicks: 0 },
-  { id: "bg-tv", label: "TV Purple", reqClicks: 0 },
-  { id: "bg-clock", label: "Clock Gold", reqClicks: 0 },
-  { id: "bg-drill", label: "Drill Orange", reqClicks: 0 },
-  { id: "bg-astro", label: "Astro Galaxy", reqClicks: 0 },
-  { id: "bg-plaza", label: "Trading Plaza", reqClicks: 0 },
-  { id: "bg-gold", label: "Ultimate Gold", reqClicks: 0 },
-  { id: "bg-yeti", label: "Yeti Blizzard", reqClicks: 0 },
-  { id: "bg-santa", label: "Santa Holiday", reqClicks: 0 },
-  { id: "bg-neon", label: "Neon Cyber", reqClicks: 0 },
-  { id: "bg-redorange", label: "Red & Orange", reqClicks: 0 },
-  { id: "bg-blueyellow", label: "Blue & Yellow", reqClicks: 0 },
-  { id: "bg-void", label: "Sinister Void", reqClicks: 0 },
-  { id: "bg-godly", label: "Godly Aura", reqClicks: 0 },
-  { id: "bg-rainbow", label: "Admin Rainbow", reqClicks: 0 },
-  { id: "bg-cookie", label: "🍪 Cookie Clicker", reqClicks: 1000 },
-  { id: "bg-c5k", label: "Clicker 5K", reqClicks: 5000 },
-  { id: "bg-c10k", label: "Clicker 10K", reqClicks: 10000 },
-  { id: "bg-c15k", label: "Clicker 15K", reqClicks: 15000 },
-  { id: "bg-c20k", label: "Clicker 20K", reqClicks: 20000 },
-  { id: "bg-c25k", label: "Clicker 25K", reqClicks: 25000 },
-  { id: "bg-c30k", label: "Clicker 30K", reqClicks: 30000 },
-  { id: "bg-c35k", label: "Clicker 35K", reqClicks: 35000 },
-  { id: "bg-c40k", label: "Clicker 40K", reqClicks: 40000 },
-  { id: "bg-c45k", label: "Clicker 45K", reqClicks: 45000 },
-  { id: "bg-c50k", label: "Clicker 50K", reqClicks: 50000 },
-  { id: "bg-c55k", label: "Clicker 55K", reqClicks: 55000 },
-  { id: "bg-c60k", label: "Clicker 60K", reqClicks: 60000 },
-  { id: "bg-c65k", label: "Clicker 65K", reqClicks: 65000 },
-  { id: "bg-c70k", label: "Clicker 70K", reqClicks: 70000 },
-  { id: "bg-c75k", label: "Clicker 75K", reqClicks: 75000 },
-  { id: "bg-c80k", label: "Clicker 80K", reqClicks: 80000 },
-  { id: "bg-c85k", label: "Clicker 85K", reqClicks: 85000 },
-  { id: "bg-c90k", label: "Clicker 90K", reqClicks: 90000 },
-  { id: "bg-c95k", label: "Clicker 95K", reqClicks: 95000 },
-  { id: "bg-c100k", label: "Clicker 100K", reqClicks: 100000 }
-];
-
 const SHOP_ITEMS = [
   {
     id: "half_wipe",
@@ -111,14 +70,14 @@ const ENDINGS_CATALOG = [
   { id: "streak_5", name: "🔥 Unstoppable Streak", desc: "Reach a 5-win streak." },
   { id: "shopaholic", name: "🛒 TTD Collector", desc: "Unlock an upgrade from the Coin Shop." },
   { id: "wipe_master", name: "💣 Tactical Nuke", desc: "Use a Half-Board Wipe booster in battle." },
-  { id: "time_paradox", name: "⏳ Time Paradox", desc: "Correctly guess a Time Travel unit." },
+  { id: "time_paradox", name: "⏳ Time Paradox", desc: "Correctly guess a Future / Time Travel unit." },
   { id: "elemental_master", name: "🌋 Elemental Mastery", desc: "Correctly guess an Elemental unit." },
   { id: "food_critic", name: "🌮 Master Chef", desc: "Correctly guess a Food Update unit." },
   { id: "custom_architect", name: "🃏 Deck Architect", desc: "Win a match using a 24-card Custom Deck." },
   { id: "extreme_survivor", name: "💀 Extreme Survivor", desc: "Win a 50-card Extreme match." },
-  { id: "wait_1m", name: "⏱️ 1-Minute Survivor", desc: "Wait 1 minute in 'You Literally Can't Beat This' (Unlocks 5 Bots vs. You)." },
-  { id: "wait_5m", name: "🌈 5-Minute Survivor", desc: "Wait 5 minutes in 'You Literally Can't Beat This' (Unlocks TROLL TROLL TROLL BG)." },
-  { id: "wait_10m", name: "😈 10-Minute Overlord", desc: "Wait 10 minutes in 'You Literally Can't Beat This' (Unlocks Host Admin Troll Panel)." },
+  { id: "wait_1m", name: "⏱️ 1-Minute Survivor", desc: "Wait 1 minute in 'You Literally Can't Beat This'." },
+  { id: "wait_5m", name: "🌈 5-Minute Survivor", desc: "Wait 5 minutes in 'You Literally Can't Beat This'." },
+  { id: "wait_10m", name: "😈 10-Minute Overlord", desc: "Wait 10 minutes in 'You Literally Can't Beat This'." },
   { id: "pizza_party", name: "🍕 Pizza Rain", desc: "Trigger Raining Pizzas on the screen." },
   { id: "cookie_bg", name: "🍪 Cookie Baker", desc: "Reach 1,000 Unit Clicker clicks." },
   { id: "clicker_5k", name: "👆 5K Click Master", desc: "Reach 5,000 Unit Clicker clicks." },
@@ -259,7 +218,10 @@ function updateHud() {
   if (clickScore) clickScore.textContent = saveData.clickerClicks;
   const nextMile = document.getElementById("nextMilestoneText");
   if (nextMile) {
-    const nextGoal = Math.min(100000, (Math.floor(saveData.clickerClicks / 5000) + 1) * 5000);
+    let nextGoal = 1000;
+    if (saveData.clickerClicks >= 1000) {
+      nextGoal = Math.min(100000, (Math.floor(saveData.clickerClicks / 5000) + 1) * 5000);
+    }
     nextMile.textContent = saveData.clickerClicks >= 100000
       ? "🎉 All 100K Clicker Backgrounds Unlocked!"
       : `Next Background Unlock: ${nextGoal.toLocaleString()} Clicks`;
@@ -275,36 +237,26 @@ function updateHud() {
     document.getElementById("arenaTrollBtn").classList.remove("hidden");
   }
   if (saveData.coins >= 1000) unlockEnding("rich_player");
-  renderBackgroundGrid();
+
+  if (saveData.trollBgUnlocked && !document.getElementById("trollBgBtn")) {
+    const container = document.getElementById("bgGridContainer");
+    if (container) {
+      const btn = document.createElement("button");
+      btn.id = "trollBgBtn";
+      btn.className = "bg-chip";
+      btn.textContent = "🌈 TROLL TROLL TROLL";
+      btn.onclick = () => selectBg("bg-troll", 0);
+      container.appendChild(btn);
+    }
+  }
 }
 
-function renderBackgroundGrid() {
-  const container = document.getElementById("bgGridContainer");
-  if (!container) return;
-  container.innerHTML = "";
-
-  BACKGROUNDS.forEach(bg => {
-    const unlocked = saveData.clickerClicks >= bg.reqClicks;
-    const btn = document.createElement("button");
-    btn.className = `bg-chip ${unlocked ? "" : "locked"}`;
-    btn.textContent = unlocked ? bg.label : `🔒 ${bg.label}`;
-    btn.onclick = () => {
-      if (!unlocked) {
-        alert(`Reach ${bg.reqClicks.toLocaleString()} clicks in Unit Clicker to unlock ${bg.label}!`);
-        return;
-      }
-      changeBackground(bg.id);
-    };
-    container.appendChild(btn);
-  });
-
-  if (saveData.trollBgUnlocked) {
-    const trollBtn = document.createElement("button");
-    trollBtn.className = "bg-chip";
-    trollBtn.textContent = "🌈 TROLL TROLL TROLL";
-    trollBtn.onclick = () => changeBackground("bg-troll");
-    container.appendChild(trollBtn);
+function selectBg(cls, reqClicks) {
+  if (reqClicks > 0 && saveData.clickerClicks < reqClicks) {
+    alert(`Reach ${reqClicks.toLocaleString()} clicks in Unit Clicker to unlock this background! (Current clicks: ${saveData.clickerClicks.toLocaleString()})`);
+    return;
   }
+  document.body.className = cls === "default" ? "" : cls;
 }
 
 function unlockEnding(id) {
@@ -521,7 +473,7 @@ function renderQuickAskButtons() {
     { label: "⏰ Clock?", q: "Is it Clock faction?" },
     { label: "🚽 Toilet?", q: "Is it Toilet faction?" },
     { label: "🌮 Food?", q: "Is it a Food unit?" },
-    { label: "⏳ Time Travel?", q: "Is it a Time Travel unit?" },
+    { label: "⏳ Future / Time Travel?", q: "Is it a Future or Time Travel unit?" },
     { label: "⚡ Elemental?", q: "Is it an Elemental unit?" }
   ];
 
@@ -589,7 +541,7 @@ function evaluateBotAnswer(q, u) {
     return u.category === "Food" ? "YES ✅ — Food Update unit!" : "NO ❌ — Not a Food unit.";
   }
   if (q.includes("time travel") || q.includes("caveman") || q.includes("future") || q.includes("chrono")) {
-    return u.category === "TimeTravel" ? "YES ✅ — Time Travel unit!" : "NO ❌ — Not Time Travel.";
+    return u.category === "TimeTravel" ? "YES ✅ — Future / Time Travel unit!" : "NO ❌ — Not Future or Time Travel.";
   }
   if (q.includes("element") || q.includes("lava") || q.includes("frost") || q.includes("storm")) {
     return u.category === "Elemental" ? "YES ✅ — Elemental unit!" : "NO ❌ — Not Elemental.";
@@ -854,10 +806,6 @@ function redeemPromo() {
 
 function toggleBgDrawer() {
   document.getElementById("bgDrawer").classList.toggle("hidden");
-}
-
-function changeBackground(cls) {
-  document.body.className = cls === "default" ? "" : cls;
 }
 
 function triggerPizzaRain() {
