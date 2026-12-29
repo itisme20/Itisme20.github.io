@@ -1,45 +1,21 @@
-// =========================================================
-// ULTIMATE TTD GUESS WHO! v2.6 (PART 1) - FILE PART 1 OF 4
-// =========================================================
-
 const DEFAULT_SAVE = {
-  coins: 0,
-  streak: 0,
-  boosts: 3,
-  wipes: 0,
-  instantWins: 0,
-  clickerClicks: 0,
-  spendableClicks: 0,
-  clickPower: 1,
-  nextBillionTarget: 1000000000,
-  supremeShopUnlocked: false,
-  fiveBotsUnlocked: false,
-  trollBgUnlocked: false,
-  trollPanelUnlocked: false,
-  ownedShop: [],
-  equippedBorder: "",
-  customDeck: [],
-  unlockedEndings: [],
-  redeemedCodes: []
+  coins: 0, streak: 0, boosts: 3, wipes: 0, instantWins: 0,
+  clickerClicks: 0, spendableClicks: 0, clickPower: 1, upgradeCounts: {},
+  nextBillionTarget: 1000000000, supremeShopUnlocked: false,
+  fiveBotsUnlocked: false, trollBgUnlocked: false, trollPanelUnlocked: false,
+  ownedShop: [], equippedBorder: "", customDeck: [], unlockedEndings: [], redeemedCodes: []
 };
 
 let saveData = JSON.parse(localStorage.getItem("ttd_gw_v26_spacious") || "null") || { ...DEFAULT_SAVE };
 if (typeof saveData.instantWins !== "number") saveData.instantWins = 0;
 if (typeof saveData.clickPower !== "number" || saveData.clickPower < 1) saveData.clickPower = 1;
 if (typeof saveData.spendableClicks !== "number") saveData.spendableClicks = saveData.clickerClicks;
-if (typeof saveData.nextBillionTarget !== "number" || saveData.nextBillionTarget < 1000000000) {
-  saveData.nextBillionTarget = 1000000000;
-}
-if (saveData.clickerClicks >= 100000000000) {
-  saveData.supremeShopUnlocked = true;
-}
+if (!saveData.upgradeCounts || typeof saveData.upgradeCounts !== "object") saveData.upgradeCounts = {};
+if (typeof saveData.nextBillionTarget !== "number" || saveData.nextBillionTarget < 1000000000) saveData.nextBillionTarget = 1000000000;
+if (saveData.clickerClicks >= 100000000000) saveData.supremeShopUnlocked = true;
 
 let isSupremeShopOpen = false;
-
-function persistSave() {
-  localStorage.setItem("ttd_gw_v26_spacious", JSON.stringify(saveData));
-  updateHud();
-}
+function persistSave() { localStorage.setItem("ttd_gw_v26_spacious", JSON.stringify(saveData)); updateHud(); }
 
 let toastTimer = null;
 function showCustomPopup(msg) {
@@ -129,10 +105,6 @@ const UNITS = [
   { id: 38, name: "Titan Clockman", faction: "Clock", titan: true, flying: true, color: "Gold", emoji: "🕰️", extra: "👑", desc: "Clock • Titan • Flying", category: "Titan" },
   { id: 39, name: "Shiny Titan Rewind Clock", faction: "Clock", titan: true, flying: true, color: "Gold", emoji: "⏪", extra: "✨", desc: "Clock • Titan • Rewind", category: "Titan" },
   { id: 40, name: "Clockwoman", faction: "Clock", titan: false, flying: false, color: "Gold", emoji: "⌚", extra: "💫", desc: "Clock • Woman • Gold", category: "Clock" },
-// =========================================================
-// ULTIMATE TTD GUESS WHO! v2.6 (PART 1) - FILE PART 2 OF 4
-// =========================================================
-
   { id: 41, name: "Upgraded Scientist Clock", faction: "Clock", titan: false, flying: true, color: "Gold", emoji: "🧭", extra: "⚙️", desc: "Clock • Flying • Gold", category: "Clock" },
   { id: 42, name: "Chief Clockman", faction: "Clock", titan: false, flying: false, color: "Gold", emoji: "🧐", extra: "⏱️", desc: "Clock • Leader • Gold", category: "Clock" },
   { id: 43, name: "Drillman", faction: "Drill", titan: false, flying: false, color: "Yellow", emoji: "🔩", extra: "⛏️", desc: "Drill • Ground • Yellow", category: "Drill" },
@@ -173,29 +145,15 @@ const UNITS = [
   { id: 78, name: "Sinister Titan Clockman", faction: "Clock", titan: true, flying: true, color: "Black", emoji: "🕰️", extra: "💀", desc: "Boss • Titan • Clock", category: "Boss" }
 ];
 
-let currentMode = "normal";
-let activeBoard = [];
-let flippedIds = new Set();
-let secretUnit = null;
-let bossRound = 1;
-let timerInterval = null;
-let timeLeft = 180;
-let impossibleTimer = null;
-let peer = null;
-let conn = null;
-let isMultiplayer = false;
+let currentMode = "normal", activeBoard = [], flippedIds = new Set(), secretUnit = null, bossRound = 1;
+let timerInterval = null, timeLeft = 180, impossibleTimer = null, peer = null, conn = null, isMultiplayer = false;
 
 const FACTION_GRADIENTS = {
-  Camera: "linear-gradient(135deg, #0284c7, #1e293b)",
-  Speaker: "linear-gradient(135deg, #dc2626, #1e1b18)",
-  TV: "linear-gradient(135deg, #9333ea, #1e1b4b)",
-  Clock: "linear-gradient(135deg, #d97706, #292524)",
-  Drill: "linear-gradient(135deg, #ca8a04, #27272a)",
-  Pencil: "linear-gradient(135deg, #ec4899, #1f2937)",
-  Toilet: "linear-gradient(135deg, #16a34a, #14532d)",
-  Special: "linear-gradient(135deg, #6366f1, #0f172a)"
+  Camera: "linear-gradient(135deg, #0284c7, #1e293b)", Speaker: "linear-gradient(135deg, #dc2626, #1e1b18)",
+  TV: "linear-gradient(135deg, #9333ea, #1e1b4b)", Clock: "linear-gradient(135deg, #d97706, #292524)",
+  Drill: "linear-gradient(135deg, #ca8a04, #27272a)", Pencil: "linear-gradient(135deg, #ec4899, #1f2937)",
+  Toilet: "linear-gradient(135deg, #16a34a, #14532d)", Special: "linear-gradient(135deg, #6366f1, #0f172a)"
 };
-
 function updateHud() {
   document.getElementById("coinCount").textContent = saveData.coins.toLocaleString();
   document.getElementById("streakCount").textContent = saveData.streak;
@@ -209,10 +167,8 @@ function updateHud() {
   const modalBoost = document.getElementById("modalBoostCount");
   if (modalBoost) modalBoost.textContent = saveData.boosts;
 
-  const instPill = document.getElementById("instantWinPill");
-  const instCount = document.getElementById("instantWinCount");
-  const arenaInstBtn = document.getElementById("arenaInstantWinBtn");
-  const arenaInstCount = document.getElementById("arenaInstantCount");
+  const instPill = document.getElementById("instantWinPill"), instCount = document.getElementById("instantWinCount");
+  const arenaInstBtn = document.getElementById("arenaInstantWinBtn"), arenaInstCount = document.getElementById("arenaInstantCount");
   if (saveData.instantWins > 0) {
     if (instPill) instPill.classList.remove("hidden");
     if (instCount) instCount.textContent = saveData.instantWins;
@@ -223,13 +179,9 @@ function updateHud() {
     if (arenaInstBtn) arenaInstBtn.classList.add("hidden");
   }
 
-  if (saveData.clickerClicks >= 100000000000) {
-    saveData.supremeShopUnlocked = true;
-  }
+  if (saveData.clickerClicks >= 100000000000) saveData.supremeShopUnlocked = true;
   const supBtn = document.getElementById("supremeShopBtn");
-  if (supBtn && saveData.supremeShopUnlocked) {
-    supBtn.classList.remove("hidden");
-  }
+  if (supBtn && saveData.supremeShopUnlocked) supBtn.classList.remove("hidden");
 
   if (saveData.coins >= 1000) unlockEnding("rich_player");
   if (saveData.coins >= 10000) unlockEnding("pirate_badge");
@@ -237,13 +189,8 @@ function updateHud() {
 
   const badgePill = document.getElementById("wealthBadgePill");
   if (badgePill) {
-    if (saveData.unlockedEndings.includes("treasure_hunter")) {
-      badgePill.textContent = "🧭 Treasure Hunter";
-      badgePill.classList.remove("hidden");
-    } else if (saveData.unlockedEndings.includes("pirate_badge")) {
-      badgePill.textContent = "🏴‍☠️ Pirate";
-      badgePill.classList.remove("hidden");
-    }
+    if (saveData.unlockedEndings.includes("treasure_hunter")) { badgePill.textContent = "🧭 Treasure Hunter"; badgePill.classList.remove("hidden"); }
+    else if (saveData.unlockedEndings.includes("pirate_badge")) { badgePill.textContent = "🏴‍☠️ Pirate"; badgePill.classList.remove("hidden"); }
   }
 
   const clickScore = document.getElementById("clickerScore");
@@ -251,23 +198,20 @@ function updateHud() {
   const availScore = document.getElementById("availableClicksDisplay");
   if (availScore) availScore.textContent = saveData.spendableClicks.toLocaleString();
 
-  document.getElementById("endingProgress").textContent = `${saveData.unlockedEndings.length}/${ENDINGS_CATALOG.length}`;
+  document.getElementById("endingProgress").textContent = saveData.unlockedEndings.length + "/" + ENDINGS_CATALOG.length;
   const modalEnd = document.getElementById("modalEndingCount");
-  if (modalEnd) modalEnd.textContent = `${saveData.unlockedEndings.length}/${ENDINGS_CATALOG.length}`;
+  if (modalEnd) modalEnd.textContent = saveData.unlockedEndings.length + "/" + ENDINGS_CATALOG.length;
 
   if (saveData.fiveBotsUnlocked) document.getElementById("fiveBotsBtn").classList.remove("hidden");
   if (saveData.trollPanelUnlocked) {
     document.getElementById("menuTrollBtn").classList.remove("hidden");
     document.getElementById("arenaTrollBtn").classList.remove("hidden");
   }
-
   if (saveData.trollBgUnlocked && !document.getElementById("trollBgBtn")) {
     const container = document.getElementById("bgGridContainer");
     if (container) {
       const btn = document.createElement("button");
-      btn.id = "trollBgBtn";
-      btn.className = "bg-chip";
-      btn.textContent = "🌈 TROLL TROLL TROLL";
+      btn.id = "trollBgBtn"; btn.className = "bg-chip"; btn.textContent = "🌈 TROLL TROLL TROLL";
       btn.onclick = () => selectBg("bg-troll", 0);
       container.appendChild(btn);
     }
@@ -276,7 +220,7 @@ function updateHud() {
 
 function selectBg(cls, reqClicks) {
   if (reqClicks > 0 && saveData.clickerClicks < reqClicks) {
-    showCustomPopup(`🔒 Reach ${reqClicks.toLocaleString()} clicks in Toilet Clicker to unlock! (Current: ${saveData.clickerClicks.toLocaleString()})`);
+    showCustomPopup("🔒 Reach " + reqClicks.toLocaleString() + " clicks in Toilet Clicker to unlock! (Current: " + saveData.clickerClicks.toLocaleString() + ")");
     return;
   }
   document.body.className = cls === "default" ? "" : cls;
@@ -289,8 +233,8 @@ function unlockEnding(id) {
     persistSave();
     const found = ENDINGS_CATALOG.find(e => e.id === id);
     if (found) {
-      showCustomPopup(`🏆 Badge / Ending Unlocked: ${found.name}!`);
-      addChatMessage("🏆 SYSTEM", `Unlocked: ${found.name} — ${found.desc}`);
+      showCustomPopup("🏆 Badge / Ending Unlocked: " + found.name + "!");
+      addChatMessage("🏆 SYSTEM", "Unlocked: " + found.name + " — " + found.desc);
     }
   }
 }
@@ -303,9 +247,6 @@ function shuffleArray(arr) {
   }
   return copy;
 }
-// =========================================================
-// ULTIMATE TTD GUESS WHO! v2.6 (PART 1) - FILE PART 3 OF 4
-// =========================================================
 
 function startGame(mode) {
   clearTimers();
@@ -321,9 +262,7 @@ function startGame(mode) {
   if (mode === "custom") {
     if (saveData.customDeck.length < 24) {
       showCustomPopup("🃏 Pick 24 units in the Deck Builder first (or tap Auto-Fill 24)!");
-      returnToMenu();
-      openModal("deckModal");
-      return;
+      returnToMenu(); openModal("deckModal"); return;
     }
     activeBoard = UNITS.filter(u => saveData.customDeck.includes(u.id));
     document.getElementById("modeTitle").textContent = "🃏 Custom Deck (24)";
@@ -340,8 +279,7 @@ function startGame(mode) {
     activeBoard = shuffleArray(UNITS).slice(0, 24);
     document.getElementById("modeTitle").textContent = "🤖 5 Bots vs. You (24)";
   } else if (mode === "bossrush") {
-    bossRound = 1;
-    timeLeft = 180;
+    bossRound = 1; timeLeft = 180;
     activeBoard = shuffleArray(UNITS).slice(0, 24);
     const bosses = UNITS.filter(u => u.category === "Boss");
     secretUnit = bosses[Math.floor(Math.random() * bosses.length)];
@@ -349,7 +287,7 @@ function startGame(mode) {
     activeBoard = shuffleArray(activeBoard);
     document.getElementById("modeTitle").textContent = "👹 Boss Rush Mode";
     document.getElementById("bossProgressBadge").classList.remove("hidden");
-    document.getElementById("bossProgressBadge").textContent = `Boss ${bossRound}/5`;
+    document.getElementById("bossProgressBadge").textContent = "Boss " + bossRound + "/5";
     document.getElementById("timerBadge").classList.remove("hidden");
     startCountdown("⌛ Time's up! The Bosses overwhelmed your defenses.");
   } else if (mode === "impossible") {
@@ -358,60 +296,39 @@ function startGame(mode) {
     let waited = 0;
     impossibleTimer = setInterval(() => {
       waited++;
-      if (waited === 60) {
-        saveData.fiveBotsUnlocked = true;
-        unlockEnding("wait_1m");
-        persistSave();
-      }
-      if (waited === 300) {
-        saveData.trollBgUnlocked = true;
-        unlockEnding("wait_5m");
-        persistSave();
-      }
-      if (waited === 600) {
-        saveData.trollPanelUnlocked = true;
-        unlockEnding("wait_10m");
-        persistSave();
-      }
+      if (waited === 60) { saveData.fiveBotsUnlocked = true; unlockEnding("wait_1m"); persistSave(); }
+      if (waited === 300) { saveData.trollBgUnlocked = true; unlockEnding("wait_5m"); persistSave(); }
+      if (waited === 600) { saveData.trollPanelUnlocked = true; unlockEnding("wait_10m"); persistSave(); }
     }, 1000);
   } else {
     activeBoard = shuffleArray(UNITS).slice(0, 24);
     document.getElementById("modeTitle").textContent = isMultiplayer ? "🌐 Online Multiplayer (24)" : "🎮 Solo Standard (24)";
   }
 
-  if (mode !== "bossrush") {
-    secretUnit = activeBoard[Math.floor(Math.random() * activeBoard.length)];
-  }
-
+  if (mode !== "bossrush") secretUnit = activeBoard[Math.floor(Math.random() * activeBoard.length)];
   if (isMultiplayer) {
     document.getElementById("mpAnswerBtns").classList.remove("hidden");
     addChatMessage("🌐 ROOM", "Connected! Ask questions, use Quick-Remove, or click YES / NO.");
   } else {
     addChatMessage("🤖 BOT", "I picked a secret unit! Use Quick-Ask, Quick-Remove, or A–Z letters to narrow it down.");
   }
-
   renderArenaToolbars();
   renderBoard();
 }
 
 function startCountdown(timeoutMsg) {
-  document.getElementById("timerBadge").textContent = `⏱️ ${timeLeft}s`;
+  document.getElementById("timerBadge").textContent = "⏱️ " + timeLeft + "s";
   timerInterval = setInterval(() => {
     timeLeft--;
-    document.getElementById("timerBadge").textContent = `⏱️ ${timeLeft}s`;
-    if (timeLeft <= 0) {
-      clearTimers();
-      showCustomPopup(timeoutMsg);
-      returnToMenu();
-    }
+    document.getElementById("timerBadge").textContent = "⏱️ " + timeLeft + "s";
+    if (timeLeft <= 0) { clearTimers(); showCustomPopup(timeoutMsg); returnToMenu(); }
   }, 1000);
 }
 
 function clearTimers() {
   if (timerInterval) clearInterval(timerInterval);
   if (impossibleTimer) clearInterval(impossibleTimer);
-  timerInterval = null;
-  impossibleTimer = null;
+  timerInterval = null; impossibleTimer = null;
 }
 
 function renderBoard() {
@@ -423,28 +340,26 @@ function renderBoard() {
   activeBoard.forEach(unit => {
     const isFlipped = flippedIds.has(unit.id);
     const card = document.createElement("div");
-    card.className = `unit-card ${isFlipped ? "flipped" : ""} ${saveData.equippedBorder}`;
+    card.className = "unit-card " + (isFlipped ? "flipped " : "") + saveData.equippedBorder;
     card.onclick = () => toggleFlip(unit.id);
 
-    const portraitStyle = hasPortraits ? `style="background:${FACTION_GRADIENTS[unit.faction] || "#1e293b"};"` : "";
+    const portraitStyle = hasPortraits ? 'style="background:' + (FACTION_GRADIENTS[unit.faction] || "#1e293b") + ';"' : "";
     const portraitClass = hasPortraits ? "unit-visual portrait-mode" : "unit-visual";
-    const crownHtml = (hasPortraits && unit.titan) ? `<span class="portrait-crown">👑</span>` : "";
+    const crownHtml = (hasPortraits && unit.titan) ? '<span class="portrait-crown">👑</span>' : "";
     const sparkle = hasExtraEmojis ? "✨" : "";
 
-    card.innerHTML = `
-      <div>
-        <div class="${portraitClass}" ${portraitStyle}>
-          <span>${unit.emoji}${unit.extra}${sparkle}</span>
-          ${crownHtml}
-        </div>
-        <div class="unit-name">${unit.name}</div>
-        <div class="unit-desc">${unit.desc}</div>
-      </div>
-      <button class="guess-btn" onclick="event.stopPropagation(); makeFinalGuess(${unit.id})">🎯 Guess</button>
-    `;
+    card.innerHTML =
+      '<div>' +
+        '<div class="' + portraitClass + '" ' + portraitStyle + '>' +
+          '<span>' + unit.emoji + unit.extra + sparkle + '</span>' +
+          crownHtml +
+        '</div>' +
+        '<div class="unit-name">' + unit.name + '</div>' +
+        '<div class="unit-desc">' + unit.desc + '</div>' +
+      '</div>' +
+      '<button class="guess-btn" onclick="event.stopPropagation(); makeFinalGuess(' + unit.id + ')">🎯 Guess</button>';
     grid.appendChild(card);
   });
-
   document.getElementById("remainingCount").textContent = activeBoard.length - flippedIds.size;
 }
 
@@ -455,101 +370,65 @@ function toggleFlip(id) {
 }
 
 function useSmartHintBoost() {
-  if (saveData.boosts <= 0) {
-    showCustomPopup("⚡ No Smart Hint Boosts left! Claim free boosts or buy a pack in the Shop.");
-    return;
-  }
+  if (saveData.boosts <= 0) { showCustomPopup("⚡ No Smart Hint Boosts left! Claim free boosts or buy a pack in the Shop."); return; }
   const candidates = activeBoard.filter(u => !flippedIds.has(u.id) && u.id !== secretUnit.id);
   if (candidates.length === 0) return;
-
   saveData.boosts--;
   const count = Math.min(4, candidates.length);
   shuffleArray(candidates).slice(0, count).forEach(u => flippedIds.add(u.id));
-  persistSave();
-  renderBoard();
-  addChatMessage("⚡ SMART HINT", `Eliminated ${count} wrong units!`);
+  persistSave(); renderBoard();
+  addChatMessage("⚡ SMART HINT", "Eliminated " + count + " wrong units!");
 }
 
 function useHalfBoardWipe() {
-  if (saveData.wipes <= 0) {
-    showCustomPopup("💣 No Half-Board Wipes left! Buy one in the Shop.");
-    return;
-  }
+  if (saveData.wipes <= 0) { showCustomPopup("💣 No Half-Board Wipes left! Buy one in the Shop."); return; }
   const candidates = activeBoard.filter(u => !flippedIds.has(u.id) && u.id !== secretUnit.id);
   if (candidates.length === 0) return;
-
   saveData.wipes--;
   const halfCount = Math.max(1, Math.floor(candidates.length / 2));
   shuffleArray(candidates).slice(0, halfCount).forEach(u => flippedIds.add(u.id));
-  unlockEnding("wipe_master");
-  persistSave();
-  renderBoard();
-  addChatMessage("💣 BOOSTER", `Half-Board Wipe eliminated ${halfCount} wrong units!`);
+  unlockEnding("wipe_master"); persistSave(); renderBoard();
+  addChatMessage("💣 BOOSTER", "Half-Board Wipe eliminated " + halfCount + " wrong units!");
 }
 
 function useInstantWinToken() {
   if (saveData.instantWins <= 0) return;
-  saveData.instantWins--;
-  persistSave();
+  saveData.instantWins--; persistSave();
   showCustomPopup("💎 Instant Win Token Used!");
   makeFinalGuess(secretUnit.id);
 }
-
 function renderArenaToolbars() {
   const askBar = document.getElementById("quickAskBar");
   const hasExtra = saveData.ownedShop.includes("extra_emojis");
-
   const questions = [
-    { label: "🤖 Titan?", q: "Is it a Titan?" },
-    { label: "🪽 Flying?", q: "Can it fly?" },
-    { label: "📷 Camera?", q: "Is it Camera faction?" },
-    { label: "🔊 Speaker?", q: "Is it Speaker faction?" },
-    { label: "📺 TV?", q: "Is it TV faction?" },
-    { label: "⏰ Clock?", q: "Is it Clock faction?" },
-    { label: "🚽 Toilet?", q: "Is it Toilet faction?" },
-    { label: "🌮 Food?", q: "Is it a Food unit?" },
-    { label: "⏳ Future / Time Travel?", q: "Is it a Future or Time Travel unit?" },
-    { label: "⚡ Elemental?", q: "Is it an Elemental unit?" }
+    { label: "🤖 Titan?", q: "Is it a Titan?" }, { label: "🪽 Flying?", q: "Can it fly?" },
+    { label: "📷 Camera?", q: "Is it Camera faction?" }, { label: "🔊 Speaker?", q: "Is it Speaker faction?" },
+    { label: "📺 TV?", q: "Is it TV faction?" }, { label: "⏰ Clock?", q: "Is it Clock faction?" },
+    { label: "🚽 Toilet?", q: "Is it Toilet faction?" }, { label: "🌮 Food?", q: "Is it a Food unit?" },
+    { label: "⏳ Future / Time Travel?", q: "Is it a Future or Time Travel unit?" }, { label: "⚡ Elemental?", q: "Is it an Elemental unit?" }
   ];
-
-  if (hasExtra) {
-    questions.push(
-      { label: "👹 Boss?", q: "Is it a Boss unit?" },
-      { label: "🟣 Purple/Blue?", q: "Is it Purple or Blue?" },
-      { label: "🔴 Red/Gold?", q: "Is it Red or Gold?" }
-    );
-  }
-
+  if (hasExtra) questions.push({ label: "👹 Boss?", q: "Is it a Boss unit?" }, { label: "🟣 Purple/Blue?", q: "Is it Purple or Blue?" }, { label: "🔴 Red/Gold?", q: "Is it Red or Gold?" });
   askBar.innerHTML = "";
   questions.forEach(item => {
     const btn = document.createElement("button");
-    btn.className = "c-dark mini-btn";
-    btn.textContent = item.label;
+    btn.className = "c-dark mini-btn"; btn.textContent = item.label;
     btn.onclick = () => askSpecificQuestion(item.q);
     askBar.appendChild(btn);
   });
 
   const removeBar = document.getElementById("quickRemoveBar");
   const removeFilters = [
-    { label: "❌ Non-Titans", fn: u => !u.titan },
-    { label: "❌ Titans", fn: u => u.titan },
-    { label: "❌ Ground", fn: u => !u.flying },
-    { label: "❌ Flying", fn: u => u.flying },
-    { label: "❌ Non-Camera", fn: u => u.faction !== "Camera" },
-    { label: "❌ Non-Speaker", fn: u => u.faction !== "Speaker" },
-    { label: "❌ Non-TV", fn: u => u.faction !== "TV" },
-    { label: "❌ Non-Clock", fn: u => u.faction !== "Clock" },
-    { label: "❌ Non-Toilet", fn: u => u.faction !== "Toilet" },
-    { label: "❌ Non-Food", fn: u => u.category !== "Food" },
-    { label: "❌ Non-Future", fn: u => u.category !== "TimeTravel" },
-    { label: "❌ Non-Elemental", fn: u => u.category !== "Elemental" }
+    { label: "❌ Non-Titans", fn: u => !u.titan }, { label: "❌ Titans", fn: u => u.titan },
+    { label: "❌ Ground", fn: u => !u.flying }, { label: "❌ Flying", fn: u => u.flying },
+    { label: "❌ Non-Camera", fn: u => u.faction !== "Camera" }, { label: "❌ Non-Speaker", fn: u => u.faction !== "Speaker" },
+    { label: "❌ Non-TV", fn: u => u.faction !== "TV" }, { label: "❌ Non-Clock", fn: u => u.faction !== "Clock" },
+    { label: "❌ Non-Toilet", fn: u => u.faction !== "Toilet" }, { label: "❌ Non-Food", fn: u => u.category !== "Food" },
+    { label: "❌ Non-Future", fn: u => u.category !== "TimeTravel" }, { label: "❌ Non-Elemental", fn: u => u.category !== "Elemental" }
   ];
-
   removeBar.innerHTML = "";
   removeFilters.forEach(f => {
     const btn = document.createElement("button");
-    btn.className = "c-red mini-btn";
-    btn.textContent = f.label;
+    btn.className = "c-red mini-btn"; btn.textContent = f.label;
     btn.onclick = () => quickRemoveUnits(f.fn, f.label);
     removeBar.appendChild(btn);
   });
@@ -558,8 +437,7 @@ function renderArenaToolbars() {
   alphaBar.innerHTML = "";
   "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(letter => {
     const btn = document.createElement("button");
-    btn.className = "letter-btn";
-    btn.textContent = letter;
+    btn.className = "letter-btn"; btn.textContent = letter;
     btn.onclick = () => askStartingLetter(letter);
     alphaBar.appendChild(btn);
   });
@@ -567,60 +445,35 @@ function renderArenaToolbars() {
 
 function quickRemoveUnits(filterFn, label) {
   let flippedNow = 0;
-  activeBoard.forEach(u => {
-    if (!flippedIds.has(u.id) && filterFn(u)) {
-      flippedIds.add(u.id);
-      flippedNow++;
-    }
-  });
-  renderBoard();
-  showCustomPopup(`🧹 ${label}: Flipped ${flippedNow} cards!`);
+  activeBoard.forEach(u => { if (!flippedIds.has(u.id) && filterFn(u)) { flippedIds.add(u.id); flippedNow++; } });
+  renderBoard(); showCustomPopup("🧹 " + label + ": Flipped " + flippedNow + " cards!");
 }
 
 function askStartingLetter(letter) {
-  const q = `Does it start with the letter ${letter}?`;
+  const q = "Does it start with the letter " + letter + "?";
   addChatMessage("🧑 YOU", q);
-
-  if (isMultiplayer && conn && conn.open) {
-    conn.send({ type: "chat", text: q });
-    return;
-  }
-
+  if (isMultiplayer && conn && conn.open) { conn.send({ type: "chat", text: q }); return; }
   const startsWith = secretUnit.name.toUpperCase().startsWith(letter);
-  setTimeout(() => {
-    if (startsWith) {
-      addChatMessage("🤖 BOT", `YES ✅ — Its name starts with ${letter}!`);
-    } else {
-      addChatMessage("🤖 BOT", `NO ❌ — Does not start with ${letter}.`);
-    }
-  }, 200);
+  setTimeout(() => addChatMessage("🤖 BOT", startsWith ? "YES ✅ — Its name starts with " + letter + "!" : "NO ❌ — Does not start with " + letter + "."), 200);
 }
 
 function addChatMessage(sender, text) {
   const box = document.getElementById("chatBox");
   const row = document.createElement("div");
-  row.className = "chat-msg";
-  row.innerHTML = `<b>${sender}:</b> ${text}`;
-  box.appendChild(row);
-  box.scrollTop = box.scrollHeight;
+  row.className = "chat-msg"; row.innerHTML = "<b>" + sender + ":</b> " + text;
+  box.appendChild(row); box.scrollTop = box.scrollHeight;
 }
 
 function sendQuestion() {
   const input = document.getElementById("questionInput");
   const text = input.value.trim();
   if (!text) return;
-  input.value = "";
-  askSpecificQuestion(text);
+  input.value = ""; askSpecificQuestion(text);
 }
 
 function askSpecificQuestion(text) {
   addChatMessage("🧑 YOU", text);
-
-  if (isMultiplayer && conn && conn.open) {
-    conn.send({ type: "chat", text });
-    return;
-  }
-
+  if (isMultiplayer && conn && conn.open) { conn.send({ type: "chat", text }); return; }
   const answer = evaluateBotAnswer(text.toLowerCase(), secretUnit);
   setTimeout(() => addChatMessage("🤖 BOT", answer), 220);
 }
@@ -629,9 +482,7 @@ function evaluateBotAnswer(q, u) {
   const letterMatch = q.match(/start(?:s)? with (?:the letter )?([a-z])\b/i);
   if (letterMatch) {
     const ltr = letterMatch[1].toUpperCase();
-    return u.name.toUpperCase().startsWith(ltr)
-      ? `YES ✅ — Its name starts with ${ltr}!`
-      : `NO ❌ — Does not start with ${ltr}.`;
+    return u.name.toUpperCase().startsWith(ltr) ? "YES ✅ — Its name starts with " + ltr + "!" : "NO ❌ — Does not start with " + ltr + ".";
   }
   if (q.includes("titan")) return u.titan ? "YES ✅ — It is a Titan!" : "NO ❌ — Not a Titan.";
   if (q.includes("fly") || q.includes("flying")) return u.flying ? "YES ✅ — It can fly!" : "NO ❌ — Ground unit.";
@@ -643,60 +494,40 @@ function evaluateBotAnswer(q, u) {
   if (q.includes("pencil")) return u.faction === "Pencil" ? "YES ✅ — Pencil faction!" : "NO ❌ — Not Pencil.";
   if (q.includes("toilet")) return u.faction === "Toilet" ? "YES ✅ — Toilet faction!" : "NO ❌ — Not Toilet.";
   if (q.includes("woman")) return u.name.toLowerCase().includes("woman") ? "YES ✅ — Female unit!" : "NO ❌ — Not a woman unit.";
-  if (q.includes("food") || q.includes("chef") || q.includes("taco") || q.includes("burrito") || q.includes("cake") || q.includes("turkey") || q.includes("pizza")) {
-    return u.category === "Food" ? "YES ✅ — Food Update unit!" : "NO ❌ — Not a Food unit.";
-  }
-  if (q.includes("time travel") || q.includes("caveman") || q.includes("future") || q.includes("chrono")) {
-    return u.category === "TimeTravel" ? "YES ✅ — Future / Time Travel unit!" : "NO ❌ — Not Future or Time Travel.";
-  }
-  if (q.includes("element") || q.includes("lava") || q.includes("frost") || q.includes("storm")) {
-    return u.category === "Elemental" ? "YES ✅ — Elemental unit!" : "NO ❌ — Not Elemental.";
-  }
+  if (q.includes("food") || q.includes("chef") || q.includes("taco") || q.includes("burrito") || q.includes("cake") || q.includes("turkey") || q.includes("pizza")) return u.category === "Food" ? "YES ✅ — Food Update unit!" : "NO ❌ — Not a Food unit.";
+  if (q.includes("time travel") || q.includes("caveman") || q.includes("future") || q.includes("chrono")) return u.category === "TimeTravel" ? "YES ✅ — Future / Time Travel unit!" : "NO ❌ — Not Future or Time Travel.";
+  if (q.includes("element") || q.includes("lava") || q.includes("frost") || q.includes("storm")) return u.category === "Elemental" ? "YES ✅ — Elemental unit!" : "NO ❌ — Not Elemental.";
   if (q.includes("boss")) return u.category === "Boss" ? "YES ✅ — Heavy Boss unit!" : "NO ❌ — Not a Boss.";
   if (q.includes("purple or blue")) return (u.color === "Purple" || u.color === "Blue" || u.color === "Cyan") ? "YES ✅ — Purple/Blue tones!" : "NO ❌ — Different color.";
   if (q.includes("red or gold")) return (u.color === "Red" || u.color === "Gold" || u.color === "Orange") ? "YES ✅ — Red/Gold/Orange tones!" : "NO ❌ — Different color.";
-  if (q.includes(u.color.toLowerCase())) return `YES ✅ — Main color is ${u.color}!`;
-  return `🤔 Hint: It's in the ${u.faction} faction and its main color is ${u.color}.`;
+  if (q.includes(u.color.toLowerCase())) return "YES ✅ — Main color is " + u.color + "!";
+  return "🤔 Hint: It's in the " + u.faction + " faction and its main color is " + u.color + ".";
 }
-// =========================================================
-// ULTIMATE TTD GUESS WHO! v2.6 (PART 1) - FILE PART 4 OF 4
-// =========================================================
 
 function makeFinalGuess(unitId) {
   const guessed = UNITS.find(u => u.id === unitId);
   if (!guessed) return;
-
   if (guessed.id === secretUnit.id) {
     if (currentMode === "bossrush") {
       if (bossRound < 5) {
-        bossRound++;
-        timeLeft += 20;
-        flippedIds.clear();
+        bossRound++; timeLeft += 20; flippedIds.clear();
         activeBoard = shuffleArray(UNITS).slice(0, 24);
         const bosses = UNITS.filter(u => u.category === "Boss");
         secretUnit = bosses[Math.floor(Math.random() * bosses.length)];
         if (!activeBoard.some(u => u.id === secretUnit.id)) activeBoard[0] = secretUnit;
         activeBoard = shuffleArray(activeBoard);
-        document.getElementById("bossProgressBadge").textContent = `Boss ${bossRound}/5`;
-        showCustomPopup(`👹 Boss Defeated! +20s Bonus Time! Next: Boss ${bossRound}/5`);
-        addChatMessage("👹 BOSS RUSH", `Boss defeated! +20s bonus time! Next: Boss ${bossRound}/5.`);
-        renderBoard();
-        return;
+        document.getElementById("bossProgressBadge").textContent = "Boss " + bossRound + "/5";
+        showCustomPopup("👹 Boss Defeated! +20s Bonus Time! Next: Boss " + bossRound + "/5");
+        addChatMessage("👹 BOSS RUSH", "Boss defeated! +20s bonus time! Next: Boss " + bossRound + "/5.");
+        renderBoard(); return;
       } else {
-        clearTimers();
-        saveData.coins += 100;
-        saveData.streak++;
-        unlockEnding("boss_trophy");
-        persistSave();
+        clearTimers(); saveData.coins += 100; saveData.streak++;
+        unlockEnding("boss_trophy"); persistSave();
         showCustomPopup("🏆 BOSS RUSH VICTORY! Beat all 5 Bosses & earned +100 Coins!");
-        returnToMenu();
-        return;
+        returnToMenu(); return;
       }
     }
-
-    saveData.coins += 25;
-    saveData.streak++;
-    unlockEnding("first_win");
+    saveData.coins += 25; saveData.streak++; unlockEnding("first_win");
     if (currentMode === "fast") unlockEnding("fast_win");
     if (currentMode === "fivebots") unlockEnding("five_bots_win");
     if (saveData.streak >= 5) unlockEnding("streak_5");
@@ -705,22 +536,15 @@ function makeFinalGuess(unitId) {
     if (guessed.category === "Food") unlockEnding("food_critic");
     if (currentMode === "custom") unlockEnding("custom_architect");
     if (currentMode === "extreme") unlockEnding("extreme_survivor");
-    if (isMultiplayer) {
-      unlockEnding("mp_victor");
-      if (conn && conn.open) conn.send({ type: "win", unitName: guessed.name });
-    }
-
+    if (isMultiplayer) { unlockEnding("mp_victor"); if (conn && conn.open) conn.send({ type: "win", unitName: guessed.name }); }
     persistSave();
-    showCustomPopup(`🎉 YOU WIN! Secret unit: ${secretUnit.name}! +25 Coins (Streak: ${saveData.streak})`);
+    showCustomPopup("🎉 YOU WIN! Secret unit: " + secretUnit.name + "! +25 Coins (Streak: " + saveData.streak + ")");
     returnToMenu();
   } else {
-    saveData.streak = 0;
-    unlockEnding("wrong_guess");
-    persistSave();
-    flippedIds.add(guessed.id);
-    renderBoard();
-    showCustomPopup(`❌ ${guessed.name} is NOT the secret unit! Streak reset.`);
-    addChatMessage("❌ WRONG", `${guessed.name} is NOT the secret unit! Win streak reset.`);
+    saveData.streak = 0; unlockEnding("wrong_guess"); persistSave();
+    flippedIds.add(guessed.id); renderBoard();
+    showCustomPopup("❌ " + guessed.name + " is NOT the secret unit! Streak reset.");
+    addChatMessage("❌ WRONG", guessed.name + " is NOT the secret unit! Win streak reset.");
   }
 }
 
@@ -731,10 +555,7 @@ function returnToMenu() {
 }
 
 function openModal(id) {
-  if (id === "shopModal") {
-    isSupremeShopOpen = false;
-    renderShop();
-  }
+  if (id === "shopModal") { isSupremeShopOpen = false; renderShop(); }
   if (id === "deckModal") renderDeckBuilder();
   if (id === "endingsModal") renderEndings();
   if (id === "clickerModal") updateClickerUi();
@@ -742,26 +563,22 @@ function openModal(id) {
 }
 
 function openSupremeShop() {
-  isSupremeShopOpen = true;
-  renderShop();
+  isSupremeShopOpen = true; renderShop();
   document.getElementById("shopModal").classList.add("open");
 }
 
-function closeModal(id) {
-  document.getElementById(id).classList.remove("open");
-}
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
 const CLICK_UPGRADES = [
-  { power: 2, cost: 50 },
-  { power: 5, cost: 200 },
-  { power: 10, cost: 600 },
-  { power: 25, cost: 1500 },
-  { power: 50, cost: 4000 },
-  { power: 100, cost: 10000 },
-  { power: 250, cost: 25000 },
-  { power: 500, cost: 60000 },
-  { power: 1000, cost: 150000 }
+  { id: "u2", power: 2, baseCost: 50 }, { id: "u5", power: 5, baseCost: 200 }, { id: "u10", power: 10, baseCost: 600 },
+  { id: "u25", power: 25, baseCost: 1500 }, { id: "u50", power: 50, baseCost: 4000 }, { id: "u100", power: 100, baseCost: 10000 },
+  { id: "u250", power: 250, baseCost: 25000 }, { id: "u500", power: 500, baseCost: 60000 }, { id: "u1000", power: 1000, baseCost: 150000 }
 ];
+
+function getUpgradeCost(upg) {
+  const timesBought = saveData.upgradeCounts[upg.id] || 0;
+  return Math.floor(upg.baseCost * Math.pow(1.25, timesBought));
+}
 
 function updateClickerUi() {
   const pwrEl = document.getElementById("clickPowerDisplay");
@@ -774,35 +591,34 @@ function updateClickerUi() {
   const grid = document.getElementById("upgradeBoxesGrid");
   if (!grid) return;
   grid.innerHTML = "";
-
   CLICK_UPGRADES.forEach(upg => {
-    const unlocked = saveData.clickPower >= upg.power;
+    const timesBought = saveData.upgradeCounts[upg.id] || 0;
+    const currentCost = getUpgradeCost(upg);
     const box = document.createElement("div");
-    box.className = `upg-box ${unlocked ? "owned" : ""}`;
-    box.innerHTML = `
-      <div>
-        <div style="font-weight:800;font-size:1.05rem;color:#fff;">+${upg.power.toLocaleString()} Per Tap</div>
-        <div style="font-size:0.82rem;color:#cbd5e1;margin-top:3px;">Grants ${upg.power.toLocaleString()} clicks per tap</div>
-      </div>
-      <button class="${unlocked ? "c-green" : "c-gold"}" ${unlocked ? "disabled" : ""} onclick="buySpecificClickUpgrade(${upg.power}, ${upg.cost})">
-        ${unlocked ? "Owned" : `Buy (${upg.cost.toLocaleString()} Clicks)`}
-      </button>
-    `;
+    box.className = "upg-box";
+    box.innerHTML =
+      '<div>' +
+        '<div style="font-weight:800;font-size:1.05rem;color:#fff;">+' + upg.power.toLocaleString() + ' Per Tap</div>' +
+        '<div style="font-size:0.8rem;color:#cbd5e1;margin-top:3px;">Adds +' + upg.power.toLocaleString() + ' to tap power (Bought: ' + timesBought + ')</div>' +
+      '</div>' +
+      '<button class="c-gold" onclick="buySpecificClickUpgrade(\'' + upg.id + '\')">Buy (' + currentCost.toLocaleString() + ' Clicks)</button>';
     grid.appendChild(box);
   });
 }
 
-function buySpecificClickUpgrade(power, cost) {
-  if (saveData.clickPower >= power) return;
-  if (saveData.spendableClicks < cost) {
-    showCustomPopup(`Need ${cost.toLocaleString()} Clicks!`);
+function buySpecificClickUpgrade(upgId) {
+  const upg = CLICK_UPGRADES.find(u => u.id === upgId);
+  if (!upg) return;
+  const currentCost = getUpgradeCost(upg);
+  if (saveData.spendableClicks < currentCost) {
+    showCustomPopup("Need " + currentCost.toLocaleString() + " Clicks!");
     return;
   }
-  saveData.spendableClicks -= cost;
-  saveData.clickPower = power;
-  persistSave();
-  updateClickerUi();
-  showCustomPopup(`Upgraded to +${power.toLocaleString()} Per Tap!`);
+  saveData.spendableClicks -= currentCost;
+  saveData.clickPower += upg.power;
+  saveData.upgradeCounts[upg.id] = (saveData.upgradeCounts[upg.id] || 0) + 1;
+  persistSave(); updateClickerUi();
+  showCustomPopup("+" + upg.power.toLocaleString() + " Tap Power Added! Total: +" + saveData.clickPower.toLocaleString() + " Per Tap");
 }
 
 function clickTitanUnit(customAmount) {
@@ -810,75 +626,51 @@ function clickTitanUnit(customAmount) {
   saveData.clickerClicks += gain;
   saveData.spendableClicks += gain;
 
-  if (saveData.clickerClicks >= 5000) {
-    unlockEnding("cookie_bg");
-    unlockEnding("clicker_5k");
-  }
-
+  if (saveData.clickerClicks >= 5000) { unlockEnding("cookie_bg"); unlockEnding("clicker_5k"); }
   if (saveData.clickerClicks >= 100000000000 && !saveData.supremeShopUnlocked) {
     saveData.supremeShopUnlocked = true;
     showCustomPopup("👑 SECRET UNLOCKED: SUPREME SHOP (50% OFF all items)!");
   }
-
   while (saveData.clickerClicks >= saveData.nextBillionTarget) {
     const reached = saveData.nextBillionTarget;
     saveData.coins += 1000;
-    if (reached === 1000000000) {
-      saveData.nextBillionTarget = 10000000000;
-    } else {
-      saveData.nextBillionTarget += 10000000000;
-    }
-    showCustomPopup(`Reached ${reached.toLocaleString()} Clicks! +1,000 Coins! Next: ${saveData.nextBillionTarget.toLocaleString()}`);
+    saveData.nextBillionTarget = reached === 1000000000 ? 10000000000 : saveData.nextBillionTarget + 10000000000;
+    showCustomPopup("Reached " + reached.toLocaleString() + " Clicks! +1,000 Coins! Next: " + saveData.nextBillionTarget.toLocaleString());
   }
-
-  persistSave();
-  updateClickerUi();
+  persistSave(); updateClickerUi();
 }
 
 function clickCornerToilet() {
   clickTitanUnit(10 * saveData.clickPower);
-  showCustomPopup(`🚽 +${(10 * saveData.clickPower).toLocaleString()} Clicks!`);
+  showCustomPopup("🚽 +" + (10 * saveData.clickPower).toLocaleString() + " Clicks!");
 }
 
-function claimFreeDailyBoost() {
-  saveData.boosts += 3;
-  persistSave();
-  showCustomPopup("🎁 +3 Smart Hint Boosts added!");
-}
-
-function getItemPrice(item) {
-  if (isSupremeShopOpen && !item.noDiscount) {
-    return Math.floor(item.cost * 0.5);
-  }
-  return item.cost;
-}
+function claimFreeDailyBoost() { saveData.boosts += 3; persistSave(); showCustomPopup("🎁 +3 Smart Hint Boosts added!"); }
+function getItemPrice(item) { return (isSupremeShopOpen && !item.noDiscount) ? Math.floor(item.cost * 0.5) : item.cost; }
 
 function renderShop() {
   const headerTitle = document.querySelector("#shopModal h3");
   if (headerTitle) {
     headerTitle.innerHTML = isSupremeShopOpen
-      ? `👑 Supreme Shop — 50% OFF! (Coins: <span id="shopCoins">${saveData.coins.toLocaleString()}</span>)`
-      : `🛒 Coin & Streak Shop (Coins: <span id="shopCoins">${saveData.coins.toLocaleString()}</span>)`;
+      ? '👑 Supreme Shop — 50% OFF! (Coins: <span id="shopCoins">' + saveData.coins.toLocaleString() + '</span>)'
+      : '🛒 Coin & Streak Shop (Coins: <span id="shopCoins">' + saveData.coins.toLocaleString() + '</span>)';
   }
-
   const grid = document.getElementById("shopGrid");
   grid.innerHTML = "";
-
   SHOP_ITEMS.forEach(item => {
     const owned = saveData.ownedShop.includes(item.id);
     const finalCost = getItemPrice(item);
     const card = document.createElement("div");
     card.className = "shop-item";
-    let btnLabel = `Buy (${finalCost.toLocaleString()} 🪙)`;
+    let btnLabel = "Buy (" + finalCost.toLocaleString() + " 🪙)";
     if (owned && !item.repeatable) btnLabel = item.id.startsWith("border_") ? "Equip Border" : "✅ Owned";
-
-    card.innerHTML = `
-      <div>
-        <div style="font-weight:700;margin-bottom:4px;">${item.name}</div>
-        <div style="font-size:0.78rem;color:#cbd5e1;">${item.desc}</div>
-      </div>
-      <button class="${owned && !item.repeatable ? "c-green" : (isSupremeShopOpen ? "c-purple" : "c-gold")}" onclick="buyShopItem('${item.id}')">${btnLabel}</button>
-    `;
+    const btnClass = (owned && !item.repeatable) ? "c-green" : (isSupremeShopOpen ? "c-purple" : "c-gold");
+    card.innerHTML =
+      '<div>' +
+        '<div style="font-weight:700;margin-bottom:4px;">' + item.name + '</div>' +
+        '<div style="font-size:0.78rem;color:#cbd5e1;">' + item.desc + '</div>' +
+      '</div>' +
+      '<button class="' + btnClass + '" onclick="buyShopItem(\'' + item.id + '\')">' + btnLabel + '</button>';
     grid.appendChild(card);
   });
 }
@@ -886,39 +678,26 @@ function renderShop() {
 function buyShopItem(id) {
   const item = SHOP_ITEMS.find(i => i.id === id);
   if (!item) return;
-
   if (saveData.ownedShop.includes(id) && !item.repeatable) {
     if (id === "border_gold") saveData.equippedBorder = "border-gold";
     if (id === "border_elemental") saveData.equippedBorder = "border-elemental";
-    persistSave();
-    renderShop();
-    showCustomPopup(`✅ Equipped ${item.name}!`);
+    persistSave(); renderShop(); showCustomPopup("✅ Equipped " + item.name + "!");
     if (!document.getElementById("gameArena").classList.contains("hidden")) renderBoard();
     return;
   }
-
   const finalCost = getItemPrice(item);
-  if (saveData.coins < finalCost) {
-    showCustomPopup(`🪙 Not enough coins! Need ${finalCost.toLocaleString()} Coins.`);
-    return;
-  }
-
+  if (saveData.coins < finalCost) { showCustomPopup("🪙 Not enough coins! Need " + finalCost.toLocaleString() + " Coins."); return; }
   saveData.coins -= finalCost;
-  if (item.id === "half_wipe") {
-    saveData.wipes++;
-  } else if (item.id === "bonus_boosts") {
-    saveData.boosts += 5;
-  } else if (item.id === "million_wins") {
-    saveData.instantWins += 10;
-  } else {
+  if (item.id === "half_wipe") saveData.wipes++;
+  else if (item.id === "bonus_boosts") saveData.boosts += 5;
+  else if (item.id === "million_wins") saveData.instantWins += 10;
+  else {
     saveData.ownedShop.push(item.id);
     unlockEnding("shopaholic");
     if (id === "border_gold") saveData.equippedBorder = "border-gold";
     if (id === "border_elemental") saveData.equippedBorder = "border-elemental";
   }
-  persistSave();
-  renderShop();
-  showCustomPopup(`🛒 Purchased ${item.name}!`);
+  persistSave(); renderShop(); showCustomPopup("🛒 Purchased " + item.name + "!");
   if (!document.getElementById("gameArena").classList.contains("hidden")) renderBoard();
 }
 
@@ -929,13 +708,12 @@ function renderDeckBuilder() {
   UNITS.forEach(u => {
     const selected = saveData.customDeck.includes(u.id);
     const chip = document.createElement("div");
-    chip.className = `deck-chip ${selected ? "selected" : ""}`;
-    chip.textContent = `${u.emoji}${u.extra} ${u.name}`;
+    chip.className = "deck-chip " + (selected ? "selected" : "");
+    chip.textContent = u.emoji + u.extra + " " + u.name;
     chip.onclick = () => {
       if (selected) saveData.customDeck = saveData.customDeck.filter(x => x !== u.id);
       else if (saveData.customDeck.length < 24) saveData.customDeck.push(u.id);
-      persistSave();
-      renderDeckBuilder();
+      persistSave(); renderDeckBuilder();
     };
     grid.appendChild(chip);
   });
@@ -943,18 +721,11 @@ function renderDeckBuilder() {
 
 function autoFillDeck() {
   const remaining = shuffleArray(UNITS.filter(u => !saveData.customDeck.includes(u.id)));
-  while (saveData.customDeck.length < 24 && remaining.length > 0) {
-    saveData.customDeck.push(remaining.pop().id);
-  }
-  persistSave();
-  renderDeckBuilder();
+  while (saveData.customDeck.length < 24 && remaining.length > 0) saveData.customDeck.push(remaining.pop().id);
+  persistSave(); renderDeckBuilder();
 }
 
-function clearDeck() {
-  saveData.customDeck = [];
-  persistSave();
-  renderDeckBuilder();
-}
+function clearDeck() { saveData.customDeck = []; persistSave(); renderDeckBuilder(); }
 
 function renderEndings() {
   const list = document.getElementById("endingsList");
@@ -962,13 +733,12 @@ function renderEndings() {
   ENDINGS_CATALOG.forEach(e => {
     const unlocked = saveData.unlockedEndings.includes(e.id);
     const row = document.createElement("div");
-    row.style.padding = "9px";
-    row.style.borderRadius = "10px";
+    row.style.padding = "9px"; row.style.borderRadius = "10px";
     row.style.background = unlocked ? "rgba(22, 163, 74, 0.25)" : "rgba(30, 41, 59, 0.7)";
     row.style.border = "1px solid rgba(255,255,255,0.14)";
     row.innerHTML = unlocked
-      ? `<b>${e.name}</b> — <span style="color:#cbd5e1;font-size:0.84rem;">${e.desc}</span>`
-      : `<b>🔒 Locked Ending</b> — <span style="color:#64748b;font-size:0.84rem;">Keep playing to unlock!</span>`;
+      ? "<b>" + e.name + '</b> — <span style="color:#cbd5e1;font-size:0.84rem;">' + e.desc + "</span>"
+      : '<b>🔒 Locked Ending</b> — <span style="color:#64748b;font-size:0.84rem;">Keep playing to unlock!</span>';
     list.appendChild(row);
   });
 }
@@ -978,134 +748,74 @@ function redeemPromo() {
   const code = input.value.trim().toUpperCase();
   input.value = "";
   if (!code) return;
-
-  if (saveData.redeemedCodes.includes(code)) {
-    showCustomPopup("⚠️ Code already redeemed!");
-    return;
-  }
-
-  const coinCodes = {
-    "BOSS26": 500,
-    "TTD2026": 300,
-    "TIMETRAVEL": 250
-  };
-
+  if (saveData.redeemedCodes.includes(code)) { showCustomPopup("⚠️ Code already redeemed!"); return; }
+  const coinCodes = { "BOSS26": 500, "TTD2026": 300, "TIMETRAVEL": 250 };
   if (coinCodes[code]) {
-    saveData.coins += coinCodes[code];
-    saveData.redeemedCodes.push(code);
-    unlockEnding("promo_hunter");
-    persistSave();
-    showCustomPopup(`🎟️ Redeemed! +${coinCodes[code]} Coins!`);
+    saveData.coins += coinCodes[code]; saveData.redeemedCodes.push(code);
+    unlockEnding("promo_hunter"); persistSave(); showCustomPopup("🎟️ Redeemed! +" + coinCodes[code] + " Coins!");
   } else if (code === "TTD2025" || code === "FOODUPDATE") {
-    saveData.boosts += 5;
-    saveData.redeemedCodes.push(code);
-    unlockEnding("promo_hunter");
-    persistSave();
-    showCustomPopup("🎟️ Redeemed! +5 Smart Hint Boosts!");
+    saveData.boosts += 5; saveData.redeemedCodes.push(code);
+    unlockEnding("promo_hunter"); persistSave(); showCustomPopup("🎟️ Redeemed! +5 Smart Hint Boosts!");
   } else if (code === "CLICK5K") {
-    saveData.clickerClicks += 5000;
-    saveData.spendableClicks += 5000;
-    saveData.redeemedCodes.push(code);
-    unlockEnding("clicker_5k");
-    persistSave();
-    showCustomPopup("👆 Redeemed! +5,000 Toilet Clicker Score!");
+    saveData.clickerClicks += 5000; saveData.spendableClicks += 5000; saveData.redeemedCodes.push(code);
+    unlockEnding("clicker_5k"); persistSave(); showCustomPopup("👆 Redeemed! +5,000 Toilet Clicker Score!");
   } else if (code === "PIZZARAIN") {
     triggerPizzaRain();
   } else if (code === "TROLL") {
-    saveData.fiveBotsUnlocked = true;
-    saveData.trollBgUnlocked = true;
-    saveData.trollPanelUnlocked = true;
-    unlockEnding("wait_10m");
-    persistSave();
-    showCustomPopup("😈 Unlocked 5 Bots vs. You, TROLL TROLL TROLL BG, and Host Admin Troll Panel!");
+    saveData.fiveBotsUnlocked = true; saveData.trollBgUnlocked = true; saveData.trollPanelUnlocked = true;
+    unlockEnding("wait_10m"); persistSave(); showCustomPopup("😈 Unlocked 5 Bots vs. You, TROLL TROLL TROLL BG, and Host Admin Troll Panel!");
   } else {
     showCustomPopup("❌ Invalid promo code!");
   }
 }
 
-function toggleBgDrawer() {
-  document.getElementById("bgDrawer").classList.toggle("hidden");
-}
+function toggleBgDrawer() { document.getElementById("bgDrawer").classList.toggle("hidden"); }
 
 function triggerPizzaRain() {
-  unlockEnding("pizza_party");
-  showCustomPopup("🍕 PIZZA RAIN ACTIVATED!");
+  unlockEnding("pizza_party"); showCustomPopup("🍕 PIZZA RAIN ACTIVATED!");
   for (let i = 0; i < 28; i++) {
     const el = document.createElement("div");
-    el.className = "pizza-drop";
-    el.textContent = "🍕";
-    el.style.left = Math.random() * 95 + "vw";
-    el.style.animationDuration = (2 + Math.random() * 2) + "s";
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 4200);
+    el.className = "pizza-drop"; el.textContent = "🍕";
+    el.style.left = Math.random() * 95 + "vw"; el.style.animationDuration = (2 + Math.random() * 2) + "s";
+    document.body.appendChild(el); setTimeout(() => el.remove(), 4200);
   }
 }
 
 function shuffleBoardEvent() {
-  activeBoard = shuffleArray(activeBoard);
-  renderBoard();
-  showCustomPopup("🌀 The board was scrambled!");
-  addChatMessage("🌀 EVENT", "The board was scrambled!");
+  activeBoard = shuffleArray(activeBoard); renderBoard();
+  showCustomPopup("🌀 The board was scrambled!"); addChatMessage("🌀 EVENT", "The board was scrambled!");
 }
 
 function hostShortRoom() {
-  if (typeof Peer === "undefined") {
-    showCustomPopup("⚠️ Multiplayer library still loading—check connection and try again!");
-    return;
-  }
+  if (typeof Peer === "undefined") { showCustomPopup("⚠️ Multiplayer library still loading—check connection and try again!"); return; }
   const shortCode = String(Math.floor(1000 + Math.random() * 9000));
   const banner = document.getElementById("mpRoomBanner");
-  banner.classList.remove("hidden");
-  banner.textContent = `Creating Room ${shortCode}...`;
-
+  banner.classList.remove("hidden"); banner.textContent = "Creating Room " + shortCode + "...";
   if (peer) peer.destroy();
   peer = new Peer("ttd-gw-" + shortCode);
-  peer.on("open", () => {
-    banner.textContent = `✅ Room Ready! Tell your friend to enter code: ${shortCode}`;
-  });
-  peer.on("connection", connection => {
-    conn = connection;
-    setupConnection();
-  });
-  peer.on("error", () => {
-    banner.textContent = "⚠️ Code busy—tap Host a Game again for a fresh 4-digit code!";
-  });
+  peer.on("open", () => { banner.textContent = "✅ Room Ready! Tell your friend to enter code: " + shortCode; });
+  peer.on("connection", connection => { conn = connection; setupConnection(); });
+  peer.on("error", () => { banner.textContent = "⚠️ Code busy—tap Host a Game again for a fresh 4-digit code!"; });
 }
 
 function joinShortRoom() {
-  if (typeof Peer === "undefined") {
-    showCustomPopup("⚠️ Multiplayer library still loading—check connection and try again!");
-    return;
-  }
+  if (typeof Peer === "undefined") { showCustomPopup("⚠️ Multiplayer library still loading—check connection and try again!"); return; }
   const code = document.getElementById("joinCodeInput").value.trim();
-  if (code.length !== 4) {
-    showCustomPopup("⚠️ Enter a 4-digit room code (like 1234)!");
-    return;
-  }
+  if (code.length !== 4) { showCustomPopup("⚠️ Enter a 4-digit room code (like 1234)!"); return; }
   const banner = document.getElementById("mpRoomBanner");
-  banner.classList.remove("hidden");
-  banner.textContent = `Joining Room ${code}...`;
-
+  banner.classList.remove("hidden"); banner.textContent = "Joining Room " + code + "...";
   if (peer) peer.destroy();
   peer = new Peer();
-  peer.on("open", () => {
-    conn = peer.connect("ttd-gw-" + code);
-    setupConnection();
-  });
+  peer.on("open", () => { conn = peer.connect("ttd-gw-" + code); setupConnection(); });
 }
 
 function setupConnection() {
   isMultiplayer = true;
-  conn.on("open", () => {
-    startGame("normal");
-  });
+  conn.on("open", () => startGame("normal"));
   conn.on("data", data => {
     if (data.type === "chat") addChatMessage("🧑 FRIEND", data.text);
     if (data.type === "reply") addChatMessage("🧑 FRIEND", data.text);
-    if (data.type === "win") {
-      showCustomPopup(`🌐 Your friend guessed ${data.unitName} and won!`);
-      returnToMenu();
-    }
+    if (data.type === "win") { showCustomPopup("🌐 Your friend guessed " + data.unitName + " and won!"); returnToMenu(); }
   });
 }
 
