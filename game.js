@@ -112,11 +112,12 @@ const ENDINGS = [
 
 const UPDATE_LOGS = [
   {
-    version: "v2.5 — 🌮 The Food Update & Update Log",
+    version: "v2.5 — 🌮 The Food Update & Code Fix",
     items: [
       "Added 4 brand-new Food Update units (71 total): Taco Cameraman, Burrito Speakerman, Cake TV Man, and Toilet Turkey.",
       "Added 'Is it Food?' to the Quick-Ask bar.",
       "Added this top-right Update Log button to track new updates and bug fixes.",
+      "Fixed a bug where promo codes could be redeemed infinitely.",
       "Rebalanced the Secret Pizza Panel."
     ]
   },
@@ -138,10 +139,11 @@ const UPDATE_LOGS = [
 let state = JSON.parse(localStorage.getItem("ttd_guess_state")) || {
   streak: 0, boosts: 2, activeBg: "bg-redorange", unlockedBgs: [], unlockedEndings: [],
   trollUnlocked: false, fiveBotsUnlocked: false, clickerUnlocked: false,
-  totalClicks: 0, clickPower: 1, clickerBeat: false
+  totalClicks: 0, clickPower: 1, clickerBeat: false, redeemedCodes: []
 };
 if (state.totalClicks === undefined) state.totalClicks = 0;
 if (state.clickPower === undefined) state.clickPower = 1;
+if (!Array.isArray(state.redeemedCodes)) state.redeemedCodes = [];
 
 let boardUnits = [], eliminatedSet = new Set(), historyStack = [], targetUnit = null, mySecretUnit = null;
 let currentMode = "solo", guessMode = false, timerInterval = null, secondsElapsed = 0, fastTimeLeft = 90;
@@ -622,9 +624,27 @@ function toggleBgSection() { document.getElementById("bg-section").classList.tog
 function redeemCode() {
   const code = document.getElementById("promo-input").value.trim().toUpperCase();
   document.getElementById("promo-input").value = "";
-  if (code === "TTD2026" || code === "BOOST") { state.boosts += 3; unlockEnding("code_hunter"); saveState(); showPopup("🎉 Code Redeemed!", "+3 Smart Hint Boosts added!"); }
-  else if (code === "RAINBOW") { unlockBg("bg-rainbow"); unlockEnding("code_hunter"); showPopup("🌈 Secret Unlocked!", "Admin Rainbow background unlocked!"); }
-  else showPopup("❌ Invalid Code", "Try <strong>TTD2026</strong> or tap the <strong>Codes</strong> button!");
+  if (!code) return;
+
+  if (state.redeemedCodes.includes(code)) {
+    return showPopup("⚠️ Already Redeemed", `You already redeemed <strong>${code}</strong>! Each code can only be used once.`);
+  }
+
+  if (code === "TTD2026" || code === "BOOST") {
+    state.redeemedCodes.push(code);
+    state.boosts += 3;
+    unlockEnding("code_hunter");
+    saveState();
+    showPopup("🎉 Code Redeemed!", "+3 Smart Hint Boosts added!");
+  } else if (code === "RAINBOW") {
+    state.redeemedCodes.push(code);
+    unlockBg("bg-rainbow");
+    unlockEnding("code_hunter");
+    saveState();
+    showPopup("🌈 Secret Unlocked!", "Admin Rainbow background unlocked!");
+  } else {
+    showPopup("❌ Invalid Code", "Try <strong>TTD2026</strong> or tap the <strong>Codes</strong> button!");
+  }
 }
 
 function openEndings() {
