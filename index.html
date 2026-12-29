@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ultimate TTD Guess Who!</title>
+  <title>Ultimate TTD Guess Who! (v2.6 Part 1)</title>
   <script src="https://unpkg.com"></script>
   <style>
     :root {
@@ -237,7 +237,7 @@
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 
-    /* FULL-SCREEN BLANK TOILET CLICKER (ONLY 🚽 EMOJI) */
+    /* FULL-SCREEN BLANK TOILET CLICKER */
     #clickerModal {
       background: #0f172a;
       backdrop-filter: none;
@@ -247,7 +247,7 @@
       background: transparent;
       border: none;
       box-shadow: none;
-      max-width: 520px;
+      max-width: 720px;
     }
     .toilet-tap-btn {
       font-size: 5.5rem;
@@ -264,6 +264,27 @@
     }
     .toilet-tap-btn:active {
       transform: scale(0.91);
+    }
+    .upgrade-boxes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .upg-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .upg-box.owned {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.14);
     }
 
     .update-section {
@@ -293,14 +314,14 @@
 <body>
   <div id="customToast" class="custom-toast"></div>
 
-  <button class="top-corner-btn" onclick="openModal('updateModal')">📜 Update Log</button>
+  <button class="top-corner-btn" onclick="openModal('updateModal')">📜 Update Log (v2.6 Part 1)</button>
   <button class="corner-toilet-btn" onclick="clickCornerToilet()" title="Toilet Clicker">🚽</button>
 
   <!-- SPACIOUS WELCOME SCREEN -->
   <div id="menuPanel" class="center-card">
     <div style="font-size:2.6rem;">🚽</div>
     <h1>Welcome to Ultimate TTD Guess Who!</h1>
-    <div class="subtitle">Pick a game mode or play with a friend to start guessing units.</div>
+    <div class="subtitle">v2.6 — Part 1 Update • Pick a game mode or play with a friend to start guessing units.</div>
 
     <div class="stat-row">
       <span class="streak-pill">🔥 Win Streak: <span id="streakCount">0</span></span>
@@ -310,13 +331,13 @@
       <span id="wealthBadgePill" class="streak-pill rank-badge hidden"></span>
     </div>
 
-    <!-- EASY MODES (BIGGER & PROMINENT) -->
+    <!-- EASY MODES -->
     <div class="btn-row">
       <button class="c-blue btn-easy" onclick="startGame('normal')">🎮 Solo Standard (24)</button>
       <button class="c-orange btn-easy" onclick="startGame('fast')">⚡ Fast Play (1m 30s)</button>
     </div>
 
-    <!-- HARDER MODES (COMPACT) -->
+    <!-- HARDER MODES -->
     <div class="btn-row">
       <button class="c-red btn-hard" onclick="startGame('extreme')">🔥 50-Card Extreme</button>
       <button class="c-dark btn-hard" onclick="startGame('impossible')">💀 You Literally Can't Beat This</button>
@@ -324,9 +345,10 @@
       <button id="fiveBotsBtn" class="c-red btn-hard hidden" onclick="startGame('fivebots')">🤖 5 Bots vs. You</button>
     </div>
 
-    <!-- v2.6 SHOP, DECK & CLICKER -->
+    <!-- v2.6 PART 1 SHOP, SECRET SUPREME SHOP, DECK & CLICKER -->
     <div class="btn-row">
       <button class="c-gold" onclick="openModal('shopModal')">🛒 Coin Shop</button>
+      <button id="supremeShopBtn" class="c-purple hidden" style="border:2px solid #fde047;" onclick="openSupremeShop()">👑 Supreme Shop (50% OFF)</button>
       <button class="c-purple" onclick="startGame('custom')">🃏 Custom Deck (24)</button>
       <button class="c-cyan" onclick="openModal('deckModal')">🛠️ Deck Builder</button>
       <button class="c-gold" onclick="openModal('clickerModal')">🚽 Toilet Clicker</button>
@@ -354,7 +376,7 @@
       <button id="menuTrollBtn" class="c-red hidden" onclick="openModal('trollModal')">😈 Host Admin Troll Panel</button>
     </div>
 
-    <!-- CUSTOM BACKGROUND SELECTOR -->
+    <!-- CUSTOM BACKGROUND SELECTOR (UNLOCKED EVERY 5K) -->
     <div id="bgDrawer" class="bg-drawer">
       <div style="font-size:0.9rem;font-weight:700;">🎨 Select Custom Background</div>
       <div class="bg-grid" id="bgGridContainer">
@@ -375,7 +397,7 @@
         <button class="bg-chip" onclick="selectBg('bg-void', 0)">Sinister Void</button>
         <button class="bg-chip" onclick="selectBg('bg-godly', 0)">Godly Aura</button>
         <button class="bg-chip" onclick="selectBg('bg-rainbow', 0)">Admin Rainbow</button>
-        <button class="bg-chip" onclick="selectBg('bg-cookie', 1000)">🍪 Cookie Clicker (1K)</button>
+        <button class="bg-chip" onclick="selectBg('bg-cookie', 5000)">🍪 Cookie Clicker (5K)</button>
         <button class="bg-chip" onclick="selectBg('bg-c5k', 5000)">Clicker 5K</button>
         <button class="bg-chip" onclick="selectBg('bg-c10k', 10000)">Clicker 10K</button>
         <button class="bg-chip" onclick="selectBg('bg-c15k', 15000)">Clicker 15K</button>
@@ -427,7 +449,6 @@
       </div>
     </div>
 
-    <!-- QUICK-ASK TRAIT QUESTIONS + A-Z STARTING LETTERS INSIDE THE SAME BOX -->
     <div class="toolbar-box">
       <span class="toolbar-label">💬 Quick-Ask Trait Questions</span>
       <div id="quickAskBar" class="pill-wrap"></div>
@@ -437,7 +458,6 @@
       </div>
     </div>
 
-    <!-- QUICK-REMOVE WRONG UNITS -->
     <div class="toolbar-box">
       <span class="toolbar-label">🧹 Quick-Remove Wrong Units</span>
       <div id="quickRemoveBar" class="pill-wrap"></div>
@@ -450,24 +470,22 @@
     <div class="board-grid" id="boardGrid"></div>
   </div>
 
-  <!-- FULL-SCREEN BLANK TOILET CLICKER (ONLY 🚽 EMOJI + UPGRADES) -->
+  <!-- CLEAN FULL-SCREEN TOILET CLICKER -->
   <div id="clickerModal" class="modal-backdrop">
     <div class="modal-card" style="text-align:center;">
       <div class="modal-header">
         <h3 style="margin:0;color:#fbbf24;">TTD Toilet Clicker</h3>
         <button class="c-dark" onclick="closeModal('clickerModal')">Back</button>
       </div>
-      <p style="font-size:0.9rem;color:#cbd5e1;">Tap the toilet to earn Coins, unlock Custom Backgrounds every 5,000 clicks (5K to 100K), and earn +1,000 bonus Coins every 1 Billion clicks.</p>
 
       <button class="toilet-tap-btn" onclick="clickTitanUnit()">🚽</button>
 
-      <div style="margin-top:8px;font-weight:800;font-size:1.25rem;">+<span id="clickPowerDisplay">1</span> Per Tap</div>
-      <div style="margin-top:6px;font-weight:700;font-size:1.05rem;">Total Clicks: <span id="clickerScore">0</span> | Coins: <span id="clickerCoins">0</span></div>
-      <div id="nextMilestoneText" style="margin-top:4px;font-size:0.86rem;color:#38bdf8;">Next Unlock: 1,000 Clicks</div>
+      <div style="margin-top:8px;font-weight:800;font-size:1.3rem;">+<span id="clickPowerDisplay">1</span> Per Tap</div>
+      <div style="margin-top:6px;font-weight:700;font-size:1.05rem;">Total Clicks: <span id="clickerScore">0</span></div>
 
       <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.18);">
-        <div style="font-weight:700;margin-bottom:8px;color:#fde047;">Upgrade Tap Power</div>
-        <button id="upgradeClickBtn" class="c-gold" style="width:100%;padding:12px;font-size:0.95rem;" onclick="upgradeClickerPower()">Upgrade to +2 Per Tap (Cost: 50 Coins)</button>
+        <div style="font-weight:700;color:#fde047;">Tap Power Upgrades</div>
+        <div id="upgradeBoxesGrid" class="upgrade-boxes-grid"></div>
       </div>
     </div>
   </div>
@@ -529,26 +547,29 @@
         <li><b>TTD2026</b> — +300 Coins & +3 Smart Hint Boosts</li>
         <li><b>TIMETRAVEL</b> — +250 Coins</li>
         <li><b>FOODUPDATE</b> — +5 Smart Hint Boosts</li>
-        <li><b>CLICK5K</b> — +5,000 Toilet Clicker Score & +500 Coins</li>
+        <li><b>CLICK5K</b> — +5,000 Toilet Clicker Score</li>
       </ul>
     </div>
   </div>
 
+  <!-- UPDATE LOG (v2.6 — PART 1, ZERO SECRET SPOILERS) -->
   <div id="updateModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 style="margin:0;color:#38bdf8;">📜 Update Log — v2.6 Giant Update</h3>
+        <h3 style="margin:0;color:#38bdf8;">📜 Update Log — v2.6 (Part 1)</h3>
         <button class="c-dark" onclick="closeModal('updateModal')">✖</button>
       </div>
 
       <div class="update-section">
-        <h4>🚀 v2.6 — The Time Travel, Elemental & Boss Rush Update (78 Units)</h4>
+        <h4>🚀 v2.6 — Part 1: The Time Travel, Elemental & Boss Rush Update (78 Units)</h4>
         <ul>
-          <li><b>Future & Time Travel Units (4 New):</b> Added <b>Caveman Cameraman</b>, <b>Future Speakerman</b>, <b>Paradox TV Man</b>, and <b>Chrono Toilet</b>, plus a new <b>Future / Time Travel</b> Quick-Ask and Quick-Remove filter.</li>
+          <li><b>Part 1 of the Mega Update:</b> Welcome to <b>Part 1</b> of v2.6! Stay tuned for <b>Part 2: The Secret Update</b>, which will bring a bunch of hidden secrets to discover.</li>
+          <li><b>Future & Time Travel Units (4 New):</b> Added <b>Caveman Cameraman</b>, <b>Future Speakerman</b>, <b>Paradox TV Man</b>, and <b>Chrono Toilet</b>, plus a dedicated <b>Future / Time Travel</b> filter across Quick-Ask and Quick-Remove.</li>
           <li><b>Elemental Chaos Units (6 New):</b> Added <b>Lava Cameraman</b>, <b>Frost Speakerman</b>, <b>Storm TV Man</b>, <b>Inferno Titan Speakerman</b>, <b>Glacier Titan Cameraman</b>, and <b>Thunder Clockman</b> with Elemental trait filtering.</li>
           <li><b>Boss Rush Mode:</b> Battle 5 heavy Boss units back-to-back on a 3-minute countdown timer—each defeated Boss grants +20 seconds of bonus time and clearing all 5 awards <b>+100 Coins</b>!</li>
+          <li><b>Upgraded TTD Toilet Clicker:</b> Redesigned into a clean full-screen clicker with separate upgrade boxes from <b>+2</b> up to <b>+250</b>, <b>+500</b>, and <b>+1,000 Per Tap</b>, unlocking Custom Backgrounds every <b>5,000 clicks</b> (5K to 100K) and awarding <b>+1,000 Coins</b> at 1 Billion clicks (then 10B, 20B, 30B, 40B, and +10B every milestone!).</li>
           <li><b>Expanded Coin & Streak Shop:</b> Earn <b>+25 Coins</b> on every win to buy the <b>Half-Board Wipe</b> booster (1,000 Coins), <b>Extra Unit Emojis</b> (300 Coins), <b>Official Unit Portraits</b> (600 Coins), <b>Golden & Elemental Card Borders</b> (400 Coins), <b>5x Smart Hint Pack</b> (200 Coins), and the <b>1,000,000 Coin 10 Free Instant Wins</b> pack!</li>
-          <li><b>Toilet Clicker Upgrades & Wealth Badges:</b> Upgrade your tap power up to <b>+250</b>, <b>+500</b>, and <b>+1,000 per tap</b>, earn <b>+1,000 bonus Coins every 1 Billion clicks</b>, and unlock the <b>Pirate Badge</b> at 10,000 Coins and the <b>Treasure Hunter Badge</b> at 50,000 Coins.</li>
+          <li><b>Upgraded Arena Toolbars & Card Details:</b> Every unit card now displays multiple trait emojis and full descriptions, paired with <b>Quick-Ask + A–Z Starting Letter</b> buttons and <b>Quick-Remove</b> buttons right above the board.</li>
         </ul>
       </div>
 
@@ -556,7 +577,7 @@
         <h4>🍕 v2.5 — The Food Update (67 Units)</h4>
         <ul>
           <li><b>New Food Faction Units:</b> Added <b>Chef TV Man</b>, <b>Taco Cameraman</b>, <b>Burrito Speakerman</b>, <b>Cake TV Man</b>, <b>Toilet Turkey</b>, <b>Pizza Cameraman</b>, and <b>Ramen Chef TV Man</b>.</li>
-          <li><b>Unit Clicker Milestone Backgrounds:</b> Added unlockable backgrounds every 5,000 clicks from 5K up to 100K alongside Cookie Clicker.</li>
+          <li><b>5K–100K Clicker Backgrounds:</b> Added 21 unlockable Custom Backgrounds earned every 5,000 clicks from 5K up to 100K including Cookie Clicker.</li>
         </ul>
       </div>
     </div>
