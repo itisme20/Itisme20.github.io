@@ -105,7 +105,6 @@
       z-index: 40;
     }
 
-    /* GIGANTIC SPACIOUS CENTER WELCOME SCREEN */
     .center-card {
       width: 96%;
       max-width: 1120px;
@@ -175,7 +174,6 @@
     button:hover { filter: brightness(1.12); transform: translateY(-2px); }
     button:active { transform: scale(0.97); }
 
-    /* Bigger Easy Modes vs Smaller Harder Modes */
     button.btn-easy {
       padding: 16px 28px;
       font-size: 1.15rem;
@@ -228,7 +226,7 @@
       border-radius: 9px;
       font-size: 0.8rem;
     }
-    .bg-chip.locked { opacity: 0.45; cursor: not-allowed; }
+    .bg-chip.locked { opacity: 0.48; }
 
     /* ARENA & CARDS */
     .board-grid {
@@ -298,11 +296,20 @@
       background: rgba(20, 24, 38, 0.95);
       border: 1px solid rgba(255,255,255,0.24);
       border-radius: 20px;
-      max-width: 680px; width: 100%;
-      max-height: 84vh; overflow-y: auto;
-      padding: 20px; text-align: left;
+      max-width: 740px; width: 100%;
+      max-height: 85vh; overflow-y: auto;
+      padding: 22px; text-align: left;
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .update-section {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .update-section h4 { margin: 0 0 8px; color: #38bdf8; font-size: 1.05rem; }
+    .update-section ul { margin: 0; padding-left: 18px; line-height: 1.65; color: #e2e8f0; font-size: 0.92rem; }
     .shop-grid, .deck-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px;
     }
@@ -387,10 +394,49 @@
       <button id="menuTrollBtn" class="c-red hidden" onclick="openModal('trollModal')">😈 Host Admin Troll Panel</button>
     </div>
 
-    <!-- CUSTOM BACKGROUND SELECTOR -->
+    <!-- CUSTOM BACKGROUND SELECTOR (PRE-POPULATED SO IT ALWAYS WORKS) -->
     <div id="bgDrawer" class="bg-drawer">
       <div style="font-size:0.9rem;font-weight:700;">🎨 Select Custom Background</div>
-      <div class="bg-grid" id="bgGridContainer"></div>
+      <div class="bg-grid" id="bgGridContainer">
+        <button class="bg-chip" onclick="selectBg('default', 0)">Default Dark-Red</button>
+        <button class="bg-chip" onclick="selectBg('bg-camera', 0)">Camera Blue</button>
+        <button class="bg-chip" onclick="selectBg('bg-speaker', 0)">Speaker Red</button>
+        <button class="bg-chip" onclick="selectBg('bg-tv', 0)">TV Purple</button>
+        <button class="bg-chip" onclick="selectBg('bg-clock', 0)">Clock Gold</button>
+        <button class="bg-chip" onclick="selectBg('bg-drill', 0)">Drill Orange</button>
+        <button class="bg-chip" onclick="selectBg('bg-astro', 0)">Astro Galaxy</button>
+        <button class="bg-chip" onclick="selectBg('bg-plaza', 0)">Trading Plaza</button>
+        <button class="bg-chip" onclick="selectBg('bg-gold', 0)">Ultimate Gold</button>
+        <button class="bg-chip" onclick="selectBg('bg-yeti', 0)">Yeti Blizzard</button>
+        <button class="bg-chip" onclick="selectBg('bg-santa', 0)">Santa Holiday</button>
+        <button class="bg-chip" onclick="selectBg('bg-neon', 0)">Neon Cyber</button>
+        <button class="bg-chip" onclick="selectBg('bg-redorange', 0)">Red & Orange</button>
+        <button class="bg-chip" onclick="selectBg('bg-blueyellow', 0)">Blue & Yellow</button>
+        <button class="bg-chip" onclick="selectBg('bg-void', 0)">Sinister Void</button>
+        <button class="bg-chip" onclick="selectBg('bg-godly', 0)">Godly Aura</button>
+        <button class="bg-chip" onclick="selectBg('bg-rainbow', 0)">Admin Rainbow</button>
+        <button class="bg-chip" onclick="selectBg('bg-cookie', 1000)">🍪 Cookie Clicker (1K)</button>
+        <button class="bg-chip" onclick="selectBg('bg-c5k', 5000)">Clicker 5K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c10k', 10000)">Clicker 10K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c15k', 15000)">Clicker 15K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c20k', 20000)">Clicker 20K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c25k', 25000)">Clicker 25K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c30k', 30000)">Clicker 30K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c35k', 35000)">Clicker 35K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c40k', 40000)">Clicker 40K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c45k', 45000)">Clicker 45K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c50k', 50000)">Clicker 50K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c55k', 55000)">Clicker 55K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c60k', 60000)">Clicker 60K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c65k', 65000)">Clicker 65K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c70k', 70000)">Clicker 70K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c75k', 75000)">Clicker 75K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c80k', 80000)">Clicker 80K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c85k', 85000)">Clicker 85K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c90k', 90000)">Clicker 90K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c95k', 95000)">Clicker 95K</button>
+        <button class="bg-chip" onclick="selectBg('bg-c100k', 100000)">Clicker 100K</button>
+      </div>
     </div>
   </div>
 
@@ -414,7 +460,7 @@
 
     <div class="chat-box" id="chatBox"></div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <input type="text" id="questionInput" style="flex:1;text-align:left;" placeholder="Ask about faction, Titan, flying, color, woman, Food, Time Travel, or Elemental..." onkeydown="if(event.key==='Enter') sendQuestion()" />
+      <input type="text" id="questionInput" style="flex:1;text-align:left;" placeholder="Ask about faction, Titan, flying, color, woman, Food, Future/Time Travel, or Elemental..." onkeydown="if(event.key==='Enter') sendQuestion()" />
       <button class="c-blue" onclick="sendQuestion()">Ask</button>
       <div id="mpAnswerBtns" class="hidden" style="display:flex;gap:6px;">
         <button class="c-green" onclick="sendMpReply('YES ✅')">YES</button>
@@ -474,10 +520,10 @@
         <h3 style="margin:0;color:#fbbf24;">👆 TTD Unit Clicker</h3>
         <button class="c-dark" onclick="closeModal('clickerModal')">✖</button>
       </div>
-      <p style="font-size:0.9rem;color:#cbd5e1;">Click the Titan to unlock a new Custom Background every <b>5,000 clicks</b> (5K to 100K) plus <b>Cookie Clicker</b>!</p>
+      <p style="font-size:0.9rem;color:#cbd5e1;">Click the Titan to earn Coins and unlock a new Custom Background every <b>5,000 clicks</b> (5K to 100K) plus <b>Cookie Clicker</b> at 1K!</p>
       <button class="c-gold" style="font-size:2.3rem;padding:22px 34px;border-radius:18px;" onclick="clickTitanUnit(1)">🤖 Click Unit (+1)</button>
       <div style="margin-top:12px;font-weight:700;font-size:1.1rem;">Total Clicks: <span id="clickerScore">0</span></div>
-      <div id="nextMilestoneText" style="margin-top:4px;font-size:0.86rem;color:#38bdf8;">Next Unlock: 5,000 Clicks</div>
+      <div id="nextMilestoneText" style="margin-top:4px;font-size:0.86rem;color:#38bdf8;">Next Unlock: 1,000 Clicks</div>
     </div>
   </div>
 
@@ -496,7 +542,7 @@
   <div id="codesModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 style="margin:0;color:#fbbf24;">🎟️ Secret Boost & Coin Codes</h3>
+        <h3 style="margin:0;color:#fbbf24;">🎟️ Boost & Coin Codes</h3>
         <button class="c-dark" onclick="closeModal('codesModal')">✖</button>
       </div>
       <ul style="line-height:1.7;color:#e2e8f0;padding-left:18px;">
@@ -504,23 +550,47 @@
         <li><b>TTD2026</b> — +300 Coins & +3 Smart Hint Boosts</li>
         <li><b>TIMETRAVEL</b> — +250 Coins</li>
         <li><b>FOODUPDATE</b> — +5 Smart Hint Boosts</li>
-        <li><b>PIZZARAIN</b> — Triggers Raining Pizzas & Secret Achievement</li>
-        <li><b>CLICK5K</b> — +5,000 Unit Clicker Score</li>
+        <li><b>CLICK5K</b> — +5,000 Unit Clicker Score & +500 Coins</li>
       </ul>
     </div>
   </div>
 
-  <!-- UPDATE LOG MODAL -->
+  <!-- EXPANDED SPOILER-FREE UPDATE LOG MODAL -->
   <div id="updateModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
         <h3 style="margin:0;color:#38bdf8;">📜 Update Log — v2.6 Giant Update</h3>
         <button class="c-dark" onclick="closeModal('updateModal')">✖</button>
       </div>
-      <ul style="line-height:1.6;color:#e2e8f0;padding-left:18px;">
-        <li><b>v2.6 Giant Update:</b> Added Coin Shop (+25 Coins per win), Half-Board Wipe booster (1,000 Coins), Extra Unit Emojis, Official Unit Portraits, Boss Rush Mode (+100 Coins), Custom Deck Builder, and 78 total units!</li>
-        <li><b>v2.5 Food Update:</b> Added Chef TV Man, Taco Cameraman, Burrito Speakerman, Cake TV Man, and Toilet Turkey, plus 5K–100K Unit Clicker backgrounds.</li>
-      </ul>
+
+      <div class="update-section">
+        <h4>🚀 v2.6 — The Time Travel, Elemental & Boss Rush Update (78 Units)</h4>
+        <ul>
+          <li><b>Future & Time Travel Units (4 New):</b> Added <b>Caveman Cameraman</b>, <b>Future Speakerman</b>, <b>Paradox TV Man</b>, and <b>Chrono Toilet</b>, plus a new <b>Future / Time Travel</b> Quick-Ask trait button.</li>
+          <li><b>Elemental Chaos Units (6 New):</b> Added <b>Lava Cameraman</b>, <b>Frost Speakerman</b>, <b>Storm TV Man</b>, <b>Inferno Titan Speakerman</b>, <b>Glacier Titan Cameraman</b>, and <b>Thunder Clockman</b> with Elemental trait filtering.</li>
+          <li><b>Boss Rush Mode:</b> Battle 5 heavy Boss units back-to-back on a 3-minute countdown timer—each defeated Boss grants +20 seconds of bonus time and clearing all 5 awards <b>+100 Coins</b>!</li>
+          <li><b>Coin & Streak Shop:</b> Earn <b>+25 Coins</b> on every win to buy the <b>Half-Board Wipe</b> booster (1,000 Coins, eliminates half the remaining wrong units), <b>Extra Unit Emojis</b> (300 Coins), <b>Official Unit Portraits</b> (600 Coins), and <b>Golden & Elemental Card Borders</b> (400 Coins).</li>
+          <li><b>Custom Deck Builder:</b> Select any 24 favorite units from the 78-unit roster to create your own custom board for Custom Deck matches.</li>
+          <li><b>Spacious Tinted Glass Interface:</b> Upgraded the welcome screen and game arena with a larger layout, prominent Easy Mode buttons, and color-tinted translucent glass that matches your active Custom Background.</li>
+        </ul>
+      </div>
+
+      <div class="update-section">
+        <h4>🍕 v2.5 — The Food Update (67 Units)</h4>
+        <ul>
+          <li><b>New Food Faction Units:</b> Added <b>Chef TV Man</b>, <b>Taco Cameraman</b>, <b>Burrito Speakerman</b>, <b>Cake TV Man</b>, <b>Toilet Turkey</b>, <b>Pizza Cameraman</b>, and <b>Ramen Chef TV Man</b>.</li>
+          <li><b>Quick-Ask Trait Toolbar:</b> Added one-tap trait questions for Titans, Flying units, Factions, Women units, and Food units across Solo, Extreme, and Fast Play modes.</li>
+          <li><b>Unit Clicker Milestone Backgrounds:</b> Added unlockable backgrounds every 5,000 clicks from 5K up to 100K alongside the Cookie Clicker theme.</li>
+        </ul>
+      </div>
+
+      <div class="update-section">
+        <h4>🌐 v2.4 — Online Multiplayer & Classic Modes</h4>
+        <ul>
+          <li><b>4-Digit Room Codes:</b> Host or join live 1v1 matches with a friend using simple 4-digit room codes and instant YES/NO quick-reply buttons.</li>
+          <li><b>Core Game Modes:</b> Includes Solo Standard (24), 50-Card Extreme, Fast Play (1m 30s), and endurance challenge modes.</li>
+        </ul>
+      </div>
     </div>
   </div>
 
@@ -534,7 +604,7 @@
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         <button class="c-gold" onclick="triggerPizzaRain()">🍕 Pizza Rain</button>
         <button class="c-red" onclick="shuffleBoardEvent()">🌀 Scramble Board</button>
-        <button class="c-purple" onclick="changeBackground('bg-troll')">🌈 TROLL TROLL TROLL</button>
+        <button class="c-purple" onclick="selectBg('bg-troll', 0)">🌈 TROLL TROLL TROLL</button>
       </div>
     </div>
   </div>
