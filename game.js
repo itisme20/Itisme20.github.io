@@ -96,7 +96,7 @@ const ENDINGS = [
   { id: "streak_3", name: "On Fire", desc: "Reach a 3-game win streak." },
   { id: "streak_5", name: "Unstoppable", desc: "Reach a 5-game win streak." },
   { id: "chef_win", name: "Order Up!", desc: "Win when the secret unit is Chef TV Man." },
-  { id: "pizza_party", name: "It's Raining Pizzas!", desc: "Tap Chef TV Man's pizza emoji 10 times and sing the Pizza Rain song." },
+  { id: "pizza_party", name: "It's Raining Pizzas!", desc: "Discover the secret pizza event and sing the Pizza Rain song." },
   { id: "wait_1m", name: "Still Here?", desc: "Wait 1 minute in You Literally Can't Beat This." },
   { id: "wait_2_5m", name: "Halfway to Madness", desc: "Wait 2.5 minutes in You Literally Can't Beat This." },
   { id: "wait_5m", name: "5 Bots vs. You", desc: "Wait 5 minutes to unlock the 5 Bots vs. You game mode." },
@@ -114,23 +114,23 @@ const UPDATE_LOGS = [
     version: "v2.5 — 🌮 The Food Update & Update Log",
     items: [
       "Added 4 brand-new Food Update units (71 total): Taco Cameraman, Burrito Speakerman, Cake TV Man, and Toilet Turkey.",
-      "Added 'Is it Food?' to the Quick-Ask bar so you can spot food units in 1 tap.",
-      "Added this top-right Update Log button to track every new feature and bug fix.",
-      "Balanced the Secret Pizza Panel and moved its trigger to tapping Chef TV Man's pizza emoji 10 times."
+      "Added 'Is it Food?' to the Quick-Ask bar.",
+      "Added this top-right Update Log button to track new updates and bug fixes.",
+      "Rebalanced the Secret Pizza Panel."
     ]
   },
   {
-    version: "v2.4 — 🚽 Corner Toilet & Unit Clicker Mode",
+    version: "v2.4 — 🚽 Unit Clicker & New Themes",
     items: [
-      "Added a hidden corner Toilet button inside 'You Literally Can't Beat This'—spam it for 60s to unlock Cookie Clicker & Unit Clicker.",
-      "Added Unit Clicker mode with click power upgrades and 20 milestone backgrounds every 5,000 clicks up to 100,000."
+      "Added the new Unit Clicker game mode with click power upgrades.",
+      "Added 21 new backgrounds to unlock."
     ]
   },
   {
     version: "v2.3 — 🔤 Quick-Ask A–Z & Size Filters",
     items: [
       "Added 1-tap A–Z starting-letter buttons below the chat box.",
-      "Fixed size categories so Toilets are Normal units and only true Alliance Titans count as Titans."
+      "Fixed size filters so Toilets are Normal units and only true Alliance Titans count as Titans."
     ]
   }
 ];
