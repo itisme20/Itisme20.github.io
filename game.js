@@ -1,5 +1,5 @@
 // =========================================================
-// ULTIMATE TTD GUESS WHO! v2.6 (PART 1) - FILE PART 1 OF 3
+// ULTIMATE TTD GUESS WHO! v2.6 (PART 1) - FILE PART 1 OF 4
 // =========================================================
 
 const DEFAULT_SAVE = {
@@ -9,6 +9,7 @@ const DEFAULT_SAVE = {
   wipes: 0,
   instantWins: 0,
   clickerClicks: 0,
+  spendableClicks: 0,
   clickPower: 1,
   nextBillionTarget: 1000000000,
   supremeShopUnlocked: false,
@@ -25,6 +26,7 @@ const DEFAULT_SAVE = {
 let saveData = JSON.parse(localStorage.getItem("ttd_gw_v26_spacious") || "null") || { ...DEFAULT_SAVE };
 if (typeof saveData.instantWins !== "number") saveData.instantWins = 0;
 if (typeof saveData.clickPower !== "number" || saveData.clickPower < 1) saveData.clickPower = 1;
+if (typeof saveData.spendableClicks !== "number") saveData.spendableClicks = saveData.clickerClicks;
 if (typeof saveData.nextBillionTarget !== "number" || saveData.nextBillionTarget < 1000000000) {
   saveData.nextBillionTarget = 1000000000;
 }
@@ -50,56 +52,13 @@ function showCustomPopup(msg) {
 }
 
 const SHOP_ITEMS = [
-  {
-    id: "half_wipe",
-    name: "💣 Half-Board Wipe",
-    cost: 1000,
-    repeatable: true,
-    desc: "Eliminates half of the remaining wrong units in any Solo, Boss Rush, or Multiplayer round."
-  },
-  {
-    id: "extra_emojis",
-    name: "✨ Extra Unit Emojis",
-    cost: 300,
-    repeatable: false,
-    desc: "Adds bonus sparkle emojis to every card and unlocks extra Quick-Ask trait buttons."
-  },
-  {
-    id: "unit_portraits",
-    name: "🖼️ Official Unit Portraits",
-    cost: 600,
-    repeatable: false,
-    desc: "Upgrades cards with faction-colored portrait frames and Titan crowns across Normal & Multiplayer."
-  },
-  {
-    id: "border_gold",
-    name: "👑 Golden Card Border",
-    cost: 400,
-    repeatable: false,
-    desc: "Equips a glowing golden border on every card on your board."
-  },
-  {
-    id: "border_elemental",
-    name: "⚡ Elemental Neon Border",
-    cost: 400,
-    repeatable: false,
-    desc: "Equips a pulsing cosmic purple border on every card on your board."
-  },
-  {
-    id: "bonus_boosts",
-    name: "⚡ 5x Smart Hint Pack",
-    cost: 200,
-    repeatable: true,
-    desc: "Adds +5 Smart Hint boosts to eliminate 4 wrong units per use."
-  },
-  {
-    id: "million_wins",
-    name: "💎 10 Free Instant Wins",
-    cost: 1000000,
-    repeatable: true,
-    noDiscount: true,
-    desc: "The ultimate 1,000,000 Coin flex! Grants 10 Instant Win buttons to auto-win any round."
-  }
+  { id: "half_wipe", name: "💣 Half-Board Wipe", cost: 1000, repeatable: true, desc: "Eliminates half of the remaining wrong units in any Solo, Boss Rush, or Multiplayer round." },
+  { id: "extra_emojis", name: "✨ Extra Unit Emojis", cost: 300, repeatable: false, desc: "Adds bonus sparkle emojis to every card and unlocks extra Quick-Ask trait buttons." },
+  { id: "unit_portraits", name: "🖼️ Official Unit Portraits", cost: 600, repeatable: false, desc: "Upgrades cards with faction-colored portrait frames and Titan crowns across Normal & Multiplayer." },
+  { id: "border_gold", name: "👑 Golden Card Border", cost: 400, repeatable: false, desc: "Equips a glowing golden border on every card on your board." },
+  { id: "border_elemental", name: "⚡ Elemental Neon Border", cost: 400, repeatable: false, desc: "Equips a pulsing cosmic purple border on every card on your board." },
+  { id: "bonus_boosts", name: "⚡ 5x Smart Hint Pack", cost: 200, repeatable: true, desc: "Adds +5 Smart Hint boosts to eliminate 4 wrong units per use." },
+  { id: "million_wins", name: "💎 10 Free Instant Wins", cost: 1000000, repeatable: true, noDiscount: true, desc: "The ultimate 1,000,000 Coin flex! Grants 10 Instant Win buttons to auto-win any round." }
 ];
 
 const ENDINGS_CATALOG = [
@@ -144,7 +103,6 @@ const UNITS = [
   { id: 12, name: "Scientist Cameraman", faction: "Camera", titan: false, flying: false, color: "White", emoji: "🥼", extra: "🧪", desc: "Camera • Lab Coat • White", category: "Classic" },
   { id: 13, name: "Ninja Cameraman", faction: "Camera", titan: false, flying: false, color: "Black", emoji: "🥷", extra: "⚔️", desc: "Camera • Stealth • Black", category: "Classic" },
   { id: 14, name: "Spider Camera", faction: "Camera", titan: false, flying: false, color: "Gray", emoji: "🕷️", extra: "📡", desc: "Camera • Walker • Gray", category: "Classic" },
-
   { id: 15, name: "Speakerman", faction: "Speaker", titan: false, flying: false, color: "Red", emoji: "🔊", extra: "🎵", desc: "Speaker • Ground • Red", category: "Classic" },
   { id: 16, name: "Large Speakerman", faction: "Speaker", titan: false, flying: false, color: "Red", emoji: "📢", extra: "💥", desc: "Speaker • Heavy • Red", category: "Classic" },
   { id: 17, name: "Titan Speakerman", faction: "Speaker", titan: true, flying: true, color: "Red", emoji: "🎸", extra: "🔴", desc: "Speaker • Titan • Flying", category: "Titan" },
@@ -155,7 +113,6 @@ const UNITS = [
   { id: 22, name: "Physician Speakerman", faction: "Speaker", titan: false, flying: false, color: "White", emoji: "🩺", extra: "💊", desc: "Speaker • Medic • White", category: "Classic" },
   { id: 23, name: "Speaker Helicopter", faction: "Speaker", titan: false, flying: true, color: "Red", emoji: "🛩️", extra: "🔊", desc: "Speaker • Flying • Red", category: "Classic" },
   { id: 24, name: "Announcer Cameraman", faction: "Camera", titan: false, flying: false, color: "Gold", emoji: "🎙️", extra: "📣", desc: "Camera • Boost • Gold", category: "Classic" },
-
   { id: 25, name: "TV Man", faction: "TV", titan: false, flying: false, color: "Purple", emoji: "📺", extra: "💜", desc: "TV • Ground • Purple", category: "Classic" },
   { id: 26, name: "Large TV Man", faction: "TV", titan: false, flying: false, color: "Purple", emoji: "🖥️", extra: "🔆", desc: "TV • Heavy • Purple", category: "Classic" },
   { id: 27, name: "Titan TV Man", faction: "TV", titan: true, flying: false, color: "Purple", emoji: "👾", extra: "🟣", desc: "TV • Titan • Ground", category: "Titan" },
@@ -168,11 +125,14 @@ const UNITS = [
   { id: 34, name: "Scientist TV Man", faction: "TV", titan: false, flying: false, color: "Purple", emoji: "🔬", extra: "🧠", desc: "TV • Scientist • Purple", category: "Classic" },
   { id: 35, name: "Shadow TV Man", faction: "TV", titan: false, flying: false, color: "Black", emoji: "👤", extra: "🌑", desc: "TV • Assassin • Black", category: "Classic" },
   { id: 36, name: "Watcher TV Man", faction: "TV", titan: false, flying: true, color: "Purple", emoji: "👁️", extra: "📡", desc: "TV • Flying • Purple", category: "Classic" },
-
   { id: 37, name: "Clockman", faction: "Clock", titan: false, flying: false, color: "Gold", emoji: "⏰", extra: "⏳", desc: "Clock • Ground • Gold", category: "Clock" },
   { id: 38, name: "Titan Clockman", faction: "Clock", titan: true, flying: true, color: "Gold", emoji: "🕰️", extra: "👑", desc: "Clock • Titan • Flying", category: "Titan" },
   { id: 39, name: "Shiny Titan Rewind Clock", faction: "Clock", titan: true, flying: true, color: "Gold", emoji: "⏪", extra: "✨", desc: "Clock • Titan • Rewind", category: "Titan" },
   { id: 40, name: "Clockwoman", faction: "Clock", titan: false, flying: false, color: "Gold", emoji: "⌚", extra: "💫", desc: "Clock • Woman • Gold", category: "Clock" },
+// =========================================================
+// ULTIMATE TTD GUESS WHO! v2.6 (PART 1) - FILE PART 2 OF 4
+// =========================================================
+
   { id: 41, name: "Upgraded Scientist Clock", faction: "Clock", titan: false, flying: true, color: "Gold", emoji: "🧭", extra: "⚙️", desc: "Clock • Flying • Gold", category: "Clock" },
   { id: 42, name: "Chief Clockman", faction: "Clock", titan: false, flying: false, color: "Gold", emoji: "🧐", extra: "⏱️", desc: "Clock • Leader • Gold", category: "Clock" },
   { id: 43, name: "Drillman", faction: "Drill", titan: false, flying: false, color: "Yellow", emoji: "🔩", extra: "⛏️", desc: "Drill • Ground • Yellow", category: "Drill" },
@@ -181,7 +141,6 @@ const UNITS = [
   { id: 46, name: "Pencilman", faction: "Pencil", titan: false, flying: false, color: "Yellow", emoji: "✏️", extra: "📝", desc: "Pencil • Ground • Yellow", category: "Pencil" },
   { id: 47, name: "Titan Pencilwoman", faction: "Pencil", titan: true, flying: true, color: "Pink", emoji: "🖌️", extra: "🎨", desc: "Pencil • Titan • Woman", category: "Titan" },
   { id: 48, name: "Larry", faction: "Special", titan: false, flying: false, color: "Gray", emoji: "💀", extra: "🦴", desc: "Special • Skeleton • Gray", category: "Special" },
-
   { id: 49, name: "Chef TV Man", faction: "TV", titan: false, flying: false, color: "White", emoji: "👨‍🍳", extra: "🍳", desc: "Food • TV • White", category: "Food" },
   { id: 50, name: "Taco Cameraman", faction: "Camera", titan: false, flying: false, color: "Yellow", emoji: "🌮", extra: "🌶️", desc: "Food • Camera • Yellow", category: "Food" },
   { id: 51, name: "Burrito Speakerman", faction: "Speaker", titan: false, flying: false, color: "Brown", emoji: "🌯", extra: "🔥", desc: "Food • Speaker • Brown", category: "Food" },
@@ -190,19 +149,16 @@ const UNITS = [
   { id: 54, name: "Pizza Cameraman", faction: "Camera", titan: false, flying: false, color: "Red", emoji: "🍕", extra: "🧀", desc: "Food • Camera • Red", category: "Food" },
   { id: 55, name: "Ramen Chef TV Man", faction: "TV", titan: false, flying: false, color: "Orange", emoji: "🍜", extra: "🥢", desc: "Food • TV • Orange", category: "Food" },
   { id: 56, name: "Bartholomew", faction: "Special", titan: false, flying: false, color: "Purple", emoji: "👾", extra: "👑", desc: "Special • Cosmic • Purple", category: "Special" },
-
   { id: 57, name: "Caveman Cameraman", faction: "Camera", titan: false, flying: false, color: "Brown", emoji: "🦴", extra: "🪨", desc: "Future/Time • Camera • Brown", category: "TimeTravel" },
   { id: 58, name: "Future Speakerman", faction: "Speaker", titan: false, flying: true, color: "Cyan", emoji: "🛸", extra: "🔮", desc: "Future/Time • Flying • Cyan", category: "TimeTravel" },
   { id: 59, name: "Paradox TV Man", faction: "TV", titan: true, flying: true, color: "Purple", emoji: "🌀", extra: "⏳", desc: "Future/Time • Titan • Purple", category: "TimeTravel" },
   { id: 60, name: "Chrono Toilet", faction: "Toilet", titan: false, flying: true, color: "Gold", emoji: "⏱️", extra: "🚽", desc: "Future/Time • Flying • Gold", category: "TimeTravel" },
-
   { id: 61, name: "Lava Cameraman", faction: "Camera", titan: false, flying: false, color: "Red", emoji: "🌋", extra: "🔥", desc: "Elemental • Fire • Red", category: "Elemental" },
   { id: 62, name: "Frost Speakerman", faction: "Speaker", titan: false, flying: false, color: "Cyan", emoji: "🧊", extra: "❄️", desc: "Elemental • Ice • Cyan", category: "Elemental" },
   { id: 63, name: "Storm TV Man", faction: "TV", titan: false, flying: true, color: "Yellow", emoji: "⛈️", extra: "⚡", desc: "Elemental • Flying • Yellow", category: "Elemental" },
   { id: 64, name: "Inferno Titan Speakerman", faction: "Speaker", titan: true, flying: true, color: "Orange", emoji: "☄️", extra: "🔥", desc: "Elemental • Titan • Orange", category: "Elemental" },
   { id: 65, name: "Glacier Titan Cameraman", faction: "Camera", titan: true, flying: true, color: "Blue", emoji: "🏔️", extra: "🧊", desc: "Elemental • Titan • Blue", category: "Elemental" },
   { id: 66, name: "Thunder Clockman", faction: "Clock", titan: false, flying: true, color: "Yellow", emoji: "⚡", extra: "⏰", desc: "Elemental • Flying • Yellow", category: "Elemental" },
-
   { id: 67, name: "Skibidi Toilet", faction: "Toilet", titan: false, flying: false, color: "White", emoji: "🚽", extra: "🎶", desc: "Toilet • Ground • White", category: "Toilet" },
   { id: 68, name: "G-Man Toilet", faction: "Toilet", titan: true, flying: true, color: "Gold", emoji: "😎", extra: "⚡", desc: "Boss • Titan • Flying", category: "Boss" },
   { id: 69, name: "Scientist Toilet", faction: "Toilet", titan: true, flying: false, color: "Gray", emoji: "🥽", extra: "🧪", desc: "Boss • Titan • Gray", category: "Boss" },
@@ -216,9 +172,6 @@ const UNITS = [
   { id: 77, name: "Glitch Toilet", faction: "Toilet", titan: false, flying: true, color: "Purple", emoji: "👾", extra: "⚡", desc: "Toilet • Flying • Purple", category: "Toilet" },
   { id: 78, name: "Sinister Titan Clockman", faction: "Clock", titan: true, flying: true, color: "Black", emoji: "🕰️", extra: "💀", desc: "Boss • Titan • Clock", category: "Boss" }
 ];
-// =========================================================
-// ULTIMATE TTD GUESS WHO! v2.6 (PART 1) - FILE PART 2 OF 3
-// =========================================================
 
 let currentMode = "normal";
 let activeBoard = [];
@@ -295,6 +248,8 @@ function updateHud() {
 
   const clickScore = document.getElementById("clickerScore");
   if (clickScore) clickScore.textContent = saveData.clickerClicks.toLocaleString();
+  const availScore = document.getElementById("availableClicksDisplay");
+  if (availScore) availScore.textContent = saveData.spendableClicks.toLocaleString();
 
   document.getElementById("endingProgress").textContent = `${saveData.unlockedEndings.length}/${ENDINGS_CATALOG.length}`;
   const modalEnd = document.getElementById("modalEndingCount");
@@ -348,6 +303,9 @@ function shuffleArray(arr) {
   }
   return copy;
 }
+// =========================================================
+// ULTIMATE TTD GUESS WHO! v2.6 (PART 1) - FILE PART 3 OF 4
+// =========================================================
 
 function startGame(mode) {
   clearTimers();
@@ -536,9 +494,6 @@ function useInstantWinToken() {
   showCustomPopup("💎 Instant Win Token Used!");
   makeFinalGuess(secretUnit.id);
 }
-// =========================================================
-// ULTIMATE TTD GUESS WHO! v2.6 (PART 1) - FILE PART 3 OF 3
-// =========================================================
 
 function renderArenaToolbars() {
   const askBar = document.getElementById("quickAskBar");
@@ -703,6 +658,9 @@ function evaluateBotAnswer(q, u) {
   if (q.includes(u.color.toLowerCase())) return `YES ✅ — Main color is ${u.color}!`;
   return `🤔 Hint: It's in the ${u.faction} faction and its main color is ${u.color}.`;
 }
+// =========================================================
+// ULTIMATE TTD GUESS WHO! v2.6 (PART 1) - FILE PART 4 OF 4
+// =========================================================
 
 function makeFinalGuess(unitId) {
   const guessed = UNITS.find(u => u.id === unitId);
@@ -808,6 +766,10 @@ const CLICK_UPGRADES = [
 function updateClickerUi() {
   const pwrEl = document.getElementById("clickPowerDisplay");
   if (pwrEl) pwrEl.textContent = saveData.clickPower.toLocaleString();
+  const availEl = document.getElementById("availableClicksDisplay");
+  if (availEl) availEl.textContent = saveData.spendableClicks.toLocaleString();
+  const totalEl = document.getElementById("clickerScore");
+  if (totalEl) totalEl.textContent = saveData.clickerClicks.toLocaleString();
 
   const grid = document.getElementById("upgradeBoxesGrid");
   if (!grid) return;
@@ -823,7 +785,7 @@ function updateClickerUi() {
         <div style="font-size:0.82rem;color:#cbd5e1;margin-top:3px;">Grants ${upg.power.toLocaleString()} clicks per tap</div>
       </div>
       <button class="${unlocked ? "c-green" : "c-gold"}" ${unlocked ? "disabled" : ""} onclick="buySpecificClickUpgrade(${upg.power}, ${upg.cost})">
-        ${unlocked ? "Owned" : `Buy (${upg.cost.toLocaleString()} Coins)`}
+        ${unlocked ? "Owned" : `Buy (${upg.cost.toLocaleString()} Clicks)`}
       </button>
     `;
     grid.appendChild(box);
@@ -832,11 +794,11 @@ function updateClickerUi() {
 
 function buySpecificClickUpgrade(power, cost) {
   if (saveData.clickPower >= power) return;
-  if (saveData.coins < cost) {
-    showCustomPopup(`Need ${cost.toLocaleString()} Coins!`);
+  if (saveData.spendableClicks < cost) {
+    showCustomPopup(`Need ${cost.toLocaleString()} Clicks!`);
     return;
   }
-  saveData.coins -= cost;
+  saveData.spendableClicks -= cost;
   saveData.clickPower = power;
   persistSave();
   updateClickerUi();
@@ -846,6 +808,7 @@ function buySpecificClickUpgrade(power, cost) {
 function clickTitanUnit(customAmount) {
   const gain = typeof customAmount === "number" ? customAmount : saveData.clickPower;
   saveData.clickerClicks += gain;
+  saveData.spendableClicks += gain;
 
   if (saveData.clickerClicks >= 5000) {
     unlockEnding("cookie_bg");
@@ -1041,6 +1004,7 @@ function redeemPromo() {
     showCustomPopup("🎟️ Redeemed! +5 Smart Hint Boosts!");
   } else if (code === "CLICK5K") {
     saveData.clickerClicks += 5000;
+    saveData.spendableClicks += 5000;
     saveData.redeemedCodes.push(code);
     unlockEnding("clicker_5k");
     persistSave();
