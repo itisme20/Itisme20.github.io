@@ -71,6 +71,7 @@ const UNITS = [
   { name: "Larry", emoji: "📺💀", faction: "Exclusive", color: "White", size: "Normal", flying: false, desc: "White skeleton • Normal • Ground" },
   { name: "Corrupted Titan Cameraman", emoji: "📷☣️", faction: "Exclusive", color: "Purple", size: "Titan", flying: true, desc: "Purple virus • Titan • Flying" }
 ];
+
 const CLICKER_BGS = Array.from({ length: 20 }, (_, i) => ({ id: `bg-ck-${i + 1}`, name: `Clicker ${(i + 1) * 5}K`, locked: true }));
 
 const BACKGROUNDS = [
@@ -134,7 +135,6 @@ const UPDATE_LOGS = [
     ]
   }
 ];
-
 let state = JSON.parse(localStorage.getItem("ttd_guess_state")) || {
   streak: 0, boosts: 2, activeBg: "bg-redorange", unlockedBgs: [], unlockedEndings: [],
   trollUnlocked: false, fiveBotsUnlocked: false, clickerUnlocked: false,
@@ -281,6 +281,7 @@ function clickUnitToilet() {
   saveState();
   updateClickerUI();
 }
+
 function buildTopGameControls() {
   const topBar = document.getElementById("top-game-bar") || document.getElementById("game-status").parentElement;
   topBar.innerHTML = `
@@ -340,7 +341,6 @@ function buildQuickAskBar() {
   const chatInput = document.getElementById("chat-input");
   chatInput.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); sendQuestion(); } };
 }
-
 function quickAsk(q) { document.getElementById("chat-input").value = q; sendQuestion(); }
 
 function startNewMpMatch() {
