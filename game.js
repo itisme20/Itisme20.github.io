@@ -1,6 +1,6 @@
-// ==========================================
-// ULTIMATE TTD GUESS WHO! v2.6 - PART 1 OF 3
-// ==========================================
+// =========================================================
+// ULTIMATE TTD GUESS WHO! v2.6 (PART 1) - FILE PART 1 OF 3
+// =========================================================
 
 const DEFAULT_SAVE = {
   coins: 0,
@@ -10,7 +10,8 @@ const DEFAULT_SAVE = {
   instantWins: 0,
   clickerClicks: 0,
   clickPower: 1,
-  billionsClaimed: 0,
+  nextBillionTarget: 1000000000,
+  supremeShopUnlocked: false,
   fiveBotsUnlocked: false,
   trollBgUnlocked: false,
   trollPanelUnlocked: false,
@@ -24,9 +25,14 @@ const DEFAULT_SAVE = {
 let saveData = JSON.parse(localStorage.getItem("ttd_gw_v26_spacious") || "null") || { ...DEFAULT_SAVE };
 if (typeof saveData.instantWins !== "number") saveData.instantWins = 0;
 if (typeof saveData.clickPower !== "number" || saveData.clickPower < 1) saveData.clickPower = 1;
-if (typeof saveData.billionsClaimed !== "number") {
-  saveData.billionsClaimed = Math.floor(saveData.clickerClicks / 1000000000);
+if (typeof saveData.nextBillionTarget !== "number" || saveData.nextBillionTarget < 1000000000) {
+  saveData.nextBillionTarget = 1000000000;
 }
+if (saveData.clickerClicks >= 100000000000) {
+  saveData.supremeShopUnlocked = true;
+}
+
+let isSupremeShopOpen = false;
 
 function persistSave() {
   localStorage.setItem("ttd_gw_v26_spacious", JSON.stringify(saveData));
@@ -91,6 +97,7 @@ const SHOP_ITEMS = [
     name: "💎 10 Free Instant Wins",
     cost: 1000000,
     repeatable: true,
+    noDiscount: true,
     desc: "The ultimate 1,000,000 Coin flex! Grants 10 Instant Win buttons to auto-win any round."
   }
 ];
@@ -112,7 +119,7 @@ const ENDINGS_CATALOG = [
   { id: "wait_5m", name: "🌈 5-Minute Survivor", desc: "Wait 5 minutes in 'You Literally Can't Beat This'." },
   { id: "wait_10m", name: "😈 10-Minute Overlord", desc: "Wait 10 minutes in 'You Literally Can't Beat This'." },
   { id: "pizza_party", name: "🍕 Pizza Rain", desc: "Trigger Raining Pizzas on the screen." },
-  { id: "cookie_bg", name: "🍪 Cookie Baker", desc: "Reach 1,000 Toilet Clicker clicks." },
+  { id: "cookie_bg", name: "🍪 Cookie Baker", desc: "Reach 5,000 Toilet Clicker clicks." },
   { id: "clicker_5k", name: "👆 5K Click Master", desc: "Reach 5,000 Toilet Clicker clicks." },
   { id: "mp_victor", name: "🌐 Online Rival", desc: "Win an Online Multiplayer match." },
   { id: "wrong_guess", name: "🤡 Blunder", desc: "Make an incorrect final guess." },
@@ -209,9 +216,9 @@ const UNITS = [
   { id: 77, name: "Glitch Toilet", faction: "Toilet", titan: false, flying: true, color: "Purple", emoji: "👾", extra: "⚡", desc: "Toilet • Flying • Purple", category: "Toilet" },
   { id: 78, name: "Sinister Titan Clockman", faction: "Clock", titan: true, flying: true, color: "Black", emoji: "🕰️", extra: "💀", desc: "Boss • Titan • Clock", category: "Boss" }
 ];
-// ==========================================
-// ULTIMATE TTD GUESS WHO! v2.6 - PART 2 OF 3
-// ==========================================
+// =========================================================
+// ULTIMATE TTD GUESS WHO! v2.6 (PART 1) - FILE PART 2 OF 3
+// =========================================================
 
 let currentMode = "normal";
 let activeBoard = [];
@@ -263,6 +270,14 @@ function updateHud() {
     if (arenaInstBtn) arenaInstBtn.classList.add("hidden");
   }
 
+  if (saveData.clickerClicks >= 100000000000) {
+    saveData.supremeShopUnlocked = true;
+  }
+  const supBtn = document.getElementById("supremeShopBtn");
+  if (supBtn && saveData.supremeShopUnlocked) {
+    supBtn.classList.remove("hidden");
+  }
+
   if (saveData.coins >= 1000) unlockEnding("rich_player");
   if (saveData.coins >= 10000) unlockEnding("pirate_badge");
   if (saveData.coins >= 50000) unlockEnding("treasure_hunter");
@@ -280,16 +295,6 @@ function updateHud() {
 
   const clickScore = document.getElementById("clickerScore");
   if (clickScore) clickScore.textContent = saveData.clickerClicks.toLocaleString();
-  const nextMile = document.getElementById("nextMilestoneText");
-  if (nextMile) {
-    let nextGoal = 1000;
-    if (saveData.clickerClicks >= 1000) {
-      nextGoal = Math.min(100000, (Math.floor(saveData.clickerClicks / 5000) + 1) * 5000);
-    }
-    nextMile.textContent = saveData.clickerClicks >= 100000
-      ? "All 100K Clicker Backgrounds Unlocked! Next: 1 Billion Clicks (+1,000 Coins)"
-      : `Next Background Unlock: ${nextGoal.toLocaleString()} Clicks`;
-  }
 
   document.getElementById("endingProgress").textContent = `${saveData.unlockedEndings.length}/${ENDINGS_CATALOG.length}`;
   const modalEnd = document.getElementById("modalEndingCount");
@@ -509,7 +514,7 @@ function useSmartHintBoost() {
 
 function useHalfBoardWipe() {
   if (saveData.wipes <= 0) {
-    showCustomPopup("💣 No Half-Board Wipes left! Buy one in the Coin Shop for 1,000 Coins.");
+    showCustomPopup("💣 No Half-Board Wipes left! Buy one in the Shop.");
     return;
   }
   const candidates = activeBoard.filter(u => !flippedIds.has(u.id) && u.id !== secretUnit.id);
@@ -531,9 +536,9 @@ function useInstantWinToken() {
   showCustomPopup("💎 Instant Win Token Used!");
   makeFinalGuess(secretUnit.id);
 }
-// ==========================================
-// ULTIMATE TTD GUESS WHO! v2.6 - PART 3 OF 3
-// ==========================================
+// =========================================================
+// ULTIMATE TTD GUESS WHO! v2.6 (PART 1) - FILE PART 3 OF 3
+// =========================================================
 
 function renderArenaToolbars() {
   const askBar = document.getElementById("quickAskBar");
@@ -768,12 +773,22 @@ function returnToMenu() {
 }
 
 function openModal(id) {
-  if (id === "shopModal") renderShop();
+  if (id === "shopModal") {
+    isSupremeShopOpen = false;
+    renderShop();
+  }
   if (id === "deckModal") renderDeckBuilder();
   if (id === "endingsModal") renderEndings();
   if (id === "clickerModal") updateClickerUi();
   document.getElementById(id).classList.add("open");
 }
+
+function openSupremeShop() {
+  isSupremeShopOpen = true;
+  renderShop();
+  document.getElementById("shopModal").classList.add("open");
+}
+
 function closeModal(id) {
   document.getElementById(id).classList.remove("open");
 }
@@ -793,60 +808,73 @@ const CLICK_UPGRADES = [
 function updateClickerUi() {
   const pwrEl = document.getElementById("clickPowerDisplay");
   if (pwrEl) pwrEl.textContent = saveData.clickPower.toLocaleString();
-  const cCoinEl = document.getElementById("clickerCoins");
-  if (cCoinEl) cCoinEl.textContent = saveData.coins.toLocaleString();
 
-  const upgBtn = document.getElementById("upgradeClickBtn");
-  if (upgBtn) {
-    const nextUpg = CLICK_UPGRADES.find(u => u.power > saveData.clickPower);
-    if (nextUpg) {
-      upgBtn.textContent = `Upgrade to +${nextUpg.power.toLocaleString()} Per Tap (Cost: ${nextUpg.cost.toLocaleString()} Coins)`;
-      upgBtn.disabled = false;
-    } else {
-      upgBtn.textContent = "MAX TAP POWER REACHED (+1,000 Per Tap)";
-      upgBtn.disabled = true;
-    }
+  const grid = document.getElementById("upgradeBoxesGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+
+  CLICK_UPGRADES.forEach(upg => {
+    const unlocked = saveData.clickPower >= upg.power;
+    const box = document.createElement("div");
+    box.className = `upg-box ${unlocked ? "owned" : ""}`;
+    box.innerHTML = `
+      <div>
+        <div style="font-weight:800;font-size:1.05rem;color:#fff;">+${upg.power.toLocaleString()} Per Tap</div>
+        <div style="font-size:0.82rem;color:#cbd5e1;margin-top:3px;">Grants ${upg.power.toLocaleString()} clicks per tap</div>
+      </div>
+      <button class="${unlocked ? "c-green" : "c-gold"}" ${unlocked ? "disabled" : ""} onclick="buySpecificClickUpgrade(${upg.power}, ${upg.cost})">
+        ${unlocked ? "Owned" : `Buy (${upg.cost.toLocaleString()} Coins)`}
+      </button>
+    `;
+    grid.appendChild(box);
+  });
+}
+
+function buySpecificClickUpgrade(power, cost) {
+  if (saveData.clickPower >= power) return;
+  if (saveData.coins < cost) {
+    showCustomPopup(`Need ${cost.toLocaleString()} Coins!`);
+    return;
   }
+  saveData.coins -= cost;
+  saveData.clickPower = power;
+  persistSave();
+  updateClickerUi();
+  showCustomPopup(`Upgraded to +${power.toLocaleString()} Per Tap!`);
 }
 
 function clickTitanUnit(customAmount) {
   const gain = typeof customAmount === "number" ? customAmount : saveData.clickPower;
   saveData.clickerClicks += gain;
-  saveData.coins += gain;
 
-  if (saveData.clickerClicks >= 1000) unlockEnding("cookie_bg");
-  if (saveData.clickerClicks >= 5000) unlockEnding("clicker_5k");
+  if (saveData.clickerClicks >= 5000) {
+    unlockEnding("cookie_bg");
+    unlockEnding("clicker_5k");
+  }
 
-  const currentBillions = Math.floor(saveData.clickerClicks / 1000000000);
-  if (currentBillions > saveData.billionsClaimed) {
-    const newBillions = currentBillions - saveData.billionsClaimed;
-    const bonusCoins = newBillions * 1000;
-    saveData.billionsClaimed = currentBillions;
-    saveData.coins += bonusCoins;
-    showCustomPopup(`1 BILLION CLICKS MILESTONE! +${bonusCoins.toLocaleString()} Bonus Coins!`);
+  if (saveData.clickerClicks >= 100000000000 && !saveData.supremeShopUnlocked) {
+    saveData.supremeShopUnlocked = true;
+    showCustomPopup("👑 SECRET UNLOCKED: SUPREME SHOP (50% OFF all items)!");
+  }
+
+  while (saveData.clickerClicks >= saveData.nextBillionTarget) {
+    const reached = saveData.nextBillionTarget;
+    saveData.coins += 1000;
+    if (reached === 1000000000) {
+      saveData.nextBillionTarget = 10000000000;
+    } else {
+      saveData.nextBillionTarget += 10000000000;
+    }
+    showCustomPopup(`Reached ${reached.toLocaleString()} Clicks! +1,000 Coins! Next: ${saveData.nextBillionTarget.toLocaleString()}`);
   }
 
   persistSave();
   updateClickerUi();
-}
-
-function upgradeClickerPower() {
-  const nextUpg = CLICK_UPGRADES.find(u => u.power > saveData.clickPower);
-  if (!nextUpg) return;
-  if (saveData.coins < nextUpg.cost) {
-    showCustomPopup(`Need ${nextUpg.cost.toLocaleString()} Coins to upgrade!`);
-    return;
-  }
-  saveData.coins -= nextUpg.cost;
-  saveData.clickPower = nextUpg.power;
-  persistSave();
-  updateClickerUi();
-  showCustomPopup(`Upgraded to +${saveData.clickPower.toLocaleString()} Clicks Per Tap!`);
 }
 
 function clickCornerToilet() {
   clickTitanUnit(10 * saveData.clickPower);
-  showCustomPopup(`🚽 +${(10 * saveData.clickPower).toLocaleString()} Clicks & Coins!`);
+  showCustomPopup(`🚽 +${(10 * saveData.clickPower).toLocaleString()} Clicks!`);
 }
 
 function claimFreeDailyBoost() {
@@ -855,16 +883,30 @@ function claimFreeDailyBoost() {
   showCustomPopup("🎁 +3 Smart Hint Boosts added!");
 }
 
+function getItemPrice(item) {
+  if (isSupremeShopOpen && !item.noDiscount) {
+    return Math.floor(item.cost * 0.5);
+  }
+  return item.cost;
+}
+
 function renderShop() {
-  document.getElementById("shopCoins").textContent = saveData.coins.toLocaleString();
+  const headerTitle = document.querySelector("#shopModal h3");
+  if (headerTitle) {
+    headerTitle.innerHTML = isSupremeShopOpen
+      ? `👑 Supreme Shop — 50% OFF! (Coins: <span id="shopCoins">${saveData.coins.toLocaleString()}</span>)`
+      : `🛒 Coin & Streak Shop (Coins: <span id="shopCoins">${saveData.coins.toLocaleString()}</span>)`;
+  }
+
   const grid = document.getElementById("shopGrid");
   grid.innerHTML = "";
 
   SHOP_ITEMS.forEach(item => {
     const owned = saveData.ownedShop.includes(item.id);
+    const finalCost = getItemPrice(item);
     const card = document.createElement("div");
     card.className = "shop-item";
-    let btnLabel = `Buy (${item.cost.toLocaleString()} 🪙)`;
+    let btnLabel = `Buy (${finalCost.toLocaleString()} 🪙)`;
     if (owned && !item.repeatable) btnLabel = item.id.startsWith("border_") ? "Equip Border" : "✅ Owned";
 
     card.innerHTML = `
@@ -872,7 +914,7 @@ function renderShop() {
         <div style="font-weight:700;margin-bottom:4px;">${item.name}</div>
         <div style="font-size:0.78rem;color:#cbd5e1;">${item.desc}</div>
       </div>
-      <button class="${owned && !item.repeatable ? "c-green" : "c-gold"}" onclick="buyShopItem('${item.id}')">${btnLabel}</button>
+      <button class="${owned && !item.repeatable ? "c-green" : (isSupremeShopOpen ? "c-purple" : "c-gold")}" onclick="buyShopItem('${item.id}')">${btnLabel}</button>
     `;
     grid.appendChild(card);
   });
@@ -892,12 +934,13 @@ function buyShopItem(id) {
     return;
   }
 
-  if (saveData.coins < item.cost) {
-    showCustomPopup(`🪙 Not enough coins! Need ${item.cost.toLocaleString()} Coins.`);
+  const finalCost = getItemPrice(item);
+  if (saveData.coins < finalCost) {
+    showCustomPopup(`🪙 Not enough coins! Need ${finalCost.toLocaleString()} Coins.`);
     return;
   }
 
-  saveData.coins -= item.cost;
+  saveData.coins -= finalCost;
   if (item.id === "half_wipe") {
     saveData.wipes++;
   } else if (item.id === "bonus_boosts") {
@@ -998,11 +1041,10 @@ function redeemPromo() {
     showCustomPopup("🎟️ Redeemed! +5 Smart Hint Boosts!");
   } else if (code === "CLICK5K") {
     saveData.clickerClicks += 5000;
-    saveData.coins += 500;
     saveData.redeemedCodes.push(code);
     unlockEnding("clicker_5k");
     persistSave();
-    showCustomPopup("👆 Redeemed! +5,000 Clicker Score & +500 Coins!");
+    showCustomPopup("👆 Redeemed! +5,000 Toilet Clicker Score!");
   } else if (code === "PIZZARAIN") {
     triggerPizzaRain();
   } else if (code === "TROLL") {
