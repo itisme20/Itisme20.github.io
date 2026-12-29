@@ -1,779 +1,762 @@
-const UNITS = [
-  { name: "Cameraman", emoji: "📷", faction: "Camera", color: "Black", size: "Normal", flying: false, desc: "Black suit • Normal • Ground" },
-  { name: "Large Cameraman", emoji: "📷💪", faction: "Camera", color: "Black", size: "Large", flying: false, desc: "Black suit • Large • Ground" },
-  { name: "Titan Cameraman", emoji: "📷🤖", faction: "Camera", color: "Blue", size: "Titan", flying: true, desc: "Blue core • Titan • Flying" },
-  { name: "Upgraded Titan Cameraman", emoji: "📷🛡️", faction: "Camera", color: "Blue", size: "Titan", flying: true, desc: "Blue hammer • Titan • Flying" },
-  { name: "Cyber Titan Cameraman", emoji: "📷🦾", faction: "Camera", color: "Blue", size: "Titan", flying: true, desc: "Neon Blue • Titan • Flying" },
-  { name: "Forcefield Cameraman", emoji: "📷🔵", faction: "Camera", color: "Blue", size: "Normal", flying: false, desc: "Blue shield • Normal • Ground" },
-  { name: "Mafia Boss Cameraman", emoji: "📷🕶️", faction: "Camera", color: "Black", size: "Normal", flying: false, desc: "Black suit • Normal • Ground" },
-  { name: "Large Scientist Cameraman", emoji: "📷🔬", faction: "Camera", color: "White", size: "Large", flying: false, desc: "White coat • Large • Ground" },
-  { name: "Green Laser Cameraman", emoji: "📷🟢", faction: "Camera", color: "Green", size: "Normal", flying: false, desc: "Green laser • Normal • Ground" },
-  { name: "Medic Cameraman", emoji: "📷🩺", faction: "Camera", color: "White", size: "Normal", flying: false, desc: "White coat • Normal • Ground" },
-  { name: "Announcer Cameraman", emoji: "📷🎙️", faction: "Camera", color: "Red", size: "Normal", flying: false, desc: "Red tie • Normal • Ground" },
-  { name: "Camera Helicopter", emoji: "📷🚁", faction: "Camera", color: "Black", size: "Normal", flying: true, desc: "Black rotors • Normal • Flying" },
-  { name: "Spider Camera", emoji: "📷🕷️", faction: "Camera", color: "Black", size: "Normal", flying: false, desc: "Black legs • Normal • Ground" },
-  { name: "Mech Cameraman", emoji: "📷🦿", faction: "Camera", color: "Blue", size: "Normal", flying: false, desc: "Blue armor • Normal • Ground" },
-  { name: "Taco Cameraman", emoji: "📷🌮", faction: "Camera", color: "Yellow", size: "Normal", flying: false, desc: "Yellow taco • Food • Ground" },
-  { name: "Speakerman", emoji: "🔊", faction: "Speaker", color: "Red", size: "Normal", flying: false, desc: "Red tie • Normal • Ground" },
-  { name: "Large Speakerman", emoji: "🔊💪", faction: "Speaker", color: "Red", size: "Large", flying: false, desc: "Red shirt • Large • Ground" },
-  { name: "Titan Speakerman", emoji: "🔊🎸", faction: "Speaker", color: "Red", size: "Titan", flying: true, desc: "Red armor • Titan • Flying" },
-  { name: "Upgraded Titan Speakerman", emoji: "🔊🔥", faction: "Speaker", color: "Red", size: "Titan", flying: true, desc: "Red blasters • Titan • Flying" },
-  { name: "Axe Upgraded Titan Speakerman", emoji: "🔊🪓", faction: "Speaker", color: "Red", size: "Titan", flying: true, desc: "Red axe • Titan • Flying" },
-  { name: "Dark Speakerman", emoji: "🔊🗡️", faction: "Speaker", color: "Black", size: "Normal", flying: false, desc: "Black knives • Normal • Ground" },
-  { name: "Speakerwoman", emoji: "🔊💃", faction: "Speaker", color: "Red", size: "Normal", flying: false, desc: "Red skirt • Normal • Ground" },
-  { name: "Physician Speakerman", emoji: "🔊💉", faction: "Speaker", color: "White", size: "Normal", flying: false, desc: "White coat • Normal • Ground" },
-  { name: "Speaker Spider", emoji: "🔊🕸️", faction: "Speaker", color: "Red", size: "Normal", flying: false, desc: "Red bass • Normal • Ground" },
-  { name: "Speaker Helicopter", emoji: "🔊🚁", faction: "Speaker", color: "Red", size: "Normal", flying: true, desc: "Red blades • Normal • Flying" },
-  { name: "Burrito Speakerman", emoji: "🔊🌯", faction: "Speaker", color: "Brown", size: "Normal", flying: false, desc: "Brown wrap • Food • Ground" },
-  { name: "TV Man", emoji: "📺", faction: "TV", color: "Purple", size: "Normal", flying: false, desc: "Purple screen • Normal • Ground" },
-  { name: "Large TV Man", emoji: "📺💪", faction: "TV", color: "Purple", size: "Large", flying: false, desc: "Purple glow • Large • Ground" },
-  { name: "Titan TV Man", emoji: "📺🟣", faction: "TV", color: "Purple", size: "Titan", flying: false, desc: "Purple core • Titan • Ground" },
-  { name: "Upgraded Titan TV Man", emoji: "📺⚔️", faction: "TV", color: "Purple", size: "Titan", flying: true, desc: "Purple blade • Titan • Flying" },
-  { name: "Titan Cinemaman", emoji: "📺🎬", faction: "TV", color: "Purple", size: "Titan", flying: false, desc: "Purple speakers • Titan • Ground" },
-  { name: "Titan Yeti TV Man", emoji: "📺❄️", faction: "TV", color: "Blue", size: "Titan", flying: false, desc: "Ice Blue • Titan • Ground" },
-  { name: "Santa TV Man", emoji: "📺🎅", faction: "TV", color: "Red", size: "Normal", flying: false, desc: "Red suit • Normal • Ground" },
-  { name: "Titan Santa TV Man", emoji: "📺🎄", faction: "TV", color: "Red", size: "Titan", flying: true, desc: "Red sleigh • Titan • Flying" },
-  { name: "Chef TV Man", emoji: "📺🍕", faction: "TV", color: "White", size: "Normal", flying: false, desc: "White hat • Normal • Ground" },
-  { name: "Cake TV Man", emoji: "📺🎂", faction: "TV", color: "White", size: "Normal", flying: false, desc: "White frosting • Food • Ground" },
-  { name: "DJ TV Man", emoji: "📺🎧", faction: "TV", color: "Purple", size: "Normal", flying: true, desc: "Purple booth • Normal • Flying" },
-  { name: "TV Woman", emoji: "📺💜", faction: "TV", color: "Purple", size: "Normal", flying: false, desc: "Purple screen • Normal • Ground" },
-  { name: "Scientist TV Man", emoji: "📺🧪", faction: "TV", color: "Purple", size: "Normal", flying: false, desc: "Purple visor • Normal • Ground" },
-  { name: "Watcher", emoji: "📺👁️", faction: "TV", color: "Purple", size: "Normal", flying: true, desc: "Purple eye • Normal • Flying" },
-  { name: "Clockman", emoji: "⏰", faction: "Clock", color: "Gold", size: "Normal", flying: false, desc: "Gold gears • Normal • Ground" },
-  { name: "Large Clockman", emoji: "⏰💪", faction: "Clock", color: "Gold", size: "Large", flying: false, desc: "Gold armor • Large • Ground" },
-  { name: "Titan Clockman", emoji: "⏰⏳", faction: "Clock", color: "Gold", size: "Titan", flying: true, desc: "Gold wings • Titan • Flying" },
-  { name: "Upgraded Titan Clockman", emoji: "⏰👑", faction: "Clock", color: "Gold", size: "Titan", flying: true, desc: "Gold crown • Titan • Flying" },
-  { name: "Titan Rewind Clockman", emoji: "⏰⏪", faction: "Clock", color: "Gold", size: "Titan", flying: true, desc: "Gold time • Titan • Flying" },
-  { name: "Clockwoman", emoji: "⏰⌚", faction: "Clock", color: "Gold", size: "Normal", flying: false, desc: "Gold time • Normal • Ground" },
-  { name: "Scientist Clockman", emoji: "⏰🧭", faction: "Clock", color: "Gold", size: "Normal", flying: false, desc: "Gold monocle • Normal • Ground" },
-  { name: "Upgraded Scientist Clockman", emoji: "⏰⚙️", faction: "Clock", color: "Gold", size: "Normal", flying: true, desc: "Gold hover • Normal • Flying" },
-  { name: "Drillman", emoji: "🔩", faction: "Drill", color: "Orange", size: "Normal", flying: false, desc: "Orange drill • Normal • Ground" },
-  { name: "Large Drillman", emoji: "🔩⛏️", faction: "Drill", color: "Orange", size: "Large", flying: false, desc: "Orange heavy • Large • Ground" },
-  { name: "Titan Drillman", emoji: "🔩🦖", faction: "Drill", color: "Orange", size: "Titan", flying: false, desc: "Orange beast • Titan • Ground" },
-  { name: "Upgraded Titan Drillman", emoji: "🔩🌋", faction: "Drill", color: "Orange", size: "Titan", flying: true, desc: "Orange dragon • Titan • Flying" },
-  { name: "Drillwoman", emoji: "🔩🛠️", faction: "Drill", color: "Orange", size: "Normal", flying: false, desc: "Orange drills • Normal • Ground" },
-  { name: "Sergeant Drillman", emoji: "🔩🎖️", faction: "Drill", color: "Green", size: "Normal", flying: false, desc: "Green helmet • Normal • Ground" },
-  { name: "Pencilman", emoji: "✏️", faction: "Pencil", color: "Yellow", size: "Normal", flying: false, desc: "Yellow wood • Normal • Ground" },
-  { name: "Titan Pencilwoman", emoji: "✏️🖌️", faction: "Pencil", color: "Yellow", size: "Titan", flying: true, desc: "Yellow art • Titan • Flying" },
-  { name: "Hammer Pencilman", emoji: "✏️🔨", faction: "Pencil", color: "Yellow", size: "Normal", flying: false, desc: "Yellow mallet • Normal • Ground" },
-  { name: "Astro Toilet", emoji: "🛸🚽", faction: "Astro", color: "Red", size: "Normal", flying: true, desc: "Red warp • Toilet • Flying" },
-  { name: "Titan Astro Toilet", emoji: "🪐🚽", faction: "Astro", color: "Red", size: "Normal", flying: true, desc: "Red rings • Toilet • Flying" },
-  { name: "Juggernaut Astro Toilet", emoji: "🪖🚽", faction: "Astro", color: "Red", size: "Normal", flying: true, desc: "Red cannon • Toilet • Flying" },
-  { name: "Detainer Astro Toilet", emoji: "🦾🚽", faction: "Astro", color: "Orange", size: "Normal", flying: true, desc: "Orange claws • Toilet • Flying" },
-  { name: "Assailant Astro Toilet", emoji: "🚀🚽", faction: "Astro", color: "Red", size: "Normal", flying: true, desc: "Red blaster • Toilet • Flying" },
-  { name: "G-Man Toilet", emoji: "😎🚽", faction: "Toilet", color: "Yellow", size: "Normal", flying: true, desc: "Yellow lasers • Toilet • Flying" },
-  { name: "Upgraded G-Man Toilet", emoji: "⚡🚽", faction: "Toilet", color: "Yellow", size: "Normal", flying: true, desc: "Yellow armor • Toilet • Flying" },
-  { name: "Scientist Toilet", emoji: "🔬🚽", faction: "Toilet", color: "White", size: "Normal", flying: false, desc: "White mech • Toilet • Ground" },
-  { name: "DJ Toilet", emoji: "🎧🚽", faction: "Toilet", color: "Black", size: "Normal", flying: true, desc: "Black shades • Toilet • Flying" },
-  { name: "Toilet Turkey", emoji: "🦃🚽", faction: "Toilet", color: "Brown", size: "Normal", flying: false, desc: "Brown roast • Food • Ground" },
-  { name: "Bartholomew", emoji: "📺🐻", faction: "Exclusive", color: "Brown", size: "Normal", flying: false, desc: "Brown bear • Normal • Ground" },
-  { name: "Terrance", emoji: "📺👹", faction: "Exclusive", color: "Red", size: "Normal", flying: false, desc: "Red demon • Normal • Ground" },
-  { name: "Larry", emoji: "📺💀", faction: "Exclusive", color: "White", size: "Normal", flying: false, desc: "White skeleton • Normal • Ground" },
-  { name: "Corrupted Titan Cameraman", emoji: "📷☣️", faction: "Exclusive", color: "Purple", size: "Titan", flying: true, desc: "Purple virus • Titan • Flying" }
-];
+// ==========================================
+// ULTIMATE TTD GUESS WHO! v2.6 - PART 1 OF 3
+// ==========================================
 
-const CLICKER_BGS = Array.from({ length: 20 }, (_, i) => ({ id: `bg-ck-${i + 1}`, name: `Clicker ${(i + 1) * 5}K`, locked: true }));
+const DEFAULT_SAVE = {
+  coins: 0,
+  streak: 0,
+  wipes: 0,
+  ownedShop: [],
+  equippedBorder: "",
+  customDeck: [],
+  unlockedEndings: [],
+  redeemedCodes: []
+};
 
-const BACKGROUNDS = [
-  { id: "bg-default", name: "Default Dark", locked: false }, { id: "bg-camera", name: "Camera Blue", locked: false },
-  { id: "bg-speaker", name: "Speaker Red", locked: false }, { id: "bg-tv", name: "TV Purple", locked: false },
-  { id: "bg-clock", name: "Clock Gold", locked: false }, { id: "bg-drill", name: "Drill Orange", locked: false },
-  { id: "bg-astro", name: "Astro Galaxy", locked: false }, { id: "bg-plaza", name: "Trading Plaza", locked: false },
-  { id: "bg-gold", name: "Ultimate Gold", locked: false }, { id: "bg-yeti", name: "Yeti Blizzard", locked: false },
-  { id: "bg-santa", name: "Santa Holiday", locked: false }, { id: "bg-neon", name: "Neon Cyber", locked: false },
-  { id: "bg-redorange", name: "Red & Orange", locked: false }, { id: "bg-blueyellow", name: "Blue & Yellow", locked: false },
-  { id: "bg-void", name: "Sinister Void", locked: false }, { id: "bg-troll", name: "TROLL TROLL TROLL", locked: true },
-  { id: "bg-pizza", name: "Pizza Party", locked: true }, { id: "bg-ultimate", name: "Godly Aura", locked: true },
-  { id: "bg-rainbow", name: "Admin Rainbow", locked: true }, { id: "bg-cookie", name: "🍪 Cookie Clicker", locked: true },
-  ...CLICKER_BGS
-];
+let saveData = JSON.parse(localStorage.getItem("ttd_gw_v26") || "null") || { ...DEFAULT_SAVE };
+function persistSave() {
+  localStorage.setItem("ttd_gw_v26", JSON.stringify(saveData));
+  updateHud();
+}
 
-const ENDINGS = [
-  { id: "first_win", name: "First Victory", desc: "Win your first Solo Standard game." },
-  { id: "extreme_win", name: "Extreme Master", desc: "Win a 50-Card Extreme match." },
-  { id: "fast_win", name: "Speed Guesser", desc: "Win Fast Play before time runs out." },
-  { id: "fast_lose", name: "Out of Time", desc: "Run out of time in Fast Play." },
-  { id: "wrong_guess", name: "Total Bluff", desc: "Make a wrong final guess." },
-  { id: "streak_3", name: "On Fire", desc: "Reach a 3-game win streak." },
-  { id: "streak_5", name: "Unstoppable", desc: "Reach a 5-game win streak." },
-  { id: "chef_win", name: "Order Up!", desc: "Win when the secret unit is Chef TV Man." },
-  { id: "pizza_party", name: "It's Raining Pizzas!", desc: "Discover the secret pizza event and sing the Pizza Rain song." },
-  { id: "wait_1m", name: "Still Here?", desc: "Wait 1 minute in You Literally Can't Beat This." },
-  { id: "wait_2_5m", name: "Halfway to Madness", desc: "Wait 2.5 minutes in You Literally Can't Beat This." },
-  { id: "wait_5m", name: "5 Bots vs. You", desc: "Wait 5 minutes to unlock the 5 Bots vs. You game mode." },
-  { id: "wait_7_5m", name: "Almost Broken", desc: "Wait 7.5 minutes in You Literally Can't Beat This." },
-  { id: "wait_10m", name: "Patience of a Lifetime", desc: "Wait 10 minutes to unlock the Host Admin Troll Panel." },
-  { id: "overtime_5m", name: "Overtime Chaos", desc: "Survive a 5-minute random board event." },
-  { id: "mp_win", name: "Friend Rival", desc: "Win an online multiplayer game." },
-  { id: "all_cleared", name: "Clean Sweep", desc: "Eliminate 23 cards before guessing." },
-  { id: "code_hunter", name: "Secret Hunter", desc: "Redeem a secret promo code." },
-  { id: "clicker_god", name: "100K Clicker God", desc: "Reach 100,000 clicks in Unit Clicker!" }
-];
-
-const UPDATE_LOGS = [
+const SHOP_ITEMS = [
   {
-    version: "v2.5 — 🌮 The Food Update & Code Fix",
-    items: [
-      "Added 4 brand-new Food Update units (71 total): Taco Cameraman, Burrito Speakerman, Cake TV Man, and Toilet Turkey.",
-      "Added 'Is it Food?' to the Quick-Ask bar.",
-      "Added this top-right Update Log button to track new updates and bug fixes.",
-      "Fixed a bug where promo codes could be redeemed infinitely.",
-      "Rebalanced the Secret Pizza Panel."
-    ]
+    id: "half_wipe",
+    name: "💣 Half-Board Wipe",
+    cost: 1000,
+    repeatable: true,
+    desc: "Eliminates half of the remaining wrong units in any Normal, Solo, or Boss Rush round."
   },
   {
-    version: "v2.4 — 🚽 Unit Clicker & New Themes",
-    items: [
-      "Added the new Unit Clicker game mode with click power upgrades.",
-      "Added 21 new backgrounds to unlock."
-    ]
+    id: "extra_emojis",
+    name: "✨ Extra Unit Emojis",
+    cost: 300,
+    repeatable: false,
+    desc: "Unlocks bonus trait emojis on cards plus Time Travel & Elemental Quick-Ask buttons."
   },
   {
-    version: "v2.3 — 🔤 Quick-Ask A–Z & Size Filters",
-    items: [
-      "Added 1-tap A–Z starting-letter buttons below the chat box.",
-      "Fixed size filters so Toilets are Normal units and only true Alliance Titans count as Titans."
-    ]
+    id: "unit_portraits",
+    name: "🖼️ Official Unit Portraits",
+    cost: 600,
+    repeatable: false,
+    desc: "Replaces basic emojis with custom illustrated unit portraits across Normal & Multiplayer."
+  },
+  {
+    id: "border_gold",
+    name: "👑 Golden Card Border",
+    cost: 400,
+    repeatable: false,
+    desc: "Equips a glowing golden frame on every card in your board."
+  },
+  {
+    id: "border_elemental",
+    name: "⚡ Elemental Neon Border",
+    cost: 400,
+    repeatable: false,
+    desc: "Equips a pulsing cosmic purple border on every card in your board."
   }
 ];
-let state = JSON.parse(localStorage.getItem("ttd_guess_state")) || {
-  streak: 0, boosts: 2, activeBg: "bg-redorange", unlockedBgs: [], unlockedEndings: [],
-  trollUnlocked: false, fiveBotsUnlocked: false, clickerUnlocked: false,
-  totalClicks: 0, clickPower: 1, clickerBeat: false, redeemedCodes: []
-};
-if (state.totalClicks === undefined) state.totalClicks = 0;
-if (state.clickPower === undefined) state.clickPower = 1;
-if (!Array.isArray(state.redeemedCodes)) state.redeemedCodes = [];
 
-let boardUnits = [], eliminatedSet = new Set(), historyStack = [], targetUnit = null, mySecretUnit = null;
-let currentMode = "solo", guessMode = false, timerInterval = null, secondsElapsed = 0, fastTimeLeft = 90;
-let peer = null, conn = null, isHost = false, chefPizzaClicks = 0, returnAfterModal = false, botLeftCount = 24;
-let spamStreakSeconds = 0, lastSpamTap = 0;
+const ENDINGS_CATALOG = [
+  { id: "first_win", name: "🏆 Rookie Detective", desc: "Win your first Normal match." },
+  { id: "boss_trophy", name: "👹 Boss Rush Champion", desc: "Defeat all 5 Bosses before time runs out." },
+  { id: "streak_5", name: "🔥 Unstoppable Streak", desc: "Reach a 5-win streak." },
+  { id: "shopaholic", name: "🛒 TTD Collector", desc: "Unlock a permanent upgrade from the Coin Shop." },
+  { id: "wipe_master", name: "💣 Tactical Nuke", desc: "Use a Half-Board Wipe booster in battle." },
+  { id: "time_paradox", name: "⏳ Time Paradox", desc: "Correctly guess a Time Travel unit." },
+  { id: "elemental_master", name: "🌋 Elemental Mastery", desc: "Correctly guess an Elemental unit." },
+  { id: "food_critic", name: "🍕 Master Chef", desc: "Correctly guess a Food unit." },
+  { id: "custom_architect", name: "🃏 Deck Architect", desc: "Win a match using a 24-card Custom Deck." },
+  { id: "extreme_survivor", name: "💀 Extreme Survivor", desc: "Win a 50-card Extreme match." },
+  { id: "impossible_patience", name: "🕰️ True Patience", desc: "Wait 1 minute inside 'You Literally Can't Beat This'." },
+  { id: "troll_king", name: "😈 Troll Overlord", desc: "Unlock the Host Admin Troll Panel." },
+  { id: "pizza_party", name: "🍕 Pizza Rain", desc: "Trigger Pizza Rain on the board." },
+  { id: "mp_victor", name: "🌐 Online Rival", desc: "Win an Online Multiplayer match." },
+  { id: "wrong_guess", name: "🤡 Blunder", desc: "Make an incorrect final guess." },
+  { id: "boss_timeout", name: "⌛ Out of Time", desc: "Run out of time during Boss Rush." },
+  { id: "promo_hunter", name: "🎟️ Code Breaker", desc: "Redeem a secret promo code." },
+  { id: "rich_player", name: "💰 Gem & Coin Tycoon", desc: "Hold 1,000+ Coins at once." }
+];
 
-function saveState() { localStorage.setItem("ttd_guess_state", JSON.stringify(state)); updateMenuUI(); }
+// 78-UNIT ROSTER (Classic, Titans, Clocks, Food, Time Travel, Elemental, Bosses)
+const UNITS = [
+  // Cameramen (1-14)
+  { id: 1, name: "Cameraman", faction: "Camera", titan: false, flying: false, color: "Black", emoji: "📷", extra: "🎥", category: "Classic" },
+  { id: 2, name: "Large Cameraman", faction: "Camera", titan: false, flying: false, color: "Black", emoji: "📹", extra: "💪", category: "Classic" },
+  { id: 3, name: "Titan Cameraman", faction: "Camera", titan: true, flying: true, color: "Blue", emoji: "🤖", extra: "🔵", category: "Titan" },
+  { id: 4, name: "Upgraded Titan Cameraman", faction: "Camera", titan: true, flying: true, color: "Blue", emoji: "🦾", extra: "🔨", category: "Titan" },
+  { id: 5, name: "Cyber Titan Cameraman", faction: "Camera", titan: true, flying: true, color: "Cyan", emoji: "💠", extra: "⚡", category: "Titan" },
+  { id: 6, name: "Mafia Boss Cameraman", faction: "Camera", titan: false, flying: false, color: "Black", emoji: "🎩", extra: "💼", category: "Classic" },
+  { id: 7, name: "Green Laser Cameraman", faction: "Camera", titan: false, flying: false, color: "Green", emoji: "🔫", extra: "💚", category: "Classic" },
+  { id: 8, name: "Forcefield Cameraman", faction: "Camera", titan: false, flying: false, color: "Blue", emoji: "🛡️", extra: "🔵", category: "Classic" },
+  { id: 9, name: "Camera Repair Drone", faction: "Camera", titan: false, flying: true, color: "White", emoji: "🚁", extra: "🔧", category: "Classic" },
+  { id: 10, name: "Camerawoman", faction: "Camera", titan: false, flying: false, color: "Black", emoji: "📸", extra: "🎯", category: "Classic" },
+  { id: 11, name: "Plungerman", faction: "Camera", titan: false, flying: false, color: "Black", emoji: "🪠", extra: "🔥", category: "Classic" },
+  { id: 12, name: "Scientist Cameraman", faction: "Camera", titan: false, flying: false, color: "White", emoji: "🥼", extra: "🧪", category: "Classic" },
+  { id: 13, name: "Ninja Cameraman", faction: "Camera", titan: false, flying: false, color: "Black", emoji: "🥷", extra: "⚔️", category: "Classic" },
+  { id: 14, name: "Spider Camera", faction: "Camera", titan: false, flying: false, color: "Gray", emoji: "🕷️", extra: "📡", category: "Classic" },
 
-function showPopup(title, htmlBody, goMenuOnClose = false) {
-  returnAfterModal = goMenuOnClose;
-  document.getElementById("modal-title").innerHTML = title;
-  document.getElementById("modal-body").innerHTML = htmlBody;
-  document.getElementById("modal-backdrop").classList.remove("hidden");
+  // Speakermen (15-24)
+  { id: 15, name: "Speakerman", faction: "Speaker", titan: false, flying: false, color: "Red", emoji: "🔊", extra: "🎵", category: "Classic" },
+  { id: 16, name: "Large Speakerman", faction: "Speaker", titan: false, flying: false, color: "Red", emoji: "📢", extra: "💥", category: "Classic" },
+  { id: 17, name: "Titan Speakerman", faction: "Speaker", titan: true, flying: true, color: "Red", emoji: "🎸", extra: "🔴", category: "Titan" },
+  { id: 18, name: "Upgraded Titan Speakerman", faction: "Speaker", titan: true, flying: true, color: "Red", emoji: "🔥", extra: "🚀", category: "Titan" },
+  { id: 19, name: "Axe Upgraded Titan Speaker", faction: "Speaker", titan: true, flying: true, color: "Red", emoji: "🪓", extra: "🔴", category: "Titan" },
+  { id: 20, name: "Speakerwoman", faction: "Speaker", titan: false, flying: false, color: "Pink", emoji: "🎧", extra: "💃", category: "Classic" },
+  { id: 21, name: "Dark Speakerman", faction: "Speaker", titan: false, flying: false, color: "Black", emoji: "🗡️", extra: "🌑", category: "Classic" },
+  { id: 22, name: "Physician Speakerman", faction: "Speaker", titan: false, flying: false, color: "White", emoji: "🩺", extra: "💊", category: "Classic" },
+  { id: 23, name: "Speaker Helicopter", faction: "Speaker", titan: false, flying: true, color: "Red", emoji: "🛩️", extra: "🔊", category: "Classic" },
+  { id: 24, name: "Announcer Cameraman", faction: "Camera", titan: false, flying: false, color: "Gold", emoji: "🎙️", extra: "📣", category: "Classic" },
+
+  // TV Men (25-36)
+  { id: 25, name: "TV Man", faction: "TV", titan: false, flying: false, color: "Purple", emoji: "📺", extra: "💜", category: "Classic" },
+  { id: 26, name: "Large TV Man", faction: "TV", titan: false, flying: false, color: "Purple", emoji: "🖥️", extra: "🔆", category: "Classic" },
+  { id: 27, name: "Titan TV Man", faction: "TV", titan: true, flying: false, color: "Purple", emoji: "👾", extra: "🟣", category: "Titan" },
+  { id: 28, name: "Upgraded Titan TV Man", faction: "TV", titan: true, flying: true, color: "Purple", emoji: "⚔️", extra: "🟣", category: "Titan" },
+  { id: 29, name: "Titan Yeti TV Man", faction: "TV", titan: true, flying: false, color: "Cyan", emoji: " Yeti", extra: "❄️", category: "Titan" },
+  { id: 30, name: "Santa TV Man", faction: "TV", titan: false, flying: true, color: "Red", emoji: "🎅", extra: "🎁", category: "Classic" },
+  { id: 31, name: "Titan Santa TV Man", faction: "TV", titan: true, flying: true, color: "Red", emoji: "🎄", extra: "💰", category: "Titan" },
+  { id: 32, name: "TV Woman", faction: "TV", titan: false, flying: false, color: "Purple", emoji: "👩‍🎤", extra: "🔥", category: "Classic" },
+  { id: 33, name: "DJ TV Man", faction: "TV", titan: false, flying: true, color: "Purple", emoji: "🎛️", extra: "🎶", category: "Classic" },
+  { id: 34, name: "Scientist TV Man", faction: "TV", titan: false, flying: false, color: "Purple", emoji: "🔬", extra: "🧠", category: "Classic" },
+  { id: 35, name: "Shadow TV Man", faction: "TV", titan: false, flying: false, color: "Black", emoji: "👤", extra: "🌑", category: "Classic" },
+  { id: 36, name: "Watcher TV Man", faction: "TV", titan: false, flying: true, color: "Purple", emoji: "👁️", extra: "📡", category: "Classic" },
+
+  // Clock, Drill & Pencil Factions (37-48)
+  { id: 37, name: "Clockman", faction: "Clock", titan: false, flying: false, color: "Gold", emoji: "⏰", extra: "⏳", category: "Clock" },
+  { id: 38, name: "Titan Clockman", faction: "Clock", titan: true, flying: true, color: "Gold", emoji: "🕰️", extra: "👑", category: "Titan" },
+  { id: 39, name: "Shiny Titan Rewind Clock", faction: "Clock", titan: true, flying: true, color: "Gold", emoji: "⏪", extra: "✨", category: "Titan" },
+  { id: 40, name: "Clockwoman", faction: "Clock", titan: false, flying: false, color: "Gold", emoji: "⌚", extra: "💫", category: "Clock" },
+  { id: 41, name: "Upgraded Scientist Clock", faction: "Clock", titan: false, flying: true, color: "Gold", emoji: "🧭", extra: "⚙️", category: "Clock" },
+  { id: 42, name: "Chief Clockman", faction: "Clock", titan: false, flying: false, color: "Gold", emoji: "🧐", extra: "⏱️", category: "Clock" },
+  { id: 43, name: "Drillman", faction: "Drill", titan: false, flying: false, color: "Yellow", emoji: "🔩", extra: "⛏️", category: "Drill" },
+  { id: 44, name: "Titan Drillman", faction: "Drill", titan: true, flying: false, color: "Orange", emoji: "🐉", extra: "🔥", category: "Titan" },
+  { id: 45, name: "Sergeant Drillman", faction: "Drill", titan: false, flying: false, color: "Yellow", emoji: "🪖", extra: "🛠️", category: "Drill" },
+  { id: 46, name: "Pencilman", faction: "Pencil", titan: false, flying: false, color: "Yellow", emoji: "✏️", extra: "📝", category: "Pencil" },
+  { id: 47, name: "Titan Pencilwoman", faction: "Pencil", titan: true, flying: true, color: "Pink", emoji: "🖌️", extra: "🎨", category: "Titan" },
+  { id: 48, name: "Larry", faction: "Special", titan: false, flying: false, color: "Gray", emoji: "💀", extra: "🦴", category: "Special" },
+
+  // Food Update Units (49-56)
+  { id: 49, name: "Chef TV Man", faction: "TV", titan: false, flying: false, color: "White", emoji: "👨‍🍳", extra: "🍳", category: "Food" },
+  { id: 50, name: "Ramen Chef TV Man", faction: "TV", titan: false, flying: false, color: "Orange", emoji: "🍜", extra: "🥢", category: "Food" },
+  { id: 51, name: "Pizza Cameraman", faction: "Camera", titan: false, flying: false, color: "Red", emoji: "🍕", extra: "🧀", category: "Food" },
+  { id: 52, name: "Burger Speakerman", faction: "Speaker", titan: false, flying: false, color: "Brown", emoji: "🍔", extra: "🍟", category: "Food" },
+  { id: 53, name: "Taco Toilet", faction: "Toilet", titan: false, flying: false, color: "Yellow", emoji: "🌮", extra: "🌶️", category: "Food" },
+  { id: 54, name: "Donut Drillman", faction: "Drill", titan: false, flying: false, color: "Pink", emoji: "🍩", extra: "🍬", category: "Food" },
+  { id: 55, name: "Ice Cream Clockman", faction: "Clock", titan: false, flying: false, color: "Cyan", emoji: "🍦", extra: "❄️", category: "Food" },
+  { id: 56, name: "Bartholomew", faction: "Special", titan: false, flying: false, color: "Purple", emoji: "👾", extra: "👑", category: "Special" },
+
+  // v2.6 Time Travel Units (57-60)
+  { id: 57, name: "Caveman Cameraman", faction: "Camera", titan: false, flying: false, color: "Brown", emoji: "🦴", extra: "🪨", category: "TimeTravel" },
+  { id: 58, name: "Future Speakerman", faction: "Speaker", titan: false, flying: true, color: "Cyan", emoji: "🛸", extra: "🔮", category: "TimeTravel" },
+  { id: 59, name: "Paradox TV Man", faction: "TV", titan: true, flying: true, color: "Purple", emoji: "🌀", extra: "⏳", category: "TimeTravel" },
+  { id: 60, name: "Chrono Toilet", faction: "Toilet", titan: false, flying: true, color: "Gold", emoji: "⏱️", extra: "🚽", category: "TimeTravel" },
+
+  // v2.6 Elemental Chaos Units (61-66)
+  { id: 61, name: "Lava Cameraman", faction: "Camera", titan: false, flying: false, color: "Red", emoji: "🌋", extra: "🔥", category: "Elemental" },
+  { id: 62, name: "Frost Speakerman", faction: "Speaker", titan: false, flying: false, color: "Cyan", emoji: "🧊", extra: "❄️", category: "Elemental" },
+  { id: 63, name: "Storm TV Man", faction: "TV", titan: false, flying: true, color: "Yellow", emoji: "⛈️", extra: "⚡", category: "Elemental" },
+  { id: 64, name: "Inferno Titan Speakerman", faction: "Speaker", titan: true, flying: true, color: "Orange", emoji: "☄️", extra: "🔥", category: "Elemental" },
+  { id: 65, name: "Glacier Titan Cameraman", faction: "Camera", titan: true, flying: true, color: "Blue", emoji: "🏔️", extra: "🧊", category: "Elemental" },
+  { id: 66, name: "Thunder Clockman", faction: "Clock", titan: false, flying: true, color: "Yellow", emoji: "⚡", extra: "⏰", category: "Elemental" },
+
+  // Toilets & Bosses (67-78)
+  { id: 67, name: "Skibidi Toilet", faction: "Toilet", titan: false, flying: false, color: "White", emoji: "🚽", extra: "🎶", category: "Toilet" },
+  { id: 68, name: "G-Man Toilet", faction: "Toilet", titan: true, flying: true, color: "Gold", emoji: "😎", extra: "⚡", category: "Boss" },
+  { id: 69, name: "Scientist Toilet", faction: "Toilet", titan: true, flying: false, color: "Gray", emoji: "🥽", extra: "🧪", category: "Boss" },
+  { id: 70, name: "Astro Detainer Toilet", faction: "Toilet", titan: true, flying: true, color: "Orange", emoji: "🛸", extra: "🦀", category: "Boss" },
+  { id: 71, name: "Astro Juggernaut", faction: "Toilet", titan: true, flying: true, color: "Red", emoji: "🛡️", extra: "💥", category: "Boss" },
+  { id: 72, name: "Astro Mothership", faction: "Toilet", titan: true, flying: true, color: "Purple", emoji: "👾", extra: "🌌", category: "Boss" },
+  { id: 73, name: "Rocket Toilet", faction: "Toilet", titan: false, flying: true, color: "Red", emoji: "🚀", extra: "💣", category: "Toilet" },
+  { id: 74, name: "DJ Toilet", faction: "Toilet", titan: false, flying: false, color: "Black", emoji: "🎧", extra: "🎵", category: "Toilet" },
+  { id: 75, name: "Hydra Toilet", faction: "Toilet", titan: true, flying: false, color: "Green", emoji: "🐍", extra: "☠️", category: "Toilet" },
+  { id: 76, name: "Vacuum Toilet", faction: "Toilet", titan: false, flying: false, color: "Gray", emoji: "🌪️", extra: "🧹", category: "Toilet" },
+  { id: 77, name: "Glitch Toilet", faction: "Toilet", titan: false, flying: true, color: "Purple", emoji: "👾", extra: "⚡", category: "Toilet" },
+  { id: 78, name: "Sinister Titan Clockman", faction: "Clock", titan: true, flying: true, color: "Black", emoji: "🕰️", extra: "💀", category: "Boss" }
+];
+// ==========================================
+// ULTIMATE TTD GUESS WHO! v2.6 - PART 2 OF 3
+// ==========================================
+
+let currentMode = "normal";
+let activeBoard = [];
+let flippedIds = new Set();
+let secretUnit = null;
+let bossRound = 1;
+let timerInterval = null;
+let timeLeft = 180;
+let impossibleTimer = null;
+let peer = null;
+let conn = null;
+let isMultiplayer = false;
+
+// Generates crisp custom SVG unit artwork when Official Unit Portraits are unlocked
+function getUnitPortraitUrl(unit) {
+  const palette = {
+    Camera: ["#0284c7", "#1e293b"],
+    Speaker: ["#dc2626", "#1e1b18"],
+    TV: ["#9333ea", "#1e1b4b"],
+    Clock: ["#d97706", "#292524"],
+    Drill: ["#ca8a04", "#27272a"],
+    Pencil: ["#ec4899", "#1f2937"],
+    Toilet: ["#16a34a", "#14532d"],
+    Special: ["#6366f1", "#0f172a"]
+  };
+  const [c1, c2] = palette[unit.faction] || ["#38bdf8", "#0f172a"];
+  const crown = unit.titan ? "👑" : "";
+  const svg = `<svg xmlns="http://w3.org" width="120" height="120" viewBox="0 0 120 120">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect width="120" height="120" rx="18" fill="url(#g)"/>
+    <circle cx="60" cy="58" r="38" fill="rgba(255,255,255,0.14)"/>
+    <text x="60" y="72" font-size="46" text-anchor="middle">${unit.emoji}</text>
+    <text x="95" y="28" font-size="22" text-anchor="middle">${crown}</text>
+  </svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
 
-function closeModal() {
-  document.getElementById("modal-backdrop").classList.add("hidden");
-  if (returnAfterModal) { returnAfterModal = false; returnToMenu(); }
-}
-
-function openUpdateLog() {
-  const html = UPDATE_LOGS.map(u => `
-    <div style="background:rgba(255,255,255,0.06); padding:10px 12px; border-radius:10px; margin-bottom:10px; text-align:left;">
-      <div style="font-weight:800; color:#facc15; margin-bottom:4px;">${u.version}</div>
-      <ul style="padding-left:18px; font-size:12px; color:#e2e8f0; line-height:1.45;">
-        ${u.items.map(line => `<li style="margin-bottom:3px;">${line}</li>`).join("")}
-      </ul>
-    </div>
-  `).join("");
-  showPopup("📜 Update Log", html);
-}
-
-function updateMenuUI() {
-  document.getElementById("streak-count").textContent = state.streak;
-  document.getElementById("boost-count").textContent = state.boosts;
-  const gbc = document.getElementById("game-boost-count");
-  if (gbc) gbc.textContent = state.boosts;
-  document.getElementById("endings-count").textContent = state.unlockedEndings.length;
-  document.body.className = state.activeBg;
-  if (state.trollUnlocked) document.getElementById("troll-panel-btn").classList.remove("hidden");
-  if (state.fiveBotsUnlocked) document.getElementById("five-bots-btn").classList.remove("hidden");
-  if (state.clickerUnlocked) document.getElementById("unit-clicker-btn").classList.remove("hidden");
-
-  const bgGrid = document.getElementById("bg-grid");
-  bgGrid.innerHTML = "";
-  BACKGROUNDS.forEach(bg => {
-    const isUnlocked = !bg.locked || state.unlockedBgs.includes(bg.id);
-    const btn = document.createElement("button");
-    btn.className = `bg-btn ${state.activeBg === bg.id ? "active" : ""} ${!isUnlocked ? "locked" : ""}`;
-    btn.textContent = isUnlocked ? bg.name : "🔒 Locked Theme";
-    btn.onclick = () => {
-      if (!isUnlocked) return showPopup("🔒 Locked Theme", "Unlock this theme through secret endings, Unit Clicker, or codes!");
-      state.activeBg = bg.id; saveState();
-    };
-    bgGrid.appendChild(btn);
-  });
-}
-
-function showImpossibleCard(title, subtitle) {
-  const feed = document.getElementById("impossible-feed");
-  if (!feed) return;
-  const card = document.createElement("div");
-  card.style.cssText = "background: rgba(18, 22, 31, 0.85); border: 1px solid rgba(255,255,255,0.2); border-radius: 16px; padding: 16px 24px; width: 100%; box-shadow: 0 12px 30px rgba(0,0,0,0.5);";
-  card.innerHTML = `<div style="font-size: 18px; font-weight: 800; color: #facc15; margin-bottom: 4px;">${title}</div><div style="font-size: 13px; color: #e2e8f0;">${subtitle}</div>`;
-  feed.appendChild(card);
+function updateHud() {
+  document.getElementById("coinCount").textContent = saveData.coins;
+  document.getElementById("streakCount").textContent = saveData.streak;
+  document.getElementById("wipeCount").textContent = saveData.wipes;
+  const arenaWipe = document.getElementById("arenaWipeCount");
+  if (arenaWipe) arenaWipe.textContent = saveData.wipes;
+  document.getElementById("endingProgress").textContent = `${saveData.unlockedEndings.length}/${ENDINGS_CATALOG.length}`;
+  if (saveData.coins >= 1000) unlockEnding("rich_player");
 }
 
 function unlockEnding(id) {
-  if (!state.unlockedEndings.includes(id)) {
-    state.unlockedEndings.push(id);
-    const e = ENDINGS.find(x => x.id === id);
-    if (currentMode === "impossible") showImpossibleCard(`🏆 ENDING UNLOCKED: ${e ? e.name : id}!`, e ? e.desc : "");
-    else if (currentMode === "clicker") showPopup("🏆 Ending Unlocked!", `<strong>${e ? e.name : id}</strong><br/>${e ? e.desc : ""}`);
-    else addChat(`🏆 ENDING UNLOCKED: ${e ? e.name : id}!`);
-    saveState();
+  if (!saveData.unlockedEndings.includes(id)) {
+    saveData.unlockedEndings.push(id);
+    persistSave();
+    const found = ENDINGS_CATALOG.find(e => e.id === id);
+    if (found) addChatMessage("🏆 SYSTEM", `New Ending Unlocked: ${found.name}!`);
   }
 }
 
-function unlockBg(id) { if (!state.unlockedBgs.includes(id)) { state.unlockedBgs.push(id); saveState(); } }
-
-function setupCornerToiletSpam() {
-  const cornerBtn = document.getElementById("corner-toilet-btn");
-  cornerBtn.classList.remove("hidden");
-  spamStreakSeconds = 0;
-  lastSpamTap = 0;
-  cornerBtn.onpointerdown = (e) => {
-    if (e) e.preventDefault();
-    lastSpamTap = Date.now();
-    cornerBtn.style.transform = "scale(0.88)";
-    setTimeout(() => cornerBtn.style.transform = "scale(1)", 70);
-  };
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
 }
 
-function updateClickerUI() {
-  document.getElementById("clicker-total").textContent = state.totalClicks.toLocaleString();
-  const nextMilestone = Math.min(100000, (Math.floor(state.totalClicks / 5000) + 1) * 5000);
-  document.getElementById("clicker-power-label").textContent = `+${state.clickPower} Clicks per Tap • Next Background at ${nextMilestone.toLocaleString()}`;
-  document.getElementById("clicker-goal-badge").textContent = state.totalClicks >= 100000 ? "✅ 100K Reached! (Click Forever)" : "Goal: 100,000 Clicks";
+function startGame(mode) {
+  clearTimers();
+  currentMode = mode;
+  flippedIds.clear();
+  document.getElementById("chatBox").innerHTML = "";
+  document.getElementById("menuPanel").classList.add("hidden");
+  document.getElementById("gameArena").classList.remove("hidden");
+  document.getElementById("bossProgressBadge").classList.add("hidden");
+  document.getElementById("timerBadge").classList.add("hidden");
+  document.getElementById("trollPanelBtn").classList.add("hidden");
+  document.getElementById("mpAnswerBtns").classList.add("hidden");
 
-  const upgrades = [
-    { label: "+5 Power", add: 5, cost: 500 },
-    { label: "+25 Power", add: 25, cost: 2500 },
-    { label: "+100 Power", add: 100, cost: 10000 },
-    { label: "+500 Power", add: 500, cost: 35000 }
-  ];
-  document.getElementById("clicker-upgrades").innerHTML = upgrades.map(u => `
-    <button class="btn-blue" onclick="buyClickUpgrade(${u.add}, ${u.cost})">⬆️ ${u.label} (${u.cost.toLocaleString()})</button>
-  `).join("");
-}
-
-function buyClickUpgrade(addPower, cost) {
-  if (state.totalClicks < cost) return showPopup("⚠️ Not Enough Clicks", `You need <strong>${cost.toLocaleString()}</strong> clicks for that upgrade!`);
-  state.totalClicks -= cost;
-  state.clickPower += addPower;
-  saveState();
-  updateClickerUI();
-}
-
-function clickUnitToilet() {
-  const prevTier = Math.floor(state.totalClicks / 5000);
-  state.totalClicks += state.clickPower;
-  const newTier = Math.floor(state.totalClicks / 5000);
-
-  if (newTier > prevTier) {
-    for (let t = prevTier + 1; t <= Math.min(20, newTier); t++) {
-      unlockBg(`bg-ck-${t}`);
-      state.activeBg = `bg-ck-${t}`;
+  if (mode === "custom") {
+    if (saveData.customDeck.length < 24) {
+      alert("Pick 24 units in the Custom Deck Builder first (or click Auto-Fill)!");
+      returnToMenu();
+      openModal("deckModal");
+      return;
     }
-    showPopup("🎨 New Clicker Background!", `You hit <strong>${(Math.min(20, newTier) * 5000).toLocaleString()}</strong> clicks and unlocked <strong>Clicker ${Math.min(20, newTier) * 5}K</strong>!`);
-  }
-
-  if (state.totalClicks >= 100000 && !state.clickerBeat) {
-    state.clickerBeat = true;
-    unlockEnding("clicker_god");
-    showPopup("🏆 100,000 CLICKS REACHED!", "You beat the Unit Clicker goal and unlocked all 20 Clicker Backgrounds! You can keep clicking forever or return to Menu anytime.");
-  }
-  saveState();
-  updateClickerUI();
-}
-
-function buildTopGameControls() {
-  const topBar = document.getElementById("top-game-bar") || document.getElementById("game-status").parentElement;
-  topBar.innerHTML = `
-    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button class="btn-dark" onclick="returnToMenu()">⬅️ Menu</button>
-      ${currentMode === "mp" && isHost ? `<button class="btn-red" onclick="openTrollPanel()">😈 Troll</button>` : ""}
-      ${currentMode === "mp" && isHost ? `<button class="btn-green" onclick="startNewMpMatch()">🔄 New Match</button>` : ""}
-    </div>
-    <div id="game-status" style="font-weight:800; font-size:15px;">Solo Standard</div>
-    <div id="timer-display" style="font-weight:800; color:#facc15;">00:00</div>
-  `;
-}
-
-function buildQuickClearBar() {
-  const bar = document.getElementById("quick-clear-bar");
-  bar.innerHTML = `
-    <button class="btn-green" onclick="restoreAll()">🔄 Un-remove All</button>
-    <button class="btn-dark" onclick="undoClear()">↩️ Undo</button>
-    <button class="btn-dark" onclick="quickClear('remove_titan')">🚫 Remove Titans</button>
-    <button class="btn-dark" onclick="quickClear('remove_non_titan')">🚫 Keep Only Titans</button>
-    <button class="btn-dark" onclick="quickClear('remove_large')">🚫 Remove Large</button>
-    <button class="btn-dark" onclick="quickClear('remove_normal')">🚫 Remove Normal</button>
-    <button class="btn-dark" onclick="quickClear('remove_flying')">🚫 Remove Flying</button>
-    <button class="btn-dark" onclick="quickClear('remove_ground')">🚫 Remove Ground</button>
-    <button class="btn-dark" onclick="quickClear('Camera')">🚫 No 📷</button>
-    <button class="btn-dark" onclick="quickClear('Speaker')">🚫 No 🔊</button>
-    <button class="btn-dark" onclick="quickClear('TV')">🚫 No 📺</button>
-    <button class="btn-dark" onclick="quickClear('Clock')">🚫 No ⏰</button>
-    <button class="btn-blue" onclick="useBoost()">⚡ Smart Hint (<span id="game-boost-count">${state.boosts}</span>)</button>
-    <button id="guess-mode-btn" class="btn-gold" onclick="toggleGuessMode()">🎯 Make Final Guess</button>
-  `;
-}
-
-function buildQuickAskBar() {
-  let askBar = document.getElementById("quick-ask-bar");
-  if (!askBar) {
-    askBar = document.createElement("div");
-    askBar.id = "quick-ask-bar";
-    askBar.className = "btn-row";
-    askBar.style.cssText = "margin-top: 8px; margin-bottom: 0; gap: 6px;";
-    document.getElementById("game-screen").appendChild(askBar);
-  }
-  const presets = [
-    "Is it a Titan?", "Is it a Large unit?", "Is it a Normal unit?", "Is it Upgraded?",
-    "Is it Food?", "Does it fly?", "Is it purple?", "Is it red?", "Is it blue?",
-    "Is it gold?", "Is it orange?", "Is it black?", "Is it white?", "Is it green?",
-    "Is it yellow?", "Is it brown?", "Is it Camera?", "Is it Speaker?", "Is it TV?",
-    "Is it Clock?", "Is it Drill?", "Is it Astro?", "Is it Toilet?"
-  ];
-  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-  const letterButtons = letters.map(l => `<button class="btn-blue" style="padding:6px 9px; font-size:11px;" onclick="quickAsk('Starts with ${l}')">${l}</button>`).join("");
-
-  askBar.innerHTML =
-    presets.map(q => `<button class="btn-dark" style="padding:7px 11px; font-size:12px;" onclick="quickAsk('${q}')">${q}</button>`).join("") +
-    `<div style="width:100%; margin-top:4px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px;"><span style="font-size:11px; font-weight:800; color:#cbd5e1; margin-right:4px;">🔤 Starts with:</span>${letterButtons}</div>`;
-
-  const chatInput = document.getElementById("chat-input");
-  chatInput.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); sendQuestion(); } };
-}
-function quickAsk(q) { document.getElementById("chat-input").value = q; sendQuestion(); }
-
-function startNewMpMatch() {
-  if (!conn) return;
-  const shared = [...UNITS].sort(() => Math.random() - 0.5).slice(0, 24);
-  conn.send({ type: "start", units: shared });
-  startGame("mp", shared);
-}
-
-function startGame(mode, sharedUnits = null) {
-  currentMode = mode; guessMode = false; eliminatedSet.clear(); historyStack = [];
-  secondsElapsed = 0; fastTimeLeft = 90; botLeftCount = 24; chefPizzaClicks = 0;
-  document.body.classList.remove("upside-down");
-
-  if (mode === "impossible") {
-    document.getElementById("main-panel").classList.add("hidden");
-    document.getElementById("imp-menu-btn").classList.remove("hidden");
-    const feed = document.getElementById("impossible-feed");
-    feed.classList.remove("hidden");
-    feed.innerHTML = "";
-    setupCornerToiletSpam();
-    startTimer(); return;
-  }
-
-  document.getElementById("corner-toilet-btn").classList.add("hidden");
-
-  if (mode === "clicker") {
-    document.getElementById("menu-screen").classList.add("hidden");
-    document.getElementById("game-screen").classList.add("hidden");
-    document.getElementById("clicker-screen").classList.remove("hidden");
-    updateClickerUI();
-    return;
-  }
-
-  document.getElementById("main-panel").classList.remove("hidden");
-  document.getElementById("imp-menu-btn").classList.add("hidden");
-  document.getElementById("impossible-feed").classList.add("hidden");
-  document.getElementById("clicker-screen").classList.add("hidden");
-  document.getElementById("menu-screen").classList.add("hidden");
-  document.getElementById("game-screen").classList.remove("hidden");
-
-  buildTopGameControls();
-  const statusEl = document.getElementById("game-status");
-  document.getElementById("chat-box").innerHTML = "";
-  buildQuickClearBar();
-  buildQuickAskBar();
-  document.getElementById("mp-yes-btn").classList.toggle("hidden", mode !== "mp");
-  document.getElementById("mp-no-btn").classList.toggle("hidden", mode !== "mp");
-
-  const count = mode === "extreme" ? 50 : 24;
-  boardUnits = sharedUnits || [...UNITS].sort(() => Math.random() - 0.5).slice(0, count);
-  targetUnit = boardUnits[Math.floor(Math.random() * boardUnits.length)];
-
-  if (mode === "fivebots") {
-    mySecretUnit = boardUnits[Math.floor(Math.random() * boardUnits.length)];
-    statusEl.textContent = `🤖 5 Bots vs. You | Your Unit: ${mySecretUnit.emoji} ${mySecretUnit.name}`;
-    addChat(`🤖🤖🤖🤖🤖 5 Bots vs. You! Race all 5 bots to guess their secret unit before they find your ${mySecretUnit.emoji} ${mySecretUnit.name}!`);
-  } else if (mode === "mp") {
-    mySecretUnit = boardUnits[Math.floor(Math.random() * boardUnits.length)];
-    statusEl.textContent = `🌐 Multiplayer | Your Unit: ${mySecretUnit.emoji} ${mySecretUnit.name}`;
-    addChat(`🌐 Connected! Your secret unit is ${mySecretUnit.emoji} ${mySecretUnit.name}.`);
+    activeBoard = UNITS.filter(u => saveData.customDeck.includes(u.id));
+    document.getElementById("modeTitle").textContent = "🃏 Custom Deck Match (24 Cards)";
+  } else if (mode === "extreme") {
+    activeBoard = shuffleArray(UNITS).slice(0, 50);
+    document.getElementById("modeTitle").textContent = "🔥 Extreme Mode (50 Cards)";
+  } else if (mode === "bossrush") {
+    bossRound = 1;
+    timeLeft = 180;
+    activeBoard = shuffleArray(UNITS).slice(0, 24);
+    const bosses = UNITS.filter(u => u.category === "Boss");
+    secretUnit = bosses[Math.floor(Math.random() * bosses.length)];
+    if (!activeBoard.some(u => u.id === secretUnit.id)) activeBoard[0] = secretUnit;
+    activeBoard = shuffleArray(activeBoard);
+    document.getElementById("modeTitle").textContent = "👹 Boss Rush Mode";
+    document.getElementById("bossProgressBadge").classList.remove("hidden");
+    document.getElementById("bossProgressBadge").textContent = `Boss ${bossRound}/5`;
+    document.getElementById("timerBadge").classList.remove("hidden");
+    startBossTimer();
+  } else if (mode === "impossible") {
+    activeBoard = shuffleArray(UNITS);
+    document.getElementById("modeTitle").textContent = "💀 You Literally Can't Beat This (78 Cards)";
+    let waited = 0;
+    impossibleTimer = setInterval(() => {
+      waited++;
+      if (waited === 60) {
+        unlockEnding("impossible_patience");
+        unlockEnding("troll_king");
+        document.getElementById("trollPanelBtn").classList.remove("hidden");
+        addChatMessage("😈 SECRET", "1 Minute survived! Host Admin Troll Panel unlocked!");
+      }
+    }, 1000);
   } else {
-    statusEl.textContent = mode === "extreme" ? "🔥 50-Card Extreme" : mode === "fast" ? "⚡ Fast Play" : "👤 Solo Standard";
-    addChat("🤖 Bot: I picked a secret unit! Tap any quick question or A-Z letter button below.");
+    activeBoard = shuffleArray(UNITS).slice(0, 24);
+    document.getElementById("modeTitle").textContent = isMultiplayer ? "🌐 Online Multiplayer (24 Cards)" : "🎮 Normal Mode (24 Cards)";
   }
-  renderBoard(); startTimer();
-}
 
-function renderBoard() {
-  const grid = document.getElementById("board-grid");
-  grid.innerHTML = "";
-  boardUnits.forEach((u, idx) => {
-    const card = document.createElement("div");
-    card.className = `unit-card ${eliminatedSet.has(idx) ? "eliminated" : ""}`;
-    if (u.name === "Chef TV Man") {
-      card.innerHTML = `<div class="unit-emoji"><span id="chef-pizza-emoji" style="cursor:pointer;">${u.emoji}</span></div><div class="unit-name">${u.name}</div><div class="unit-desc">${u.desc}</div>`;
-      const pizzaSpan = card.querySelector("#chef-pizza-emoji");
-      pizzaSpan.onclick = (e) => {
-        e.stopPropagation();
-        chefPizzaClicks++;
-        pizzaSpan.style.display = "inline-block";
-        pizzaSpan.style.transform = `scale(${1 + chefPizzaClicks * 0.08})`;
-        if (chefPizzaClicks >= 10) {
-          chefPizzaClicks = 0;
-          pizzaSpan.style.transform = "scale(1)";
-          openSecretPizzaPanel();
-        }
-      };
-    } else {
-      card.innerHTML = `<div class="unit-emoji">${u.emoji}</div><div class="unit-name">${u.name}</div><div class="unit-desc">${u.desc}</div>`;
-    }
-    card.onclick = () => handleCardClick(idx, u);
-    grid.appendChild(card);
-  });
-}
+  if (mode !== "bossrush") {
+    secretUnit = activeBoard[Math.floor(Math.random() * activeBoard.length)];
+  }
 
-function saveHistory() { historyStack.push(new Set(eliminatedSet)); if (historyStack.length > 20) historyStack.shift(); }
-function restoreAll() { saveHistory(); eliminatedSet.clear(); renderBoard(); }
-function undoClear() { if (historyStack.length > 0) { eliminatedSet = historyStack.pop(); renderBoard(); } }
+  if (isMultiplayer) {
+    document.getElementById("mpAnswerBtns").classList.remove("hidden");
+    addChatMessage("🌐 ROOM", "Connected! Ask questions or use YES/NO buttons to answer your friend.");
+  } else {
+    addChatMessage("🤖 BOT", "I have picked my secret TTD unit! Ask me a question or use the Quick-Ask buttons above.");
+  }
 
-function quickClear(type) {
-  saveHistory();
-  boardUnits.forEach((u, idx) => {
-    if (type === "remove_titan" && u.size === "Titan") eliminatedSet.add(idx);
-    if (type === "remove_non_titan" && u.size !== "Titan") eliminatedSet.add(idx);
-    if (type === "remove_large" && u.size === "Large") eliminatedSet.add(idx);
-    if (type === "remove_normal" && u.size === "Normal") eliminatedSet.add(idx);
-    if (type === "remove_flying" && u.flying) eliminatedSet.add(idx);
-    if (type === "remove_ground" && !u.flying) eliminatedSet.add(idx);
-    if (["Camera", "Speaker", "TV", "Clock"].includes(type) && u.faction === type) eliminatedSet.add(idx);
-  });
+  renderQuickAskButtons();
   renderBoard();
 }
 
-function handleCardClick(idx, unit) {
-  if (guessMode) {
-    guessMode = false;
-    document.getElementById("guess-mode-btn").textContent = "🎯 Make Final Guess";
-    if (currentMode === "mp") {
-      if (conn) conn.send({ type: "guess", unit: unit.name });
-      addChat(`🎯 You guessed: ${unit.emoji} ${unit.name}! Waiting for opponent check...`);
-      return;
-    }
-    clearInterval(timerInterval);
-    if (unit.name === targetUnit.name) {
-      state.streak++; state.boosts++;
-      unlockEnding("first_win");
-      if (currentMode === "extreme") unlockEnding("extreme_win");
-      if (currentMode === "fast") unlockEnding("fast_win");
-      if (state.streak >= 3) unlockEnding("streak_3");
-      if (state.streak >= 5) unlockEnding("streak_5");
-      if (unit.name === "Chef TV Man") unlockEnding("chef_win");
-      if (eliminatedSet.size >= boardUnits.length - 1) unlockEnding("all_cleared");
-      saveState();
-      showPopup("🎉 You Won!", `<div style="font-size:46px; margin:8px 0;">${targetUnit.emoji}</div><p>The unit was <strong>${targetUnit.name}</strong>!</p><p style="color:#38bdf8; margin-top:6px;">+1 Smart Hint Boost & Streak: ${state.streak}</p>`, true);
-    } else {
-      state.streak = 0; unlockEnding("wrong_guess"); saveState();
-      showPopup("❌ You Lost!", `<div style="font-size:46px; margin:8px 0;">${targetUnit.emoji}</div><p>You guessed <strong>${unit.name}</strong>.</p><p style="margin-top:6px;">The unit was <strong>${targetUnit.name}</strong>.</p>`, true);
-    }
-    return;
-  }
-  saveHistory();
-  if (eliminatedSet.has(idx)) eliminatedSet.delete(idx);
-  else eliminatedSet.add(idx);
-  renderBoard();
-}
-
-function toggleGuessMode() {
-  guessMode = !guessMode;
-  document.getElementById("guess-mode-btn").textContent = guessMode ? "❌ Cancel Guess (Tap a Card)" : "🎯 Make Final Guess";
-}
-
-function useBoost() {
-  if (document.getElementById("game-screen").classList.contains("hidden")) return showPopup("⚡ Smart Hint Boosts", `You have <strong>${state.boosts}</strong> Boosts!`);
-  if (state.boosts <= 0) return showPopup("⚡ Out of Boosts", "No boosts left! Win games or redeem codes for more.");
-  state.boosts--; saveState(); saveHistory();
-  let cleared = 0;
-  boardUnits.forEach((u, idx) => { if (cleared < 4 && !eliminatedSet.has(idx) && u.name !== targetUnit.name) { eliminatedSet.add(idx); cleared++; } });
-  renderBoard(); addChat("⚡ Smart Hint eliminated 4 wrong units!");
-}
-
-function startTimer() {
-  clearInterval(timerInterval);
+function startBossTimer() {
+  document.getElementById("timerBadge").textContent = `⏱️ ${timeLeft}s`;
   timerInterval = setInterval(() => {
-    secondsElapsed++;
-    if (currentMode === "fast") {
-      fastTimeLeft--;
-      document.getElementById("timer-display").textContent = `${String(Math.floor(fastTimeLeft / 60)).padStart(2, "0")}:${String(fastTimeLeft % 60).padStart(2, "0")}`;
-      if (fastTimeLeft <= 0) {
-        clearInterval(timerInterval); state.streak = 0; unlockEnding("fast_lose"); saveState();
-        showPopup("⏰ You Lost!", `<div style="font-size:46px; margin:8px 0;">${targetUnit.emoji}</div><p>Time ran out! The unit was <strong>${targetUnit.name}</strong>.</p>`, true);
-      }
-      return;
-    }
-    document.getElementById("timer-display").textContent = `${String(Math.floor(secondsElapsed / 60)).padStart(2, "0")}:${String(secondsElapsed % 60).padStart(2, "0")}`;
-    if (secondsElapsed === 300 && currentMode !== "impossible") {
-      unlockEnding("overtime_5m"); unlockBg("bg-ultimate");
-      addChat("⚠️ 5-MINUTE OVERTIME EVENT: Board shuffled!");
-      boardUnits.sort(() => Math.random() - 0.5); renderBoard();
-    }
-    if (currentMode === "impossible") {
-      if (!state.clickerUnlocked) {
-        if (Date.now() - lastSpamTap < 900) {
-          spamStreakSeconds++;
-          if (spamStreakSeconds >= 60) {
-            state.clickerUnlocked = true;
-            unlockBg("bg-cookie");
-            state.activeBg = "bg-cookie";
-            saveState();
-            showImpossibleCard("🍪 Cookie Clicker & Unit Clicker Unlocked!", "You spammed the corner toilet for 60 seconds! Return to Menu to play 🚽 Unit Clicker!");
-          }
-        } else {
-          spamStreakSeconds = 0;
-        }
-      }
-      if (secondsElapsed === 60) unlockEnding("wait_1m");
-      if (secondsElapsed === 150) unlockEnding("wait_2_5m");
-      if (secondsElapsed === 300) {
-        unlockEnding("wait_5m"); unlockBg("bg-troll"); state.fiveBotsUnlocked = true; saveState();
-        showImpossibleCard("🤖 5 Bots vs. You Unlocked!", "New game mode unlocked on the Main Menu + TROLL TROLL TROLL background!");
-      }
-      if (secondsElapsed === 450) unlockEnding("wait_7_5m");
-      if (secondsElapsed === 600) {
-        unlockEnding("wait_10m"); state.trollUnlocked = true; saveState();
-        showImpossibleCard("😈 Host Admin Troll Panel Unlocked!", "Return to the Menu to open the Host Admin Troll Panel!");
-      }
+    timeLeft--;
+    document.getElementById("timerBadge").textContent = `⏱️ ${timeLeft}s`;
+    if (timeLeft <= 0) {
+      clearTimers();
+      unlockEnding("boss_timeout");
+      alert("⌛ Time's up! The Bosses overwhelmed your defenses.");
+      returnToMenu();
     }
   }, 1000);
 }
 
-function runFiveBotsTurn() {
-  const botNum = Math.floor(Math.random() * 5) + 1;
-  botLeftCount = Math.max(1, botLeftCount - Math.floor(Math.random() * 4 + 2));
-  if (botLeftCount <= 2) {
-    clearInterval(timerInterval); state.streak = 0; saveState();
-    showPopup("🤖 Bot " + botNum + " Won!", `<div style="font-size:46px; margin:8px 0;">${targetUnit.emoji}</div><p>Bot ${botNum} guessed your unit first!</p><p style="margin-top:6px;">Their unit was <strong>${targetUnit.name}</strong>.</p>`, true);
+function clearTimers() {
+  if (timerInterval) clearInterval(timerInterval);
+  if (impossibleTimer) clearInterval(impossibleTimer);
+  timerInterval = null;
+  impossibleTimer = null;
+}
+
+function renderBoard() {
+  const grid = document.getElementById("boardGrid");
+  grid.innerHTML = "";
+  const hasPortraits = saveData.ownedShop.includes("unit_portraits");
+  const hasExtraEmojis = saveData.ownedShop.includes("extra_emojis");
+
+  activeBoard.forEach(unit => {
+    const isFlipped = flippedIds.has(unit.id);
+    const card = document.createElement("div");
+    card.className = `unit-card ${isFlipped ? "flipped" : ""} ${saveData.equippedBorder}`;
+    card.onclick = () => toggleFlip(unit.id);
+
+    const visualHtml = hasPortraits
+      ? `<img src="${getUnitPortraitUrl(unit)}" alt="${unit.name}" />`
+      : `<span>${unit.emoji}${hasExtraEmojis ? unit.extra : ""}</span>`;
+
+    card.innerHTML = `
+      <div class="unit-visual">${visualHtml}</div>
+      <div class="unit-name">${unit.name}</div>
+      <div class="unit-tags">${unit.faction} • ${unit.titan ? "Titan" : "Unit"}</div>
+      <button class="guess-btn" onclick="event.stopPropagation(); makeFinalGuess(${unit.id})">🎯 Guess</button>
+    `;
+    grid.appendChild(card);
+  });
+
+  document.getElementById("remainingCount").textContent = activeBoard.length - flippedIds.size;
+}
+
+function toggleFlip(id) {
+  if (flippedIds.has(id)) flippedIds.delete(id);
+  else flippedIds.add(id);
+  renderBoard();
+}
+
+function useHalfBoardWipe() {
+  if (saveData.wipes <= 0) {
+    alert("You don't have any Half-Board Wipes! Buy one in the Coin Shop for 1,000 Coins.");
     return;
   }
-  addChat(`🤖 Bot ${botNum}: Eliminated cards! (${botLeftCount} left)`);
+  const candidates = activeBoard.filter(u => !flippedIds.has(u.id) && u.id !== secretUnit.id);
+  if (candidates.length === 0) return;
+
+  saveData.wipes--;
+  const halfCount = Math.max(1, Math.floor(candidates.length / 2));
+  shuffleArray(candidates).slice(0, halfCount).forEach(u => flippedIds.add(u.id));
+  unlockEnding("wipe_master");
+  persistSave();
+  renderBoard();
+  addChatMessage("💣 BOOSTER", `Half-Board Wipe activated! Eliminated ${halfCount} wrong units.`);
+}
+// ==========================================
+// ULTIMATE TTD GUESS WHO! v2.6 - PART 3 OF 3
+// ==========================================
+
+function renderQuickAskButtons() {
+  const bar = document.getElementById("quickAskBar");
+  const hasExtra = saveData.ownedShop.includes("extra_emojis");
+
+  const questions = [
+    { label: "🤖 Is it a Titan?", q: "Is it a Titan?" },
+    { label: "🪽 Can it fly?", q: "Can it fly?" },
+    { label: "📷 Camera faction?", q: "Is it Camera faction?" },
+    { label: "🔊 Speaker faction?", q: "Is it Speaker faction?" },
+    { label: "📺 TV faction?", q: "Is it TV faction?" },
+    { label: "⏰ Clock faction?", q: "Is it Clock faction?" },
+    { label: "🚽 Toilet faction?", q: "Is it Toilet faction?" },
+    { label: "🍕 Is it Food?", q: "Is it a Food unit?" },
+    { label: "⏳ Time Travel?", q: "Is it a Time Travel unit?" },
+    { label: "⚡ Elemental?", q: "Is it an Elemental unit?" }
+  ];
+
+  if (hasExtra) {
+    questions.push(
+      { label: "👹 Is it a Boss?", q: "Is it a Boss unit?" },
+      { label: "🟣 Purple/Blue?", q: "Is it Purple or Blue?" },
+      { label: "🔴 Red/Gold?", q: "Is it Red or Gold?" }
+    );
+  }
+
+  bar.innerHTML = "";
+  questions.forEach(item => {
+    const btn = document.createElement("button");
+    btn.style.fontSize = "0.78rem";
+    btn.style.padding = "5px 9px";
+    btn.textContent = item.label;
+    btn.onclick = () => askSpecificQuestion(item.q);
+    bar.appendChild(btn);
+  });
+}
+
+function addChatMessage(sender, text) {
+  const box = document.getElementById("chatBox");
+  const row = document.createElement("div");
+  row.className = "chat-msg";
+  row.innerHTML = `<b>${sender}:</b> ${text}`;
+  box.appendChild(row);
+  box.scrollTop = box.scrollHeight;
 }
 
 function sendQuestion() {
-  const input = document.getElementById("chat-input");
-  const q = input.value.trim();
-  if (!q) return;
-  input.value = ""; addChat(`🧑 You: ${q}`);
-  if (currentMode === "mp") { if (conn) conn.send({ type: "chat", text: q }); return; }
-  const low = q.toLowerCase();
-  const fullText = `${targetUnit.name} ${targetUnit.desc} ${targetUnit.emoji}`.toLowerCase();
-  const isFoodUnit = fullText.includes("food") || ["Chef TV Man", "Taco Cameraman", "Burrito Speakerman", "Cake TV Man", "Toilet Turkey"].includes(targetUnit.name);
-  let ans = "Tap any quick question or A-Z letter button below!";
-
-  if (low.startsWith("starts with ")) {
-    const letter = low.replace("starts with ", "").trim().charAt(0).toUpperCase();
-    ans = targetUnit.name.toUpperCase().startsWith(letter) ? `✅ YES, its name starts with "${letter}"!` : `❌ NO, it does not start with "${letter}".`;
-  } else if (low.includes("food") || low.includes("taco") || low.includes("burrito") || low.includes("cake") || low.includes("turkey") || low.includes("pizza")) {
-    ans = isFoodUnit ? "✅ YES, it is a Food unit!" : "❌ NO, it is NOT a Food unit.";
-  } else if (low.includes("titan")) ans = targetUnit.size === "Titan" ? "✅ YES, it is a Titan!" : "❌ NO, it is NOT a Titan.";
-  else if (low.includes("large")) ans = targetUnit.size === "Large" ? "✅ YES, it is a Large unit!" : "❌ NO, it is NOT a Large unit.";
-  else if (low.includes("normal") || low.includes("small")) ans = targetUnit.size === "Normal" ? "✅ YES, it is a Normal unit!" : "❌ NO, it is NOT a Normal unit.";
-  else if (low.includes("fly")) ans = targetUnit.flying ? "✅ YES, it can fly!" : "❌ NO, it stays on the ground.";
-  else if (low.includes("upgraded")) ans = targetUnit.name.toLowerCase().includes("upgraded") ? "✅ YES, it is Upgraded!" : "❌ NO, it is not Upgraded.";
-  else if (low.includes("woman") || low.includes("female")) ans = targetUnit.name.toLowerCase().includes("woman") ? "✅ YES, it is a Woman unit!" : "❌ NO, it is not.";
-  else if (["red","blue","purple","gold","orange","black","white","green","yellow","brown"].some(c => low.includes(c))) {
-    const c = ["red","blue","purple","gold","orange","black","white","green","yellow","brown"].find(x => low.includes(x));
-    ans = targetUnit.color.toLowerCase() === c ? `✅ YES, its main color is ${c}!` : `❌ NO, it is not ${c}.`;
-  } else if (["camera","speaker","tv","clock","drill","pencil","astro","toilet","exclusive"].some(f => low.includes(f))) {
-    const f = ["camera","speaker","tv","clock","drill","pencil","astro","toilet","exclusive"].find(x => low.includes(x));
-    ans = targetUnit.faction.toLowerCase() === f ? `✅ YES, it is in the ${targetUnit.faction} faction!` : `❌ NO, it is not ${f}.`;
-  } else {
-    const words = low.replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 2 && !["does","have","the","with","unit","emoji","its"].includes(w));
-    if (words.length > 0) {
-      const hit = words.some(w => fullText.includes(w));
-      ans = hit ? `✅ YES, "${words.find(w => fullText.includes(w))}" matches this unit!` : `❌ NO, that doesn't match this unit.`;
-    }
-  }
-  setTimeout(() => { addChat(`🤖 Bot: ${ans}`); if (currentMode === "fivebots") runFiveBotsTurn(); }, 250);
+  const input = document.getElementById("questionInput");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  askSpecificQuestion(text);
 }
 
-function sendMpAnswer(ans) { addChat(`🧑 You answered: ${ans}`); if (conn) conn.send({ type: "chat", text: `[Answer: ${ans}]` }); }
-function addChat(msg) { const box = document.getElementById("chat-box"); box.innerHTML += `<div style="margin-bottom:4px;">${msg}</div>`; box.scrollTop = box.scrollHeight; }
+function askSpecificQuestion(text) {
+  addChatMessage("🧑 YOU", text);
+
+  if (isMultiplayer && conn && conn.open) {
+    conn.send({ type: "chat", text });
+    return;
+  }
+
+  const answer = evaluateBotAnswer(text.toLowerCase(), secretUnit);
+  setTimeout(() => addChatMessage("🤖 BOT", answer), 250);
+}
+
+function evaluateBotAnswer(q, u) {
+  if (q.includes("titan")) return u.titan ? "YES ✅ — It is a Titan unit!" : "NO ❌ — Not a Titan.";
+  if (q.includes("fly") || q.includes("flying")) return u.flying ? "YES ✅ — This unit can fly!" : "NO ❌ — It stays on the ground.";
+  if (q.includes("camera")) return u.faction === "Camera" ? "YES ✅ — Camera faction!" : "NO ❌ — Different faction.";
+  if (q.includes("speaker")) return u.faction === "Speaker" ? "YES ✅ — Speaker faction!" : "NO ❌ — Different faction.";
+  if (q.includes("tv")) return u.faction === "TV" ? "YES ✅ — TV faction!" : "NO ❌ — Different faction.";
+  if (q.includes("clock")) return u.faction === "Clock" ? "YES ✅ — Clock faction!" : "NO ❌ — Different faction.";
+  if (q.includes("drill")) return u.faction === "Drill" ? "YES ✅ — Drill faction!" : "NO ❌ — Different faction.";
+  if (q.includes("pencil")) return u.faction === "Pencil" ? "YES ✅ — Pencil faction!" : "NO ❌ — Different faction.";
+  if (q.includes("toilet")) return u.faction === "Toilet" ? "YES ✅ — Toilet faction!" : "NO ❌ — Different faction.";
+  if (q.includes("food") || q.includes("chef") || q.includes("pizza")) return u.category === "Food" ? "YES ✅ — Delicious Food unit!" : "NO ❌ — Not a Food unit.";
+  if (q.includes("time travel") || q.includes("caveman") || q.includes("future") || q.includes("chrono")) return u.category === "TimeTravel" ? "YES ✅ — Time Travel unit!" : "NO ❌ — Not from Time Travel.";
+  if (q.includes("element") || q.includes("lava") || q.includes("frost") || q.includes("storm")) return u.category === "Elemental" ? "YES ✅ — Elemental unit!" : "NO ❌ — Not Elemental.";
+  if (q.includes("boss")) return u.category === "Boss" ? "YES ✅ — Heavy Boss unit!" : "NO ❌ — Not a Boss.";
+  if (q.includes("purple or blue")) return (u.color === "Purple" || u.color === "Blue" || u.color === "Cyan") ? "YES ✅ — Purple/Blue tones!" : "NO ❌ — Different color.";
+  if (q.includes("red or gold")) return (u.color === "Red" || u.color === "Gold" || u.color === "Orange") ? "YES ✅ — Red/Gold/Orange tones!" : "NO ❌ — Different color.";
+  if (q.includes(u.color.toLowerCase())) return `YES ✅ — Main color is ${u.color}!`;
+  return `🤔 Hint: It belongs to the ${u.faction} faction and its main color is ${u.color}.`;
+}
+
+function makeFinalGuess(unitId) {
+  const guessed = UNITS.find(u => u.id === unitId);
+  if (!guessed) return;
+
+  if (guessed.id === secretUnit.id) {
+    if (currentMode === "bossrush") {
+      if (bossRound < 5) {
+        bossRound++;
+        timeLeft += 20;
+        flippedIds.clear();
+        activeBoard = shuffleArray(UNITS).slice(0, 24);
+        const bosses = UNITS.filter(u => u.category === "Boss");
+        secretUnit = bosses[Math.floor(Math.random() * bosses.length)];
+        if (!activeBoard.some(u => u.id === secretUnit.id)) activeBoard[0] = secretUnit;
+        activeBoard = shuffleArray(activeBoard);
+        document.getElementById("bossProgressBadge").textContent = `Boss ${bossRound}/5`;
+        addChatMessage("👹 BOSS RUSH", `Boss defeated! +20s bonus time! Next up: Boss ${bossRound}/5.`);
+        renderBoard();
+        return;
+      } else {
+        clearTimers();
+        saveData.coins += 100;
+        saveData.streak++;
+        unlockEnding("boss_trophy");
+        persistSave();
+        alert("🏆 BOSS RUSH COMPLETE! You beat all 5 Bosses and earned +100 Coins!");
+        returnToMenu();
+        return;
+      }
+    }
+
+    // Standard / Custom / Extreme / Multiplayer Win
+    saveData.coins += 25;
+    saveData.streak++;
+    unlockEnding("first_win");
+    if (saveData.streak >= 5) unlockEnding("streak_5");
+    if (guessed.category === "TimeTravel") unlockEnding("time_paradox");
+    if (guessed.category === "Elemental") unlockEnding("elemental_master");
+    if (guessed.category === "Food") unlockEnding("food_critic");
+    if (currentMode === "custom") unlockEnding("custom_architect");
+    if (currentMode === "extreme") unlockEnding("extreme_survivor");
+    if (isMultiplayer) {
+      unlockEnding("mp_victor");
+      if (conn && conn.open) conn.send({ type: "win", unitName: guessed.name });
+    }
+
+    persistSave();
+    alert(`🎉 VICTORY! The secret unit was ${secretUnit.name}! You earned +25 Coins (Streak: ${saveData.streak}).`);
+    returnToMenu();
+  } else {
+    saveData.streak = 0;
+    unlockEnding("wrong_guess");
+    persistSave();
+    flippedIds.add(guessed.id);
+    renderBoard();
+    addChatMessage("❌ WRONG GUESS", `${guessed.name} is NOT the secret unit! Streak reset to 0.`);
+  }
+}
 
 function returnToMenu() {
-  clearInterval(timerInterval); document.body.classList.remove("upside-down");
-  if (conn) { conn.close(); conn = null; }
-  if (peer) { peer.destroy(); peer = null; }
-  document.getElementById("game-screen").classList.add("hidden");
-  document.getElementById("clicker-screen").classList.add("hidden");
-  document.getElementById("imp-menu-btn").classList.add("hidden");
-  document.getElementById("corner-toilet-btn").classList.add("hidden");
-  document.getElementById("impossible-feed").classList.add("hidden");
-  document.getElementById("main-panel").classList.remove("hidden");
-  document.getElementById("menu-screen").classList.remove("hidden");
-  updateMenuUI();
+  clearTimers();
+  document.getElementById("gameArena").classList.add("hidden");
+  document.getElementById("menuPanel").classList.remove("hidden");
 }
 
-function toggleBgSection() { document.getElementById("bg-section").classList.toggle("hidden"); }
+// SHOP, DECK BUILDER, ENDINGS & PROMO CODES
+function openModal(id) {
+  if (id === "shopModal") renderShop();
+  if (id === "deckModal") renderDeckBuilder();
+  if (id === "endingsModal") renderEndings();
+  document.getElementById(id).classList.add("open");
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
 
-function redeemCode() {
-  const code = document.getElementById("promo-input").value.trim().toUpperCase();
-  document.getElementById("promo-input").value = "";
+function renderShop() {
+  document.getElementById("shopCoins").textContent = saveData.coins;
+  const grid = document.getElementById("shopGrid");
+  grid.innerHTML = "";
+
+  SHOP_ITEMS.forEach(item => {
+    const owned = saveData.ownedShop.includes(item.id);
+    const card = document.createElement("div");
+    card.className = "shop-item";
+    let btnLabel = `Buy (${item.cost} 🪙)`;
+    if (owned && !item.repeatable) btnLabel = item.id.startsWith("border_") ? "Equip Border" : "✅ Owned";
+
+    card.innerHTML = `
+      <div>
+        <div style="font-weight:700;margin-bottom:4px;">${item.name}</div>
+        <div style="font-size:0.8rem;color:#cbd5e1;">${item.desc}</div>
+      </div>
+      <button class="${owned && !item.repeatable ? "success" : "gold"}" onclick="buyShopItem('${item.id}')">${btnLabel}</button>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function buyShopItem(id) {
+  const item = SHOP_ITEMS.find(i => i.id === id);
+  if (!item) return;
+
+  if (saveData.ownedShop.includes(id) && !item.repeatable) {
+    if (id === "border_gold") saveData.equippedBorder = "border-gold";
+    if (id === "border_elemental") saveData.equippedBorder = "border-elemental";
+    persistSave();
+    renderShop();
+    if (!document.getElementById("gameArena").classList.contains("hidden")) renderBoard();
+    return;
+  }
+
+  if (saveData.coins < item.cost) {
+    alert(`Not enough coins! You need ${item.cost} Coins.`);
+    return;
+  }
+
+  saveData.coins -= item.cost;
+  if (item.id === "half_wipe") {
+    saveData.wipes++;
+  } else {
+    saveData.ownedShop.push(item.id);
+    unlockEnding("shopaholic");
+    if (id === "border_gold") saveData.equippedBorder = "border-gold";
+    if (id === "border_elemental") saveData.equippedBorder = "border-elemental";
+  }
+  persistSave();
+  renderShop();
+  if (!document.getElementById("gameArena").classList.contains("hidden")) renderBoard();
+}
+
+function renderDeckBuilder() {
+  document.getElementById("deckSelectedCount").textContent = saveData.customDeck.length;
+  const grid = document.getElementById("deckGrid");
+  grid.innerHTML = "";
+  UNITS.forEach(u => {
+    const selected = saveData.customDeck.includes(u.id);
+    const chip = document.createElement("div");
+    chip.className = `deck-chip ${selected ? "selected" : ""}`;
+    chip.textContent = `${u.emoji} ${u.name}`;
+    chip.onclick = () => {
+      if (selected) {
+        saveData.customDeck = saveData.customDeck.filter(x => x !== u.id);
+      } else if (saveData.customDeck.length < 24) {
+        saveData.customDeck.push(u.id);
+      }
+      persistSave();
+      renderDeckBuilder();
+    };
+    grid.appendChild(chip);
+  });
+}
+
+function autoFillDeck() {
+  const remaining = shuffleArray(UNITS.filter(u => !saveData.customDeck.includes(u.id)));
+  while (saveData.customDeck.length < 24 && remaining.length > 0) {
+    saveData.customDeck.push(remaining.pop().id);
+  }
+  persistSave();
+  renderDeckBuilder();
+}
+
+function clearDeck() {
+  saveData.customDeck = [];
+  persistSave();
+  renderDeckBuilder();
+}
+
+function renderEndings() {
+  const list = document.getElementById("endingsList");
+  list.innerHTML = "";
+  ENDINGS_CATALOG.forEach(e => {
+    const unlocked = saveData.unlockedEndings.includes(e.id);
+    const row = document.createElement("div");
+    row.style.padding = "10px";
+    row.style.borderRadius = "10px";
+    row.style.background = unlocked ? "rgba(16, 185, 129, 0.2)" : "rgba(30, 41, 59, 0.6)";
+    row.style.border = "1px solid var(--glass-border)";
+    row.innerHTML = unlocked
+      ? `<b>${e.name}</b> — <span style="color:#cbd5e1;font-size:0.85rem;">${e.desc}</span>`
+      : `<b>🔒 Locked Ending</b> — <span style="color:#64748b;font-size:0.85rem;">Keep playing to discover!</span>`;
+    list.appendChild(row);
+  });
+}
+
+function redeemPromo() {
+  const input = document.getElementById("promoInput");
+  const code = input.value.trim().toUpperCase();
+  input.value = "";
   if (!code) return;
 
-  if (state.redeemedCodes.includes(code)) {
-    return showPopup("⚠️ Already Redeemed", `You already redeemed <strong>${code}</strong>! Each code can only be used once.`);
+  if (saveData.redeemedCodes.includes(code)) {
+    alert("You already redeemed this promo code!");
+    return;
   }
 
-  if (code === "TTD2026" || code === "BOOST") {
-    state.redeemedCodes.push(code);
-    state.boosts += 3;
-    unlockEnding("code_hunter");
-    saveState();
-    showPopup("🎉 Code Redeemed!", "+3 Smart Hint Boosts added!");
-  } else if (code === "RAINBOW") {
-    state.redeemedCodes.push(code);
-    unlockBg("bg-rainbow");
-    unlockEnding("code_hunter");
-    saveState();
-    showPopup("🌈 Secret Unlocked!", "Admin Rainbow background unlocked!");
+  const codes = {
+    "BOSS26": 500,
+    "TTD2026": 300,
+    "TIMETRAVEL": 250,
+    "PIZZA": 150
+  };
+
+  if (codes[code]) {
+    saveData.coins += codes[code];
+    saveData.redeemedCodes.push(code);
+    unlockEnding("promo_hunter");
+    persistSave();
+    alert(`🎟️ Code Redeemed! +${codes[code]} Coins added!`);
+  } else if (code === "PIZZARAIN") {
+    triggerPizzaRain();
   } else {
-    showPopup("❌ Invalid Code", "Try <strong>TTD2026</strong> or tap the <strong>Codes</strong> button!");
+    alert("Invalid promo code!");
   }
 }
 
-function openEndings() {
-  const html = ENDINGS.map(e => {
-    const done = state.unlockedEndings.includes(e.id);
-    return `<div style="padding:8px; margin-bottom:6px; border-radius:8px; background:rgba(255,255,255,0.06); text-align:left;"><strong>${done ? "✅" : "🔒"} ${e.name}</strong><br/><span style="font-size:12px; color:#cbd5e1;">${done ? e.desc : "??? (Keep playing to unlock)"}</span></div>`;
-  }).join("");
-  showPopup(`🏆 Endings (${state.unlockedEndings.length}/19)`, html);
-}
-
-function openCodesModal() {
-  showPopup("🎟️ Active Codes", `
-    <p style="margin-bottom:10px;">Enter these codes in the red Redeem box:</p>
-    <div style="background:rgba(255,255,255,0.08); padding:10px; border-radius:8px; margin-bottom:8px;"><strong>TTD2026</strong> — +3 Free Smart Hints</div>
-    <div style="background:rgba(255,255,255,0.08); padding:10px; border-radius:8px;"><strong>RAINBOW</strong> — Unlocks Admin Rainbow Theme</div>
-  `);
-}
-
-function openSecretPizzaPanel() {
-  showPopup("🍕 Secret Achievement Admin Command Panel", `
-    <p style="margin-bottom:12px;">You unlocked the Secret Panel! Run secret admin commands:</p>
-    <button class="btn-gold" style="width:100%;" onclick="triggerPizzaRain()">🍕 It's Raining Pizzas! (Sing + Pizza Rain)</button>
-  `);
+function changeBackground(val) {
+  document.body.className = val === "default" ? "" : val;
 }
 
 function triggerPizzaRain() {
-  unlockEnding("pizza_party"); unlockBg("bg-pizza");
-  const lyric = "It's raining pizzas, from out of the sky! No need to ask why, eat them up or you will die!";
-  if ("speechSynthesis" in window) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(lyric); u.pitch = 1.35; u.rate = 1.05; window.speechSynthesis.speak(u); }
-  const banner = document.createElement("div");
-  banner.style.cssText = "position:fixed; top:18px; left:50%; transform:translateX(-50%); background:linear-gradient(90deg,#dc2626,#ea580c); color:#fff; padding:14px 20px; border-radius:14px; font-weight:800; font-size:15px; z-index:1000; box-shadow:0 10px 30px rgba(0,0,0,0.6); text-align:center; max-width:90vw;";
-  banner.textContent = `🎶 "${lyric}" 🍕`; document.body.appendChild(banner); setTimeout(() => banner.remove(), 5500);
-  for (let i = 0; i < 45; i++) {
-    setTimeout(() => {
-      const p = document.createElement("div"); p.className = "pizza-drop"; p.textContent = "🍕";
-      p.style.left = Math.random() * 95 + "vw"; p.style.animationDuration = (2 + Math.random() * 2) + "s";
-      document.body.appendChild(p); setTimeout(() => p.remove(), 4000);
-    }, i * 80);
+  unlockEnding("pizza_party");
+  for (let i = 0; i < 28; i++) {
+    const el = document.createElement("div");
+    el.className = "pizza-drop";
+    el.textContent = "🍕";
+    el.style.left = Math.random() * 95 + "vw";
+    el.style.animationDuration = (2 + Math.random() * 2) + "s";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4200);
   }
 }
 
-function openTrollPanel() {
-  showPopup("😈 Host Admin Troll Panel", `
-    <p style="margin-bottom:12px;">Send live trolls to your friend's screen:</p>
-    <button class="btn-red" style="width:100%; margin-bottom:8px;" onclick="sendTroll('shuffle')">🔀 Shuffle Friend's Cards</button>
-    <button class="btn-blue" style="width:100%; margin-bottom:8px;" onclick="sendTroll('flip_screen')">🙃 Flip Friend's Screen Upside Down (8s)</button>
-    <button class="btn-dark" style="width:100%; margin-bottom:8px;" onclick="sendTroll('scramble')">🎲 Scramble Friend's Eliminated Cards</button>
-    <button class="btn-gold" style="width:100%; margin-bottom:8px;" onclick="sendTroll('jumpscare')">👻 Trigger Giant Toilet Jumpscare</button>
-    <button class="btn-purple" style="width:100%; margin-bottom:8px;" onclick="sendTroll('pizza')">🍕 Flood Friend's Screen with Singing Pizza</button>
-    <button class="btn-green" style="width:100%;" onclick="sendTroll('peek')">👁️ Peek at Friend's Secret Unit</button>
-  `);
+function shuffleBoardEvent() {
+  activeBoard = shuffleArray(activeBoard);
+  renderBoard();
+  addChatMessage("🌀 EVENT", "The board was scrambled!");
 }
 
-function sendTroll(action) {
-  if (!conn) return showPopup("🌐 Not Connected", "Host a multiplayer game first to troll your friend!");
-  conn.send({ type: "troll", action });
-  if (action !== "peek") showPopup("😈 Troll Sent!", `Sent <strong>${action}</strong> troll to your friend!`);
+// PEERJS MULTIPLAYER
+function toggleMultiplayerPanel() {
+  const panel = document.getElementById("mpSetup");
+  panel.classList.toggle("hidden");
+  if (!peer) initPeer();
 }
 
-function loadPeerLibrary(callback) {
-  if (typeof Peer !== "undefined") return callback();
-  const s = document.createElement("script");
-  s.src = "https://" + "unpkg.com" + "/peerjs@1.5.2/dist/peerjs.min.js";
-  s.onload = callback;
-  s.onerror = () => {
-    const s2 = document.createElement("script");
-    s2.src = "https://" + "cloudflare.com" + "/ajax/libs/peerjs/1.5.2/peerjs.min.js";
-    s2.onload = callback;
-    s2.onerror = () => showPopup("⚠️ Wi-Fi Blocked Online Rooms", "Your current Wi-Fi blocks PeerJS servers.");
-    document.head.appendChild(s2);
-  };
-  document.head.appendChild(s);
-}
-
-function hostMultiplayer() {
-  showPopup("⏳ Creating Room...", "Connecting to multiplayer server...");
-  loadPeerLibrary(() => {
-    const fourDigit = String(Math.floor(1000 + Math.random() * 9000));
-    peer = new Peer("ttd-room-" + fourDigit); isHost = true;
-    peer.on("open", () => showPopup("🌐 Room Created!", `Tell your friend to enter code:<div style="font-size:34px; font-weight:800; color:#38bdf8; letter-spacing:4px; margin-top:8px;">${fourDigit}</div>`));
-    peer.on("error", err => showPopup("⚠️ Connection Error", `Could not create room (${err.type}).`));
-    peer.on("connection", connection => {
-      conn = connection; setupConn();
-      const shared = [...UNITS].sort(() => Math.random() - 0.5).slice(0, 24);
-      conn.on("open", () => { closeModal(); conn.send({ type: "start", units: shared }); startGame("mp", shared); });
-    });
+function initPeer() {
+  peer = new Peer();
+  peer.on("open", id => {
+    document.getElementById("myPeerId").textContent = id;
+  });
+  peer.on("connection", connection => {
+    conn = connection;
+    setupConnection();
   });
 }
 
-function joinMultiplayer() {
-  const code = document.getElementById("join-code-input").value.trim().replace(/\D/g, "");
-  if (code.length !== 4) return showPopup("⚠️ Invalid Code", "Enter the <strong>4-digit number</strong> room code!");
-  showPopup("⏳ Joining Room...", `Connecting to room <strong>${code}</strong>...`);
-  loadPeerLibrary(() => {
-    peer = new Peer(); isHost = false;
-    peer.on("open", () => { conn = peer.connect("ttd-room-" + code); setupConn(); conn.on("open", () => closeModal()); });
-    peer.on("error", err => showPopup("❌ Could Not Join", `Room <strong>${code}</strong> not found (${err.type}).`));
-  });
+function joinFriendRoom() {
+  const targetId = document.getElementById("joinPeerInput").value.trim();
+  if (!targetId) return;
+  if (!peer) initPeer();
+  setTimeout(() => {
+    conn = peer.connect(targetId);
+    setupConnection();
+  }, 500);
 }
 
-function setupConn() {
+function setupConnection() {
+  isMultiplayer = true;
+  document.getElementById("mpStatus").textContent = "✅ Connected!";
   conn.on("data", data => {
-    if (data.type === "start") { closeModal(); startGame("mp", data.units); }
-    if (data.type === "chat") addChat(`👤 Friend: ${data.text}`);
-    if (data.type === "guess") {
-      const correct = data.unit === mySecretUnit.name;
-      conn.send({ type: "guess_result", correct, actual: `${mySecretUnit.emoji} ${mySecretUnit.name}` });
-      if (correct) {
-        addChat(`😢 Your friend guessed your unit (${mySecretUnit.name}) and won! Tap New Match to play again.`);
-        showPopup("❌ You Lost This Round!", `Your friend guessed your unit (<strong>${mySecretUnit.name}</strong>) and won!`, false);
-      } else addChat(`😅 Friend guessed ${data.unit} — WRONG!`);
+    if (data.type === "chat") addChatMessage("🧑 FRIEND", data.text);
+    if (data.type === "reply") addChatMessage("🧑 FRIEND", data.text);
+    if (data.type === "win") {
+      alert(`🌐 Your friend guessed ${data.unitName} and won the round!`);
+      returnToMenu();
     }
-    if (data.type === "guess_result") {
-      if (data.correct) {
-        state.streak++; unlockEnding("mp_win"); saveState();
-        addChat(`🎉 YOU WON THIS ROUND! The unit was ${data.actual}!`);
-        showPopup("🎉 You Won This Round!", `The unit was <strong>${data.actual}</strong>!`, false);
-      } else showPopup("❌ Wrong Guess!", "That wasn't your friend's unit—keep asking questions!");
-    }
-    if (data.type === "troll") {
-      if (data.action === "shuffle") { boardUnits.sort(() => Math.random() - 0.5); renderBoard(); addChat("😈 HOST TROLLED YOU: Cards shuffled!"); }
-      if (data.action === "flip_screen") { document.body.classList.add("upside-down"); addChat("🙃 HOST TROLLED YOU: Screen flipped!"); setTimeout(() => document.body.classList.remove("upside-down"), 8000); }
-      if (data.action === "scramble") { eliminatedSet.clear(); boardUnits.forEach((_, i) => { if (Math.random() < 0.45) eliminatedSet.add(i); }); renderBoard(); addChat("🎲 HOST TROLLED YOU: Cards scrambled!"); }
-      if (data.action === "jumpscare") showPopup("🚽💀 BOO!", "<div style='font-size:72px;'>🚽👹</div><p style='font-size:20px; font-weight:800; color:#ef4444;'>SKIBIDI JUMPSCARE!</p>");
-      if (data.action === "pizza") triggerPizzaRain();
-      if (data.action === "peek") conn.send({ type: "peek_reply", unit: `${mySecretUnit.emoji} ${mySecretUnit.name}` });
-    }
-    if (data.type === "peek_reply") showPopup("👁️ Secret Unit Revealed!", `<p>Your friend's secret unit is:</p><div style="font-size:28px; font-weight:800; color:#38bdf8; margin-top:8px;">${data.unit}</div>`);
   });
+  startGame("normal");
 }
 
-updateMenuUI();
+function sendMpReply(ans) {
+  addChatMessage("🧑 YOU", ans);
+  if (conn && conn.open) conn.send({ type: "reply", text: ans });
+}
+
+// INITIALIZE ON LOAD
+updateHud();
