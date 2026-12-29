@@ -5,9 +5,12 @@
 const DEFAULT_SAVE = {
   coins: 0,
   streak: 0,
+  boosts: 3,
   wipes: 0,
   clickerClicks: 0,
-  trollUnlocked: false,
+  fiveBotsUnlocked: false,
+  trollBgUnlocked: false,
+  trollPanelUnlocked: false,
   ownedShop: [],
   equippedBorder: "",
   customDeck: [],
@@ -15,11 +18,52 @@ const DEFAULT_SAVE = {
   redeemedCodes: []
 };
 
-let saveData = JSON.parse(localStorage.getItem("ttd_gw_v26_centered") || "null") || { ...DEFAULT_SAVE };
+let saveData = JSON.parse(localStorage.getItem("ttd_gw_v26_classic") || "null") || { ...DEFAULT_SAVE };
 function persistSave() {
-  localStorage.setItem("ttd_gw_v26_centered", JSON.stringify(saveData));
+  localStorage.setItem("ttd_gw_v26_classic", JSON.stringify(saveData));
   updateHud();
 }
+
+const BACKGROUNDS = [
+  { id: "default", label: "Default Dark-Red", reqClicks: 0 },
+  { id: "bg-camera", label: "Camera Blue", reqClicks: 0 },
+  { id: "bg-speaker", label: "Speaker Red", reqClicks: 0 },
+  { id: "bg-tv", label: "TV Purple", reqClicks: 0 },
+  { id: "bg-clock", label: "Clock Gold", reqClicks: 0 },
+  { id: "bg-drill", label: "Drill Orange", reqClicks: 0 },
+  { id: "bg-astro", label: "Astro Galaxy", reqClicks: 0 },
+  { id: "bg-plaza", label: "Trading Plaza", reqClicks: 0 },
+  { id: "bg-gold", label: "Ultimate Gold", reqClicks: 0 },
+  { id: "bg-yeti", label: "Yeti Blizzard", reqClicks: 0 },
+  { id: "bg-santa", label: "Santa Holiday", reqClicks: 0 },
+  { id: "bg-neon", label: "Neon Cyber", reqClicks: 0 },
+  { id: "bg-redorange", label: "Red & Orange", reqClicks: 0 },
+  { id: "bg-blueyellow", label: "Blue & Yellow", reqClicks: 0 },
+  { id: "bg-void", label: "Sinister Void", reqClicks: 0 },
+  { id: "bg-godly", label: "Godly Aura", reqClicks: 0 },
+  { id: "bg-rainbow", label: "Admin Rainbow", reqClicks: 0 },
+  { id: "bg-cookie", label: "🍪 Cookie Clicker", reqClicks: 1000 },
+  { id: "bg-c5k", label: "Clicker 5K", reqClicks: 5000 },
+  { id: "bg-c10k", label: "Clicker 10K", reqClicks: 10000 },
+  { id: "bg-c15k", label: "Clicker 15K", reqClicks: 15000 },
+  { id: "bg-c20k", label: "Clicker 20K", reqClicks: 20000 },
+  { id: "bg-c25k", label: "Clicker 25K", reqClicks: 25000 },
+  { id: "bg-c30k", label: "Clicker 30K", reqClicks: 30000 },
+  { id: "bg-c35k", label: "Clicker 35K", reqClicks: 35000 },
+  { id: "bg-c40k", label: "Clicker 40K", reqClicks: 40000 },
+  { id: "bg-c45k", label: "Clicker 45K", reqClicks: 45000 },
+  { id: "bg-c50k", label: "Clicker 50K", reqClicks: 50000 },
+  { id: "bg-c55k", label: "Clicker 55K", reqClicks: 55000 },
+  { id: "bg-c60k", label: "Clicker 60K", reqClicks: 60000 },
+  { id: "bg-c65k", label: "Clicker 65K", reqClicks: 65000 },
+  { id: "bg-c70k", label: "Clicker 70K", reqClicks: 70000 },
+  { id: "bg-c75k", label: "Clicker 75K", reqClicks: 75000 },
+  { id: "bg-c80k", label: "Clicker 80K", reqClicks: 80000 },
+  { id: "bg-c85k", label: "Clicker 85K", reqClicks: 85000 },
+  { id: "bg-c90k", label: "Clicker 90K", reqClicks: 90000 },
+  { id: "bg-c95k", label: "Clicker 95K", reqClicks: 95000 },
+  { id: "bg-c100k", label: "Clicker 100K", reqClicks: 100000 }
+];
 
 const SHOP_ITEMS = [
   {
@@ -27,28 +71,28 @@ const SHOP_ITEMS = [
     name: "💣 Half-Board Wipe",
     cost: 1000,
     repeatable: true,
-    desc: "Eliminates half of the remaining wrong units in any Normal, Solo, or Boss Rush match."
+    desc: "Eliminates half of the remaining wrong units in any Solo, Boss Rush, or Multiplayer round."
   },
   {
     id: "extra_emojis",
     name: "✨ Extra Unit Emojis",
     cost: 300,
     repeatable: false,
-    desc: "Adds bonus trait emojis to unit cards and unlocks extra Quick-Ask buttons."
+    desc: "Adds bonus trait emojis to cards and unlocks extra Quick-Ask trait buttons."
   },
   {
     id: "unit_portraits",
     name: "🖼️ Official Unit Portraits",
     cost: 600,
     repeatable: false,
-    desc: "Upgrades card icons into illustrated TTD unit portraits across Normal & Multiplayer."
+    desc: "Replaces basic emojis with custom illustrated unit portraits across Normal & Multiplayer."
   },
   {
     id: "border_gold",
     name: "👑 Golden Card Border",
     cost: 400,
     repeatable: false,
-    desc: "Equips a glowing golden frame on every card on your board."
+    desc: "Equips a glowing golden border on every card on your board."
   },
   {
     id: "border_elemental",
@@ -61,26 +105,30 @@ const SHOP_ITEMS = [
 
 const ENDINGS_CATALOG = [
   { id: "first_win", name: "🏆 Rookie Detective", desc: "Win your first Solo Standard match." },
-  { id: "boss_trophy", name: "👹 Boss Rush Champion", desc: "Defeat all 5 Bosses before time runs out." },
+  { id: "boss_trophy", name: "👹 Boss Rush Champion", desc: "Defeat all 5 Bosses in Boss Rush Mode." },
   { id: "fast_win", name: "⚡ Speed Demon", desc: "Win a Fast Play (1m 30s) match." },
+  { id: "five_bots_win", name: "🤖 Bot Destroyer", desc: "Beat 5 Bots vs. You." },
   { id: "streak_5", name: "🔥 Unstoppable Streak", desc: "Reach a 5-win streak." },
-  { id: "shopaholic", name: "🛒 TTD Collector", desc: "Unlock a permanent upgrade from the Coin Shop." },
+  { id: "shopaholic", name: "🛒 TTD Collector", desc: "Unlock an upgrade from the Coin Shop." },
   { id: "wipe_master", name: "💣 Tactical Nuke", desc: "Use a Half-Board Wipe booster in battle." },
   { id: "time_paradox", name: "⏳ Time Paradox", desc: "Correctly guess a Time Travel unit." },
   { id: "elemental_master", name: "🌋 Elemental Mastery", desc: "Correctly guess an Elemental unit." },
-  { id: "food_critic", name: "🍕 Master Chef", desc: "Correctly guess a Food unit." },
+  { id: "food_critic", name: "🌮 Master Chef", desc: "Correctly guess a Food Update unit." },
   { id: "custom_architect", name: "🃏 Deck Architect", desc: "Win a match using a 24-card Custom Deck." },
   { id: "extreme_survivor", name: "💀 Extreme Survivor", desc: "Win a 50-card Extreme match." },
-  { id: "impossible_patience", name: "🕰️ True Patience", desc: "Wait 1 minute inside 'You Literally Can't Beat This'." },
-  { id: "troll_king", name: "😈 Troll Overlord", desc: "Unlock the Host Admin Troll Panel." },
-  { id: "pizza_party", name: "🍕 Pizza Rain", desc: "Trigger Pizza Rain on the screen." },
+  { id: "wait_1m", name: "⏱️ 1-Minute Survivor", desc: "Wait 1 minute in 'You Literally Can't Beat This' (Unlocks 5 Bots vs. You)." },
+  { id: "wait_5m", name: "🌈 5-Minute Survivor", desc: "Wait 5 minutes in 'You Literally Can't Beat This' (Unlocks TROLL TROLL TROLL BG)." },
+  { id: "wait_10m", name: "😈 10-Minute Overlord", desc: "Wait 10 minutes in 'You Literally Can't Beat This' (Unlocks Host Admin Troll Panel)." },
+  { id: "pizza_party", name: "🍕 Pizza Rain", desc: "Trigger Raining Pizzas on the screen." },
+  { id: "cookie_bg", name: "🍪 Cookie Baker", desc: "Reach 1,000 Unit Clicker clicks." },
+  { id: "clicker_5k", name: "👆 5K Click Master", desc: "Reach 5,000 Unit Clicker clicks." },
   { id: "mp_victor", name: "🌐 Online Rival", desc: "Win an Online Multiplayer match." },
   { id: "wrong_guess", name: "🤡 Blunder", desc: "Make an incorrect final guess." },
   { id: "promo_hunter", name: "🎟️ Code Breaker", desc: "Redeem a secret promo code." },
   { id: "rich_player", name: "💰 Coin Tycoon", desc: "Hold 1,000+ Coins at once." }
 ];
 
-// 78-UNIT ROSTER
+// 78-UNIT ROSTER (Classic, Food Update, Time Travel, Elemental & Bosses)
 const UNITS = [
   { id: 1, name: "Cameraman", faction: "Camera", titan: false, flying: false, color: "Black", emoji: "📷", extra: "🎥", category: "Classic" },
   { id: 2, name: "Large Cameraman", faction: "Camera", titan: false, flying: false, color: "Black", emoji: "📹", extra: "💪", category: "Classic" },
@@ -134,20 +182,23 @@ const UNITS = [
   { id: 47, name: "Titan Pencilwoman", faction: "Pencil", titan: true, flying: true, color: "Pink", emoji: "🖌️", extra: "🎨", category: "Titan" },
   { id: 48, name: "Larry", faction: "Special", titan: false, flying: false, color: "Gray", emoji: "💀", extra: "🦴", category: "Special" },
 
+  // Food Update Units (49-56)
   { id: 49, name: "Chef TV Man", faction: "TV", titan: false, flying: false, color: "White", emoji: "👨‍🍳", extra: "🍳", category: "Food" },
-  { id: 50, name: "Ramen Chef TV Man", faction: "TV", titan: false, flying: false, color: "Orange", emoji: "🍜", extra: "🥢", category: "Food" },
-  { id: 51, name: "Pizza Cameraman", faction: "Camera", titan: false, flying: false, color: "Red", emoji: "🍕", extra: "🧀", category: "Food" },
-  { id: 52, name: "Burger Speakerman", faction: "Speaker", titan: false, flying: false, color: "Brown", emoji: "🍔", extra: "🍟", category: "Food" },
-  { id: 53, name: "Taco Toilet", faction: "Toilet", titan: false, flying: false, color: "Yellow", emoji: "🌮", extra: "🌶️", category: "Food" },
-  { id: 54, name: "Donut Drillman", faction: "Drill", titan: false, flying: false, color: "Pink", emoji: "🍩", extra: "🍬", category: "Food" },
-  { id: 55, name: "Ice Cream Clockman", faction: "Clock", titan: false, flying: false, color: "Cyan", emoji: "🍦", extra: "❄️", category: "Food" },
+  { id: 50, name: "Taco Cameraman", faction: "Camera", titan: false, flying: false, color: "Yellow", emoji: "🌮", extra: "🌶️", category: "Food" },
+  { id: 51, name: "Burrito Speakerman", faction: "Speaker", titan: false, flying: false, color: "Brown", emoji: "🌯", extra: "🔥", category: "Food" },
+  { id: 52, name: "Cake TV Man", faction: "TV", titan: false, flying: false, color: "Pink", emoji: "🎂", extra: "🍓", category: "Food" },
+  { id: 53, name: "Toilet Turkey", faction: "Toilet", titan: false, flying: false, color: "Brown", emoji: "🦃", extra: "🍗", category: "Food" },
+  { id: 54, name: "Pizza Cameraman", faction: "Camera", titan: false, flying: false, color: "Red", emoji: "🍕", extra: "🧀", category: "Food" },
+  { id: 55, name: "Ramen Chef TV Man", faction: "TV", titan: false, flying: false, color: "Orange", emoji: "🍜", extra: "🥢", category: "Food" },
   { id: 56, name: "Bartholomew", faction: "Special", titan: false, flying: false, color: "Purple", emoji: "👾", extra: "👑", category: "Special" },
 
+  // v2.6 Time Travel Units (57-60)
   { id: 57, name: "Caveman Cameraman", faction: "Camera", titan: false, flying: false, color: "Brown", emoji: "🦴", extra: "🪨", category: "TimeTravel" },
   { id: 58, name: "Future Speakerman", faction: "Speaker", titan: false, flying: true, color: "Cyan", emoji: "🛸", extra: "🔮", category: "TimeTravel" },
   { id: 59, name: "Paradox TV Man", faction: "TV", titan: true, flying: true, color: "Purple", emoji: "🌀", extra: "⏳", category: "TimeTravel" },
   { id: 60, name: "Chrono Toilet", faction: "Toilet", titan: false, flying: true, color: "Gold", emoji: "⏱️", extra: "🚽", category: "TimeTravel" },
 
+  // v2.6 Elemental Chaos Units (61-66)
   { id: 61, name: "Lava Cameraman", faction: "Camera", titan: false, flying: false, color: "Red", emoji: "🌋", extra: "🔥", category: "Elemental" },
   { id: 62, name: "Frost Speakerman", faction: "Speaker", titan: false, flying: false, color: "Cyan", emoji: "🧊", extra: "❄️", category: "Elemental" },
   { id: 63, name: "Storm TV Man", faction: "TV", titan: false, flying: true, color: "Yellow", emoji: "⛈️", extra: "⚡", category: "Elemental" },
@@ -155,6 +206,7 @@ const UNITS = [
   { id: 65, name: "Glacier Titan Cameraman", faction: "Camera", titan: true, flying: true, color: "Blue", emoji: "🏔️", extra: "🧊", category: "Elemental" },
   { id: 66, name: "Thunder Clockman", faction: "Clock", titan: false, flying: true, color: "Yellow", emoji: "⚡", extra: "⏰", category: "Elemental" },
 
+  // Toilets & Bosses (67-78)
   { id: 67, name: "Skibidi Toilet", faction: "Toilet", titan: false, flying: false, color: "White", emoji: "🚽", extra: "🎶", category: "Toilet" },
   { id: 68, name: "G-Man Toilet", faction: "Toilet", titan: true, flying: true, color: "Gold", emoji: "😎", extra: "⚡", category: "Boss" },
   { id: 69, name: "Scientist Toilet", faction: "Toilet", titan: true, flying: false, color: "Gray", emoji: "🥽", extra: "🧪", category: "Boss" },
@@ -211,17 +263,65 @@ function updateHud() {
   document.getElementById("coinCount").textContent = saveData.coins;
   document.getElementById("streakCount").textContent = saveData.streak;
   document.getElementById("wipeCount").textContent = saveData.wipes;
+  document.getElementById("boostCount").textContent = saveData.boosts;
+
   const arenaWipe = document.getElementById("arenaWipeCount");
   if (arenaWipe) arenaWipe.textContent = saveData.wipes;
+  const arenaBoost = document.getElementById("arenaBoostCount");
+  if (arenaBoost) arenaBoost.textContent = saveData.boosts;
+  const modalBoost = document.getElementById("modalBoostCount");
+  if (modalBoost) modalBoost.textContent = saveData.boosts;
+
   const clickScore = document.getElementById("clickerScore");
   if (clickScore) clickScore.textContent = saveData.clickerClicks;
-  document.getElementById("endingProgress").textContent = `${saveData.unlockedEndings.length}/${ENDINGS_CATALOG.length}`;
+  const nextMile = document.getElementById("nextMilestoneText");
+  if (nextMile) {
+    const nextGoal = Math.min(100000, (Math.floor(saveData.clickerClicks / 5000) + 1) * 5000);
+    nextMile.textContent = saveData.clickerClicks >= 100000
+      ? "🎉 All 100K Clicker Backgrounds Unlocked!"
+      : `Next Background Unlock: ${nextGoal.toLocaleString()} Clicks`;
+  }
 
-  if (saveData.trollUnlocked) {
+  document.getElementById("endingProgress").textContent = `${saveData.unlockedEndings.length}/${ENDINGS_CATALOG.length}`;
+  const modalEnd = document.getElementById("modalEndingCount");
+  if (modalEnd) modalEnd.textContent = `${saveData.unlockedEndings.length}/${ENDINGS_CATALOG.length}`;
+
+  if (saveData.fiveBotsUnlocked) document.getElementById("fiveBotsBtn").classList.remove("hidden");
+  if (saveData.trollPanelUnlocked) {
     document.getElementById("menuTrollBtn").classList.remove("hidden");
-    document.getElementById("trollBgChip").classList.remove("hidden");
+    document.getElementById("arenaTrollBtn").classList.remove("hidden");
   }
   if (saveData.coins >= 1000) unlockEnding("rich_player");
+  renderBackgroundGrid();
+}
+
+function renderBackgroundGrid() {
+  const container = document.getElementById("bgGridContainer");
+  if (!container) return;
+  container.innerHTML = "";
+
+  BACKGROUNDS.forEach(bg => {
+    const unlocked = saveData.clickerClicks >= bg.reqClicks;
+    const btn = document.createElement("button");
+    btn.className = `bg-chip ${unlocked ? "" : "locked"}`;
+    btn.textContent = unlocked ? bg.label : `🔒 ${bg.label}`;
+    btn.onclick = () => {
+      if (!unlocked) {
+        alert(`Reach ${bg.reqClicks.toLocaleString()} clicks in Unit Clicker to unlock ${bg.label}!`);
+        return;
+      }
+      changeBackground(bg.id);
+    };
+    container.appendChild(btn);
+  });
+
+  if (saveData.trollBgUnlocked) {
+    const trollBtn = document.createElement("button");
+    trollBtn.className = "bg-chip";
+    trollBtn.textContent = "🌈 TROLL TROLL TROLL";
+    trollBtn.onclick = () => changeBackground("bg-troll");
+    container.appendChild(trollBtn);
+  }
 }
 
 function unlockEnding(id) {
@@ -251,7 +351,6 @@ function startGame(mode) {
   document.getElementById("gameArena").classList.remove("hidden");
   document.getElementById("bossProgressBadge").classList.add("hidden");
   document.getElementById("timerBadge").classList.add("hidden");
-  document.getElementById("arenaTrollBtn").classList.toggle("hidden", !saveData.trollUnlocked);
   document.getElementById("mpAnswerBtns").classList.add("hidden");
 
   if (mode === "custom") {
@@ -272,6 +371,9 @@ function startGame(mode) {
     document.getElementById("modeTitle").textContent = "⚡ Fast Play (1m 30s)";
     document.getElementById("timerBadge").classList.remove("hidden");
     startCountdown("Time's up! Fast Play round ended.");
+  } else if (mode === "fivebots") {
+    activeBoard = shuffleArray(UNITS).slice(0, 24);
+    document.getElementById("modeTitle").textContent = "🤖 5 Bots vs. You (24)";
   } else if (mode === "bossrush") {
     bossRound = 1;
     timeLeft = 180;
@@ -292,12 +394,22 @@ function startGame(mode) {
     impossibleTimer = setInterval(() => {
       waited++;
       if (waited === 60) {
-        saveData.trollUnlocked = true;
-        unlockEnding("impossible_patience");
-        unlockEnding("troll_king");
+        saveData.fiveBotsUnlocked = true;
+        unlockEnding("wait_1m");
         persistSave();
-        document.getElementById("arenaTrollBtn").classList.remove("hidden");
-        addChatMessage("😈 SECRET", "1 Minute survived! Host Admin Troll Panel unlocked!");
+        addChatMessage("🤖 SECRET", "1 Minute survived! '5 Bots vs. You' unlocked!");
+      }
+      if (waited === 300) {
+        saveData.trollBgUnlocked = true;
+        unlockEnding("wait_5m");
+        persistSave();
+        addChatMessage("🌈 SECRET", "5 Minutes survived! 'TROLL TROLL TROLL' background unlocked!");
+      }
+      if (waited === 600) {
+        saveData.trollPanelUnlocked = true;
+        unlockEnding("wait_10m");
+        persistSave();
+        addChatMessage("😈 SECRET", "10 Minutes survived! Host Admin Troll Panel unlocked!");
       }
     }, 1000);
   } else {
@@ -374,6 +486,22 @@ function toggleFlip(id) {
   renderBoard();
 }
 
+function useSmartHintBoost() {
+  if (saveData.boosts <= 0) {
+    alert("No Smart Hint Boosts left! Claim free boosts or redeem a code.");
+    return;
+  }
+  const candidates = activeBoard.filter(u => !flippedIds.has(u.id) && u.id !== secretUnit.id);
+  if (candidates.length === 0) return;
+
+  saveData.boosts--;
+  const count = Math.min(4, candidates.length);
+  shuffleArray(candidates).slice(0, count).forEach(u => flippedIds.add(u.id));
+  persistSave();
+  renderBoard();
+  addChatMessage("⚡ SMART HINT", `Eliminated ${count} wrong units!`);
+}
+
 function useHalfBoardWipe() {
   if (saveData.wipes <= 0) {
     alert("No Half-Board Wipes left! Buy one in the Coin Shop for 1,000 Coins.");
@@ -406,7 +534,7 @@ function renderQuickAskButtons() {
     { label: "📺 TV?", q: "Is it TV faction?" },
     { label: "⏰ Clock?", q: "Is it Clock faction?" },
     { label: "🚽 Toilet?", q: "Is it Toilet faction?" },
-    { label: "🍕 Food?", q: "Is it a Food unit?" },
+    { label: "🌮 Food?", q: "Is it a Food unit?" },
     { label: "⏳ Time Travel?", q: "Is it a Time Travel unit?" },
     { label: "⚡ Elemental?", q: "Is it an Elemental unit?" }
   ];
@@ -470,9 +598,16 @@ function evaluateBotAnswer(q, u) {
   if (q.includes("drill")) return u.faction === "Drill" ? "YES ✅ — Drill faction!" : "NO ❌ — Not Drill.";
   if (q.includes("pencil")) return u.faction === "Pencil" ? "YES ✅ — Pencil faction!" : "NO ❌ — Not Pencil.";
   if (q.includes("toilet")) return u.faction === "Toilet" ? "YES ✅ — Toilet faction!" : "NO ❌ — Not Toilet.";
-  if (q.includes("food") || q.includes("chef") || q.includes("pizza")) return u.category === "Food" ? "YES ✅ — Food unit!" : "NO ❌ — Not Food.";
-  if (q.includes("time travel") || q.includes("caveman") || q.includes("future") || q.includes("chrono")) return u.category === "TimeTravel" ? "YES ✅ — Time Travel unit!" : "NO ❌ — Not Time Travel.";
-  if (q.includes("element") || q.includes("lava") || q.includes("frost") || q.includes("storm")) return u.category === "Elemental" ? "YES ✅ — Elemental unit!" : "NO ❌ — Not Elemental.";
+  if (q.includes("woman")) return u.name.toLowerCase().includes("woman") ? "YES ✅ — Female unit!" : "NO ❌ — Not a woman unit.";
+  if (q.includes("food") || q.includes("chef") || q.includes("taco") || q.includes("burrito") || q.includes("cake") || q.includes("turkey") || q.includes("pizza")) {
+    return u.category === "Food" ? "YES ✅ — Food Update unit!" : "NO ❌ — Not a Food unit.";
+  }
+  if (q.includes("time travel") || q.includes("caveman") || q.includes("future") || q.includes("chrono")) {
+    return u.category === "TimeTravel" ? "YES ✅ — Time Travel unit!" : "NO ❌ — Not Time Travel.";
+  }
+  if (q.includes("element") || q.includes("lava") || q.includes("frost") || q.includes("storm")) {
+    return u.category === "Elemental" ? "YES ✅ — Elemental unit!" : "NO ❌ — Not Elemental.";
+  }
   if (q.includes("boss")) return u.category === "Boss" ? "YES ✅ — Heavy Boss unit!" : "NO ❌ — Not a Boss.";
   if (q.includes("purple or blue")) return (u.color === "Purple" || u.color === "Blue" || u.color === "Cyan") ? "YES ✅ — Purple/Blue tones!" : "NO ❌ — Different color.";
   if (q.includes("red or gold")) return (u.color === "Red" || u.color === "Gold" || u.color === "Orange") ? "YES ✅ — Red/Gold/Orange tones!" : "NO ❌ — Different color.";
@@ -515,6 +650,7 @@ function makeFinalGuess(unitId) {
     saveData.streak++;
     unlockEnding("first_win");
     if (currentMode === "fast") unlockEnding("fast_win");
+    if (currentMode === "fivebots") unlockEnding("five_bots_win");
     if (saveData.streak >= 5) unlockEnding("streak_5");
     if (guessed.category === "TimeTravel") unlockEnding("time_paradox");
     if (guessed.category === "Elemental") unlockEnding("elemental_master");
@@ -556,10 +692,23 @@ function closeModal(id) {
   document.getElementById(id).classList.remove("open");
 }
 
-function clickTitanCoin() {
-  saveData.coins += 1;
-  saveData.clickerClicks += 1;
+function clickTitanUnit(amount) {
+  saveData.clickerClicks += amount;
+  saveData.coins += amount;
+  if (saveData.clickerClicks >= 1000) unlockEnding("cookie_bg");
+  if (saveData.clickerClicks >= 5000) unlockEnding("clicker_5k");
   persistSave();
+}
+
+function clickCornerToilet() {
+  clickTitanUnit(10);
+  alert(`🚽 Secret Toilet Clicker! +10 Clicks & +10 Coins (Total Clicks: ${saveData.clickerClicks.toLocaleString()})`);
+}
+
+function claimFreeDailyBoost() {
+  saveData.boosts += 3;
+  persistSave();
+  alert("🎁 +3 Smart Hint Boosts added!");
 }
 
 function renderShop() {
@@ -679,26 +828,40 @@ function redeemPromo() {
     return;
   }
 
-  const codes = {
+  const coinCodes = {
     "BOSS26": 500,
     "TTD2026": 300,
-    "TIMETRAVEL": 250,
-    "PIZZA": 150
+    "TIMETRAVEL": 250
   };
 
-  if (codes[code]) {
-    saveData.coins += codes[code];
+  if (coinCodes[code]) {
+    saveData.coins += coinCodes[code];
     saveData.redeemedCodes.push(code);
     unlockEnding("promo_hunter");
     persistSave();
-    alert(`🎟️ Redeemed! +${codes[code]} Coins!`);
+    alert(`🎟️ Redeemed! +${coinCodes[code]} Coins!`);
+  } else if (code === "TTD2025" || code === "FOODUPDATE") {
+    saveData.boosts += 5;
+    saveData.redeemedCodes.push(code);
+    unlockEnding("promo_hunter");
+    persistSave();
+    alert("🎟️ Redeemed! +5 Smart Hint Boosts!");
+  } else if (code === "CLICK5K") {
+    saveData.clickerClicks += 5000;
+    saveData.coins += 500;
+    saveData.redeemedCodes.push(code);
+    unlockEnding("clicker_5k");
+    persistSave();
+    alert("👆 Redeemed! +5,000 Unit Clicker Score & +500 Coins!");
   } else if (code === "PIZZARAIN") {
     triggerPizzaRain();
   } else if (code === "TROLL") {
-    saveData.trollUnlocked = true;
-    unlockEnding("troll_king");
+    saveData.fiveBotsUnlocked = true;
+    saveData.trollBgUnlocked = true;
+    saveData.trollPanelUnlocked = true;
+    unlockEnding("wait_10m");
     persistSave();
-    alert("😈 Host Admin Troll Panel Unlocked!");
+    alert("😈 Unlocked 5 Bots vs. You, TROLL TROLL TROLL BG, and Host Admin Troll Panel!");
   } else {
     alert("Invalid code!");
   }
