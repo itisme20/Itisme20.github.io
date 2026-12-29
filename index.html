@@ -23,11 +23,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
       transition: background 0.35s ease;
     }
 
-    /* Custom & Clicker Milestone Backgrounds with Matching Tinted Glass */
     body.bg-camera { --bg-grad: linear-gradient(135deg, #0284c7, #1e3a8a, #0f172a); --panel-tint: rgba(2, 132, 199, 0.34); }
     body.bg-speaker { --bg-grad: linear-gradient(135deg, #dc2626, #7f1d1d, #18181b); --panel-tint: rgba(220, 38, 38, 0.34); }
     body.bg-tv { --bg-grad: linear-gradient(135deg, #7e22ce, #3b0764, #090d16); --panel-tint: rgba(126, 34, 206, 0.36); }
@@ -47,7 +46,6 @@
     body.bg-cookie { --bg-grad: linear-gradient(135deg, #92400e, #d97706, #451a03); --panel-tint: rgba(180, 83, 9, 0.36); }
     body.bg-troll { --bg-grad: repeating-linear-gradient(45deg, #ff007f 0 22px, #ffbe0b 22px 44px, #3a86ff 44px 66px); --panel-tint: rgba(255, 0, 127, 0.36); }
 
-    /* Clicker 5K - 100K Backgrounds */
     body.bg-c5k { --bg-grad: linear-gradient(135deg, #10b981, #047857, #064e3b); --panel-tint: rgba(16, 185, 129, 0.34); }
     body.bg-c10k { --bg-grad: linear-gradient(135deg, #3b82f6, #1d4ed8, #1e3a8a); --panel-tint: rgba(59, 130, 246, 0.34); }
     body.bg-c15k { --bg-grad: linear-gradient(135deg, #a855f7, #6d28d9, #4c1d95); --panel-tint: rgba(168, 85, 247, 0.34); }
@@ -70,260 +68,184 @@
     body.bg-c100k { --bg-grad: linear-gradient(135deg, #fde047, #ec4899, #3b82f6); --panel-tint: rgba(236, 72, 153, 0.38); }
 
     .top-corner-btn {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      background: var(--panel-tint);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--panel-border);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      z-index: 40;
+      position: fixed; top: 14px; right: 14px;
+      background: var(--panel-tint); backdrop-filter: blur(12px);
+      border: 1px solid var(--panel-border); color: #fff;
+      padding: 9px 15px; border-radius: 12px; font-weight: 700; cursor: pointer; z-index: 40;
     }
 
     .corner-toilet-btn {
-      position: fixed;
-      bottom: 16px;
-      right: 16px;
-      background: var(--panel-tint);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--panel-border);
-      color: #fff;
-      font-size: 1.65rem;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      z-index: 40;
+      position: fixed; bottom: 14px; right: 14px;
+      background: var(--panel-tint); backdrop-filter: blur(12px);
+      border: 1px solid var(--panel-border); color: #fff;
+      font-size: 1.65rem; width: 54px; height: 54px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 40;
     }
 
+    /* CUSTOM TINTED GLASS NOTIFICATION BANNER (Zero Browser Alert Popups) */
+    .custom-toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-160%);
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(18px);
+      border: 2px solid #fbbf24;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+      color: #fff; padding: 13px 22px; border-radius: 16px;
+      font-weight: 700; font-size: 0.96rem;
+      z-index: 9999; display: flex; align-items: center; gap: 10px;
+      transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+      max-width: 92vw; text-align: center;
+    }
+    .custom-toast.show { transform: translateX(-50%) translateY(0); }
+
     .center-card {
-      width: 96%;
-      max-width: 1120px;
+      width: 96%; max-width: 1120px;
       background: var(--panel-tint);
       backdrop-filter: blur(20px) saturate(145%);
       -webkit-backdrop-filter: blur(20px) saturate(145%);
       border: 1px solid var(--panel-border);
-      border-radius: 26px;
-      padding: 36px 34px;
-      text-align: center;
+      border-radius: 26px; padding: 34px 30px; text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
       transition: background 0.35s ease;
     }
 
     .arena-card {
-      width: 96%;
-      max-width: 1240px;
+      width: 96%; max-width: 1260px;
       background: var(--panel-tint);
       backdrop-filter: blur(20px) saturate(145%);
       -webkit-backdrop-filter: blur(20px) saturate(145%);
       border: 1px solid var(--panel-border);
-      border-radius: 26px;
-      padding: 26px;
+      border-radius: 26px; padding: 24px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
       transition: background 0.35s ease;
     }
 
-    h1 { margin: 6px 0 6px; font-size: 2.15rem; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,0.32); }
-    .subtitle { color: #f8fafc; font-size: 1.05rem; margin-bottom: 18px; opacity: 0.94; }
+    h1 { margin: 6px 0 6px; font-size: 2.1rem; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,0.32); }
+    .subtitle { color: #f8fafc; font-size: 1.02rem; margin-bottom: 16px; opacity: 0.94; }
 
-    .stat-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-      margin-bottom: 22px;
-    }
+    .stat-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 18px; }
     .streak-pill {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.16);
+      display: inline-block; background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255,255,255,0.26);
-      padding: 7px 16px;
-      border-radius: 999px;
-      font-size: 0.95rem;
-      font-weight: 700;
+      padding: 6px 14px; border-radius: 999px; font-size: 0.9rem; font-weight: 700;
+    }
+    .rank-badge {
+      background: linear-gradient(135deg, rgba(251,191,36,0.35), rgba(217,119,6,0.45));
+      border-color: #fbbf24; color: #fde047;
     }
 
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 14px;
-      margin-bottom: 16px;
-    }
+    .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 14px; }
 
     button {
-      border: none;
-      color: #fff;
-      padding: 11px 18px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: transform 0.12s, filter 0.15s;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.26);
+      border: none; color: #fff; padding: 10px 16px; border-radius: 12px;
+      font-weight: 700; font-size: 0.92rem; cursor: pointer;
+      transition: transform 0.12s, filter 0.15s; box-shadow: 0 4px 12px rgba(0,0,0,0.26);
     }
     button:hover { filter: brightness(1.12); transform: translateY(-2px); }
     button:active { transform: scale(0.97); }
 
-    button.btn-easy {
-      padding: 16px 28px;
-      font-size: 1.15rem;
-      border-radius: 15px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.32);
-    }
-    button.btn-hard {
-      padding: 8px 14px;
-      font-size: 0.82rem;
-      border-radius: 10px;
-      opacity: 0.94;
-    }
+    button.btn-easy { padding: 15px 26px; font-size: 1.12rem; border-radius: 15px; }
+    button.btn-hard { padding: 8px 13px; font-size: 0.82rem; border-radius: 10px; }
 
     .c-blue { background: #2563eb; }
     .c-red { background: #dc2626; }
     .c-orange { background: #d97706; }
-    .c-dark { background: rgba(15, 23, 42, 0.62); border: 1px solid rgba(255,255,255,0.24); }
+    .c-dark { background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255,255,255,0.24); }
     .c-green { background: #16a34a; }
     .c-purple { background: #7c3aed; }
     .c-gold { background: linear-gradient(135deg, #f59e0b, #b45309); }
     .c-cyan { background: #0284c7; }
 
     input[type="text"] {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(255,255,255,0.28);
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      text-align: center;
+      background: rgba(15, 23, 42, 0.58); border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 0.92rem; text-align: center;
     }
     input[type="text"]::placeholder { color: rgba(255,255,255,0.75); }
 
-    .bg-drawer {
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px solid rgba(255,255,255,0.22);
-    }
-    .bg-grid {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 12px;
-    }
+    .bg-drawer { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.22); }
+    .bg-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 10px; }
     .bg-chip {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(255,255,255,0.24);
-      padding: 7px 12px;
-      border-radius: 9px;
-      font-size: 0.8rem;
+      background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255,255,255,0.24);
+      padding: 6px 11px; border-radius: 9px; font-size: 0.78rem;
     }
-    .bg-chip.locked { opacity: 0.48; }
 
-    /* ARENA & CARDS */
+    .toolbar-box {
+      background: rgba(15, 23, 42, 0.44);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 14px; padding: 10px 12px; margin-top: 10px;
+    }
+    .toolbar-label {
+      font-size: 0.78rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.5px; color: #fde047; margin-bottom: 6px; display: block;
+    }
+    .pill-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .mini-btn { padding: 5px 9px; font-size: 0.76rem; border-radius: 8px; }
+    .letter-btn {
+      padding: 5px 8px; font-size: 0.76rem; border-radius: 7px; min-width: 29px;
+      background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(255,255,255,0.22);
+    }
+
     .board-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
-      gap: 11px;
-      margin-top: 14px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 11px; margin-top: 14px;
     }
     .unit-card {
-      background: rgba(15, 23, 42, 0.58);
-      border: 2px solid rgba(255,255,255,0.24);
-      border-radius: 14px;
-      padding: 10px 8px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      user-select: none;
+      background: rgba(15, 23, 42, 0.62); border: 2px solid rgba(255,255,255,0.24);
+      border-radius: 15px; padding: 10px 8px; text-align: center; cursor: pointer;
+      transition: all 0.18s ease; user-select: none;
+      display: flex; flex-direction: column; justify-content: space-between;
     }
     .unit-card:hover { border-color: #fde047; transform: translateY(-2px); }
-    .unit-card.flipped { opacity: 0.25; filter: grayscale(100%); transform: scale(0.95); }
+    .unit-card.flipped { opacity: 0.24; filter: grayscale(100%); transform: scale(0.95); }
     .unit-card.border-gold { border-color: #fbbf24; box-shadow: 0 0 12px rgba(251,191,36,0.55); }
     .unit-card.border-elemental { border-color: #c084fc; box-shadow: 0 0 12px rgba(192,132,252,0.55); }
 
     .unit-visual {
-      width: 62px; height: 62px; margin: 0 auto 6px;
-      border-radius: 12px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 2.1rem;
-      background: rgba(255, 255, 255, 0.14);
-      position: relative;
+      width: 72px; height: 64px; margin: 0 auto 6px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; gap: 3px;
+      font-size: 1.7rem; background: rgba(255, 255, 255, 0.13); position: relative;
     }
     .unit-visual.portrait-mode {
       border: 2px solid rgba(255,255,255,0.45);
       box-shadow: inset 0 0 12px rgba(255,255,255,0.25);
     }
-    .portrait-crown {
-      position: absolute;
-      top: -6px;
-      right: -6px;
-      font-size: 1rem;
-    }
-    .unit-name { font-size: 0.82rem; font-weight: 700; line-height: 1.2; margin-bottom: 4px; }
-    .unit-tags { font-size: 0.72rem; color: #f1f5f9; opacity: 0.88; }
-    .guess-btn {
-      margin-top: 6px; width: 100%; padding: 5px;
-      font-size: 0.76rem; background: #16a34a;
-    }
+    .portrait-crown { position: absolute; top: -7px; right: -6px; font-size: 0.95rem; }
+    .unit-name { font-size: 0.84rem; font-weight: 800; line-height: 1.2; margin-bottom: 4px; color: #fff; }
+    .unit-desc { font-size: 0.71rem; color: #e2e8f0; line-height: 1.3; margin-bottom: 6px; }
+    .guess-btn { width: 100%; padding: 5px; font-size: 0.76rem; background: #16a34a; border-radius: 8px; }
 
     .chat-box {
-      max-height: 175px; overflow-y: auto;
-      background: rgba(15, 23, 42, 0.54);
-      border: 1px solid rgba(255,255,255,0.22);
-      border-radius: 12px; padding: 12px;
-      margin: 12px 0; text-align: left; font-size: 0.92rem;
+      max-height: 155px; overflow-y: auto; background: rgba(15, 23, 42, 0.56);
+      border: 1px solid rgba(255,255,255,0.22); border-radius: 12px; padding: 10px 12px;
+      margin: 10px 0; text-align: left; font-size: 0.9rem;
     }
-    .chat-msg { margin-bottom: 6px; }
+    .chat-msg { margin-bottom: 5px; }
 
-    /* MODALS */
     .modal-backdrop {
       display: none; position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(6px);
+      background: rgba(0, 0, 0, 0.74); backdrop-filter: blur(6px);
       z-index: 100; align-items: center; justify-content: center; padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      background: rgba(20, 24, 38, 0.95);
-      border: 1px solid rgba(255,255,255,0.24);
-      border-radius: 20px;
-      max-width: 740px; width: 100%;
-      max-height: 85vh; overflow-y: auto;
-      padding: 22px; text-align: left;
+      background: rgba(20, 24, 38, 0.96); border: 1px solid rgba(255,255,255,0.26);
+      border-radius: 20px; max-width: 740px; width: 100%;
+      max-height: 85vh; overflow-y: auto; padding: 22px; text-align: left;
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .update-section {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
     .update-section h4 { margin: 0 0 8px; color: #38bdf8; font-size: 1.05rem; }
     .update-section ul { margin: 0; padding-left: 18px; line-height: 1.65; color: #e2e8f0; font-size: 0.92rem; }
-    .shop-grid, .deck-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px;
-    }
+    .shop-grid, .deck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
     .shop-item {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 12px; padding: 12px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
     }
     .deck-chip {
-      padding: 8px; border-radius: 9px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255,255,255,0.18);
-      cursor: pointer; font-size: 0.82rem;
+      padding: 8px; border-radius: 9px; background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255,255,255,0.18); cursor: pointer; font-size: 0.82rem;
     }
     .deck-chip.selected { background: #0284c7; border-color: #7dd3fc; }
     .hidden { display: none !important; }
@@ -335,6 +257,8 @@
   </style>
 </head>
 <body>
+  <div id="customToast" class="custom-toast"></div>
+
   <button class="top-corner-btn" onclick="openModal('updateModal')">📜 Update Log</button>
   <button class="corner-toilet-btn" onclick="clickCornerToilet()" title="Toilet Clicker">🚽</button>
 
@@ -348,6 +272,8 @@
       <span class="streak-pill">🔥 Win Streak: <span id="streakCount">0</span></span>
       <span class="streak-pill" style="color:#fde047;">🪙 Coins: <span id="coinCount">0</span></span>
       <span class="streak-pill" style="color:#38bdf8;">💣 Half-Wipes: <span id="wipeCount">0</span></span>
+      <span id="instantWinPill" class="streak-pill hidden" style="color:#4ade80;">💎 Instant Wins: <span id="instantWinCount">0</span></span>
+      <span id="wealthBadgePill" class="streak-pill rank-badge hidden"></span>
     </div>
 
     <!-- EASY MODES (BIGGER & PROMINENT) -->
@@ -356,7 +282,7 @@
       <button class="c-orange btn-easy" onclick="startGame('fast')">⚡ Fast Play (1m 30s)</button>
     </div>
 
-    <!-- HARDER MODES (COMPACT & SLEEK) -->
+    <!-- HARDER MODES (COMPACT) -->
     <div class="btn-row">
       <button class="c-red btn-hard" onclick="startGame('extreme')">🔥 50-Card Extreme</button>
       <button class="c-dark btn-hard" onclick="startGame('impossible')">💀 You Literally Can't Beat This</button>
@@ -383,7 +309,7 @@
     <!-- BOOSTS, ENDINGS, CUSTOM BACKGROUNDS & CODES -->
     <div class="btn-row">
       <button class="c-blue" onclick="openModal('boostsModal')">⚡ Boosts (<span id="boostCount">0</span>)</button>
-      <button class="c-orange" onclick="openModal('endingsModal')">🏆 Endings (<span id="endingProgress">0/22</span>)</button>
+      <button class="c-orange" onclick="openModal('endingsModal')">🏆 Endings (<span id="endingProgress">0/24</span>)</button>
       <button class="c-purple" onclick="toggleBgDrawer()">🎨 Custom Backgrounds</button>
       <input type="text" id="promoInput" placeholder="ENTER BOOST CODE" style="width:165px;" />
       <button class="c-red" onclick="redeemPromo()">Redeem</button>
@@ -394,7 +320,7 @@
       <button id="menuTrollBtn" class="c-red hidden" onclick="openModal('trollModal')">😈 Host Admin Troll Panel</button>
     </div>
 
-    <!-- CUSTOM BACKGROUND SELECTOR (PRE-POPULATED SO IT ALWAYS WORKS) -->
+    <!-- CUSTOM BACKGROUND SELECTOR -->
     <div id="bgDrawer" class="bg-drawer">
       <div style="font-size:0.9rem;font-weight:700;">🎨 Select Custom Background</div>
       <div class="bg-grid" id="bgGridContainer">
@@ -451,16 +377,30 @@
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         <button class="c-blue" onclick="useSmartHintBoost()">⚡ Smart Hint (<span id="arenaBoostCount">0</span>)</button>
         <button class="c-gold" onclick="useHalfBoardWipe()">💣 Half-Board Wipe (<span id="arenaWipeCount">0</span>)</button>
+        <button id="arenaInstantWinBtn" class="c-green hidden" onclick="useInstantWinToken()">💎 Instant Win (<span id="arenaInstantCount">0</span>)</button>
         <button id="arenaTrollBtn" class="c-red hidden" onclick="openModal('trollModal')">😈 Troll Panel</button>
         <button class="c-dark" onclick="returnToMenu()">🚪 Back to Menu</button>
       </div>
     </div>
 
-    <div id="quickAskBar" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;"></div>
+    <div class="toolbar-box">
+      <span class="toolbar-label">💬 Quick-Ask Trait Questions</span>
+      <div id="quickAskBar" class="pill-wrap"></div>
+    </div>
+
+    <div class="toolbar-box">
+      <span class="toolbar-label">🧹 Quick-Remove Wrong Units</span>
+      <div id="quickRemoveBar" class="pill-wrap"></div>
+    </div>
+
+    <div class="toolbar-box">
+      <span class="toolbar-label">🔤 Starting Letter (A–Z) — Ask First Letter</span>
+      <div id="alphabetBar" class="pill-wrap"></div>
+    </div>
 
     <div class="chat-box" id="chatBox"></div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <input type="text" id="questionInput" style="flex:1;text-align:left;" placeholder="Ask about faction, Titan, flying, color, woman, Food, Future/Time Travel, or Elemental..." onkeydown="if(event.key==='Enter') sendQuestion()" />
+      <input type="text" id="questionInput" style="flex:1;text-align:left;" placeholder="Ask about faction, Titan, flying, color, woman, Food, Future/Time Travel, Elemental, or first letter..." onkeydown="if(event.key==='Enter') sendQuestion()" />
       <button class="c-blue" onclick="sendQuestion()">Ask</button>
       <div id="mpAnswerBtns" class="hidden" style="display:flex;gap:6px;">
         <button class="c-green" onclick="sendMpReply('YES ✅')">YES</button>
@@ -468,14 +408,14 @@
       </div>
     </div>
 
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
       <span style="font-size:0.9rem;">Tap cards to flip down • Click <b>Guess</b> when ready</span>
       <span class="streak-pill">Remaining: <b id="remainingCount">24</b></span>
     </div>
     <div class="board-grid" id="boardGrid"></div>
   </div>
 
-  <!-- COIN SHOP MODAL -->
+  <!-- MODALS -->
   <div id="shopModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -486,7 +426,6 @@
     </div>
   </div>
 
-  <!-- CUSTOM DECK BUILDER MODAL -->
   <div id="deckModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -501,7 +440,6 @@
     </div>
   </div>
 
-  <!-- BOOSTS MODAL -->
   <div id="boostsModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -513,7 +451,6 @@
     </div>
   </div>
 
-  <!-- UNIT CLICKER MODAL -->
   <div id="clickerModal" class="modal-backdrop">
     <div class="modal-card" style="text-align:center;">
       <div class="modal-header">
@@ -527,18 +464,16 @@
     </div>
   </div>
 
-  <!-- ENDINGS MODAL -->
   <div id="endingsModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 style="margin:0;">🏆 Endings (<span id="modalEndingCount">0/22</span>)</h3>
+        <h3 style="margin:0;">🏆 Endings & Wealth Badges (<span id="modalEndingCount">0/24</span>)</h3>
         <button class="c-dark" onclick="closeModal('endingsModal')">✖</button>
       </div>
       <div id="endingsList" style="display:grid;gap:8px;"></div>
     </div>
   </div>
 
-  <!-- CODES MODAL -->
   <div id="codesModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -555,7 +490,6 @@
     </div>
   </div>
 
-  <!-- EXPANDED SPOILER-FREE UPDATE LOG MODAL -->
   <div id="updateModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -566,12 +500,11 @@
       <div class="update-section">
         <h4>🚀 v2.6 — The Time Travel, Elemental & Boss Rush Update (78 Units)</h4>
         <ul>
-          <li><b>Future & Time Travel Units (4 New):</b> Added <b>Caveman Cameraman</b>, <b>Future Speakerman</b>, <b>Paradox TV Man</b>, and <b>Chrono Toilet</b>, plus a new <b>Future / Time Travel</b> Quick-Ask trait button.</li>
+          <li><b>Future & Time Travel Units (4 New):</b> Added <b>Caveman Cameraman</b>, <b>Future Speakerman</b>, <b>Paradox TV Man</b>, and <b>Chrono Toilet</b>, plus a new <b>Future / Time Travel</b> Quick-Ask and Quick-Remove filter.</li>
           <li><b>Elemental Chaos Units (6 New):</b> Added <b>Lava Cameraman</b>, <b>Frost Speakerman</b>, <b>Storm TV Man</b>, <b>Inferno Titan Speakerman</b>, <b>Glacier Titan Cameraman</b>, and <b>Thunder Clockman</b> with Elemental trait filtering.</li>
           <li><b>Boss Rush Mode:</b> Battle 5 heavy Boss units back-to-back on a 3-minute countdown timer—each defeated Boss grants +20 seconds of bonus time and clearing all 5 awards <b>+100 Coins</b>!</li>
-          <li><b>Coin & Streak Shop:</b> Earn <b>+25 Coins</b> on every win to buy the <b>Half-Board Wipe</b> booster (1,000 Coins, eliminates half the remaining wrong units), <b>Extra Unit Emojis</b> (300 Coins), <b>Official Unit Portraits</b> (600 Coins), and <b>Golden & Elemental Card Borders</b> (400 Coins).</li>
-          <li><b>Custom Deck Builder:</b> Select any 24 favorite units from the 78-unit roster to create your own custom board for Custom Deck matches.</li>
-          <li><b>Spacious Tinted Glass Interface:</b> Upgraded the welcome screen and game arena with a larger layout, prominent Easy Mode buttons, and color-tinted translucent glass that matches your active Custom Background.</li>
+          <li><b>Expanded Coin & Streak Shop:</b> Earn <b>+25 Coins</b> on every win to buy the <b>Half-Board Wipe</b> booster (1,000 Coins), <b>Extra Unit Emojis</b> (300 Coins), <b>Official Unit Portraits</b> (600 Coins), <b>Golden & Elemental Card Borders</b> (400 Coins), <b>5x Smart Hint Pack</b> (200 Coins), and the <b>1,000,000 Coin 10 Free Instant Wins</b> pack!</li>
+          <li><b>Wealth Badges & Full Arena Toolbars:</b> Earn the <b>Pirate Badge</b> at 10,000 Coins and the <b>Treasure Hunter Badge</b> at 50,000 Coins, and use <b>Quick-Remove</b> and <b>A–Z Starting Letter</b> bars across every game mode.</li>
         </ul>
       </div>
 
@@ -579,22 +512,12 @@
         <h4>🍕 v2.5 — The Food Update (67 Units)</h4>
         <ul>
           <li><b>New Food Faction Units:</b> Added <b>Chef TV Man</b>, <b>Taco Cameraman</b>, <b>Burrito Speakerman</b>, <b>Cake TV Man</b>, <b>Toilet Turkey</b>, <b>Pizza Cameraman</b>, and <b>Ramen Chef TV Man</b>.</li>
-          <li><b>Quick-Ask Trait Toolbar:</b> Added one-tap trait questions for Titans, Flying units, Factions, Women units, and Food units across Solo, Extreme, and Fast Play modes.</li>
-          <li><b>Unit Clicker Milestone Backgrounds:</b> Added unlockable backgrounds every 5,000 clicks from 5K up to 100K alongside the Cookie Clicker theme.</li>
-        </ul>
-      </div>
-
-      <div class="update-section">
-        <h4>🌐 v2.4 — Online Multiplayer & Classic Modes</h4>
-        <ul>
-          <li><b>4-Digit Room Codes:</b> Host or join live 1v1 matches with a friend using simple 4-digit room codes and instant YES/NO quick-reply buttons.</li>
-          <li><b>Core Game Modes:</b> Includes Solo Standard (24), 50-Card Extreme, Fast Play (1m 30s), and endurance challenge modes.</li>
+          <li><b>Unit Clicker Milestone Backgrounds:</b> Added unlockable backgrounds every 5,000 clicks from 5K up to 100K alongside Cookie Clicker.</li>
         </ul>
       </div>
     </div>
   </div>
 
-  <!-- TROLL PANEL MODAL -->
   <div id="trollModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
