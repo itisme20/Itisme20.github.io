@@ -9,6 +9,8 @@ const DEFAULT_SAVE = {
   wipes: 0,
   instantWins: 0,
   clickerClicks: 0,
+  clickPower: 1,
+  billionsClaimed: 0,
   fiveBotsUnlocked: false,
   trollBgUnlocked: false,
   trollPanelUnlocked: false,
@@ -21,6 +23,10 @@ const DEFAULT_SAVE = {
 
 let saveData = JSON.parse(localStorage.getItem("ttd_gw_v26_spacious") || "null") || { ...DEFAULT_SAVE };
 if (typeof saveData.instantWins !== "number") saveData.instantWins = 0;
+if (typeof saveData.clickPower !== "number" || saveData.clickPower < 1) saveData.clickPower = 1;
+if (typeof saveData.billionsClaimed !== "number") {
+  saveData.billionsClaimed = Math.floor(saveData.clickerClicks / 1000000000);
+}
 
 function persistSave() {
   localStorage.setItem("ttd_gw_v26_spacious", JSON.stringify(saveData));
@@ -106,8 +112,8 @@ const ENDINGS_CATALOG = [
   { id: "wait_5m", name: "🌈 5-Minute Survivor", desc: "Wait 5 minutes in 'You Literally Can't Beat This'." },
   { id: "wait_10m", name: "😈 10-Minute Overlord", desc: "Wait 10 minutes in 'You Literally Can't Beat This'." },
   { id: "pizza_party", name: "🍕 Pizza Rain", desc: "Trigger Raining Pizzas on the screen." },
-  { id: "cookie_bg", name: "🍪 Cookie Baker", desc: "Reach 1,000 Unit Clicker clicks." },
-  { id: "clicker_5k", name: "👆 5K Click Master", desc: "Reach 5,000 Unit Clicker clicks." },
+  { id: "cookie_bg", name: "🍪 Cookie Baker", desc: "Reach 1,000 Toilet Clicker clicks." },
+  { id: "clicker_5k", name: "👆 5K Click Master", desc: "Reach 5,000 Toilet Clicker clicks." },
   { id: "mp_victor", name: "🌐 Online Rival", desc: "Win an Online Multiplayer match." },
   { id: "wrong_guess", name: "🤡 Blunder", desc: "Make an incorrect final guess." },
   { id: "promo_hunter", name: "🎟️ Code Breaker", desc: "Redeem a secret promo code." },
@@ -257,7 +263,6 @@ function updateHud() {
     if (arenaInstBtn) arenaInstBtn.classList.add("hidden");
   }
 
-  // Wealth Badges (10,000 Coins = Pirate, 50,000 Coins = Treasure Hunter)
   if (saveData.coins >= 1000) unlockEnding("rich_player");
   if (saveData.coins >= 10000) unlockEnding("pirate_badge");
   if (saveData.coins >= 50000) unlockEnding("treasure_hunter");
@@ -282,7 +287,7 @@ function updateHud() {
       nextGoal = Math.min(100000, (Math.floor(saveData.clickerClicks / 5000) + 1) * 5000);
     }
     nextMile.textContent = saveData.clickerClicks >= 100000
-      ? "🎉 All 100K Clicker Backgrounds Unlocked!"
+      ? "All 100K Clicker Backgrounds Unlocked! Next: 1 Billion Clicks (+1,000 Coins)"
       : `Next Background Unlock: ${nextGoal.toLocaleString()} Clicks`;
   }
 
@@ -311,7 +316,7 @@ function updateHud() {
 
 function selectBg(cls, reqClicks) {
   if (reqClicks > 0 && saveData.clickerClicks < reqClicks) {
-    showCustomPopup(`🔒 Reach ${reqClicks.toLocaleString()} clicks in Unit Clicker to unlock! (Current: ${saveData.clickerClicks.toLocaleString()})`);
+    showCustomPopup(`🔒 Reach ${reqClicks.toLocaleString()} clicks in Toilet Clicker to unlock! (Current: ${saveData.clickerClicks.toLocaleString()})`);
     return;
   }
   document.body.className = cls === "default" ? "" : cls;
@@ -766,23 +771,82 @@ function openModal(id) {
   if (id === "shopModal") renderShop();
   if (id === "deckModal") renderDeckBuilder();
   if (id === "endingsModal") renderEndings();
+  if (id === "clickerModal") updateClickerUi();
   document.getElementById(id).classList.add("open");
 }
 function closeModal(id) {
   document.getElementById(id).classList.remove("open");
 }
 
-function clickTitanUnit(amount) {
-  saveData.clickerClicks += amount;
-  saveData.coins += amount;
+const CLICK_UPGRADES = [
+  { power: 2, cost: 50 },
+  { power: 5, cost: 200 },
+  { power: 10, cost: 600 },
+  { power: 25, cost: 1500 },
+  { power: 50, cost: 4000 },
+  { power: 100, cost: 10000 },
+  { power: 250, cost: 25000 },
+  { power: 500, cost: 60000 },
+  { power: 1000, cost: 150000 }
+];
+
+function updateClickerUi() {
+  const pwrEl = document.getElementById("clickPowerDisplay");
+  if (pwrEl) pwrEl.textContent = saveData.clickPower.toLocaleString();
+  const cCoinEl = document.getElementById("clickerCoins");
+  if (cCoinEl) cCoinEl.textContent = saveData.coins.toLocaleString();
+
+  const upgBtn = document.getElementById("upgradeClickBtn");
+  if (upgBtn) {
+    const nextUpg = CLICK_UPGRADES.find(u => u.power > saveData.clickPower);
+    if (nextUpg) {
+      upgBtn.textContent = `Upgrade to +${nextUpg.power.toLocaleString()} Per Tap (Cost: ${nextUpg.cost.toLocaleString()} Coins)`;
+      upgBtn.disabled = false;
+    } else {
+      upgBtn.textContent = "MAX TAP POWER REACHED (+1,000 Per Tap)";
+      upgBtn.disabled = true;
+    }
+  }
+}
+
+function clickTitanUnit(customAmount) {
+  const gain = typeof customAmount === "number" ? customAmount : saveData.clickPower;
+  saveData.clickerClicks += gain;
+  saveData.coins += gain;
+
   if (saveData.clickerClicks >= 1000) unlockEnding("cookie_bg");
   if (saveData.clickerClicks >= 5000) unlockEnding("clicker_5k");
+
+  const currentBillions = Math.floor(saveData.clickerClicks / 1000000000);
+  if (currentBillions > saveData.billionsClaimed) {
+    const newBillions = currentBillions - saveData.billionsClaimed;
+    const bonusCoins = newBillions * 1000;
+    saveData.billionsClaimed = currentBillions;
+    saveData.coins += bonusCoins;
+    showCustomPopup(`1 BILLION CLICKS MILESTONE! +${bonusCoins.toLocaleString()} Bonus Coins!`);
+  }
+
   persistSave();
+  updateClickerUi();
+}
+
+function upgradeClickerPower() {
+  const nextUpg = CLICK_UPGRADES.find(u => u.power > saveData.clickPower);
+  if (!nextUpg) return;
+  if (saveData.coins < nextUpg.cost) {
+    showCustomPopup(`Need ${nextUpg.cost.toLocaleString()} Coins to upgrade!`);
+    return;
+  }
+  saveData.coins -= nextUpg.cost;
+  saveData.clickPower = nextUpg.power;
+  persistSave();
+  updateClickerUi();
+  showCustomPopup(`Upgraded to +${saveData.clickPower.toLocaleString()} Clicks Per Tap!`);
 }
 
 function clickCornerToilet() {
-  clickTitanUnit(10);
-  showCustomPopup(`🚽 Secret Toilet Clicker! +10 Clicks & +10 Coins (Total: ${saveData.clickerClicks.toLocaleString()})`);
+  clickTitanUnit(10 * saveData.clickPower);
+  showCustomPopup(`🚽 +${(10 * saveData.clickPower).toLocaleString()} Clicks & Coins!`);
 }
 
 function claimFreeDailyBoost() {
