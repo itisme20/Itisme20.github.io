@@ -82,7 +82,6 @@
       display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 40;
     }
 
-    /* CUSTOM TINTED GLASS NOTIFICATION BANNER (Zero Browser Alert Popups) */
     .custom-toast {
       position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-160%);
       background: rgba(15, 23, 42, 0.94);
@@ -383,6 +382,18 @@
       </div>
     </div>
 
+    <!-- CHAT BOX & ASK BAR AT TOP -->
+    <div class="chat-box" id="chatBox"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <input type="text" id="questionInput" style="flex:1;text-align:left;" placeholder="Ask about faction, Titan, flying, color, woman, Food, Future/Time Travel, Elemental, or first letter..." onkeydown="if(event.key==='Enter') sendQuestion()" />
+      <button class="c-blue" onclick="sendQuestion()">Ask</button>
+      <div id="mpAnswerBtns" class="hidden" style="display:flex;gap:6px;">
+        <button class="c-green" onclick="sendMpReply('YES ✅')">YES</button>
+        <button class="c-red" onclick="sendMpReply('NO ❌')">NO</button>
+      </div>
+    </div>
+
+    <!-- MOVED: QUICK-ASK, QUICK-REMOVE & A-Z LETTER BARS RIGHT ABOVE CARDS -->
     <div class="toolbar-box">
       <span class="toolbar-label">💬 Quick-Ask Trait Questions</span>
       <div id="quickAskBar" class="pill-wrap"></div>
@@ -396,16 +407,6 @@
     <div class="toolbar-box">
       <span class="toolbar-label">🔤 Starting Letter (A–Z) — Ask First Letter</span>
       <div id="alphabetBar" class="pill-wrap"></div>
-    </div>
-
-    <div class="chat-box" id="chatBox"></div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <input type="text" id="questionInput" style="flex:1;text-align:left;" placeholder="Ask about faction, Titan, flying, color, woman, Food, Future/Time Travel, Elemental, or first letter..." onkeydown="if(event.key==='Enter') sendQuestion()" />
-      <button class="c-blue" onclick="sendQuestion()">Ask</button>
-      <div id="mpAnswerBtns" class="hidden" style="display:flex;gap:6px;">
-        <button class="c-green" onclick="sendMpReply('YES ✅')">YES</button>
-        <button class="c-red" onclick="sendMpReply('NO ❌')">NO</button>
-      </div>
     </div>
 
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
@@ -504,7 +505,7 @@
           <li><b>Elemental Chaos Units (6 New):</b> Added <b>Lava Cameraman</b>, <b>Frost Speakerman</b>, <b>Storm TV Man</b>, <b>Inferno Titan Speakerman</b>, <b>Glacier Titan Cameraman</b>, and <b>Thunder Clockman</b> with Elemental trait filtering.</li>
           <li><b>Boss Rush Mode:</b> Battle 5 heavy Boss units back-to-back on a 3-minute countdown timer—each defeated Boss grants +20 seconds of bonus time and clearing all 5 awards <b>+100 Coins</b>!</li>
           <li><b>Expanded Coin & Streak Shop:</b> Earn <b>+25 Coins</b> on every win to buy the <b>Half-Board Wipe</b> booster (1,000 Coins), <b>Extra Unit Emojis</b> (300 Coins), <b>Official Unit Portraits</b> (600 Coins), <b>Golden & Elemental Card Borders</b> (400 Coins), <b>5x Smart Hint Pack</b> (200 Coins), and the <b>1,000,000 Coin 10 Free Instant Wins</b> pack!</li>
-          <li><b>Wealth Badges & Full Arena Toolbars:</b> Earn the <b>Pirate Badge</b> at 10,000 Coins and the <b>Treasure Hunter Badge</b> at 50,000 Coins, and use <b>Quick-Remove</b> and <b>A–Z Starting Letter</b> bars across every game mode.</li>
+          <li><b>Wealth Badges & Full Arena Toolbars:</b> Earn the <b>Pirate Badge</b> at 10,000 Coins and the <b>Treasure Hunter Badge</b> at 50,000 Coins, and use <b>Quick-Remove</b> and <b>A–Z Starting Letter</b> bars right above the unit cards.</li>
         </ul>
       </div>
 
