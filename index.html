@@ -141,6 +141,7 @@
     }
     button:hover { filter: brightness(1.12); transform: translateY(-2px); }
     button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
     button.btn-easy { padding: 15px 26px; font-size: 1.12rem; border-radius: 15px; }
     button.btn-hard { padding: 8px 13px; font-size: 0.82rem; border-radius: 10px; }
@@ -235,6 +236,36 @@
       max-height: 85vh; overflow-y: auto; padding: 22px; text-align: left;
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+
+    /* FULL-SCREEN BLANK TOILET CLICKER (ONLY 🚽 EMOJI) */
+    #clickerModal {
+      background: #0f172a;
+      backdrop-filter: none;
+      z-index: 200;
+    }
+    #clickerModal .modal-card {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      max-width: 520px;
+    }
+    .toilet-tap-btn {
+      font-size: 5.5rem;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    }
+    .toilet-tap-btn:active {
+      transform: scale(0.91);
+    }
+
     .update-section {
       background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
       border-radius: 14px; padding: 14px; margin-bottom: 12px;
@@ -298,7 +329,7 @@
       <button class="c-gold" onclick="openModal('shopModal')">🛒 Coin Shop</button>
       <button class="c-purple" onclick="startGame('custom')">🃏 Custom Deck (24)</button>
       <button class="c-cyan" onclick="openModal('deckModal')">🛠️ Deck Builder</button>
-      <button class="c-gold" onclick="openModal('clickerModal')">👆 Unit Clicker</button>
+      <button class="c-gold" onclick="openModal('clickerModal')">🚽 Toilet Clicker</button>
     </div>
 
     <!-- SHORT 4-DIGIT MULTIPLAYER -->
@@ -386,7 +417,6 @@
       </div>
     </div>
 
-    <!-- CHAT BOX & ASK BAR AT TOP -->
     <div class="chat-box" id="chatBox"></div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
       <input type="text" id="questionInput" style="flex:1;text-align:left;" placeholder="Ask about faction, Titan, flying, color, woman, Food, Future/Time Travel, Elemental, or first letter..." onkeydown="if(event.key==='Enter') sendQuestion()" />
@@ -420,7 +450,29 @@
     <div class="board-grid" id="boardGrid"></div>
   </div>
 
-  <!-- MODALS -->
+  <!-- FULL-SCREEN BLANK TOILET CLICKER (ONLY 🚽 EMOJI + UPGRADES) -->
+  <div id="clickerModal" class="modal-backdrop">
+    <div class="modal-card" style="text-align:center;">
+      <div class="modal-header">
+        <h3 style="margin:0;color:#fbbf24;">TTD Toilet Clicker</h3>
+        <button class="c-dark" onclick="closeModal('clickerModal')">Back</button>
+      </div>
+      <p style="font-size:0.9rem;color:#cbd5e1;">Tap the toilet to earn Coins, unlock Custom Backgrounds every 5,000 clicks (5K to 100K), and earn +1,000 bonus Coins every 1 Billion clicks.</p>
+
+      <button class="toilet-tap-btn" onclick="clickTitanUnit()">🚽</button>
+
+      <div style="margin-top:8px;font-weight:800;font-size:1.25rem;">+<span id="clickPowerDisplay">1</span> Per Tap</div>
+      <div style="margin-top:6px;font-weight:700;font-size:1.05rem;">Total Clicks: <span id="clickerScore">0</span> | Coins: <span id="clickerCoins">0</span></div>
+      <div id="nextMilestoneText" style="margin-top:4px;font-size:0.86rem;color:#38bdf8;">Next Unlock: 1,000 Clicks</div>
+
+      <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.18);">
+        <div style="font-weight:700;margin-bottom:8px;color:#fde047;">Upgrade Tap Power</div>
+        <button id="upgradeClickBtn" class="c-gold" style="width:100%;padding:12px;font-size:0.95rem;" onclick="upgradeClickerPower()">Upgrade to +2 Per Tap (Cost: 50 Coins)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OTHER MODALS -->
   <div id="shopModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -456,19 +508,6 @@
     </div>
   </div>
 
-  <div id="clickerModal" class="modal-backdrop">
-    <div class="modal-card" style="text-align:center;">
-      <div class="modal-header">
-        <h3 style="margin:0;color:#fbbf24;">👆 TTD Unit Clicker</h3>
-        <button class="c-dark" onclick="closeModal('clickerModal')">✖</button>
-      </div>
-      <p style="font-size:0.9rem;color:#cbd5e1;">Click the Titan to earn Coins and unlock a new Custom Background every <b>5,000 clicks</b> (5K to 100K) plus <b>Cookie Clicker</b> at 1K!</p>
-      <button class="c-gold" style="font-size:2.3rem;padding:22px 34px;border-radius:18px;" onclick="clickTitanUnit(1)">🤖 Click Unit (+1)</button>
-      <div style="margin-top:12px;font-weight:700;font-size:1.1rem;">Total Clicks: <span id="clickerScore">0</span></div>
-      <div id="nextMilestoneText" style="margin-top:4px;font-size:0.86rem;color:#38bdf8;">Next Unlock: 1,000 Clicks</div>
-    </div>
-  </div>
-
   <div id="endingsModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -490,7 +529,7 @@
         <li><b>TTD2026</b> — +300 Coins & +3 Smart Hint Boosts</li>
         <li><b>TIMETRAVEL</b> — +250 Coins</li>
         <li><b>FOODUPDATE</b> — +5 Smart Hint Boosts</li>
-        <li><b>CLICK5K</b> — +5,000 Unit Clicker Score & +500 Coins</li>
+        <li><b>CLICK5K</b> — +5,000 Toilet Clicker Score & +500 Coins</li>
       </ul>
     </div>
   </div>
@@ -509,7 +548,7 @@
           <li><b>Elemental Chaos Units (6 New):</b> Added <b>Lava Cameraman</b>, <b>Frost Speakerman</b>, <b>Storm TV Man</b>, <b>Inferno Titan Speakerman</b>, <b>Glacier Titan Cameraman</b>, and <b>Thunder Clockman</b> with Elemental trait filtering.</li>
           <li><b>Boss Rush Mode:</b> Battle 5 heavy Boss units back-to-back on a 3-minute countdown timer—each defeated Boss grants +20 seconds of bonus time and clearing all 5 awards <b>+100 Coins</b>!</li>
           <li><b>Expanded Coin & Streak Shop:</b> Earn <b>+25 Coins</b> on every win to buy the <b>Half-Board Wipe</b> booster (1,000 Coins), <b>Extra Unit Emojis</b> (300 Coins), <b>Official Unit Portraits</b> (600 Coins), <b>Golden & Elemental Card Borders</b> (400 Coins), <b>5x Smart Hint Pack</b> (200 Coins), and the <b>1,000,000 Coin 10 Free Instant Wins</b> pack!</li>
-          <li><b>Wealth Badges & Full Arena Toolbars:</b> Earn the <b>Pirate Badge</b> at 10,000 Coins and the <b>Treasure Hunter Badge</b> at 50,000 Coins, and use <b>Quick-Remove</b> and <b>A–Z Starting Letter</b> bars right above the unit cards.</li>
+          <li><b>Toilet Clicker Upgrades & Wealth Badges:</b> Upgrade your tap power up to <b>+250</b>, <b>+500</b>, and <b>+1,000 per tap</b>, earn <b>+1,000 bonus Coins every 1 Billion clicks</b>, and unlock the <b>Pirate Badge</b> at 10,000 Coins and the <b>Treasure Hunter Badge</b> at 50,000 Coins.</li>
         </ul>
       </div>
 
