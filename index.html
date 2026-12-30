@@ -88,15 +88,6 @@
     .c-dark { background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(255,255,255,0.22); }
     .mini-btn { padding: 7px 11px; font-size: 0.82rem; border-radius: 10px; }
 
-    /* Standalone 🛒 button so 7 taps register 100% reliably on iPad */
-    .cart-secret-btn {
-      background: linear-gradient(135deg, #d97706, #92400e);
-      border: 1.5px solid #fde047;
-      font-size: 1.2rem;
-      padding: 9px 14px;
-      border-radius: 14px;
-    }
-
     input[type="text"] {
       background: rgba(0,0,0,0.42); border: 1.5px solid rgba(255,255,255,0.3);
       color: #fff; padding: 10px 14px; border-radius: 12px; font-weight: 700;
@@ -115,7 +106,6 @@
       border-radius: 16px; padding: 10px 14px; margin-bottom: 12px; width: 100%; text-align: center;
     }
 
-    /* Clicker Box */
     .big-toilet-box {
       display: inline-block; background: rgba(15, 23, 42, 0.86); border: 3px solid #facc15;
       border-radius: 28px; padding: 28px 52px; cursor: pointer; user-select: none;
@@ -268,8 +258,7 @@
       </div>
 
       <div class="btn-row">
-        <button class="cart-secret-btn" onclick="tapSecretCart()">🛒</button>
-        <button class="c-gold" onclick="openShopModal()">Coin Shop (Firework & Robber Crates!)</button>
+        <button class="c-gold" onclick="openShopModal()">🛒 Coin Shop (Firework & Robber Crates!)</button>
         <button class="c-purple" onclick="startGame('custom')">🃏 Custom Deck (24)</button>
         <button class="c-cyan" onclick="openDeckModal()">🛠️ Deck Builder</button>
         <button class="c-green" onclick="openClickerScreen()">🚽 Toilet Clicker (<span id="hudClicks">0</span>)</button>
@@ -388,11 +377,11 @@
     </div>
   </div>
 
-  <!-- SHOP MODAL -->
+  <!-- SHOP MODAL (Tap the 🛒 emoji at the front of the title 7 times for Secret Black Market!) -->
   <div id="shopModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="shopModalTitle" style="margin:0;">🛒 Coin Shop — 🎆 Firework Crate, 💰 Robber Crate & Upgrades</h3>
+        <h3 id="shopModalTitle" style="margin:0;"><span onclick="tapSecretCart()" style="display:inline-block;padding:4px 8px;cursor:pointer;">🛒</span> Coin Shop — 🎆 Firework Crate, 💰 Robber Crate & Upgrades</h3>
         <button class="c-dark mini-btn" onclick="closeModal('shopModal')">✖</button>
       </div>
       <div id="shopItemsList" class="list-grid"></div>
@@ -491,6 +480,6 @@
     </div>
   </div>
 
-  <script src="game.js?v=295"></script>
+  <script src="game.js?v=296"></script>
 </body>
 </html>
