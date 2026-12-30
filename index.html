@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ultimate TTD Guess Who! (v2.6 Part 2)</title>
+  <title>Ultimate TTD Guess Who! (v2.6 Part 2 - Multiplayer Update)</title>
   <script src="https://unpkg.com"></script>
   <style>
     :root {
@@ -203,7 +203,6 @@
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 
-    /* ANIMATED CRATE ROULETTE */
     .crate-stage { text-align: center; padding: 16px 8px; }
     .crate-box-shake { font-size: 5rem; display: inline-block; animation: crateShake 0.45s infinite ease-in-out; }
     @keyframes crateShake {
@@ -279,7 +278,7 @@
   <div id="menuPanel" class="center-card">
     <div id="mainLogoToilet" style="font-size:2.6rem;cursor:pointer;user-select:none;" onclick="tapMainLogo()">🚽</div>
     <h1>Welcome to Ultimate TTD Guess Who!</h1>
-    <div class="subtitle">v2.6 — Part 2: The Secret Update • Pick a game mode or play with a friend to start guessing units.</div>
+    <div class="subtitle">v2.6 — Part 2: The Multiplayer Update • Play any game mode solo or with a friend!</div>
 
     <div class="stat-row">
       <span id="streakPill" class="streak-pill" onclick="tapStreakPill()">🔥 Win Streak: <span id="streakCount">0</span></span>
@@ -427,7 +426,6 @@
     </div>
   </div>
 
-  <!-- ANIMATED CRATE & FORTUNE COOKIE MODAL -->
   <div id="crateModal" class="modal-backdrop">
     <div class="modal-card" style="text-align:center;">
       <div class="modal-header">
@@ -533,12 +531,10 @@
         <button class="c-dark" onclick="closeModal('updateModal')">✖</button>
       </div>
       <div class="update-section">
-        <h4>🕵️ v2.6 — Part 2: The Secret Update (86 Units)</h4>
+        <h4>🌐 v2.6 — Part 2: The Multiplayer Update</h4>
         <ul>
-          <li><b>Part 2 Is Live:</b> Welcome to the biggest update ever! Hidden secrets, secret units, secret backgrounds, and secret endings have been scattered all across the game—good luck finding them all!</li>
-          <li><b>All-Modes Online Multiplayer:</b> Host and Join rooms now support every game mode—play <b>Multiplayer 50-Card Extreme</b>, <b>Multiplayer Fast Play</b>, <b>Multiplayer Boss Rush</b>, and <b>Multiplayer Custom Deck</b> with a friend!</li>
-          <li><b>8 New Secret Units:</b> Discover and unlock 8 hidden units that join your playable board and Custom Deck Builder once found.</li>
-          <li><b>New Endings & Badges:</b> Expanded the Endings catalog to 35 total achievements to hunt down.</li>
+          <li><b>All-Modes Online Multiplayer:</b> Host and Join rooms now work across every game mode—play <b>Multiplayer 50-Card Extreme</b>, <b>Multiplayer Fast Play</b>, <b>Multiplayer Boss Rush</b>, and <b>Multiplayer Custom Deck</b> with a friend!</li>
+          <li><b>New Endings & Badges:</b> Added new achievements and badges to unlock as you play.</li>
         </ul>
       </div>
       <div class="update-section">
@@ -567,6 +563,6 @@
     </div>
   </div>
 
-  <script src="game.js?v=266"></script>
+  <script src="game.js?v=267"></script>
 </body>
 </html>
