@@ -2,7 +2,6 @@
 // ULTIMATE TTD GUESS WHO! — NEW YEAR'S 2027 + ROBBER PATCH (HALF 1 OF 2)
 // ==========================================
 
-// Auto-load PeerJS cleanly
 (function ensurePeerJS() {
   if (typeof window.Peer !== "undefined") return;
   const s = document.createElement("script");
@@ -214,7 +213,7 @@ const ENDINGS_LIST = [
   { id: "true_completionist", name: "50. Ultimate TTD Legend", desc: "Unlock 35+ Endings." }
 ];
 
-let state = JSON.parse(localStorage.getItem("ttd_gw_mega_v29") || "null") || {
+let state = JSON.parse(localStorage.getItem("ttd_gw_mega_v30") || "null") || {
   coins: 60, streak: 0, wipes: 1, boosts: 0, clicks: 0, tapDmg: 1, fwLaunches: 0,
   unlockedBgs: ["bg-default", "bg-camera", "bg-speaker", "bg-tv"],
   activeBg: "bg-default",
@@ -225,8 +224,12 @@ let state = JSON.parse(localStorage.getItem("ttd_gw_mega_v29") || "null") || {
   extraEmojis: false,
   vaultUnlocked: false,
   adminBoardUnlocked: false,
-  quests: { wins: 0, fireworks: 0, bossTaps: 0, claimed: [] }
+  quests: { wins: 0, fireworks: 0, bossTaps: 0, claimed: [] },
+  clicker: { perTap: 1, autoPerSec: 0, claimed10B: false, upgrades: { plunger: 0, camera: 0, speaker: 0, tv: 0, titan: 0 } }
 };
+if (!state.clicker) {
+  state.clicker = { perTap: 1, autoPerSec: 0, claimed10B: false, upgrades: { plunger: 0, camera: 0, speaker: 0, tv: 0, titan: 0 } };
+}
 
 let currentBoard = [];
 let eliminatedIds = new Set();
@@ -259,7 +262,7 @@ function saveState() {
   if (state.endings.length >= 35 && !state.endings.includes("true_completionist")) {
     state.endings.push("true_completionist");
   }
-  localStorage.setItem("ttd_gw_mega_v29", JSON.stringify(state));
+  localStorage.setItem("ttd_gw_mega_v30", JSON.stringify(state));
   updateHud();
 }
 
@@ -287,7 +290,7 @@ function updateHud() {
   document.getElementById("hudCoins").textContent = state.coins.toLocaleString();
   document.getElementById("hudWipes").textContent = state.wipes;
   document.getElementById("hudBoosts").textContent = state.boosts;
-  document.getElementById("hudClicks").textContent = state.clicks;
+  document.getElementById("hudClicks").textContent = Math.floor(state.clicks).toLocaleString();
   document.getElementById("hudSecrets").textContent = state.endings.length + "/50";
   document.getElementById("hudEndings").textContent = state.endings.length + "/50";
   document.getElementById("vaultMenuBtn").classList.toggle("hidden", !state.vaultUnlocked);
@@ -338,17 +341,6 @@ function selectBg(id, cost) {
   }
 }
 
-function clickToiletClicker() {
-  state.coins += 1;
-  state.clicks += 1;
-  if (state.clicks >= 100) unlockEnding("clicker_100");
-  if (state.clicks >= 5000) unlockEnding("clicker_5k");
-  if (state.coins >= 200) unlockEnding("rich_200");
-  if (state.coins >= 1000) unlockEnding("rich_1000");
-  if (state.coins >= 100000) unlockEnding("rich_100k");
-  saveState();
-}
-
 function startGame(mode, fromRemote = false) {
   currentMode = mode;
   eliminatedIds.clear();
@@ -360,10 +352,10 @@ function startGame(mode, fromRemote = false) {
     conn.send({ type: "start_mode", mode });
   }
 
-  // BLANK SCREEN FOR "YOU LITERALLY CAN'T BEAT THIS" (1m, 2.5m, 5m TROLL + 1v5 Bots, 7.5m, 10m Admin Board, 15m, 30m, 1hr = 100K)
   if (mode === "impossible") {
     document.getElementById("menuScreen").classList.remove("active");
     document.getElementById("gameScreen").classList.remove("active");
+    document.getElementById("clickerScreen").classList.remove("active");
     document.getElementById("impossibleBlankScreen").classList.add("active");
 
     timerInterval = setInterval(() => {
@@ -444,6 +436,7 @@ function startGame(mode, fromRemote = false) {
 
   document.getElementById("menuScreen").classList.remove("active");
   document.getElementById("impossibleBlankScreen").classList.remove("active");
+  document.getElementById("clickerScreen").classList.remove("active");
   document.getElementById("gameScreen").classList.add("active");
   document.getElementById("gameModeLabel").textContent = "Mode: " + mode.toUpperCase();
   document.getElementById("yourSecretLabel").textContent = "Your Unit: " + mySecret.emoji + " " + mySecret.name;
@@ -594,6 +587,7 @@ function startFiveBotsAmbush() {
 
   document.getElementById("impossibleBlankScreen").classList.remove("active");
   document.getElementById("menuScreen").classList.remove("active");
+  document.getElementById("clickerScreen").classList.remove("active");
   document.getElementById("gameScreen").classList.add("active");
   document.getElementById("bossArena").classList.add("hidden");
   document.getElementById("gameModeLabel").textContent = "🌈 1 VS 5 BOTS (Bot 1/5)";
@@ -609,6 +603,118 @@ function startFiveBotsAmbush() {
   showCustomPopup("🌈 TROLL TROLL TROLL! Defeat all 5 Bots back-to-back!");
   addChatMessage("😈 TROLL SYSTEM", "You survived 5 minutes! Now beat 5 BOTS in a row to claim +500 Coins!");
 }
+
+// ==========================================
+// DEDICATED TOILET CLICKER FACTORY (10B CLICKS -> 1,000 COINS)
+// ==========================================
+const CLICKER_UPGRADES = [
+  { key: "plunger", name: "🪠 Plunger Power", desc: "+5 Clicks per tap", baseCost: 50, tapBonus: 5, autoBonus: 0 },
+  { key: "camera", name: "📷 Auto-Cameraman", desc: "+25 Clicks per second", baseCost: 250, tapBonus: 0, autoBonus: 25 },
+  { key: "speaker", name: "🔊 Bass Boost", desc: "+500 Clicks per tap", baseCost: 5000, tapBonus: 500, autoBonus: 0 },
+  { key: "tv", name: "📺 TV Overdrive", desc: "+25,000 Clicks per second", baseCost: 100000, tapBonus: 0, autoBonus: 25000 },
+  { key: "titan", name: "🤖 Titan Hyper-Flush", desc: "+5,000,000 Clicks per tap", baseCost: 15000000, tapBonus: 5000000, autoBonus: 0 }
+];
+
+function openClickerScreen() {
+  document.getElementById("menuScreen").classList.remove("active");
+  document.getElementById("gameScreen").classList.remove("active");
+  document.getElementById("impossibleBlankScreen").classList.remove("active");
+  document.getElementById("clickerScreen").classList.add("active");
+  renderClickerScreen();
+}
+
+function closeClickerScreen() {
+  document.getElementById("clickerScreen").classList.remove("active");
+  document.getElementById("menuScreen").classList.add("active");
+  updateHud();
+}
+
+function tapBigToiletBox() {
+  const box = document.getElementById("bigToiletBox");
+  box.style.transform = "scale(0.92)";
+  setTimeout(() => { box.style.transform = "scale(1)"; }, 70);
+
+  state.clicks += (state.clicker.perTap || 1);
+  if (state.clicks >= 100) unlockEnding("clicker_100");
+  if (state.clicks >= 5000) unlockEnding("clicker_5k");
+  saveState();
+  renderClickerScreen();
+}
+
+function renderClickerScreen() {
+  document.getElementById("clkTotalDisplay").textContent = Math.floor(state.clicks).toLocaleString();
+  document.getElementById("clkPerTapDisplay").textContent = (state.clicker.perTap || 1).toLocaleString();
+  document.getElementById("clkAutoDisplay").textContent = (state.clicker.autoPerSec || 0).toLocaleString();
+  document.getElementById("clkCoinsDisplay").textContent = state.coins.toLocaleString();
+
+  const claimBtn = document.getElementById("claim10BillionBtn");
+  if (state.clicker.claimed10B) {
+    claimBtn.textContent = "✅ 1,000 Coins Claimed (10B Milestone Complete!)";
+    claimBtn.className = "c-green";
+  } else if (state.clicks >= 10000000000) {
+    claimBtn.textContent = "🎉 CLAIM 1,000 COINS NOW! (10,000,000,000 Reached!)";
+    claimBtn.className = "c-green";
+  } else {
+    claimBtn.textContent = `🏆 Claim 1,000 Coins (${Math.floor(state.clicks).toLocaleString()} / 10,000,000,000)`;
+    claimBtn.className = "c-gold";
+  }
+
+  const grid = document.getElementById("clickerUpgradesGrid");
+  grid.innerHTML = "";
+  CLICKER_UPGRADES.forEach(up => {
+    const lvl = state.clicker.upgrades[up.key] || 0;
+    const cost = Math.floor(up.baseCost * Math.pow(1.6, lvl));
+    const card = document.createElement("div");
+    card.className = "item-box";
+    card.innerHTML = `
+      <div style="font-weight:800;">${up.name} (Lv. ${lvl})</div>
+      <div style="font-size:0.8rem;color:#cbd5e1;margin:4px 0;">${up.desc}</div>
+      <button class="c-blue mini-btn" style="width:100%;">Buy (${cost.toLocaleString()} Clicks)</button>
+    `;
+    card.querySelector("button").onclick = () => {
+      if (state.clicks < cost) {
+        showCustomPopup(`⚠️ Need ${cost.toLocaleString()} Toilet Clicks!`);
+        return;
+      }
+      state.clicks -= cost;
+      state.clicker.upgrades[up.key] = lvl + 1;
+      state.clicker.perTap = (state.clicker.perTap || 1) + up.tapBonus;
+      state.clicker.autoPerSec = (state.clicker.autoPerSec || 0) + up.autoBonus;
+      saveState();
+      renderClickerScreen();
+    };
+    grid.appendChild(card);
+  });
+}
+
+function claimTenBillionReward() {
+  if (state.clicker.claimed10B) {
+    showCustomPopup("✅ You already claimed the 1,000 Coins reward!");
+    return;
+  }
+  if (state.clicks < 10000000000) {
+    showCustomPopup("⚠️ Reach 10,000,000,000 (10 Billion) Toilet Clicks first!");
+    return;
+  }
+  state.clicker.claimed10B = true;
+  state.coins += 1000;
+  unlockEnding("rich_1000");
+  saveState();
+  renderClickerScreen();
+  showCustomPopup("🏆 10 BILLION CLICKS REACHED! +1,000 Coins Awarded!");
+}
+
+setInterval(() => {
+  if (state.clicker && state.clicker.autoPerSec > 0) {
+    state.clicks += state.clicker.autoPerSec;
+    if (state.clicks >= 5000) unlockEnding("clicker_5k");
+    if (document.getElementById("clickerScreen").classList.contains("active")) {
+      renderClickerScreen();
+    } else {
+      document.getElementById("hudClicks").textContent = Math.floor(state.clicks).toLocaleString();
+    }
+  }
+}, 1000);
 
 // ==========================================
 // BOSS TAP-HP COMBAT (10 -> 25 -> 50 -> 75 -> 150 -> 250 HP)
@@ -833,6 +939,7 @@ function returnToMenu() {
   clearInterval(timerInterval);
   document.getElementById("gameScreen").classList.remove("active");
   document.getElementById("impossibleBlankScreen").classList.remove("active");
+  document.getElementById("clickerScreen").classList.remove("active");
   document.getElementById("menuScreen").classList.add("active");
   updateHud();
 }
@@ -878,12 +985,11 @@ function launchFireworkToy(type) {
 }
 
 // ==========================================
-// COIN SHOP + SECRET 7-TAP 🛒 BLACK MARKET
+// COIN SHOP + STANDALONE 7-TAP 🛒 BLACK MARKET
 // ==========================================
 let cartTapCount = 0;
 
-function tapSecretCart(e) {
-  if (e) e.stopPropagation();
+function tapSecretCart() {
   cartTapCount++;
   if (cartTapCount >= 7) {
     cartTapCount = 0;
@@ -1182,7 +1288,7 @@ function openDeckModal() {
   openModal("deckModal");
 }
 
-let usedCodes = JSON.parse(localStorage.getItem("ttd_gw_used_codes_v29") || "[]");
+let usedCodes = JSON.parse(localStorage.getItem("ttd_gw_used_codes_v30") || "[]");
 
 function redeemSecretCode() {
   const input = document.getElementById("codeInput");
@@ -1211,7 +1317,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v29", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v30", JSON.stringify(usedCodes));
     state.coins += 202;
     launchFireworkToy("rocket");
     launchFireworkToy("sparkler");
@@ -1224,7 +1330,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v29", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v30", JSON.stringify(usedCodes));
     if (!state.unlockedBgs.includes("bg-newyear")) state.unlockedBgs.push("bg-newyear");
     state.activeBg = "bg-newyear";
     state.coins += 100;
@@ -1237,7 +1343,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v29", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v30", JSON.stringify(usedCodes));
     const bonus = code === "100UNITS" ? 80 : code === "TTD2026" ? 75 : code === "ROBBER" ? 60 : 50;
     state.coins += bonus;
     saveState();
@@ -1367,21 +1473,5 @@ function sendMpReply(ans) {
   addChatMessage("😎 YOU", ans);
   if (conn && conn.open) conn.send({ type: "reply", text: ans });
 }
-// Make 🛒 7-tap super easy & reliable on iPad!
-(function fixSecretCartTouch() {
-  const spans = document.querySelectorAll("button span");
-  spans.forEach(sp => {
-    if (sp.textContent.includes("🛒")) {
-      sp.style.display = "inline-block";
-      sp.style.padding = "4px 10px";
-      sp.style.touchAction = "manipulation";
-    }
-  });
-  const titleEl = document.getElementById("shopModalTitle");
-  if (titleEl) {
-    titleEl.style.cursor = "pointer";
-    titleEl.onclick = () => tapSecretCart();
-  }
-})();
 
 updateHud();
