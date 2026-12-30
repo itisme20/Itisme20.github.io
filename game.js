@@ -213,7 +213,7 @@ const ENDINGS_LIST = [
   { id: "true_completionist", name: "50. Ultimate TTD Legend", desc: "Unlock 35+ Endings." }
 ];
 
-let state = JSON.parse(localStorage.getItem("ttd_gw_mega_v34") || "null") || {
+let state = JSON.parse(localStorage.getItem("ttd_gw_mega_v35") || "null") || {
   coins: 60, streak: 0, wipes: 1, boosts: 0, clicks: 0, tapDmg: 1, fwLaunches: 0,
   harisBirthdayClaimed: false,
   unlockedBgs: ["bg-default", "bg-camera", "bg-speaker", "bg-tv"],
@@ -263,7 +263,7 @@ function saveState() {
   if (state.endings.length >= 35 && !state.endings.includes("true_completionist")) {
     state.endings.push("true_completionist");
   }
-  localStorage.setItem("ttd_gw_mega_v34", JSON.stringify(state));
+  localStorage.setItem("ttd_gw_mega_v35", JSON.stringify(state));
   updateHud();
 }
 
@@ -660,7 +660,7 @@ function renderClickerScreen() {
     claimBtn.textContent = "🎉 CLAIM 1,000 COINS NOW! (10,000,000,000 Reached!)";
     claimBtn.className = "c-green";
   } else {
-    claimBtn.textContent = `🏆 Claim 1,000 Coins (${Math.floor(state.clicks).toLocaleString()} / 10,000,000,000)`;
+    claimBtn.textContent = "🏆 Claim 1,000 Coins (" + Math.floor(state.clicks).toLocaleString() + " / 10,000,000,000)";
     claimBtn.className = "c-gold";
   }
 
@@ -671,14 +671,13 @@ function renderClickerScreen() {
     const cost = Math.floor(up.baseCost * Math.pow(1.6, lvl));
     const card = document.createElement("div");
     card.className = "item-box";
-    card.innerHTML = `
-      <div style="font-weight:800;">${up.name} (Lv. ${lvl})</div>
-      <div style="font-size:0.8rem;color:#cbd5e1;margin:4px 0;">${up.desc}</div>
-      <button class="c-blue mini-btn" style="width:100%;">Buy (${cost.toLocaleString()} Clicks)</button>
-    `;
+    card.innerHTML =
+      '<div style="font-weight:800;">' + up.name + ' (Lv. ' + lvl + ')</div>' +
+      '<div style="font-size:0.8rem;color:#cbd5e1;margin:4px 0;">' + up.desc + '</div>' +
+      '<button class="c-blue mini-btn" style="width:100%;">Buy (' + cost.toLocaleString() + ' Clicks)</button>';
     card.querySelector("button").onclick = () => {
       if (state.clicks < cost) {
-        showCustomPopup(`⚠️ Need ${cost.toLocaleString()} Toilet Clicks!`);
+        showCustomPopup("⚠️ Need " + cost.toLocaleString() + " Toilet Clicks!");
         return;
       }
       state.clicks -= cost;
@@ -729,8 +728,8 @@ function updateBossArenaUi() {
   if (!b) return;
   document.getElementById("bossTitleLabel").textContent = "👹 " + b.name;
   document.getElementById("bossEmojiLabel").textContent = b.emoji;
-  document.getElementById("bossTapPrompt").textContent = `👆 TAP BOSS TO ATTACK! (-${state.tapDmg} HP)`;
-  document.getElementById("bossHpText").textContent = `HP: ${Math.max(0, bossCurrentHp)} / ${b.hp}`;
+  document.getElementById("bossTapPrompt").textContent = "👆 TAP BOSS TO ATTACK! (-" + state.tapDmg + " HP)";
+  document.getElementById("bossHpText").textContent = "HP: " + Math.max(0, bossCurrentHp) + " / " + b.hp;
   const pct = Math.max(0, (bossCurrentHp / b.hp) * 100);
   document.getElementById("bossHpFill").style.width = pct + "%";
 }
@@ -744,7 +743,7 @@ function tapBossTarget() {
     if (bossStageIdx < 4) {
       bossStageIdx++;
       bossCurrentHp = BOSS_STAGES[bossStageIdx].hp;
-      showCustomPopup(`💥 Boss Defeated! Next: ${BOSS_STAGES[bossStageIdx].name}!`);
+      showCustomPopup("💥 Boss Defeated! Next: " + BOSS_STAGES[bossStageIdx].name + "!");
     } else if (bossStageIdx === 4) {
       unlockEnding("boss_win");
       bossStageIdx = 5;
@@ -782,12 +781,11 @@ function renderBoard() {
       + (isLucky ? " lucky-bonus" : "");
     const extraBadge = state.extraEmojis ? " ✨" : "";
     const luckyBadge = isLucky ? " ⭐+50🪙" : "";
-    card.innerHTML = `
-      <span class="unit-emoji">${u.emoji}${extraBadge}</span>
-      <div class="unit-name">${u.name}${luckyBadge}</div>
-      <div class="unit-tags">${u.faction} • ${u.titan ? "Titan" : "Unit"}${u.flying ? " • Fly" : ""}</div>
-      <span class="rarity-pill r-${u.rarity}">${u.rarity}</span>
-    `;
+    card.innerHTML =
+      '<span class="unit-emoji">' + u.emoji + extraBadge + '</span>' +
+      '<div class="unit-name">' + u.name + luckyBadge + '</div>' +
+      '<div class="unit-tags">' + u.faction + ' • ' + (u.titan ? "Titan" : "Unit") + (u.flying ? " • Fly" : "") + '</div>' +
+      '<span class="rarity-pill r-' + u.rarity + '">' + u.rarity + '</span>';
     card.onclick = () => handleCardClick(u);
     grid.appendChild(card);
   });
@@ -841,7 +839,7 @@ function useHalfBoardWipe() {
   unlockEnding("wipe_used");
   saveState();
   renderBoard();
-  showCustomPopup(`🧹 Half-Board Wipe removed ${toRemove.length} wrong units!`);
+  showCustomPopup("🧹 Half-Board Wipe removed " + toRemove.length + " wrong units!");
 }
 
 function useRarityScanner() {
@@ -852,8 +850,8 @@ function useRarityScanner() {
   state.coins -= 15;
   unlockEnding("rarity_scan");
   saveState();
-  addChatMessage("🔍 SCANNER", `Secret unit rarity is: ${opponentSecret.rarity.toUpperCase()}!`);
-  showCustomPopup(`🔍 Rarity Scan: ${opponentSecret.rarity.toUpperCase()}!`);
+  addChatMessage("🔍 SCANNER", "Secret unit rarity is: " + opponentSecret.rarity.toUpperCase() + "!");
+  showCustomPopup("🔍 Rarity Scan: " + opponentSecret.rarity.toUpperCase() + "!");
 }
 
 function useOneCardClue() {
@@ -869,7 +867,7 @@ function useOneCardClue() {
   unlockEnding("one_clue");
   saveState();
   renderBoard();
-  showCustomPopup(`🕵️ Clue eliminated: ${pick.name}!`);
+  showCustomPopup("🕵️ Clue eliminated: " + pick.name + "!");
 }
 
 function triggerRobberEscapeEvent() {
@@ -889,10 +887,10 @@ function handleWin() {
     const botNum = 6 - fiveBotsRemaining;
     eliminatedIds.clear();
     opponentSecret = currentBoard[Math.floor(Math.random() * currentBoard.length)];
-    document.getElementById("gameModeLabel").textContent = `🌈 1 VS 5 BOTS (Bot ${botNum}/5)`;
-    document.getElementById("gameTimerLabel").textContent = `🤖 ${fiveBotsRemaining} Bots Left`;
+    document.getElementById("gameModeLabel").textContent = "🌈 1 VS 5 BOTS (Bot " + botNum + "/5)";
+    document.getElementById("gameTimerLabel").textContent = "🤖 " + fiveBotsRemaining + " Bots Left";
     renderBoard();
-    showCustomPopup(`🔥 Bot Defeated! ${fiveBotsRemaining} Bots remaining!`);
+    showCustomPopup("🔥 Bot Defeated! " + fiveBotsRemaining + " Bots remaining!");
     return;
   }
 
@@ -936,7 +934,7 @@ function handleWin() {
   }
 
   saveState();
-  showCustomPopup(`🎉 YOU WON! It was ${opponentSecret.name}! (+${reward} 🪙)`);
+  showCustomPopup("🎉 YOU WON! It was " + opponentSecret.name + "! (+" + reward + " 🪙)");
   returnToMenu();
 }
 
@@ -954,7 +952,7 @@ function addChatMessage(sender, text) {
   const box = document.getElementById("chatBox");
   const line = document.createElement("div");
   line.className = "chat-line";
-  line.innerHTML = `<b>${sender}:</b> ${text}`;
+  line.innerHTML = "<b>" + sender + ":</b> " + text;
   box.appendChild(line);
   box.scrollTop = box.scrollHeight;
 }
@@ -1014,7 +1012,7 @@ function openShopModal() {
   const items = [
     { name: "🎆 Firework Crate (New Year)", desc: "Pull Firework Cam, Party Speakerman, or 2027 Countdown TV Man!", cost: 45, action: () => openThemedCrate("firework") },
     { name: "🥷 Robber Crate (Heist)", desc: "Pull Robber Cam, Chug Speakerman, or Bandit TV Man!", cost: 45, action: () => openThemedCrate("robber") },
-    { name: "⚔️ Boss Tap DMG (+1)", desc: `Current Tap DMG: ${state.tapDmg}. Shred bosses faster!`, cost: 35 * state.tapDmg, action: () => { state.tapDmg++; unlockEnding("tap_upgrade"); } },
+    { name: "⚔️ Boss Tap DMG (+1)", desc: "Current Tap DMG: " + state.tapDmg + ". Shred bosses faster!", cost: 35 * state.tapDmg, action: () => { state.tapDmg++; unlockEnding("tap_upgrade"); } },
     { name: "🧹 Half-Board Wipe", desc: "Eliminates half the wrong cards in a match.", cost: 25, action: () => { state.wipes++; } },
     { name: "⚡ Double Coin Boost", desc: "Use in menu for +30 instant Coins.", cost: 20, action: () => { state.boosts++; } },
     { name: "✨ Extra Unit Emojis", desc: "Adds sparkle badges to every unit card.", cost: 45, owned: state.extraEmojis, action: () => { state.extraEmojis = true; unlockEnding("extra_emojis"); } },
@@ -1042,13 +1040,12 @@ function renderShopItems(list, items, btnClass, refreshFn) {
   items.forEach(item => {
     const box = document.createElement("div");
     box.className = "item-box";
-    box.innerHTML = `
-      <div style="font-weight:800;margin-bottom:4px;">${item.name}</div>
-      <div style="font-size:0.82rem;color:#cbd5e1;margin-bottom:8px;">${item.desc}</div>
-      <button class="${item.owned ? "c-green" : btnClass} mini-btn" style="width:100%;">
-        ${item.owned ? "✅ Owned" : `Buy (${item.cost} 🪙)`}
-      </button>
-    `;
+    box.innerHTML =
+      '<div style="font-weight:800;margin-bottom:4px;">' + item.name + '</div>' +
+      '<div style="font-size:0.82rem;color:#cbd5e1;margin-bottom:8px;">' + item.desc + '</div>' +
+      '<button class="' + (item.owned ? "c-green" : btnClass) + ' mini-btn" style="width:100%;">' +
+      (item.owned ? "✅ Owned" : "Buy (" + item.cost + " 🪙)") +
+      '</button>';
     box.querySelector("button").onclick = () => {
       if (item.owned) {
         showCustomPopup("✅ You already own this upgrade!");
@@ -1153,8 +1150,8 @@ function openThemedCrate(type) {
     if (wonId === 93) unlockEnding("robber_cam_pull");
 
     icon.textContent = unit.emoji;
-    title.textContent = `PULLED: ${unit.name.toUpperCase()}!`;
-    desc.textContent = `Rarity: ${unit.rarity} • Added to your playable roster & Deck Builder!`;
+    title.textContent = "PULLED: " + unit.name.toUpperCase() + "!";
+    desc.textContent = "Rarity: " + unit.rarity + " • Added to your playable roster & Deck Builder!";
     saveState();
     btn.classList.remove("hidden");
     if (type === "firework") launchFireworkToy("confetti");
@@ -1181,13 +1178,12 @@ function openQuestsModal() {
     const done = q.cur >= q.goal;
     const box = document.createElement("div");
     box.className = "item-box";
-    box.innerHTML = `
-      <div style="font-weight:800;">${q.title}</div>
-      <div style="font-size:0.82rem;color:#fde68a;margin:4px 0;">Progress: ${Math.min(q.cur, q.goal)} / ${q.goal} • Reward: +${q.reward} 🪙</div>
-      <button class="${claimed ? "c-dark" : done ? "c-green" : "c-blue"} mini-btn" style="width:100%;">
-        ${claimed ? "✅ Claimed" : done ? `Claim +${q.reward} 🪙` : "In Progress"}
-      </button>
-    `;
+    box.innerHTML =
+      '<div style="font-weight:800;">' + q.title + '</div>' +
+      '<div style="font-size:0.82rem;color:#fde68a;margin:4px 0;">Progress: ' + Math.min(q.cur, q.goal) + ' / ' + q.goal + ' • Reward: +' + q.reward + ' 🪙</div>' +
+      '<button class="' + (claimed ? "c-dark" : done ? "c-green" : "c-blue") + ' mini-btn" style="width:100%;">' +
+      (claimed ? "✅ Claimed" : done ? "Claim +" + q.reward + " 🪙" : "In Progress") +
+      '</button>';
     box.querySelector("button").onclick = () => {
       if (claimed || !done) return;
       state.quests.claimed.push(q.id);
@@ -1195,7 +1191,7 @@ function openQuestsModal() {
       unlockEnding("quest_claimed");
       saveState();
       openQuestsModal();
-      showCustomPopup(`🎉 Quest Claimed! +${q.reward} Coins!`);
+      showCustomPopup("🎉 Quest Claimed! +" + q.reward + " Coins!");
     };
     list.appendChild(box);
   });
@@ -1261,10 +1257,9 @@ function openEndingsModal() {
     const box = document.createElement("div");
     box.className = "item-box";
     box.style.opacity = unlocked ? "1" : "0.52";
-    box.innerHTML = `
-      <div style="font-weight:800;">${unlocked ? "✅" : "🔒"} ${e.name}</div>
-      <div style="font-size:0.8rem;color:#cbd5e1;margin-top:4px;">${e.desc}</div>
-    `;
+    box.innerHTML =
+      '<div style="font-weight:800;">' + (unlocked ? "✅" : "🔒") + ' ' + e.name + '</div>' +
+      '<div style="font-size:0.8rem;color:#cbd5e1;margin-top:4px;">' + e.desc + '</div>';
     list.appendChild(box);
   });
   openModal("endingsModal");
@@ -1280,7 +1275,7 @@ function openDeckModal() {
     box.className = "item-box";
     box.style.cursor = "pointer";
     box.style.borderColor = selected ? "#34d399" : "rgba(255,255,255,0.2)";
-    box.innerHTML = `<b>${u.emoji} ${u.name}</b><div style="font-size:0.75rem;color:#fde68a;">${u.rarity} • ${selected ? "✅ In Deck" : "Tap to Add"}</div>`;
+    box.innerHTML = '<b>' + u.emoji + ' ' + u.name + '</b><div style="font-size:0.75rem;color:#fde68a;">' + u.rarity + ' • ' + (selected ? "✅ In Deck" : "Tap to Add") + '</div>';
     box.onclick = () => {
       if (state.customDeck.includes(u.id)) {
         state.customDeck = state.customDeck.filter(id => id !== u.id);
@@ -1299,7 +1294,7 @@ function openDeckModal() {
   openModal("deckModal");
 }
 
-let usedCodes = JSON.parse(localStorage.getItem("ttd_gw_used_codes_v34") || "[]");
+let usedCodes = JSON.parse(localStorage.getItem("ttd_gw_used_codes_v35") || "[]");
 
 function redeemSecretCode() {
   const input = document.getElementById("codeInput");
@@ -1328,7 +1323,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v34", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v35", JSON.stringify(usedCodes));
     state.coins += 202;
     launchFireworkToy("rocket");
     launchFireworkToy("sparkler");
@@ -1341,7 +1336,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v34", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v35", JSON.stringify(usedCodes));
     if (!state.unlockedBgs.includes("bg-newyear")) state.unlockedBgs.push("bg-newyear");
     state.activeBg = "bg-newyear";
     state.coins += 100;
@@ -1354,11 +1349,11 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v34", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v35", JSON.stringify(usedCodes));
     const bonus = code === "100UNITS" ? 80 : code === "TTD2026" ? 75 : code === "ROBBER" ? 60 : 50;
     state.coins += bonus;
     saveState();
-    showCustomPopup(`💎 Code Redeemed! +${bonus} Coins!`);
+    showCustomPopup("💎 Code Redeemed! +" + bonus + " Coins!");
   } else {
     showCustomPopup("❌ Invalid Secret Code!");
   }
@@ -1486,39 +1481,30 @@ function sendMpReply(ans) {
 }
 
 // ==========================================
-// STEALTH SURPRISE LETTER PUZZLE FOR HARIS
+// STEALTH SCATTERED LETTER PUZZLE FOR HARIS
 // ==========================================
-const BDAY_WORD = ["B", "I", "R", "T", "H", "D", "A", "Y"];
 let bdayProgress = 0;
 
-function renderBirthdayLetters() {
-  const row = document.getElementById("birthdayLettersRow");
-  if (!row) return;
-  row.innerHTML = "";
-  BDAY_WORD.forEach((letter, idx) => {
-    const btn = document.createElement("button");
-    const lit = idx < bdayProgress;
-    btn.className = lit ? "c-gold mini-btn" : "c-dark mini-btn";
-    btn.style.fontSize = "1.05rem";
-    btn.style.minWidth = "38px";
-    btn.textContent = letter;
-    btn.onclick = () => handleBirthdayLetterTap(idx);
-    row.appendChild(btn);
-  });
+function updateScatteredLetters() {
+  for (let i = 0; i < 8; i++) {
+    const btn = document.getElementById("bdayBtn" + i);
+    if (!btn) continue;
+    btn.classList.toggle("lit", i < bdayProgress);
+  }
 }
 
 function handleBirthdayLetterTap(idx) {
   if (idx === bdayProgress) {
     bdayProgress++;
-    renderBirthdayLetters();
-    if (bdayProgress === BDAY_WORD.length) {
+    updateScatteredLetters();
+    if (bdayProgress === 8) {
       bdayProgress = 0;
-      renderBirthdayLetters();
+      updateScatteredLetters();
       openBirthdayScreen();
     }
   } else {
     bdayProgress = idx === 0 ? 1 : 0;
-    renderBirthdayLetters();
+    updateScatteredLetters();
   }
 }
 
@@ -1551,5 +1537,5 @@ function closeBirthdayScreen() {
   updateHud();
 }
 
-renderBirthdayLetters();
+updateScatteredLetters();
 updateHud();
