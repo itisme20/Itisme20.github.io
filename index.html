@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ultimate TTD Guess Who! (Birthday + New Year's 2027)</title>
+  <title>Ultimate TTD Guess Who! (New Year's 2027 + Robber Patch)</title>
   <style>
     :root {
       --bg-grad: linear-gradient(135deg, #c2410c, #991b1b, #581c87);
@@ -102,8 +102,8 @@
     }
 
     .bday-box {
-      background: rgba(236, 72, 153, 0.24); border: 1.5px solid #f472b6;
-      border-radius: 16px; padding: 10px; margin-bottom: 12px; text-align: center; width: 100%;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px; padding: 8px; margin-bottom: 12px; text-align: center; width: 100%;
     }
 
     .toy-box {
@@ -212,7 +212,7 @@
   </style>
 </head>
 <body>
-  <button class="top-right-log" onclick="openModal('updateModal')">🎂 Update Log (Birthday + New Year's 2027)</button>
+  <button class="top-right-log" onclick="openModal('updateModal')">🎆 Update Log (New Year's 2027 + Robber Patch)</button>
   <div id="customPopup" class="hidden"></div>
 
   <!-- BLANK SCREEN FOR "YOU LITERALLY CAN'T BEAT THIS" -->
@@ -230,12 +230,11 @@
   <!-- MENU SCREEN -->
   <div id="menuScreen" class="screen active">
     <div class="glass-panel">
-      <h1>🎂 Ultimate TTD Guess Who! — Birthday & New Year's 2027</h1>
-      <div class="subtitle">v2.8 — Birthday Secret Puzzle, 100 Units + Rarity Tiers, Firework Toys & Toilet Clicker Factory!</div>
+      <h1>🎆 Ultimate TTD Guess Who! — New Year's 2027</h1>
+      <div class="subtitle">v2.8 — 100 Units + Rarity Tiers, Firework Toys, Toilet Clicker Factory & Mini Robber Patch!</div>
 
-      <!-- BIRTHDAY LETTER PUZZLE ACROSS WELCOME SCREEN -->
+      <!-- STEALTH LETTER ROW -->
       <div class="bday-box">
-        <div style="font-weight:800;font-size:0.85rem;color:#fbcfe8;margin-bottom:6px;">🎂 Tap the Birthday Letters in Order:</div>
         <div id="birthdayLettersRow" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;"></div>
       </div>
 
@@ -309,7 +308,7 @@
     </div>
   </div>
 
-  <!-- HAPPY BIRTHDAY HARIS PAGE -->
+  <!-- SURPRISE BIRTHDAY PAGE -->
   <div id="birthdayScreen" class="screen">
     <div class="glass-panel" style="text-align:center;border-color:#facc15;">
       <div style="font-size:4.2rem;margin-bottom:6px;">🎂🎉🥳</div>
@@ -408,7 +407,7 @@
     </div>
   </div>
 
-  <!-- SHOP MODAL (Tap the header 7 times for Secret Black Market!) -->
+  <!-- SHOP MODAL -->
   <div id="shopModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -477,19 +476,20 @@
   <div id="updateModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 style="margin:0;">🎂 Update Log (Birthday + New Year's 2027)</h3>
+        <h3 style="margin:0;">🎆 Update Log (New Year's 2027 + Mini Robber Patch)</h3>
         <button class="c-dark mini-btn" onclick="closeModal('updateModal')">✖</button>
       </div>
       <div>
-        <h4 style="margin:0 0 6px;color:#f472b6;">🎂 Birthday Update!</h4>
-        <ul>
-          <li><b>B-I-R-T-H-D-A-Y Letter Puzzle:</b> Tap the letters <b>B-I-R-T-H-D-A-Y</b> in order across the welcome screen to unlock the <b>Happy Birthday Haris!</b> page with <b>+1,000 Coins</b>, <b>+5 Billion Clicks</b>, and the Black Market hint!</li>
-        </ul>
-        <h4 style="margin:10px 0 6px;color:#facc15;">🎆 New Year's 2027 Update (100 Units & Rarity Tiers!)</h4>
+        <h4 style="margin:0 0 6px;color:#facc15;">🎆 New Year's 2027 Update (100 Units & Rarity Tiers!)</h4>
         <ul>
           <li><b>100 Total Units + Rarity Tiers:</b> Every unit has a rarity badge (<b>Rare, Epic, Legendary, Mythic, Godly, Ultimate</b>).</li>
           <li><b>New Year's Units & Firework Crate:</b> Added <b>Firework Cam</b> 🎆, <b>Party Speakerman</b> 🎉, and <b>2027 Countdown TV Man</b> 🕛.</li>
           <li><b>🚽 Toilet Clicker Factory:</b> Open the dedicated Toilet Clicker page, buy upgrades, and hit <b>10 Billion Clicks</b> for <b>1,000 Coins</b>!</li>
+        </ul>
+        <h4 style="margin:10px 0 6px;color:#34d399;">🥷 Mini Robber Patch</h4>
+        <ul>
+          <li><b>New Robber Crate:</b> Added a Robber Crate to the Coin Shop with <b>Robber Cam</b>, <b>Chug Speakerman</b>, and <b>Bandit TV Man</b>.</li>
+          <li><b>In-Game Power-Ups:</b> Added <b>Rarity Scanner</b>, <b>1-Card Clue</b>, and <b>Golden Star Bonus Cards</b> during matches!</li>
         </ul>
       </div>
     </div>
@@ -510,6 +510,6 @@
     </div>
   </div>
 
-  <script src="game.js?v=300"></script>
+  <script src="game.js?v=301"></script>
 </body>
 </html>
