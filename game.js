@@ -1,7 +1,7 @@
 const DEFAULT_SAVE = {
   coins: 0, streak: 0, boosts: 3, wipes: 0, instantWins: 0,
   clickerClicks: 0, spendableClicks: 0, clickPower: 1, upgradeCounts: {},
-  nextBillionTarget: 1000000000, supremeShopUnlocked: false,
+  clickerUnlocked: false, nextBillionTarget: 1000000000, supremeShopUnlocked: false,
   fiveBotsUnlocked: false, trollBgUnlocked: false, trollPanelUnlocked: false,
   ownedShop: [], equippedBorder: "", customDeck: [], unlockedEndings: [], redeemedCodes: []
 };
@@ -12,6 +12,7 @@ if (typeof saveData.clickPower !== "number" || saveData.clickPower < 1) saveData
 if (typeof saveData.spendableClicks !== "number") saveData.spendableClicks = saveData.clickerClicks;
 if (!saveData.upgradeCounts || typeof saveData.upgradeCounts !== "object") saveData.upgradeCounts = {};
 if (typeof saveData.nextBillionTarget !== "number" || saveData.nextBillionTarget < 1000000000) saveData.nextBillionTarget = 1000000000;
+if (saveData.clickerClicks > 0) saveData.clickerUnlocked = true;
 if (saveData.clickerClicks >= 100000000000) saveData.supremeShopUnlocked = true;
 
 let isSupremeShopOpen = false;
@@ -51,7 +52,9 @@ const ENDINGS_CATALOG = [
   { id: "custom_architect", name: "🃏 Deck Architect", desc: "Win a match using a 24-card Custom Deck." },
   { id: "extreme_survivor", name: "💀 Extreme Survivor", desc: "Win a 50-card Extreme match." },
   { id: "wait_1m", name: "⏱️ 1-Minute Survivor", desc: "Wait 1 minute in 'You Literally Can't Beat This'." },
+  { id: "wait_2_5m", name: "⏳ 2.5-Minute Patience", desc: "Wait 2.5 minutes in 'You Literally Can't Beat This'." },
   { id: "wait_5m", name: "🌈 5-Minute Survivor", desc: "Wait 5 minutes in 'You Literally Can't Beat This'." },
+  { id: "wait_7_5m", name: "🔥 7.5-Minute Legend", desc: "Wait 7.5 minutes in 'You Literally Can't Beat This'." },
   { id: "wait_10m", name: "😈 10-Minute Overlord", desc: "Wait 10 minutes in 'You Literally Can't Beat This'." },
   { id: "pizza_party", name: "🍕 Pizza Rain", desc: "Trigger Raining Pizzas on the screen." },
   { id: "cookie_bg", name: "🍪 Cookie Baker", desc: "Reach 5,000 Toilet Clicker clicks." },
@@ -179,6 +182,9 @@ function updateHud() {
     if (arenaInstBtn) arenaInstBtn.classList.add("hidden");
   }
 
+  const menuClicker = document.getElementById("menuClickerBtn");
+  if (menuClicker && saveData.clickerUnlocked) menuClicker.classList.remove("hidden");
+
   if (saveData.clickerClicks >= 100000000000) saveData.supremeShopUnlocked = true;
   const supBtn = document.getElementById("supremeShopBtn");
   if (supBtn && saveData.supremeShopUnlocked) supBtn.classList.remove("hidden");
@@ -259,6 +265,36 @@ function startGame(mode) {
   document.getElementById("timerBadge").classList.add("hidden");
   document.getElementById("mpAnswerBtns").classList.add("hidden");
 
+  const playArea = document.getElementById("arenaPlayArea");
+  const hintBtn = document.getElementById("arenaSmartHintBtn");
+  const wipeBtn = document.getElementById("arenaWipeBtn");
+
+  if (mode === "impossible") {
+    activeBoard = [];
+    document.getElementById("modeTitle").textContent = "💀 You Literally Can't Beat This";
+    if (playArea) playArea.classList.add("hidden");
+    if (hintBtn) hintBtn.classList.add("hidden");
+    if (wipeBtn) wipeBtn.classList.add("hidden");
+    const instBtn = document.getElementById("arenaInstantWinBtn");
+    if (instBtn) instBtn.classList.add("hidden");
+
+    let waited = 0;
+    impossibleTimer = setInterval(() => {
+      waited++;
+      if (waited === 60) { saveData.fiveBotsUnlocked = true; unlockEnding("wait_1m"); persistSave(); }
+      if (waited === 150) { unlockEnding("wait_2_5m"); persistSave(); }
+      if (waited === 300) { saveData.trollBgUnlocked = true; unlockEnding("wait_5m"); persistSave(); }
+      if (waited === 450) { unlockEnding("wait_7_5m"); persistSave(); }
+      if (waited === 600) { saveData.trollPanelUnlocked = true; unlockEnding("wait_10m"); persistSave(); }
+    }, 1000);
+    return;
+  }
+
+  if (playArea) playArea.classList.remove("hidden");
+  if (hintBtn) hintBtn.classList.remove("hidden");
+  if (wipeBtn) wipeBtn.classList.remove("hidden");
+  updateHud();
+
   if (mode === "custom") {
     if (saveData.customDeck.length < 24) {
       showCustomPopup("🃏 Pick 24 units in the Deck Builder first (or tap Auto-Fill 24)!");
@@ -290,16 +326,6 @@ function startGame(mode) {
     document.getElementById("bossProgressBadge").textContent = "Boss " + bossRound + "/5";
     document.getElementById("timerBadge").classList.remove("hidden");
     startCountdown("⌛ Time's up! The Bosses overwhelmed your defenses.");
-  } else if (mode === "impossible") {
-    activeBoard = shuffleArray(UNITS);
-    document.getElementById("modeTitle").textContent = "💀 You Literally Can't Beat This (78)";
-    let waited = 0;
-    impossibleTimer = setInterval(() => {
-      waited++;
-      if (waited === 60) { saveData.fiveBotsUnlocked = true; unlockEnding("wait_1m"); persistSave(); }
-      if (waited === 300) { saveData.trollBgUnlocked = true; unlockEnding("wait_5m"); persistSave(); }
-      if (waited === 600) { saveData.trollPanelUnlocked = true; unlockEnding("wait_10m"); persistSave(); }
-    }, 1000);
   } else {
     activeBoard = shuffleArray(UNITS).slice(0, 24);
     document.getElementById("modeTitle").textContent = isMultiplayer ? "🌐 Online Multiplayer (24)" : "🎮 Solo Standard (24)";
@@ -641,6 +667,12 @@ function clickTitanUnit(customAmount) {
 }
 
 function clickCornerToilet() {
+  if (!saveData.clickerUnlocked) {
+    saveData.clickerUnlocked = true;
+    clickTitanUnit(10 * saveData.clickPower);
+    showCustomPopup("🎉 SECRET UNLOCKED: 🚽 Toilet Clicker added to the main menu!");
+    return;
+  }
   clickTitanUnit(10 * saveData.clickPower);
   showCustomPopup("🚽 +" + (10 * saveData.clickPower).toLocaleString() + " Clicks!");
 }
