@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ultimate TTD Guess Who! (v2.6 Part 2 - Multiplayer Update)</title>
+  <title>Ultimate TTD Guess Who! (New Year's 2027 + Robber Patch)</title>
   <style>
     :root {
       --bg-grad: linear-gradient(135deg, #c2410c, #991b1b, #581c87);
@@ -15,6 +15,7 @@
       margin: 0; min-height: 100vh; color: #ffffff; background: var(--bg-grad);
       background-attachment: fixed; display: flex; flex-direction: column;
       align-items: center; justify-content: center; padding: 18px; transition: background 0.35s ease;
+      overflow-x: hidden;
     }
     body.bg-camera { --bg-grad: linear-gradient(135deg, #0284c7, #1e3a8a, #0f172a); --panel-tint: rgba(2, 132, 199, 0.34); }
     body.bg-speaker { --bg-grad: linear-gradient(135deg, #dc2626, #7f1d1d, #18181b); --panel-tint: rgba(220, 38, 38, 0.34); }
@@ -34,10 +35,11 @@
     body.bg-admin { --bg-grad: linear-gradient(135deg, #ef4444, #eab308, #22c55e, #3b82f6, #a855f7); --panel-tint: rgba(0, 0, 0, 0.42); }
     body.bg-troll { --bg-grad: repeating-linear-gradient(45deg, #ff0080, #ff0080 20px, #7928ca 20px, #7928ca 40px); --panel-tint: rgba(0,0,0,0.55); }
     body.bg-cookie { --bg-grad: linear-gradient(135deg, #92400e, #d97706, #451a03); --panel-tint: rgba(146, 64, 14, 0.42); }
+    body.bg-newyear { --bg-grad: linear-gradient(135deg, #090d16, #1e1b4b, #b45309, #facc15); --panel-tint: rgba(30, 27, 75, 0.52); }
 
     .top-right-log {
       position: fixed; top: 14px; right: 16px; z-index: 500;
-      background: rgba(15, 23, 42, 0.85); border: 1.5px solid rgba(255,255,255,0.3);
+      background: rgba(15, 23, 42, 0.85); border: 1.5px solid #facc15;
       padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 0.85rem;
     }
 
@@ -45,12 +47,23 @@
     .screen.active { display: flex; }
     .hidden { display: none !important; }
 
+    #impossibleBlankScreen {
+      position: fixed; inset: 0; background: #000000; z-index: 950;
+      display: none; align-items: center; justify-content: center;
+    }
+    #impossibleBlankScreen.active { display: flex; }
+    .blank-quit-btn {
+      position: fixed; top: 16px; left: 16px; background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.45); border: 1px solid rgba(255,255,255,0.15);
+      padding: 7px 12px; border-radius: 10px; font-size: 0.8rem;
+    }
+
     .glass-panel {
       background: var(--panel-tint); backdrop-filter: blur(14px);
       border: 1.5px solid var(--panel-border); border-radius: 22px;
       padding: 22px; width: 100%; box-shadow: 0 18px 45px rgba(0,0,0,0.35);
     }
-    h1 { margin: 0 0 6px; font-size: clamp(1.75rem, 3.6vw, 2.55rem); text-align: center; text-shadow: 0 3px 12px rgba(0,0,0,0.45); }
+    h1 { margin: 0 0 6px; font-size: clamp(1.7rem, 3.5vw, 2.5rem); text-align: center; text-shadow: 0 3px 12px rgba(0,0,0,0.45); }
     .subtitle { text-align: center; color: #fde68a; font-weight: 600; margin-bottom: 14px; font-size: 0.98rem; }
 
     .hud-row, .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 12px; width: 100%; }
@@ -64,7 +77,7 @@
       font-size: 0.94rem; color: #fff; cursor: pointer; transition: transform 0.12s, filter 0.15s;
       box-shadow: 0 4px 14px rgba(0,0,0,0.25);
     }
-    button:active { transform: scale(0.96); }
+    button:active { transform: scale(0.95); }
     button:hover { filter: brightness(1.08); }
     .c-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
     .c-gold { background: linear-gradient(135deg, #f59e0b, #b45309); }
@@ -88,16 +101,34 @@
       margin-bottom: 12px; width: 100%;
     }
 
+    .toy-box {
+      background: rgba(250, 204, 21, 0.14); border: 1.5px solid rgba(250, 204, 21, 0.45);
+      border-radius: 16px; padding: 10px 14px; margin-bottom: 12px; width: 100%; text-align: center;
+    }
+
+    .boss-arena {
+      background: rgba(127, 29, 29, 0.55); border: 2px solid #f87171;
+      border-radius: 18px; padding: 16px; margin-bottom: 12px; text-align: center; width: 100%;
+    }
+    .boss-target {
+      display: inline-block; background: rgba(0,0,0,0.5); border: 3px solid #facc15;
+      border-radius: 20px; padding: 16px 28px; cursor: pointer; user-select: none;
+      transition: transform 0.08s; margin: 8px 0;
+    }
+    .boss-target:active { transform: scale(0.92); }
+    .hp-bar-wrap { width: 100%; max-width: 360px; height: 18px; background: #1f2937; border-radius: 999px; margin: 8px auto; overflow: hidden; border: 1px solid #fff; }
+    .hp-bar-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #facc15); transition: width 0.15s; }
+
     .bg-grid { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 8px; }
     .bg-chip { padding: 7px 11px; font-size: 0.78rem; border-radius: 10px; background: rgba(0,0,0,0.42); border: 1px solid rgba(255,255,255,0.2); }
     .bg-chip.active-bg { border-color: #facc15; box-shadow: 0 0 10px rgba(250, 204, 21, 0.5); }
 
     .board-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(134px, 1fr));
       gap: 10px; width: 100%; margin: 12px 0;
     }
     .unit-card {
-      background: rgba(15, 23, 42, 0.74); border: 2px solid rgba(255,255,255,0.22);
+      background: rgba(15, 23, 42, 0.76); border: 2px solid rgba(255,255,255,0.22);
       border-radius: 16px; padding: 10px 8px; text-align: center; cursor: pointer;
       transition: transform 0.14s, opacity 0.2s, border-color 0.2s; user-select: none;
     }
@@ -105,9 +136,20 @@
     .unit-card.eliminated { opacity: 0.24; transform: scale(0.95); border-color: #ef4444; text-decoration: line-through; }
     .unit-card.secret-pick { border-color: #34d399; box-shadow: 0 0 14px rgba(52, 211, 153, 0.55); }
     .unit-card.gold-border { border-color: #facc15; box-shadow: 0 0 12px rgba(250, 204, 21, 0.45); }
+    .unit-card.lucky-bonus { box-shadow: 0 0 16px #facc15; border-color: #fde047; }
     .unit-emoji { font-size: 2rem; display: block; margin-bottom: 4px; }
     .unit-name { font-weight: 800; font-size: 0.82rem; line-height: 1.2; margin-bottom: 4px; }
-    .unit-tags { font-size: 0.7rem; color: #cbd5e1; }
+    .unit-tags { font-size: 0.68rem; color: #cbd5e1; }
+    .rarity-pill {
+      display: inline-block; font-size: 0.64rem; font-weight: 900; padding: 2px 7px;
+      border-radius: 999px; margin-top: 4px; text-transform: uppercase;
+    }
+    .r-Rare { background: #2563eb; }
+    .r-Epic { background: #7e22ce; }
+    .r-Legendary { background: #d97706; }
+    .r-Mythic { background: #dc2626; }
+    .r-Godly { background: #eab308; color: #000; }
+    .r-Ultimate { background: linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4); }
 
     .chat-box {
       width: 100%; max-height: 155px; overflow-y: auto; background: rgba(0,0,0,0.42);
@@ -145,11 +187,25 @@
 
     .pizza-drop { position: fixed; top: -40px; font-size: 2rem; z-index: 1150; pointer-events: none; animation: fallDown 2.6s linear forwards; }
     @keyframes fallDown { to { transform: translateY(110vh) rotate(360deg); } }
+
+    .fw-particle {
+      position: fixed; font-size: 2.2rem; z-index: 1180; pointer-events: none;
+      animation: fwBurst 1.4s ease-out forwards;
+    }
+    @keyframes fwBurst {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.4); opacity: 0; }
+    }
   </style>
 </head>
 <body>
-  <button class="top-right-log" onclick="openModal('updateModal')">📜 Update Log (v2.6 Part 2)</button>
+  <button class="top-right-log" onclick="openModal('updateModal')">🎆 Update Log (New Year's 2027 + Robber Patch)</button>
   <div id="customPopup" class="hidden"></div>
+
+  <!-- BLANK SCREEN FOR "YOU LITERALLY CAN'T BEAT THIS" -->
+  <div id="impossibleBlankScreen">
+    <button class="blank-quit-btn" onclick="returnToMenu()">Quit</button>
+  </div>
 
   <div id="crateOverlay">
     <div id="crateAnimIcon" class="crate-spin">📦</div>
@@ -161,17 +217,27 @@
   <!-- MENU SCREEN -->
   <div id="menuScreen" class="screen active">
     <div class="glass-panel">
-      <h1>🚽 Welcome to Ultimate TTD Guess Who!</h1>
-      <div class="subtitle">v2.6 Part 2 — The Multiplayer Update! 78 Units, Black Market, Vault & All-Modes Multiplayer!</div>
+      <h1>🎆 Ultimate TTD Guess Who! — New Year's 2027</h1>
+      <div class="subtitle">v2.7 — 100 Units + Rarity Tiers, Firework Toys, Daily Quests, Lucky Spin & Mini Robber Patch!</div>
 
       <div class="hud-row">
-        <div class="hud-pill">🔥 Win Streak: <span id="hudStreak">0</span></div>
-        <div class="hud-pill">🪙 Coins: <span id="hudCoins">50</span></div>
-        <div class="hud-pill">🧹 Half-Wipes: <span id="hudWipes">1</span></div>
-        <div class="hud-pill">🔮 Secrets: <span id="hudSecrets">0/35</span></div>
+        <div class="hud-pill">🔥 Streak: <span id="hudStreak">0</span></div>
+        <div class="hud-pill">🪙 Coins: <span id="hudCoins">60</span></div>
+        <div class="hud-pill">🧹 Wipes: <span id="hudWipes">1</span></div>
+        <div class="hud-pill">🔮 Secrets: <span id="hudSecrets">0/50</span></div>
       </div>
 
       <div id="mpRoomBanner" class="mp-banner hidden"></div>
+
+      <!-- NEW YEAR'S FIREWORK TOYS -->
+      <div class="toy-box">
+        <div style="font-weight:800;color:#fde68a;margin-bottom:6px;">🧨 Fun New Year's Firework Toys (Tap to Launch!)</div>
+        <div class="btn-row" style="margin-bottom:0;">
+          <button class="c-red mini-btn" onclick="launchFireworkToy('rocket')">🚀 Skyrocket Barrage</button>
+          <button class="c-gold mini-btn" onclick="launchFireworkToy('sparkler')">✨ Golden Sparkler</button>
+          <button class="c-purple mini-btn" onclick="launchFireworkToy('confetti')">🎊 2027 Confetti Burst</button>
+        </div>
+      </div>
 
       <div class="btn-row">
         <button class="c-blue" onclick="startGame('standard')">🎮 Solo Standard (24)</button>
@@ -181,11 +247,11 @@
       <div class="btn-row">
         <button class="c-red" onclick="startGame('extreme')">🔥 50-Card Extreme</button>
         <button class="c-dark" onclick="startGame('impossible')">💀 You Literally Can't Beat This</button>
-        <button class="c-purple" onclick="startGame('boss')">👹 Boss Rush (5 Bosses)</button>
+        <button class="c-purple" onclick="startGame('boss')">👹 Boss Rush</button>
       </div>
 
       <div class="btn-row">
-        <button class="c-gold" onclick="openShopModal()">🛒 Coin Shop & Black Market</button>
+        <button class="c-gold" onclick="openShopModal()">🛒 Coin Shop (Firework & Robber Crates!)</button>
         <button class="c-purple" onclick="startGame('custom')">🃏 Custom Deck (24)</button>
         <button class="c-cyan" onclick="openDeckModal()">🛠️ Deck Builder</button>
         <button class="c-green" onclick="clickToiletClicker()">🚽 Toilet Clicker (<span id="hudClicks">0</span>)</button>
@@ -193,21 +259,28 @@
 
       <div class="btn-row">
         <button class="c-cyan" onclick="hostShortRoom()">🌐 Host a Game</button>
-        <input id="joinCodeInput" type="text" placeholder="ENTER TTD-123" maxlength="10" />
+        <input id="joinCodeInput" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="ENTER 1234" maxlength="4" />
         <button class="c-green" onclick="joinShortRoom()">🔗 Join a Game</button>
       </div>
 
       <div class="btn-row">
         <button class="c-blue" onclick="useBoostInMenu()">⚡ Boosts (<span id="hudBoosts">0</span>)</button>
-        <button class="c-gold" onclick="openEndingsModal()">🏆 Endings (<span id="hudEndings">0/35</span>)</button>
-        <button class="c-purple" onclick="toggleBgSection()">🎨 Custom Backgrounds</button>
-        <input id="codeInput" type="text" placeholder="ENTER BOOST CODE" />
-        <button class="c-red" onclick="redeemSecretCode()">🎟️ Redeem</button>
+        <button class="c-gold" onclick="openEndingsModal()">🏆 Endings (<span id="hudEndings">0/50</span>)</button>
+        <button class="c-green" onclick="openQuestsModal()">📋 Daily Quests</button>
+        <button class="c-red" onclick="spinLuckyWheel()">🎡 Lucky Spin (15🪙)</button>
       </div>
 
       <div class="btn-row">
+        <button class="c-purple" onclick="toggleBgSection()">🎨 Custom Backgrounds</button>
+        <input id="codeInput" type="text" placeholder="ENTER BOOST CODE" />
+        <button class="c-red" onclick="redeemSecretCode()">🎟️ Redeem</button>
         <button class="c-dark" onclick="openModal('codesModal')">🎟️ Codes</button>
-        <button id="vaultMenuBtn" class="c-purple hidden" onclick="startGame('vault')">🔐 Classified Vault Mode</button>
+      </div>
+
+      <div class="btn-row">
+        <input id="safeDialInput" type="text" placeholder="SAFE DIAL (3 DIGITS)" maxlength="3" style="width:170px;" />
+        <button class="c-cyan" onclick="crackAllSafe()">🔐 All-Safe</button>
+        <button id="vaultMenuBtn" class="c-purple hidden" onclick="startGame('vault')">🗄️ Classified Vault</button>
       </div>
 
       <div id="bgSectionWrap">
@@ -228,7 +301,18 @@
         <button class="c-red mini-btn" onclick="returnToMenu()">🚪 Quit</button>
       </div>
 
-      <div style="font-weight:800;font-size:0.85rem;color:#fde68a;margin-bottom:4px;">❓ Ask Opponent a Question:</div>
+      <!-- BOSS TAP-HP ARENA -->
+      <div id="bossArena" class="boss-arena hidden">
+        <div style="font-weight:900;font-size:1.1rem;color:#fde68a;" id="bossTitleLabel">👹 Boss 1/5: Mini Skibidi Boss</div>
+        <div class="boss-target" onclick="tapBossTarget()">
+          <div style="font-size:3.2rem;" id="bossEmojiLabel">🚽</div>
+          <div style="font-weight:800;font-size:0.9rem;" id="bossTapPrompt">👆 TAP BOSS TO ATTACK!</div>
+        </div>
+        <div class="hp-bar-wrap"><div id="bossHpFill" class="hp-bar-fill" style="width:100%;"></div></div>
+        <div style="font-weight:800;" id="bossHpText">HP: 10 / 10</div>
+      </div>
+
+      <div style="font-weight:800;font-size:0.85rem;color:#fde68a;margin-bottom:4px;">❓ Ask Opponent (Faction, Traits & Rarity):</div>
       <div id="askToolbar" class="btn-row" style="justify-content:flex-start;margin-bottom:8px;"></div>
 
       <div style="font-weight:800;font-size:0.85rem;color:#fca5a5;margin-bottom:4px;">⚡ Quick-Remove Matching Units:</div>
@@ -237,6 +321,9 @@
       <div class="btn-row" style="justify-content:flex-start;">
         <button class="c-purple mini-btn" onclick="useHalfBoardWipe()">🧹 Half-Board Wipe (<span id="inGameWipes">0</span>)</button>
         <button class="c-gold mini-btn" onclick="toggleGuessMode()" id="guessModeBtn">🎯 Make Final Guess: OFF</button>
+        <button class="c-cyan mini-btn" onclick="useRarityScanner()">🔍 Rarity Scan (15🪙)</button>
+        <button class="c-green mini-btn" onclick="useOneCardClue()">🕵️ 1-Card Clue (10🪙)</button>
+        <button class="c-red mini-btn" onclick="launchFireworkToy('rocket')">🎆 Launch Firework</button>
         <button id="trollPanelBtn" class="c-red mini-btn hidden" onclick="openModal('trollModal')">😈 Host Admin Troll Panel</button>
       </div>
 
@@ -252,14 +339,25 @@
     </div>
   </div>
 
-  <!-- SHOP & BLACK MARKET MODAL -->
+  <!-- SHOP MODAL -->
   <div id="shopModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 style="margin:0;">🛒 Coin Shop & 🕶️ TTD Black Market</h3>
+        <h3 style="margin:0;">🛒 Coin Shop — 🎆 Firework Crate, 💰 Robber Crate & Upgrades</h3>
         <button class="c-dark mini-btn" onclick="closeModal('shopModal')">✖</button>
       </div>
       <div id="shopItemsList" class="list-grid"></div>
+    </div>
+  </div>
+
+  <!-- DAILY QUESTS MODAL -->
+  <div id="questsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="margin:0;">📋 Daily Quests & Bonus Rewards</h3>
+        <button class="c-dark mini-btn" onclick="closeModal('questsModal')">✖</button>
+      </div>
+      <div id="questsList" class="list-grid"></div>
     </div>
   </div>
 
@@ -267,7 +365,7 @@
   <div id="endingsModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 style="margin:0;">🏆 Endings & Secret Achievements (35 Total)</h3>
+        <h3 style="margin:0;">🏆 Endings & Secret Achievements (50 Total)</h3>
         <button class="c-dark mini-btn" onclick="closeModal('endingsModal')">✖</button>
       </div>
       <div id="endingsList" class="list-grid"></div>
@@ -289,13 +387,17 @@
   <div id="codesModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 style="margin:0;">🎟️ Active Promo & Admin Codes</h3>
+        <h3 style="margin:0;">🎟️ Active Promo Codes</h3>
         <button class="c-dark mini-btn" onclick="closeModal('codesModal')">✖</button>
       </div>
       <ul>
+        <li><code>2027</code> — +202 Coins + Triple Firework Finale!</li>
+        <li><code>NEWYEAR2027</code> — +100 Coins + New Year's Midnight Background!</li>
+        <li><code>ROBBER</code> — +60 Coins for the new Robber Crate!</li>
+        <li><code>100UNITS</code> — +80 Coins to celebrate 100 Units!</li>
         <li><code>TTD2026</code> — +75 Free Coins (One-time)</li>
         <li><code>GEMS</code> — +50 Free Coins (One-time)</li>
-        <li><code>PIZZA</code> — Unlocks Secret Pizza Rain & Ending</li>
+        <li><code>PIZZA</code> — Unlocks Secret Pizza Rain</li>
         <li><code>ADMIN</code> — Unlocks Admin Rainbow Background</li>
         <li><code>TROLL</code> — Unlocks Host Admin Troll Panel</li>
       </ul>
@@ -306,20 +408,20 @@
   <div id="updateModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 style="margin:0;">📜 Update Log (v2.6 Part 2)</h3>
+        <h3 style="margin:0;">🎆 Update Log (New Year's 2027 + Mini Robber Patch)</h3>
         <button class="c-dark mini-btn" onclick="closeModal('updateModal')">✖</button>
       </div>
-      <div style="margin-bottom:12px;">
-        <h4 style="margin:0 0 6px;color:#34d399;">🌐 v2.6 Part 2 — The Multiplayer & Black Market Update</h4>
+      <div>
+        <h4 style="margin:0 0 6px;color:#facc15;">🎆 New Year's 2027 Update (100 Units & Rarity Tiers!)</h4>
         <ul>
-          <li><b>All-Modes Online Multiplayer:</b> Host or join any game mode with <code>TTD-123</code> room codes!</li>
-          <li><b>Direct Quick-Remove Toolbar:</b> Eliminate matching <b>Camera, Speaker, TV, Clock, Toilet, Food, Future,</b> and <b>Elemental</b> units in one tap.</li>
-          <li><b>🕶️ TTD Black Market & Vault:</b> Open animated Contraband Crates, crack Cryptic Fortune Cookies, and unlock Classified Vault Mode.</li>
+          <li><b>100 Total Units + Rarity Tiers:</b> Every unit now has a rarity badge (<b>Rare, Epic, Legendary, Mythic, Godly, Ultimate</b>) so you can ask the bot about rarities!</li>
+          <li><b>New Year's Units & Firework Crate:</b> Added <b>Firework Cam</b> 🎆, <b>Party Speakerman</b> 🎉, and <b>2027 Countdown TV Man</b> 🕛.</li>
+          <li><b>🧨 Fun Firework Toys & Daily Quests:</b> Launch Skyrocket Barrages, Golden Sparklers, and 2027 Confetti Bursts, plus complete Daily Quests and spin the Lucky Wheel!</li>
         </ul>
-        <h4 style="margin:10px 0 6px;color:#fde68a;">🚀 v2.6 Part 1 — The Time Travel, Elemental & Boss Rush Update (78 Units)</h4>
+        <h4 style="margin:10px 0 6px;color:#34d399;">🥷 Mini Robber Patch</h4>
         <ul>
-          <li><b>Full 78-Unit Roster:</b> Includes Caveman Cameraman, Future Large Clockman, Chrono Cameraman, Elemental units, Food units, and Bosses.</li>
-          <li><b>35 Endings & Clicker Milestones:</b> Unlock Clicker backgrounds (5K–100K), Gold Card Borders, and Extra Unit Emojis.</li>
+          <li><b>New Robber Crate:</b> Added a Robber Crate to the Coin Shop with <b>Robber Cam</b>, <b>Chug Speakerman</b>, and <b>Bandit TV Man</b>.</li>
+          <li><b>In-Game Power-Ups:</b> Added <b>Rarity Scanner</b>, <b>1-Card Clue</b>, and <b>Golden Star Bonus Cards</b> during matches!</li>
         </ul>
       </div>
     </div>
@@ -340,6 +442,6 @@
     </div>
   </div>
 
-  <script src="game.js?v=276"></script>
+  <script src="game.js?v=282"></script>
 </body>
 </html>
