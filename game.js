@@ -742,8 +742,12 @@ function returnToMenu() {
   document.getElementById("menuPanel").classList.remove("hidden");
 }
 
-function openModal(id) {
-  if (id === "shopModal") { isSupremeShopOpen = false; isBlackMarketOpen = false; zeroCoinTaps = 0; renderShop(); }
+function openModal(id, keepShopTab) {
+  if (id === "shopModal") {
+    if (!keepShopTab) { isSupremeShopOpen = false; isBlackMarketOpen = false; }
+    zeroCoinTaps = 0;
+    renderShop();
+  }
   if (id === "deckModal") renderDeckBuilder();
   if (id === "endingsModal") renderEndings();
   if (id === "clickerModal") updateClickerUi();
@@ -1053,6 +1057,11 @@ function buyShopItem(id) {
   if (!document.getElementById("gameArena").classList.contains("hidden")) renderBoard();
 }
 
+function collectCrateAndReturnToShop() {
+  closeModal("crateModal");
+  openModal("shopModal", true);
+}
+
 // ANIMATED CRATE ROULETTE & FORTUNE COOKIE
 const CRATE_POOLS = {
   contraband: {
@@ -1101,6 +1110,7 @@ function pickWeightedReward(rewards) {
 function openAnimatedCrate(tier) {
   const config = CRATE_POOLS[tier];
   if (!config) return;
+  closeModal("shopModal");
 
   const modal = document.getElementById("crateModal");
   const titleEl = document.getElementById("crateModalTitle");
@@ -1159,6 +1169,7 @@ const FORTUNE_RIDDLES = [
 ];
 
 function openFortuneCookie() {
+  closeModal("shopModal");
   const modal = document.getElementById("crateModal");
   document.getElementById("crateModalTitle").textContent = "🥠 Cracking Fortune Cookie...";
   document.getElementById("crateIconDisplay").textContent = "🥠";
