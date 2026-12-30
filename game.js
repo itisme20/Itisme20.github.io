@@ -573,14 +573,15 @@ function renderArenaToolbars() {
   });
 
   const removeBar = document.getElementById("quickRemoveBar");
-  const removeFilters = [
+    const removeFilters = [
     { label: "❌ Non-Titans", fn: u => !u.titan }, { label: "❌ Titans", fn: u => u.titan },
     { label: "❌ Ground", fn: u => !u.flying }, { label: "❌ Flying", fn: u => u.flying },
-    { label: "❌ Non-Camera", fn: u => u.faction !== "Camera" }, { label: "❌ Non-Speaker", fn: u => u.faction !== "Speaker" },
-    { label: "❌ Non-TV", fn: u => u.faction !== "TV" }, { label: "❌ Non-Clock", fn: u => u.faction !== "Clock" },
-    { label: "❌ Non-Toilet", fn: u => u.faction !== "Toilet" }, { label: "❌ Non-Food", fn: u => u.category !== "Food" },
-    { label: "❌ Non-Future", fn: u => u.category !== "TimeTravel" }, { label: "❌ Non-Elemental", fn: u => u.category !== "Elemental" }
+    { label: "❌ Camera", fn: u => u.faction === "Camera" }, { label: "❌ Speaker", fn: u => u.faction === "Speaker" },
+    { label: "❌ TV", fn: u => u.faction === "TV" }, { label: "❌ Clock", fn: u => u.faction === "Clock" },
+    { label: "❌ Toilet", fn: u => u.faction === "Toilet" }, { label: "❌ Food", fn: u => u.category === "Food" },
+    { label: "❌ Future", fn: u => u.category === "TimeTravel" }, { label: "❌ Elemental", fn: u => u.category === "Elemental" }
   ];
+
   removeBar.innerHTML = "";
   removeFilters.forEach(f => {
     const btn = document.createElement("button");
