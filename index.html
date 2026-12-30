@@ -251,7 +251,7 @@
       </div>
 
       <div class="btn-row">
-        <button class="c-gold" onclick="openShopModal()">🛒 Coin Shop (Firework & Robber Crates!)</button>
+        <button class="c-gold" onclick="openShopModal()"><span onclick="tapSecretCart(event)">🛒</span> Coin Shop (Firework & Robber Crates!)</button>
         <button class="c-purple" onclick="startGame('custom')">🃏 Custom Deck (24)</button>
         <button class="c-cyan" onclick="openDeckModal()">🛠️ Deck Builder</button>
         <button class="c-green" onclick="clickToiletClicker()">🚽 Toilet Clicker (<span id="hudClicks">0</span>)</button>
@@ -343,7 +343,7 @@
   <div id="shopModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 style="margin:0;">🛒 Coin Shop — 🎆 Firework Crate, 💰 Robber Crate & Upgrades</h3>
+        <h3 id="shopModalTitle" style="margin:0;">🛒 Coin Shop — 🎆 Firework Crate, 💰 Robber Crate & Upgrades</h3>
         <button class="c-dark mini-btn" onclick="closeModal('shopModal')">✖</button>
       </div>
       <div id="shopItemsList" class="list-grid"></div>
@@ -442,6 +442,6 @@
     </div>
   </div>
 
-  <script src="game.js?v=282"></script>
+  <script src="game.js?v=290"></script>
 </body>
 </html>
