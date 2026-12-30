@@ -6,7 +6,7 @@
 (function ensurePeerJS() {
   if (typeof window.Peer !== "undefined") return;
   const s = document.createElement("script");
-  s.src = ["https://", "unpkg.com", "peerjs@1.5.4/dist/peerjs.min.js"].join("");
+    s.src = ["https:/", "unpkg.com", "peerjs@1.5.4", "dist", "peerjs.min.js"].join("/");
   document.head.appendChild(s);
 })();
 
