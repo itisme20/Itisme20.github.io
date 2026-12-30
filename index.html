@@ -269,7 +269,7 @@
     .pizza-drop { position: fixed; top: -40px; font-size: 2rem; z-index: 999; pointer-events: none; animation: fall linear forwards; }
     @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
   </style>
-</head>
+</head
 <body>
   <div id="customToast" class="custom-toast"></div>
   <button id="cornerUpdateBtn" class="top-corner-btn" onclick="handleUpdateBtnClick()">📜 Update Log (v2.6 Part 2)</button>
@@ -430,7 +430,7 @@
     <div class="modal-card" style="text-align:center;">
       <div class="modal-header">
         <h3 id="crateModalTitle" style="margin:0;color:#fbbf24;">📦 Opening Crate...</h3>
-        <button id="crateCloseBtn" class="c-dark hidden" onclick="closeModal('crateModal')">Collect Prize</button>
+        <button id="crateCloseBtn" class="c-dark hidden" onclick="collectCrateAndReturnToShop()">Collect Prize</button>
       </div>
       <div class="crate-stage">
         <div id="crateIconDisplay" class="crate-box-shake">📦</div>
@@ -563,6 +563,6 @@
     </div>
   </div>
 
-  <script src="game.js?v=267"></script>
+  <script src="game.js?v=268"></script>
 </body>
 </html>
