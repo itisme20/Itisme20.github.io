@@ -1,5 +1,5 @@
 // ==========================================
-// ULTIMATE TTD GUESS WHO! — BIRTHDAY + NEW YEAR'S 2027 (HALF 1 OF 2)
+// ULTIMATE TTD GUESS WHO! — NEW YEAR'S 2027 + ROBBER PATCH (HALF 1 OF 2)
 // ==========================================
 
 (function ensurePeerJS() {
@@ -213,7 +213,7 @@ const ENDINGS_LIST = [
   { id: "true_completionist", name: "50. Ultimate TTD Legend", desc: "Unlock 35+ Endings." }
 ];
 
-let state = JSON.parse(localStorage.getItem("ttd_gw_mega_v33") || "null") || {
+let state = JSON.parse(localStorage.getItem("ttd_gw_mega_v34") || "null") || {
   coins: 60, streak: 0, wipes: 1, boosts: 0, clicks: 0, tapDmg: 1, fwLaunches: 0,
   harisBirthdayClaimed: false,
   unlockedBgs: ["bg-default", "bg-camera", "bg-speaker", "bg-tv"],
@@ -263,7 +263,7 @@ function saveState() {
   if (state.endings.length >= 35 && !state.endings.includes("true_completionist")) {
     state.endings.push("true_completionist");
   }
-  localStorage.setItem("ttd_gw_mega_v33", JSON.stringify(state));
+  localStorage.setItem("ttd_gw_mega_v34", JSON.stringify(state));
   updateHud();
 }
 
@@ -570,7 +570,7 @@ function buildToolbars() {
   });
 }
 // ==========================================
-// ULTIMATE TTD GUESS WHO! — BIRTHDAY + NEW YEAR'S 2027 (HALF 2 OF 2)
+// ULTIMATE TTD GUESS WHO! — NEW YEAR'S 2027 + ROBBER PATCH (HALF 2 OF 2)
 // ==========================================
 
 // 5-MINUTE SECRET AMBUSH: YOU VS 5 BOTS!
@@ -1299,7 +1299,7 @@ function openDeckModal() {
   openModal("deckModal");
 }
 
-let usedCodes = JSON.parse(localStorage.getItem("ttd_gw_used_codes_v33") || "[]");
+let usedCodes = JSON.parse(localStorage.getItem("ttd_gw_used_codes_v34") || "[]");
 
 function redeemSecretCode() {
   const input = document.getElementById("codeInput");
@@ -1328,7 +1328,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v33", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v34", JSON.stringify(usedCodes));
     state.coins += 202;
     launchFireworkToy("rocket");
     launchFireworkToy("sparkler");
@@ -1341,7 +1341,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v33", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v34", JSON.stringify(usedCodes));
     if (!state.unlockedBgs.includes("bg-newyear")) state.unlockedBgs.push("bg-newyear");
     state.activeBg = "bg-newyear";
     state.coins += 100;
@@ -1354,7 +1354,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v33", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v34", JSON.stringify(usedCodes));
     const bonus = code === "100UNITS" ? 80 : code === "TTD2026" ? 75 : code === "ROBBER" ? 60 : 50;
     state.coins += bonus;
     saveState();
@@ -1486,7 +1486,7 @@ function sendMpReply(ans) {
 }
 
 // ==========================================
-// BIRTHDAY UPDATE: B-I-R-T-H-D-A-Y LETTER PUZZLE FOR HARIS!
+// STEALTH SURPRISE LETTER PUZZLE FOR HARIS
 // ==========================================
 const BDAY_WORD = ["B", "I", "R", "T", "H", "D", "A", "Y"];
 let bdayProgress = 0;
@@ -1519,7 +1519,6 @@ function handleBirthdayLetterTap(idx) {
   } else {
     bdayProgress = idx === 0 ? 1 : 0;
     renderBirthdayLetters();
-    showCustomPopup("🎂 Tap the letters in order: B - I - R - T - H - D - A - Y!");
   }
 }
 
