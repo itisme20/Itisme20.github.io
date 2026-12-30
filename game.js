@@ -1,22 +1,38 @@
 const DEFAULT_SAVE = {
-  coins: 0, streak: 0, boosts: 3, wipes: 0, instantWins: 0,
+  coins: 0, streak: 0, boosts: 3, wipes: 0, annihilators: 0, instantWins: 0,
   clickerClicks: 0, spendableClicks: 0, clickPower: 1, upgradeCounts: {},
-  clickerUnlocked: false, nextBillionTarget: 1000000000, supremeShopUnlocked: false,
+  clickerUnlocked: false, nextBillionTarget: 1000000000,
+  supremeShopUnlocked: false, blackMarketUnlocked: false, supremeCrownOwned: false,
+  goldenFlushUnlocked: false, cosmicVoidUnlocked: false,
   fiveBotsUnlocked: false, trollBgUnlocked: false, trollPanelUnlocked: false,
-  ownedShop: [], equippedBorder: "", customDeck: [], unlockedEndings: [], redeemedCodes: []
+  ownedShop: [], equippedBorder: "", customDeck: [],
+  unlockedSecretUnits: [], foundSecrets: [], unlockedEndings: [], redeemedCodes: []
 };
 
 let saveData = JSON.parse(localStorage.getItem("ttd_gw_v26_spacious") || "null") || { ...DEFAULT_SAVE };
+if (typeof saveData.annihilators !== "number") saveData.annihilators = 0;
 if (typeof saveData.instantWins !== "number") saveData.instantWins = 0;
 if (typeof saveData.clickPower !== "number" || saveData.clickPower < 1) saveData.clickPower = 1;
 if (typeof saveData.spendableClicks !== "number") saveData.spendableClicks = saveData.clickerClicks;
 if (!saveData.upgradeCounts || typeof saveData.upgradeCounts !== "object") saveData.upgradeCounts = {};
+if (!Array.isArray(saveData.unlockedSecretUnits)) saveData.unlockedSecretUnits = [];
+if (!Array.isArray(saveData.foundSecrets)) saveData.foundSecrets = [];
 if (typeof saveData.nextBillionTarget !== "number" || saveData.nextBillionTarget < 1000000000) saveData.nextBillionTarget = 1000000000;
 if (saveData.clickerClicks > 0) saveData.clickerUnlocked = true;
 if (saveData.clickerClicks >= 100000000000) saveData.supremeShopUnlocked = true;
 
 let isSupremeShopOpen = false;
-function persistSave() { localStorage.setItem("ttd_gw_v26_spacious", JSON.stringify(saveData)); updateHud(); }
+let isBlackMarketOpen = false;
+let shopHeaderTaps = 0;
+let zeroCoinTaps = 0;
+let mainLogoTaps = 0;
+let streakPillTaps = 0;
+let updateBtnTaps = 0;
+
+function persistSave() {
+  localStorage.setItem("ttd_gw_v26_spacious", JSON.stringify(saveData));
+  updateHud();
+}
 
 let toastTimer = null;
 function showCustomPopup(msg) {
@@ -28,14 +44,38 @@ function showCustomPopup(msg) {
   toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
 }
 
+function registerSecret(secretId, popupText) {
+  if (!saveData.foundSecrets.includes(secretId)) {
+    saveData.foundSecrets.push(secretId);
+    persistSave();
+    if (popupText) showCustomPopup(popupText);
+  }
+}
+
+function unlockSecretUnit(unitId, unitName) {
+  if (!saveData.unlockedSecretUnits.includes(unitId)) {
+    saveData.unlockedSecretUnits.push(unitId);
+    persistSave();
+    showCustomPopup("🕵️ SECRET UNIT UNLOCKED: " + unitName + "!");
+  }
+}
+
 const SHOP_ITEMS = [
   { id: "half_wipe", name: "💣 Half-Board Wipe", cost: 1000, repeatable: true, desc: "Eliminates half of the remaining wrong units in any Solo, Boss Rush, or Multiplayer round." },
   { id: "extra_emojis", name: "✨ Extra Unit Emojis", cost: 300, repeatable: false, desc: "Adds bonus sparkle emojis to every card and unlocks extra Quick-Ask trait buttons." },
   { id: "unit_portraits", name: "🖼️ Official Unit Portraits", cost: 600, repeatable: false, desc: "Upgrades cards with faction-colored portrait frames and Titan crowns across Normal & Multiplayer." },
-  { id: "border_gold", name: "👑 Golden Card Border", cost: 400, repeatable: false, desc: "Equips a glowing golden border on every card on your board." },
-  { id: "border_elemental", name: "⚡ Elemental Neon Border", cost: 400, repeatable: false, desc: "Equips a pulsing cosmic purple border on every card on your board." },
-  { id: "bonus_boosts", name: "⚡ 5x Smart Hint Pack", cost: 200, repeatable: true, desc: "Adds +5 Smart Hint boosts to eliminate 4 wrong units per use." },
-  { id: "million_wins", name: "💎 10 Free Instant Wins", cost: 1000000, repeatable: true, noDiscount: true, desc: "The ultimate 1,000,000 Coin flex! Grants 10 Instant Win buttons to auto-win any round." }
+  { id: "border_gold", name: "👑 Golden Card Border", cost: 400, repeatable: false, borderClass: "border-gold", desc: "Equips a glowing golden border on every card on your board." },
+  { id: "border_elemental", name: "⚡ Elemental Neon Border", cost: 400, repeatable: false, borderClass: "border-elemental", desc: "Equips a pulsing cosmic purple border on every card on your board." },
+  { id: "bonus_boosts", name: "⚡ 5x Smart Hint Pack", cost: 200, repeatable: true, desc: "Adds +5 Smart Hint boosts to eliminate 4 wrong units per use." }
+];
+
+const BLACK_MARKET_ITEMS = [
+  { id: "bm_annihilator", name: "☢️ 75% Board Annihilator", cost: 2500, repeatable: true, desc: "Eliminates 75% of all remaining wrong units on your board in a single tap!" },
+  { id: "bm_crate_contraband", name: "📦 Contraband Crate", cost: 500, repeatable: true, desc: "Spin for +800 Coins, +8 Smart Hints, Half-Board Wipe, Contraband Cameraman, or 5% Jackpot: 1 Free Instant Win!" },
+  { id: "bm_crate_syndicate", name: "🎰 Syndicate Crate", cost: 1500, repeatable: true, desc: "Spin for +2,500 Coins, 75% Board Annihilator, 3x Half-Board Wipes, or Secret Syndicate Shadow TV!" },
+  { id: "bm_crate_void", name: "🌌 Void Overlord Crate", cost: 5000, repeatable: true, desc: "Spin for +10,000 Coins, 3x 75% Annihilators, Cosmic Void BG, or Secret Void Titan Overlord!" },
+  { id: "bm_fortune", name: "🥠 Cryptic Fortune Cookie", cost: 250, repeatable: true, desc: "Cracks open a cryptic riddle clue toward an undiscovered secret + 50–300 Coins!" },
+  { id: "bm_glitch_border", name: "🌀 Glitch Matrix Border", cost: 1200, repeatable: false, borderClass: "border-glitch", desc: "Equips an animated neon-green & magenta glitch border on every card." }
 ];
 
 const ENDINGS_CATALOG = [
@@ -44,13 +84,17 @@ const ENDINGS_CATALOG = [
   { id: "fast_win", name: "⚡ Speed Demon", desc: "Win a Fast Play (1m 30s) match." },
   { id: "five_bots_win", name: "🤖 Bot Destroyer", desc: "Beat 5 Bots vs. You." },
   { id: "streak_5", name: "🔥 Unstoppable Streak", desc: "Reach a 5-win streak." },
+  { id: "streak_10", name: "🎖️ Master Detective", desc: "Reach a 10-win streak." },
+  { id: "streak_25", name: "👑 TTD Grandmaster", desc: "Reach a 25-win streak." },
   { id: "shopaholic", name: "🛒 TTD Collector", desc: "Unlock an upgrade from the Coin Shop." },
   { id: "wipe_master", name: "💣 Tactical Nuke", desc: "Use a Half-Board Wipe booster in battle." },
+  { id: "annihilator_master", name: "☢️ Total Annihilation", desc: "Use a 75% Board Annihilator in battle." },
   { id: "time_paradox", name: "⏳ Time Paradox", desc: "Correctly guess a Future / Time Travel unit." },
   { id: "elemental_master", name: "🌋 Elemental Mastery", desc: "Correctly guess an Elemental unit." },
   { id: "food_critic", name: "🌮 Master Chef", desc: "Correctly guess a Food Update unit." },
   { id: "custom_architect", name: "🃏 Deck Architect", desc: "Win a match using a 24-card Custom Deck." },
   { id: "extreme_survivor", name: "💀 Extreme Survivor", desc: "Win a 50-card Extreme match." },
+  { id: "vault_keeper", name: "🔐 Vault Keeper", desc: "Win a match in the Classified Vault." },
   { id: "wait_1m", name: "⏱️ 1-Minute Survivor", desc: "Wait 1 minute in 'You Literally Can't Beat This'." },
   { id: "wait_2_5m", name: "⏳ 2.5-Minute Patience", desc: "Wait 2.5 minutes in 'You Literally Can't Beat This'." },
   { id: "wait_5m", name: "🌈 5-Minute Survivor", desc: "Wait 5 minutes in 'You Literally Can't Beat This'." },
@@ -59,9 +103,14 @@ const ENDINGS_CATALOG = [
   { id: "pizza_party", name: "🍕 Pizza Rain", desc: "Trigger Raining Pizzas on the screen." },
   { id: "cookie_bg", name: "🍪 Cookie Baker", desc: "Reach 5,000 Toilet Clicker clicks." },
   { id: "clicker_5k", name: "👆 5K Click Master", desc: "Reach 5,000 Toilet Clicker clicks." },
+  { id: "turbo_flush", name: "⚡ Turbo Flush Fever", desc: "Trigger Turbo Flush Fever in Toilet Clicker." },
+  { id: "toilet_whisperer", name: "🚽 Toilet Whisperer", desc: "Discover the main menu throne secret." },
+  { id: "broke_detective", name: "🥺 Broke Detective", desc: "Discover the empty-wallet shop charity secret." },
+  { id: "black_market_agent", name: "🕵️ Black Market Agent", desc: "Unlock the TTD Black Market." },
+  { id: "curious_mind", name: "🧠 Curious Mind", desc: "Ask a secret question in match chat." },
   { id: "mp_victor", name: "🌐 Online Rival", desc: "Win an Online Multiplayer match." },
   { id: "wrong_guess", name: "🤡 Blunder", desc: "Make an incorrect final guess." },
-  { id: "promo_hunter", name: "🎟️ Code Breaker", desc: "Redeem a secret promo code." },
+  { id: "promo_hunter", name: "🎟️ Code Breaker", desc: "Redeem a promo code." },
   { id: "rich_player", name: "💰 Coin Tycoon", desc: "Hold 1,000+ Coins at once." },
   { id: "pirate_badge", name: "🏴‍☠️ Pirate Badge", desc: "Amass 10,000 Coins in your treasury." },
   { id: "treasure_hunter", name: "🧭 Treasure Hunter Badge", desc: "Amass 50,000 Coins in your treasury." }
@@ -145,11 +194,25 @@ const UNITS = [
   { id: 75, name: "Hydra Toilet", faction: "Toilet", titan: true, flying: false, color: "Green", emoji: "🐍", extra: "☠️", desc: "Toilet • Titan • Green", category: "Toilet" },
   { id: 76, name: "Vacuum Toilet", faction: "Toilet", titan: false, flying: false, color: "Gray", emoji: "🌪️", extra: "🧹", desc: "Toilet • Ground • Gray", category: "Toilet" },
   { id: 77, name: "Glitch Toilet", faction: "Toilet", titan: false, flying: true, color: "Purple", emoji: "👾", extra: "⚡", desc: "Toilet • Flying • Purple", category: "Toilet" },
-  { id: 78, name: "Sinister Titan Clockman", faction: "Clock", titan: true, flying: true, color: "Black", emoji: "🕰️", extra: "💀", desc: "Boss • Titan • Clock", category: "Boss" }
+  { id: 78, name: "Sinister Titan Clockman", faction: "Clock", titan: true, flying: true, color: "Black", emoji: "🕰️", extra: "💀", desc: "Boss • Titan • Clock", category: "Boss" },
+
+  // 8 HIDDEN SECRET UNITS (#79 - #86)
+  { id: 79, name: "Secret Agent", faction: "Special", titan: false, flying: false, color: "Black", emoji: "🕵️", extra: "💼", desc: "Secret • Special • Black", category: "Secret", secretOnly: true },
+  { id: 80, name: "Astro Overseer", faction: "Toilet", titan: false, flying: true, color: "Red", emoji: "👁️", extra: "🛸", desc: "Secret • Flying • Red", category: "Secret", secretOnly: true },
+  { id: 81, name: "Golden G-Man", faction: "Toilet", titan: true, flying: true, color: "Gold", emoji: "👑", extra: "😎", desc: "Secret • Titan • Gold", category: "Secret", secretOnly: true },
+  { id: 82, name: "Glitch Titan", faction: "TV", titan: true, flying: true, color: "Purple", emoji: "👾", extra: "🌀", desc: "Secret • Titan • Glitch", category: "Secret", secretOnly: true },
+  { id: 83, name: "Contraband Cameraman", faction: "Camera", titan: false, flying: false, color: "Black", emoji: "📦", extra: "🕶️", desc: "Secret • Camera • Black", category: "Secret", secretOnly: true },
+  { id: 84, name: "Syndicate Shadow TV", faction: "TV", titan: false, flying: true, color: "Purple", emoji: "🎰", extra: "🌑", desc: "Secret • TV • Purple", category: "Secret", secretOnly: true },
+  { id: 85, name: "Void Titan Overlord", faction: "Special", titan: true, flying: true, color: "Purple", emoji: "🌌", extra: "👑", desc: "Secret • Titan • Void", category: "Secret", secretOnly: true },
+  { id: 86, name: "Admin Creator Cameraman", faction: "Camera", titan: true, flying: true, color: "Gold", emoji: "🛠️", extra: "✨", desc: "Secret • Titan • Gold", category: "Secret", secretOnly: true }
 ];
 
+function getAvailableUnits() {
+  return UNITS.filter(u => !u.secretOnly || saveData.unlockedSecretUnits.includes(u.id));
+}
+
 let currentMode = "normal", activeBoard = [], flippedIds = new Set(), secretUnit = null, bossRound = 1;
-let timerInterval = null, timeLeft = 180, impossibleTimer = null, peer = null, conn = null, isMultiplayer = false;
+let timerInterval = null, timeLeft = 180, impossibleTimer = null, peer = null, conn = null, isMultiplayer = false, isHostPlayer = false;
 
 const FACTION_GRADIENTS = {
   Camera: "linear-gradient(135deg, #0284c7, #1e293b)", Speaker: "linear-gradient(135deg, #dc2626, #1e1b18)",
@@ -170,6 +233,18 @@ function updateHud() {
   const modalBoost = document.getElementById("modalBoostCount");
   if (modalBoost) modalBoost.textContent = saveData.boosts;
 
+  const annPill = document.getElementById("annihilatorPill"), annCount = document.getElementById("annihilatorCount");
+  const arenaAnnBtn = document.getElementById("arenaAnnihilatorBtn"), arenaAnnCount = document.getElementById("arenaAnnihilatorCount");
+  if (saveData.annihilators > 0) {
+    if (annPill) annPill.classList.remove("hidden");
+    if (annCount) annCount.textContent = saveData.annihilators;
+    if (arenaAnnBtn) arenaAnnBtn.classList.remove("hidden");
+    if (arenaAnnCount) arenaAnnCount.textContent = saveData.annihilators;
+  } else {
+    if (annPill) annPill.classList.add("hidden");
+    if (arenaAnnBtn) arenaAnnBtn.classList.add("hidden");
+  }
+
   const instPill = document.getElementById("instantWinPill"), instCount = document.getElementById("instantWinCount");
   const arenaInstBtn = document.getElementById("arenaInstantWinBtn"), arenaInstCount = document.getElementById("arenaInstantCount");
   if (saveData.instantWins > 0) {
@@ -182,6 +257,18 @@ function updateHud() {
     if (arenaInstBtn) arenaInstBtn.classList.add("hidden");
   }
 
+  const secretsPill = document.getElementById("secretsFoundPill");
+  const secretsCount = document.getElementById("secretsFoundCount");
+  if (saveData.foundSecrets.length > 0 && secretsPill && secretsCount) {
+    secretsPill.classList.remove("hidden");
+    secretsCount.textContent = saveData.foundSecrets.length + "/15";
+  }
+
+  if (saveData.foundSecrets.length >= 5) {
+    const vaultBtn = document.getElementById("vaultModeBtn");
+    if (vaultBtn) vaultBtn.classList.remove("hidden");
+  }
+
   const menuClicker = document.getElementById("menuClickerBtn");
   if (menuClicker && saveData.clickerUnlocked) menuClicker.classList.remove("hidden");
 
@@ -190,12 +277,17 @@ function updateHud() {
   if (supBtn && saveData.supremeShopUnlocked) supBtn.classList.remove("hidden");
 
   if (saveData.coins >= 1000) unlockEnding("rich_player");
-  if (saveData.coins >= 10000) unlockEnding("pirate_badge");
+  if (saveData.coins >= 10000) {
+    unlockEnding("pirate_badge");
+    unlockSecretUnit(81, "Golden G-Man");
+    registerSecret("pirate_gman");
+  }
   if (saveData.coins >= 50000) unlockEnding("treasure_hunter");
 
   const badgePill = document.getElementById("wealthBadgePill");
   if (badgePill) {
-    if (saveData.unlockedEndings.includes("treasure_hunter")) { badgePill.textContent = "🧭 Treasure Hunter"; badgePill.classList.remove("hidden"); }
+    if (saveData.supremeCrownOwned) { badgePill.textContent = "👑 Supreme Crown (2x Coins)"; badgePill.classList.remove("hidden"); }
+    else if (saveData.unlockedEndings.includes("treasure_hunter")) { badgePill.textContent = "🧭 Treasure Hunter"; badgePill.classList.remove("hidden"); }
     else if (saveData.unlockedEndings.includes("pirate_badge")) { badgePill.textContent = "🏴‍☠️ Pirate"; badgePill.classList.remove("hidden"); }
   }
 
@@ -213,13 +305,26 @@ function updateHud() {
     document.getElementById("menuTrollBtn").classList.remove("hidden");
     document.getElementById("arenaTrollBtn").classList.remove("hidden");
   }
-  if (saveData.trollBgUnlocked && !document.getElementById("trollBgBtn")) {
-    const container = document.getElementById("bgGridContainer");
-    if (container) {
+
+  const bgContainer = document.getElementById("bgGridContainer");
+  if (bgContainer) {
+    if (saveData.trollBgUnlocked && !document.getElementById("trollBgBtn")) {
       const btn = document.createElement("button");
       btn.id = "trollBgBtn"; btn.className = "bg-chip"; btn.textContent = "🌈 TROLL TROLL TROLL";
       btn.onclick = () => selectBg("bg-troll", 0);
-      container.appendChild(btn);
+      bgContainer.appendChild(btn);
+    }
+    if (saveData.goldenFlushUnlocked && !document.getElementById("goldenFlushBgBtn")) {
+      const btn = document.createElement("button");
+      btn.id = "goldenFlushBgBtn"; btn.className = "bg-chip"; btn.textContent = "✨ Golden Flush";
+      btn.onclick = () => selectBg("bg-goldenflush", 0);
+      bgContainer.appendChild(btn);
+    }
+    if (saveData.cosmicVoidUnlocked && !document.getElementById("cosmicVoidBgBtn")) {
+      const btn = document.createElement("button");
+      btn.id = "cosmicVoidBgBtn"; btn.className = "bg-chip"; btn.textContent = "🌌 Cosmic Void";
+      btn.onclick = () => selectBg("bg-cosmicvoid", 0);
+      bgContainer.appendChild(btn);
     }
   }
 }
@@ -254,7 +359,7 @@ function shuffleArray(arr) {
   return copy;
 }
 
-function startGame(mode) {
+function startGame(mode, fromRemote) {
   clearTimers();
   currentMode = mode;
   flippedIds.clear();
@@ -264,6 +369,10 @@ function startGame(mode) {
   document.getElementById("bossProgressBadge").classList.add("hidden");
   document.getElementById("timerBadge").classList.add("hidden");
   document.getElementById("mpAnswerBtns").classList.add("hidden");
+
+  if (isMultiplayer && !fromRemote && conn && conn.open && mode !== "impossible") {
+    conn.send({ type: "start_mode", mode: mode });
+  }
 
   const playArea = document.getElementById("arenaPlayArea");
   const hintBtn = document.getElementById("arenaSmartHintBtn");
@@ -275,6 +384,8 @@ function startGame(mode) {
     if (playArea) playArea.classList.add("hidden");
     if (hintBtn) hintBtn.classList.add("hidden");
     if (wipeBtn) wipeBtn.classList.add("hidden");
+    const annBtn = document.getElementById("arenaAnnihilatorBtn");
+    if (annBtn) annBtn.classList.add("hidden");
     const instBtn = document.getElementById("arenaInstantWinBtn");
     if (instBtn) instBtn.classList.add("hidden");
 
@@ -295,46 +406,54 @@ function startGame(mode) {
   if (wipeBtn) wipeBtn.classList.remove("hidden");
   updateHud();
 
+  const pool = getAvailableUnits();
+  const mpTag = isMultiplayer ? "🌐 MP • " : "";
+
   if (mode === "custom") {
     if (saveData.customDeck.length < 24) {
       showCustomPopup("🃏 Pick 24 units in the Deck Builder first (or tap Auto-Fill 24)!");
       returnToMenu(); openModal("deckModal"); return;
     }
     activeBoard = UNITS.filter(u => saveData.customDeck.includes(u.id));
-    document.getElementById("modeTitle").textContent = "🃏 Custom Deck (24)";
+    document.getElementById("modeTitle").textContent = mpTag + "🃏 Custom Deck (24)";
   } else if (mode === "extreme") {
-    activeBoard = shuffleArray(UNITS).slice(0, 50);
-    document.getElementById("modeTitle").textContent = "🔥 50-Card Extreme";
+    activeBoard = shuffleArray(pool).slice(0, 50);
+    document.getElementById("modeTitle").textContent = mpTag + "🔥 50-Card Extreme";
   } else if (mode === "fast") {
     timeLeft = 90;
-    activeBoard = shuffleArray(UNITS).slice(0, 24);
-    document.getElementById("modeTitle").textContent = "⚡ Fast Play (1m 30s)";
+    activeBoard = shuffleArray(pool).slice(0, 24);
+    document.getElementById("modeTitle").textContent = mpTag + "⚡ Fast Play (1m 30s)";
     document.getElementById("timerBadge").classList.remove("hidden");
     startCountdown("⌛ Time's up! Fast Play round ended.");
   } else if (mode === "fivebots") {
-    activeBoard = shuffleArray(UNITS).slice(0, 24);
-    document.getElementById("modeTitle").textContent = "🤖 5 Bots vs. You (24)";
+    activeBoard = shuffleArray(pool).slice(0, 24);
+    document.getElementById("modeTitle").textContent = mpTag + "🤖 5 Bots vs. You (24)";
+  } else if (mode === "vault") {
+    const secrets = UNITS.filter(u => u.secretOnly);
+    const others = shuffleArray(pool.filter(u => !u.secretOnly)).slice(0, 24 - secrets.length);
+    activeBoard = shuffleArray([...secrets, ...others]);
+    document.getElementById("modeTitle").textContent = mpTag + "🔐 Classified Vault (24)";
   } else if (mode === "bossrush") {
     bossRound = 1; timeLeft = 180;
-    activeBoard = shuffleArray(UNITS).slice(0, 24);
-    const bosses = UNITS.filter(u => u.category === "Boss");
+    activeBoard = shuffleArray(pool).slice(0, 24);
+    const bosses = pool.filter(u => u.category === "Boss");
     secretUnit = bosses[Math.floor(Math.random() * bosses.length)];
     if (!activeBoard.some(u => u.id === secretUnit.id)) activeBoard[0] = secretUnit;
     activeBoard = shuffleArray(activeBoard);
-    document.getElementById("modeTitle").textContent = "👹 Boss Rush Mode";
+    document.getElementById("modeTitle").textContent = mpTag + "👹 Boss Rush Mode";
     document.getElementById("bossProgressBadge").classList.remove("hidden");
     document.getElementById("bossProgressBadge").textContent = "Boss " + bossRound + "/5";
     document.getElementById("timerBadge").classList.remove("hidden");
     startCountdown("⌛ Time's up! The Bosses overwhelmed your defenses.");
   } else {
-    activeBoard = shuffleArray(UNITS).slice(0, 24);
-    document.getElementById("modeTitle").textContent = isMultiplayer ? "🌐 Online Multiplayer (24)" : "🎮 Solo Standard (24)";
+    activeBoard = shuffleArray(pool).slice(0, 24);
+    document.getElementById("modeTitle").textContent = isMultiplayer ? "🌐 Multiplayer Standard (24)" : "🎮 Solo Standard (24)";
   }
 
   if (mode !== "bossrush") secretUnit = activeBoard[Math.floor(Math.random() * activeBoard.length)];
   if (isMultiplayer) {
     document.getElementById("mpAnswerBtns").classList.remove("hidden");
-    addChatMessage("🌐 ROOM", "Connected! Ask questions, use Quick-Remove, or click YES / NO.");
+    addChatMessage("🌐 ROOM", "Multiplayer " + mode.toUpperCase() + " started! Ask questions or click YES / NO.");
   } else {
     addChatMessage("🤖 BOT", "I picked a secret unit! Use Quick-Ask, Quick-Remove, or A–Z letters to narrow it down.");
   }
@@ -417,10 +536,21 @@ function useHalfBoardWipe() {
   addChatMessage("💣 BOOSTER", "Half-Board Wipe eliminated " + halfCount + " wrong units!");
 }
 
+function useAnnihilatorWipe() {
+  if (saveData.annihilators <= 0) { showCustomPopup("☢️ No 75% Board Annihilators left!"); return; }
+  const candidates = activeBoard.filter(u => !flippedIds.has(u.id) && u.id !== secretUnit.id);
+  if (candidates.length === 0) return;
+  saveData.annihilators--;
+  const wipeCount = Math.max(1, Math.floor(candidates.length * 0.75));
+  shuffleArray(candidates).slice(0, wipeCount).forEach(u => flippedIds.add(u.id));
+  unlockEnding("annihilator_master"); persistSave(); renderBoard();
+  addChatMessage("☢️ ANNIHILATOR", "75% Board Annihilator wiped out " + wipeCount + " wrong units!");
+}
+
 function useInstantWinToken() {
   if (saveData.instantWins <= 0) return;
   saveData.instantWins--; persistSave();
-  showCustomPopup("💎 Instant Win Token Used!");
+  showCustomPopup("💎 Contraband Instant Win Used!");
   makeFinalGuess(secretUnit.id);
 }
 function renderArenaToolbars() {
@@ -505,6 +635,12 @@ function askSpecificQuestion(text) {
 }
 
 function evaluateBotAnswer(q, u) {
+  if (q.includes("skibidi") || q.includes("tell me a secret") || q.includes("who made this") || q.includes("order 66") || q.includes("toilet army")) {
+    unlockEnding("curious_mind");
+    registerSecret("chat_easter_egg");
+    if (q.includes("order 66") || q.includes("toilet army")) triggerToiletRain();
+    return "🕵️ SECRET TRANSMISSION: You found a hidden chat frequency! Keep hunting all 15 secrets!";
+  }
   const letterMatch = q.match(/start(?:s)? with (?:the letter )?([a-z])\b/i);
   if (letterMatch) {
     const ltr = letterMatch[1].toUpperCase();
@@ -524,6 +660,7 @@ function evaluateBotAnswer(q, u) {
   if (q.includes("time travel") || q.includes("caveman") || q.includes("future") || q.includes("chrono")) return u.category === "TimeTravel" ? "YES ✅ — Future / Time Travel unit!" : "NO ❌ — Not Future or Time Travel.";
   if (q.includes("element") || q.includes("lava") || q.includes("frost") || q.includes("storm")) return u.category === "Elemental" ? "YES ✅ — Elemental unit!" : "NO ❌ — Not Elemental.";
   if (q.includes("boss")) return u.category === "Boss" ? "YES ✅ — Heavy Boss unit!" : "NO ❌ — Not a Boss.";
+  if (q.includes("secret")) return u.category === "Secret" ? "YES ✅ — It is a classified Secret Unit!" : "NO ❌ — Standard roster unit.";
   if (q.includes("purple or blue")) return (u.color === "Purple" || u.color === "Blue" || u.color === "Cyan") ? "YES ✅ — Purple/Blue tones!" : "NO ❌ — Different color.";
   if (q.includes("red or gold")) return (u.color === "Red" || u.color === "Gold" || u.color === "Orange") ? "YES ✅ — Red/Gold/Orange tones!" : "NO ❌ — Different color.";
   if (q.includes(u.color.toLowerCase())) return "YES ✅ — Main color is " + u.color + "!";
@@ -533,12 +670,15 @@ function evaluateBotAnswer(q, u) {
 function makeFinalGuess(unitId) {
   const guessed = UNITS.find(u => u.id === unitId);
   if (!guessed) return;
+  const mult = saveData.supremeCrownOwned ? 2 : 1;
+
   if (guessed.id === secretUnit.id) {
     if (currentMode === "bossrush") {
       if (bossRound < 5) {
         bossRound++; timeLeft += 20; flippedIds.clear();
-        activeBoard = shuffleArray(UNITS).slice(0, 24);
-        const bosses = UNITS.filter(u => u.category === "Boss");
+        const pool = getAvailableUnits();
+        activeBoard = shuffleArray(pool).slice(0, 24);
+        const bosses = pool.filter(u => u.category === "Boss");
         secretUnit = bosses[Math.floor(Math.random() * bosses.length)];
         if (!activeBoard.some(u => u.id === secretUnit.id)) activeBoard[0] = secretUnit;
         activeBoard = shuffleArray(activeBoard);
@@ -547,24 +687,46 @@ function makeFinalGuess(unitId) {
         addChatMessage("👹 BOSS RUSH", "Boss defeated! +20s bonus time! Next: Boss " + bossRound + "/5.");
         renderBoard(); return;
       } else {
-        clearTimers(); saveData.coins += 100; saveData.streak++;
-        unlockEnding("boss_trophy"); persistSave();
-        showCustomPopup("🏆 BOSS RUSH VICTORY! Beat all 5 Bosses & earned +100 Coins!");
+        clearTimers();
+        const reward = 100 * mult;
+        saveData.coins += reward; saveData.streak++;
+        unlockEnding("boss_trophy");
+        unlockSecretUnit(80, "Astro Overseer");
+        registerSecret("boss_overseer");
+        persistSave();
+        showCustomPopup("🏆 BOSS RUSH VICTORY! Beat all 5 Bosses & earned +" + reward + " Coins!");
         returnToMenu(); return;
       }
     }
-    saveData.coins += 25; saveData.streak++; unlockEnding("first_win");
+
+    const baseWin = currentMode === "vault" ? 50 : 25;
+    const reward = baseWin * mult;
+    saveData.coins += reward; saveData.streak++; unlockEnding("first_win");
     if (currentMode === "fast") unlockEnding("fast_win");
     if (currentMode === "fivebots") unlockEnding("five_bots_win");
+    if (currentMode === "vault") unlockEnding("vault_keeper");
     if (saveData.streak >= 5) unlockEnding("streak_5");
+    if (saveData.streak === 10) {
+      saveData.coins += 250;
+      unlockEnding("streak_10");
+      registerSecret("streak_10_secret", "🎖️ SECRET STREAK BONUS: 10 Wins! +250 Coins!");
+    }
+    if (saveData.streak === 25) {
+      saveData.coins += 1000;
+      unlockEnding("streak_25");
+      registerSecret("streak_25_secret", "👑 GRANDMASTER SECRET: 25 Wins! +1,000 Coins!");
+    }
     if (guessed.category === "TimeTravel") unlockEnding("time_paradox");
     if (guessed.category === "Elemental") unlockEnding("elemental_master");
     if (guessed.category === "Food") unlockEnding("food_critic");
     if (currentMode === "custom") unlockEnding("custom_architect");
     if (currentMode === "extreme") unlockEnding("extreme_survivor");
-    if (isMultiplayer) { unlockEnding("mp_victor"); if (conn && conn.open) conn.send({ type: "win", unitName: guessed.name }); }
+    if (isMultiplayer) {
+      unlockEnding("mp_victor");
+      if (conn && conn.open) conn.send({ type: "win", unitName: guessed.name });
+    }
     persistSave();
-    showCustomPopup("🎉 YOU WIN! Secret unit: " + secretUnit.name + "! +25 Coins (Streak: " + saveData.streak + ")");
+    showCustomPopup("🎉 YOU WIN! Secret unit: " + secretUnit.name + "! +" + reward + " Coins (Streak: " + saveData.streak + ")");
     returnToMenu();
   } else {
     saveData.streak = 0; unlockEnding("wrong_guess"); persistSave();
@@ -581,7 +743,7 @@ function returnToMenu() {
 }
 
 function openModal(id) {
-  if (id === "shopModal") { isSupremeShopOpen = false; renderShop(); }
+  if (id === "shopModal") { isSupremeShopOpen = false; isBlackMarketOpen = false; zeroCoinTaps = 0; renderShop(); }
   if (id === "deckModal") renderDeckBuilder();
   if (id === "endingsModal") renderEndings();
   if (id === "clickerModal") updateClickerUi();
@@ -589,17 +751,50 @@ function openModal(id) {
 }
 
 function openSupremeShop() {
-  isSupremeShopOpen = true; renderShop();
+  isSupremeShopOpen = true; isBlackMarketOpen = false; renderShop();
   document.getElementById("shopModal").classList.add("open");
 }
 
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
+// UI & MENU SECRET TAP TRIGGERS
+function tapMainLogo() {
+  mainLogoTaps++;
+  if (mainLogoTaps === 10) {
+    saveData.goldenFlushUnlocked = true;
+    unlockEnding("toilet_whisperer");
+    registerSecret("logo_10_taps", "✨ SECRET UNLOCKED: Golden Flush Custom Background!");
+    persistSave();
+  }
+}
+
+function tapStreakPill() {
+  streakPillTaps++;
+  if (streakPillTaps === 7) {
+    triggerPizzaRain();
+    registerSecret("streak_7_taps", "🔥 SECRET STREAK FLEX: Pizza Fireworks!");
+  }
+}
+
+function handleUpdateBtnClick() {
+  updateBtnTaps++;
+  if (updateBtnTaps === 10) {
+    unlockSecretUnit(86, "Admin Creator Cameraman");
+    registerSecret("dev_note_10_taps");
+    updateBtnTaps = 0;
+  }
+  openModal("updateModal");
+}
+
+// TOILET CLICKER + TURBO FLUSH FEVER
 const CLICK_UPGRADES = [
   { id: "u2", power: 2, baseCost: 50 }, { id: "u5", power: 5, baseCost: 200 }, { id: "u10", power: 10, baseCost: 600 },
   { id: "u25", power: 25, baseCost: 1500 }, { id: "u50", power: 50, baseCost: 4000 }, { id: "u100", power: 100, baseCost: 10000 },
   { id: "u250", power: 250, baseCost: 25000 }, { id: "u500", power: 500, baseCost: 60000 }, { id: "u1000", power: 1000, baseCost: 150000 }
 ];
+
+let recentTapTimestamps = [];
+let turboActiveUntil = 0;
 
 function getUpgradeCost(upg) {
   const timesBought = saveData.upgradeCounts[upg.id] || 0;
@@ -607,12 +802,19 @@ function getUpgradeCost(upg) {
 }
 
 function updateClickerUi() {
+  const turboMult = Date.now() < turboActiveUntil ? 2 : 1;
   const pwrEl = document.getElementById("clickPowerDisplay");
-  if (pwrEl) pwrEl.textContent = saveData.clickPower.toLocaleString();
+  if (pwrEl) pwrEl.textContent = (saveData.clickPower * turboMult).toLocaleString();
   const availEl = document.getElementById("availableClicksDisplay");
   if (availEl) availEl.textContent = saveData.spendableClicks.toLocaleString();
   const totalEl = document.getElementById("clickerScore");
   if (totalEl) totalEl.textContent = saveData.clickerClicks.toLocaleString();
+
+  const turboEl = document.getElementById("turboBanner");
+  if (turboEl) {
+    if (turboMult === 2) turboEl.classList.remove("hidden");
+    else turboEl.classList.add("hidden");
+  }
 
   const grid = document.getElementById("upgradeBoxesGrid");
   if (!grid) return;
@@ -636,10 +838,7 @@ function buySpecificClickUpgrade(upgId) {
   const upg = CLICK_UPGRADES.find(u => u.id === upgId);
   if (!upg) return;
   const currentCost = getUpgradeCost(upg);
-  if (saveData.spendableClicks < currentCost) {
-    showCustomPopup("Need " + currentCost.toLocaleString() + " Clicks!");
-    return;
-  }
+  if (saveData.spendableClicks < currentCost) { showCustomPopup("Need " + currentCost.toLocaleString() + " Clicks!"); return; }
   saveData.spendableClicks -= currentCost;
   saveData.clickPower += upg.power;
   saveData.upgradeCounts[upg.id] = (saveData.upgradeCounts[upg.id] || 0) + 1;
@@ -648,14 +847,25 @@ function buySpecificClickUpgrade(upgId) {
 }
 
 function clickTitanUnit(customAmount) {
-  const gain = typeof customAmount === "number" ? customAmount : saveData.clickPower;
+  const now = Date.now();
+  if (typeof customAmount !== "number") {
+    recentTapTimestamps.push(now);
+    recentTapTimestamps = recentTapTimestamps.filter(t => now - t <= 10000);
+    if (recentTapTimestamps.length >= 50 && now > turboActiveUntil) {
+      turboActiveUntil = now + 15000;
+      unlockEnding("turbo_flush");
+      registerSecret("turbo_flush_secret", "⚡ TURBO FLUSH FEVER! 2x Click Power for 15 seconds!");
+    }
+  }
+  const turboMult = now < turboActiveUntil ? 2 : 1;
+  const gain = typeof customAmount === "number" ? customAmount : (saveData.clickPower * turboMult);
   saveData.clickerClicks += gain;
   saveData.spendableClicks += gain;
 
   if (saveData.clickerClicks >= 5000) { unlockEnding("cookie_bg"); unlockEnding("clicker_5k"); }
   if (saveData.clickerClicks >= 100000000000 && !saveData.supremeShopUnlocked) {
     saveData.supremeShopUnlocked = true;
-    showCustomPopup("👑 SECRET UNLOCKED: SUPREME SHOP (50% OFF all items)!");
+    registerSecret("supreme_shop_100b", "👑 SECRET UNLOCKED: SUPREME SHOP (50% OFF all items)!");
   }
   while (saveData.clickerClicks >= saveData.nextBillionTarget) {
     const reached = saveData.nextBillionTarget;
@@ -676,27 +886,87 @@ function clickCornerToilet() {
   clickTitanUnit(10 * saveData.clickPower);
   showCustomPopup("🚽 +" + (10 * saveData.clickPower).toLocaleString() + " Clicks!");
 }
-
 function claimFreeDailyBoost() { saveData.boosts += 3; persistSave(); showCustomPopup("🎁 +3 Smart Hint Boosts added!"); }
-function getItemPrice(item) { return (isSupremeShopOpen && !item.noDiscount) ? Math.floor(item.cost * 0.5) : item.cost; }
+function getItemPrice(item) { return (isSupremeShopOpen && !isBlackMarketOpen && !item.noDiscount) ? Math.floor(item.cost * 0.5) : item.cost; }
+
+function tapShopHeader() {
+  if (saveData.blackMarketUnlocked) return;
+  shopHeaderTaps++;
+  if (shopHeaderTaps >= 7) {
+    saveData.blackMarketUnlocked = true;
+    isBlackMarketOpen = true;
+    unlockEnding("black_market_agent");
+    unlockSecretUnit(79, "Secret Agent");
+    registerSecret("black_market_7_taps", "🕵️ SECRET UNLOCKED: The TTD Black Market!");
+    persistSave();
+    renderShop();
+  }
+}
+
+function toggleBlackMarket() {
+  isBlackMarketOpen = !isBlackMarketOpen;
+  renderShop();
+}
 
 function renderShop() {
-  const headerTitle = document.querySelector("#shopModal h3");
-  if (headerTitle) {
-    headerTitle.innerHTML = isSupremeShopOpen
-      ? '👑 Supreme Shop — 50% OFF! (Coins: <span id="shopCoins">' + saveData.coins.toLocaleString() + '</span>)'
-      : '🛒 Coin & Streak Shop (Coins: <span id="shopCoins">' + saveData.coins.toLocaleString() + '</span>)';
+  const headerTitle = document.getElementById("shopModalHeader");
+  const bmBtn = document.getElementById("blackMarketToggleBtn");
+  if (bmBtn) {
+    if (saveData.blackMarketUnlocked) {
+      bmBtn.classList.remove("hidden");
+      bmBtn.textContent = isBlackMarketOpen ? "🛒 Regular Coin Shop" : "🕵️ TTD Black Market";
+    } else {
+      bmBtn.classList.add("hidden");
+    }
   }
+
+  if (headerTitle) {
+    if (isBlackMarketOpen) {
+      headerTitle.style.color = "#c084fc";
+      headerTitle.innerHTML = '🕵️ TTD Black Market (Coins: <span id="shopCoins">' + saveData.coins.toLocaleString() + '</span>)';
+    } else if (isSupremeShopOpen) {
+      headerTitle.style.color = "#fde047";
+      headerTitle.innerHTML = '👑 Supreme Shop — 50% OFF! (Coins: <span id="shopCoins">' + saveData.coins.toLocaleString() + '</span>)';
+    } else {
+      headerTitle.style.color = "#fbbf24";
+      headerTitle.innerHTML = '🛒 Coin & Streak Shop (Coins: <span id="shopCoins">' + saveData.coins.toLocaleString() + '</span>)';
+    }
+  }
+
   const grid = document.getElementById("shopGrid");
   grid.innerHTML = "";
-  SHOP_ITEMS.forEach(item => {
-    const owned = saveData.ownedShop.includes(item.id);
+
+  let itemsToShow = isBlackMarketOpen ? [...BLACK_MARKET_ITEMS] : [...SHOP_ITEMS];
+  if (isSupremeShopOpen && !isBlackMarketOpen) {
+    itemsToShow.push({
+      id: "supreme_crown",
+      name: "👑 Supreme Admin Crown",
+      cost: 5000,
+      repeatable: false,
+      noDiscount: true,
+      desc: "Turns your HUD badge golden and permanently DOUBLES all match Coin rewards (+50 Coins per win)!"
+    });
+  }
+
+  itemsToShow.forEach(item => {
+    const owned = saveData.ownedShop.includes(item.id) || (item.id === "supreme_crown" && saveData.supremeCrownOwned);
     const finalCost = getItemPrice(item);
     const card = document.createElement("div");
     card.className = "shop-item";
     let btnLabel = "Buy (" + finalCost.toLocaleString() + " 🪙)";
-    if (owned && !item.repeatable) btnLabel = item.id.startsWith("border_") ? "Equip Border" : "✅ Owned";
-    const btnClass = (owned && !item.repeatable) ? "c-green" : (isSupremeShopOpen ? "c-purple" : "c-gold");
+    let btnClass = isBlackMarketOpen ? "c-blackmarket" : (isSupremeShopOpen ? "c-purple" : "c-gold");
+
+    if (owned && !item.repeatable) {
+      if (item.borderClass) {
+        const isEquipped = saveData.equippedBorder === item.borderClass;
+        btnLabel = isEquipped ? "✅ Equipped" : "Equip Border";
+        btnClass = isEquipped ? "c-green" : "c-cyan";
+      } else {
+        btnLabel = "✅ Owned";
+        btnClass = "c-green";
+      }
+    }
+
     card.innerHTML =
       '<div>' +
         '<div style="font-weight:700;margin-bottom:4px;">' + item.name + '</div>' +
@@ -708,36 +978,213 @@ function renderShop() {
 }
 
 function buyShopItem(id) {
-  const item = SHOP_ITEMS.find(i => i.id === id);
+  const allItems = [...SHOP_ITEMS, ...BLACK_MARKET_ITEMS, { id: "supreme_crown", name: "👑 Supreme Admin Crown", cost: 5000, repeatable: false, noDiscount: true }];
+  const item = allItems.find(i => i.id === id);
   if (!item) return;
-  if (saveData.ownedShop.includes(id) && !item.repeatable) {
-    if (id === "border_gold") saveData.equippedBorder = "border-gold";
-    if (id === "border_elemental") saveData.equippedBorder = "border-elemental";
-    persistSave(); renderShop(); showCustomPopup("✅ Equipped " + item.name + "!");
-    if (!document.getElementById("gameArena").classList.contains("hidden")) renderBoard();
+
+  const isOwned = saveData.ownedShop.includes(id) || (id === "supreme_crown" && saveData.supremeCrownOwned);
+  if (isOwned && !item.repeatable) {
+    if (item.borderClass) {
+      saveData.equippedBorder = item.borderClass;
+      if (item.borderClass === "border-glitch") {
+        unlockSecretUnit(82, "Glitch Titan");
+        registerSecret("glitch_border_titan");
+      }
+      persistSave(); renderShop(); showCustomPopup("✅ Equipped " + item.name + "!");
+      if (!document.getElementById("gameArena").classList.contains("hidden")) renderBoard();
+    }
     return;
   }
+
   const finalCost = getItemPrice(item);
-  if (saveData.coins < finalCost) { showCustomPopup("🪙 Not enough coins! Need " + finalCost.toLocaleString() + " Coins."); return; }
+  if (saveData.coins < finalCost) {
+    if (saveData.coins === 0 && !saveData.foundSecrets.includes("zero_coin_charity")) {
+      zeroCoinTaps++;
+      if (zeroCoinTaps >= 5) {
+        saveData.coins += 50;
+        unlockEnding("broke_detective");
+        registerSecret("zero_coin_charity", "🥺 SECRET: The Shopkeeper felt bad for your 0 Coins and gave you +50 Coins!");
+        persistSave(); renderShop();
+        return;
+      }
+    }
+    showCustomPopup("🪙 Not enough coins! Need " + finalCost.toLocaleString() + " Coins.");
+    return;
+  }
+
   saveData.coins -= finalCost;
-  if (item.id === "half_wipe") saveData.wipes++;
-  else if (item.id === "bonus_boosts") saveData.boosts += 5;
-  else if (item.id === "million_wins") saveData.instantWins += 10;
-  else {
+  if (item.id === "half_wipe") {
+    saveData.wipes++;
+  } else if (item.id === "bonus_boosts") {
+    saveData.boosts += 5;
+  } else if (item.id === "bm_annihilator") {
+    saveData.annihilators++;
+  } else if (item.id === "supreme_crown") {
+    saveData.supremeCrownOwned = true;
+    registerSecret("supreme_crown_secret", "👑 Supreme Admin Crown Equipped! All match Coin wins are now DOUBLED!");
+  } else if (item.id === "bm_crate_contraband") {
+    persistSave(); renderShop();
+    openAnimatedCrate("contraband");
+    return;
+  } else if (item.id === "bm_crate_syndicate") {
+    persistSave(); renderShop();
+    openAnimatedCrate("syndicate");
+    return;
+  } else if (item.id === "bm_crate_void") {
+    persistSave(); renderShop();
+    openAnimatedCrate("void");
+    return;
+  } else if (item.id === "bm_fortune") {
+    persistSave(); renderShop();
+    openFortuneCookie();
+    return;
+  } else {
     saveData.ownedShop.push(item.id);
     unlockEnding("shopaholic");
-    if (id === "border_gold") saveData.equippedBorder = "border-gold";
-    if (id === "border_elemental") saveData.equippedBorder = "border-elemental";
+    if (item.borderClass) {
+      saveData.equippedBorder = item.borderClass;
+      if (item.borderClass === "border-glitch") {
+        unlockSecretUnit(82, "Glitch Titan");
+        registerSecret("glitch_border_titan");
+      }
+    }
   }
   persistSave(); renderShop(); showCustomPopup("🛒 Purchased " + item.name + "!");
   if (!document.getElementById("gameArena").classList.contains("hidden")) renderBoard();
+}
+
+// ANIMATED CRATE ROULETTE & FORTUNE COOKIE
+const CRATE_POOLS = {
+  contraband: {
+    title: "📦 Opening Contraband Crate...",
+    icon: "📦",
+    rewards: [
+      { label: "🪙 +800 Coins", weight: 35, fn: () => { saveData.coins += 800; } },
+      { label: "⚡ +8 Smart Hints", weight: 30, fn: () => { saveData.boosts += 8; } },
+      { label: "💣 +1 Half-Board Wipe", weight: 20, fn: () => { saveData.wipes += 1; } },
+      { label: "🕵️ Contraband Cameraman", weight: 10, jackpot: true, fn: () => { unlockSecretUnit(83, "Contraband Cameraman"); registerSecret("crate_contraband_unit"); } },
+      { label: "💎 JACKPOT: +1 Instant Win!", weight: 5, jackpot: true, fn: () => { saveData.instantWins += 1; registerSecret("crate_instant_win", "💎 ULTRA RARE 5% JACKPOT: +1 Free Instant Win!"); } }
+    ]
+  },
+  syndicate: {
+    title: "🎰 Opening Syndicate Crate...",
+    icon: "🎰",
+    rewards: [
+      { label: "🪙 +2,500 Coins", weight: 35, fn: () => { saveData.coins += 2500; } },
+      { label: "☢️ +1 75% Annihilator", weight: 30, fn: () => { saveData.annihilators += 1; } },
+      { label: "💣 +3 Half-Board Wipes", weight: 20, fn: () => { saveData.wipes += 3; } },
+      { label: "🎰 Syndicate Shadow TV", weight: 15, jackpot: true, fn: () => { unlockSecretUnit(84, "Syndicate Shadow TV"); registerSecret("crate_syndicate_unit"); } }
+    ]
+  },
+  void: {
+    title: "🌌 Opening Void Overlord Crate...",
+    icon: "🌌",
+    rewards: [
+      { label: "🪙 +10,000 Coins", weight: 35, fn: () => { saveData.coins += 10000; } },
+      { label: "☢️ +3 75% Annihilators", weight: 30, fn: () => { saveData.annihilators += 3; } },
+      { label: "🌌 Void Titan Overlord", weight: 20, jackpot: true, fn: () => { unlockSecretUnit(85, "Void Titan Overlord"); registerSecret("crate_void_unit"); } },
+      { label: "✨ Cosmic Void BG", weight: 15, jackpot: true, fn: () => { saveData.cosmicVoidUnlocked = true; registerSecret("crate_void_bg", "🌌 SECRET UNLOCKED: Cosmic Void Custom Background!"); } }
+    ]
+  }
+};
+
+function pickWeightedReward(rewards) {
+  const total = rewards.reduce((sum, r) => sum + r.weight, 0);
+  let roll = Math.random() * total;
+  for (const r of rewards) {
+    if (roll < r.weight) return r;
+    roll -= r.weight;
+  }
+  return rewards[0];
+}
+
+function openAnimatedCrate(tier) {
+  const config = CRATE_POOLS[tier];
+  if (!config) return;
+
+  const modal = document.getElementById("crateModal");
+  const titleEl = document.getElementById("crateModalTitle");
+  const iconEl = document.getElementById("crateIconDisplay");
+  const winBox = document.getElementById("rouletteWindow");
+  const strip = document.getElementById("rouletteStrip");
+  const resultEl = document.getElementById("crateResultBanner");
+  const closeBtn = document.getElementById("crateCloseBtn");
+
+  titleEl.textContent = config.title;
+  iconEl.textContent = config.icon;
+  winBox.classList.remove("hidden");
+  resultEl.textContent = "Spinning...";
+  closeBtn.classList.add("hidden");
+
+  const winner = pickWeightedReward(config.rewards);
+  const winningIndex = 24;
+  strip.style.transition = "none";
+  strip.style.transform = "translateX(0px)";
+  strip.innerHTML = "";
+
+  for (let i = 0; i < 32; i++) {
+    const item = i === winningIndex ? winner : config.rewards[Math.floor(Math.random() * config.rewards.length)];
+    const slot = document.createElement("div");
+    slot.className = "roulette-slot" + (item.jackpot ? " jackpot" : "");
+    slot.textContent = item.label;
+    strip.appendChild(slot);
+  }
+
+  modal.classList.add("open");
+
+  setTimeout(() => {
+    const slotWidth = 148;
+    const centerOffset = (winBox.offsetWidth / 2) - (slotWidth / 2);
+    const targetX = (winningIndex * slotWidth) - centerOffset;
+    strip.style.transition = "transform 3.3s cubic-bezier(0.12, 0.85, 0.22, 1)";
+    strip.style.transform = "translateX(-" + targetX + "px)";
+  }, 60);
+
+  setTimeout(() => {
+    winner.fn();
+    persistSave();
+    renderShop();
+    resultEl.textContent = "🎉 YOU WON: " + winner.label + "!";
+    closeBtn.classList.remove("hidden");
+  }, 3500);
+}
+
+const FORTUNE_RIDDLES = [
+  "🥠 Riddle: 'Tap the royal throne atop the main menu ten times to summon a Golden Flush...'",
+  "🥠 Riddle: 'Visit the merchant with zero coins in your pocket and knock five times for charity...'",
+  "🥠 Riddle: 'Ask the bot in chat if it is skibidi, or command it to execute Order 66...'",
+  "🥠 Riddle: 'Tap the Update Log button in the corner ten times to uncover the Admin Creator...'",
+  "🥠 Riddle: 'Fifty taps in ten seconds inside the Toilet Clicker unleashes Turbo Flush Fever...'",
+  "🥠 Riddle: 'Try typing secret words like SECRET26, GMAN, ASTRO, SKIBIDI, or OVERLORD into the promo box...'"
+];
+
+function openFortuneCookie() {
+  const modal = document.getElementById("crateModal");
+  document.getElementById("crateModalTitle").textContent = "🥠 Cracking Fortune Cookie...";
+  document.getElementById("crateIconDisplay").textContent = "🥠";
+  document.getElementById("rouletteWindow").classList.add("hidden");
+  const closeBtn = document.getElementById("crateCloseBtn");
+  const resultEl = document.getElementById("crateResultBanner");
+  closeBtn.classList.add("hidden");
+  resultEl.textContent = "Cracking...";
+  modal.classList.add("open");
+
+  setTimeout(() => {
+    const bonusCoins = 50 + Math.floor(Math.random() * 251);
+    saveData.coins += bonusCoins;
+    persistSave();
+    renderShop();
+    const riddle = FORTUNE_RIDDLES[Math.floor(Math.random() * FORTUNE_RIDDLES.length)];
+    resultEl.innerHTML = riddle + '<br><span style="color:#4ade80;font-size:0.95rem;">+ ' + bonusCoins + ' Bonus Coins inside!</span>';
+    closeBtn.classList.remove("hidden");
+  }, 900);
 }
 
 function renderDeckBuilder() {
   document.getElementById("deckSelectedCount").textContent = saveData.customDeck.length;
   const grid = document.getElementById("deckGrid");
   grid.innerHTML = "";
-  UNITS.forEach(u => {
+  getAvailableUnits().forEach(u => {
     const selected = saveData.customDeck.includes(u.id);
     const chip = document.createElement("div");
     chip.className = "deck-chip " + (selected ? "selected" : "");
@@ -752,7 +1199,7 @@ function renderDeckBuilder() {
 }
 
 function autoFillDeck() {
-  const remaining = shuffleArray(UNITS.filter(u => !saveData.customDeck.includes(u.id)));
+  const remaining = shuffleArray(getAvailableUnits().filter(u => !saveData.customDeck.includes(u.id)));
   while (saveData.customDeck.length < 24 && remaining.length > 0) saveData.customDeck.push(remaining.pop().id);
   persistSave(); renderDeckBuilder();
 }
@@ -781,6 +1228,7 @@ function redeemPromo() {
   input.value = "";
   if (!code) return;
   if (saveData.redeemedCodes.includes(code)) { showCustomPopup("⚠️ Code already redeemed!"); return; }
+
   const coinCodes = { "BOSS26": 500, "TTD2026": 300, "TIMETRAVEL": 250 };
   if (coinCodes[code]) {
     saveData.coins += coinCodes[code]; saveData.redeemedCodes.push(code);
@@ -791,6 +1239,27 @@ function redeemPromo() {
   } else if (code === "CLICK5K") {
     saveData.clickerClicks += 5000; saveData.spendableClicks += 5000; saveData.redeemedCodes.push(code);
     unlockEnding("clicker_5k"); persistSave(); showCustomPopup("👆 Redeemed! +5,000 Toilet Clicker Score!");
+  } else if (code === "SECRET26") {
+    saveData.coins += 400; saveData.redeemedCodes.push(code);
+    unlockEnding("promo_hunter"); registerSecret("code_secret26", "🕵️ SECRET CODE: +400 Coins!"); persistSave();
+  } else if (code === "GMAN") {
+    saveData.annihilators += 1; saveData.redeemedCodes.push(code);
+    registerSecret("code_gman", "☢️ SECRET CODE: +1 75% Board Annihilator!"); persistSave();
+  } else if (code === "ASTRO") {
+    saveData.wipes += 3; saveData.redeemedCodes.push(code);
+    unlockSecretUnit(80, "Astro Overseer");
+    registerSecret("code_astro", "🛸 SECRET CODE: +3 Half-Board Wipes & Astro Overseer!"); persistSave();
+  } else if (code === "BLACKMARKET") {
+    saveData.blackMarketUnlocked = true; saveData.redeemedCodes.push(code);
+    unlockEnding("black_market_agent");
+    registerSecret("black_market_7_taps", "🕵️ SECRET CODE: TTD Black Market Unlocked!"); persistSave();
+  } else if (code === "SKIBIDI") {
+    saveData.coins += 150; saveData.redeemedCodes.push(code);
+    triggerToiletRain();
+    registerSecret("code_skibidi", "🚽 SECRET CODE: Toilet Rain + 150 Coins!"); persistSave();
+  } else if (code === "OVERLORD") {
+    saveData.cosmicVoidUnlocked = true; saveData.redeemedCodes.push(code);
+    registerSecret("code_overlord", "🌌 SECRET CODE: Cosmic Void Background Unlocked!"); persistSave();
   } else if (code === "PIZZARAIN") {
     triggerPizzaRain();
   } else if (code === "TROLL") {
@@ -813,19 +1282,30 @@ function triggerPizzaRain() {
   }
 }
 
+function triggerToiletRain() {
+  for (let i = 0; i < 28; i++) {
+    const el = document.createElement("div");
+    el.className = "pizza-drop"; el.textContent = "🚽";
+    el.style.left = Math.random() * 95 + "vw"; el.style.animationDuration = (2 + Math.random() * 2) + "s";
+    document.body.appendChild(el); setTimeout(() => el.remove(), 4200);
+  }
+}
+
 function shuffleBoardEvent() {
   activeBoard = shuffleArray(activeBoard); renderBoard();
   showCustomPopup("🌀 The board was scrambled!"); addChatMessage("🌀 EVENT", "The board was scrambled!");
 }
 
+// ALL-MODES ONLINE MULTIPLAYER
 function hostShortRoom() {
   if (typeof Peer === "undefined") { showCustomPopup("⚠️ Multiplayer library still loading—check connection and try again!"); return; }
   const shortCode = String(Math.floor(1000 + Math.random() * 9000));
   const banner = document.getElementById("mpRoomBanner");
   banner.classList.remove("hidden"); banner.textContent = "Creating Room " + shortCode + "...";
   if (peer) peer.destroy();
+  isHostPlayer = true;
   peer = new Peer("ttd-gw-" + shortCode);
-  peer.on("open", () => { banner.textContent = "✅ Room Ready! Tell your friend to enter code: " + shortCode; });
+  peer.on("open", () => { banner.textContent = "✅ Room " + shortCode + " Ready! Friend joins with " + shortCode + " — then pick ANY mode to start!"; });
   peer.on("connection", connection => { conn = connection; setupConnection(); });
   peer.on("error", () => { banner.textContent = "⚠️ Code busy—tap Host a Game again for a fresh 4-digit code!"; });
 }
@@ -837,14 +1317,25 @@ function joinShortRoom() {
   const banner = document.getElementById("mpRoomBanner");
   banner.classList.remove("hidden"); banner.textContent = "Joining Room " + code + "...";
   if (peer) peer.destroy();
+  isHostPlayer = false;
   peer = new Peer();
   peer.on("open", () => { conn = peer.connect("ttd-gw-" + code); setupConnection(); });
 }
 
 function setupConnection() {
   isMultiplayer = true;
-  conn.on("open", () => startGame("normal"));
+  conn.on("open", () => {
+    const banner = document.getElementById("mpRoomBanner");
+    if (banner) {
+      banner.classList.remove("hidden");
+      banner.textContent = isHostPlayer
+        ? "🌐 Friend Connected! Pick ANY game mode below (Standard, Fast Play, 50-Card Extreme, Boss Rush, Custom Deck)!"
+        : "🌐 Connected to Host! Waiting for Host to pick a game mode (or tap any mode to start)...";
+    }
+    showCustomPopup("🌐 Online Multiplayer Connected! All game modes enabled!");
+  });
   conn.on("data", data => {
+    if (data.type === "start_mode") startGame(data.mode, true);
     if (data.type === "chat") addChatMessage("🧑 FRIEND", data.text);
     if (data.type === "reply") addChatMessage("🧑 FRIEND", data.text);
     if (data.type === "win") { showCustomPopup("🌐 Your friend guessed " + data.unitName + " and won!"); returnToMenu(); }
