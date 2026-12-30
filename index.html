@@ -73,7 +73,6 @@
       padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 0.92rem;
     }
 
-    /* Scattered stealth letter buttons placed all over the welcome screen */
     .scatter-letter {
       background: rgba(15, 23, 42, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.25);
@@ -244,7 +243,6 @@
   <!-- MENU SCREEN (8 SECRET LETTERS SCATTERED ALL OVER THE SCREEN!) -->
   <div id="menuScreen" class="screen active">
     <div class="glass-panel">
-      <!-- Top-left corner: B | Top-right corner: H -->
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <button id="bdayBtn0" class="scatter-letter" onclick="handleBirthdayLetterTap(0)">B</button>
         <button id="bdayBtn4" class="scatter-letter" onclick="handleBirthdayLetterTap(4)">H</button>
@@ -262,7 +260,7 @@
 
       <div id="mpRoomBanner" class="mp-banner hidden"></div>
 
-      <!-- NEW YEAR'S FIREWORK TOYS (with scattered R on right) -->
+      <!-- NEW YEAR'S FIREWORK TOYS -->
       <div class="toy-box">
         <div style="font-weight:800;color:#fde68a;margin-bottom:6px;">🧨 Fun New Year's Firework Toys (Tap to Launch!)</div>
         <div class="btn-row" style="margin-bottom:0;align-items:center;">
@@ -273,7 +271,6 @@
         </div>
       </div>
 
-      <!-- Row with scattered I on the left -->
       <div class="btn-row" style="align-items:center;">
         <button id="bdayBtn1" class="scatter-letter" onclick="handleBirthdayLetterTap(1)">I</button>
         <button class="c-blue" onclick="startGame('standard')">🎮 Solo Standard (24)</button>
@@ -286,7 +283,6 @@
         <button class="c-purple" onclick="startGame('boss')">👹 Boss Rush</button>
       </div>
 
-      <!-- Row with scattered D on the right -->
       <div class="btn-row" style="align-items:center;">
         <button class="c-gold" onclick="openShopModal()">🛒 Coin Shop (Firework & Robber Crates!)</button>
         <button class="c-purple" onclick="startGame('custom')">🃏 Custom Deck (24)</button>
@@ -301,7 +297,6 @@
         <button class="c-green" onclick="joinShortRoom()">🔗 Join a Game</button>
       </div>
 
-      <!-- Row with scattered T on the left -->
       <div class="btn-row" style="align-items:center;">
         <button id="bdayBtn3" class="scatter-letter" onclick="handleBirthdayLetterTap(3)">T</button>
         <button class="c-blue" onclick="useBoostInMenu()">⚡ Boosts (<span id="hudBoosts">0</span>)</button>
@@ -328,7 +323,6 @@
         <div id="bgSelectorGrid" class="bg-grid"></div>
       </div>
 
-      <!-- Bottom-left corner: Y | Bottom-right corner: A -->
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
         <button id="bdayBtn7" class="scatter-letter" onclick="handleBirthdayLetterTap(7)">Y</button>
         <button id="bdayBtn6" class="scatter-letter" onclick="handleBirthdayLetterTap(6)">A</button>
@@ -479,7 +473,7 @@
     </div>
   </div>
 
-  <!-- CODES MODAL -->
+  <!-- CODES MODAL (PIZZA & TROLL REMOVED!) -->
   <div id="codesModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -493,9 +487,7 @@
         <li><code>100UNITS</code> — +80 Coins to celebrate 100 Units!</li>
         <li><code>TTD2026</code> — +75 Free Coins (One-time)</li>
         <li><code>GEMS</code> — +50 Free Coins (One-time)</li>
-        <li><code>PIZZA</code> — Unlocks Secret Pizza Rain</li>
         <li><code>ADMIN</code> — Unlocks Admin Rainbow Background</li>
-        <li><code>TROLL</code> — Unlocks Host Admin Troll Panel</li>
       </ul>
     </div>
   </div>
@@ -523,7 +515,7 @@
     </div>
   </div>
 
-  <!-- TROLL PANEL MODAL -->
+  <!-- TROLL PANEL MODAL (PIZZA RAIN UNLOCKS BY TAPPING PIZZA/CHEF ICON 5 TIMES!) -->
   <div id="trollModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -531,13 +523,13 @@
         <button class="c-dark mini-btn" onclick="closeModal('trollModal')">✖</button>
       </div>
       <div class="btn-row">
-        <button class="c-gold" onclick="triggerPizzaRain()">🍕 Pizza Rain</button>
+        <button id="trollPizzaBtn" class="c-gold hidden" onclick="triggerPizzaRain()">🍕 Pizza Rain</button>
         <button class="c-red" onclick="shuffleBoardEvent()">🌀 Scramble Board</button>
         <button class="c-purple" onclick="selectBg('bg-troll', 0)">🌈 TROLL TROLL TROLL</button>
       </div>
     </div>
   </div>
 
-  <script src="game.js?v=302"></script>
+  <script src="game.js?v=305"></script>
 </body>
 </html>
