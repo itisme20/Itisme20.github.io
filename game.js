@@ -199,9 +199,9 @@ const ENDINGS_LIST = [
   { id: "rarity_scan", name: "36. Rarity Detective", desc: "Use the Rarity Scanner in-game." },
   { id: "one_clue", name: "37. Sharp Eye", desc: "Use a 1-Card Clue in-game." },
   { id: "tap_upgrade", name: "38. Heavy Hitter", desc: "Upgrade your Boss Tap Damage." },
-  { id: "pizza_admin", name: "39. Pizza Rain Secret", desc: "Trigger the Admin Pizza Rain." },
+  { id: "pizza_admin", name: "39. Pizza Rain Secret", desc: "Tap Pizza/Chef icon 5 times on the board!" },
   { id: "admin_bg", name: "40. Rainbow Admin", desc: "Unlock Admin Rainbow Background." },
-  { id: "troll_panel", name: "41. Master Troll", desc: "Unlock Host Admin Troll Panel." },
+  { id: "troll_panel", name: "41. Master Troll", desc: "Unlock Host Admin Troll Panel in the Void." },
   { id: "camera_sweep", name: "42. Camera Commander", desc: "Quick-Remove Camera units." },
   { id: "ultimate_ask", name: "43. Ultimate Hunter", desc: "Ask if the unit is Ultimate rarity." },
   { id: "clock_master", name: "44. Time Lord", desc: "Win with a Clock unit as your secret." },
@@ -213,9 +213,10 @@ const ENDINGS_LIST = [
   { id: "true_completionist", name: "50. Ultimate TTD Legend", desc: "Unlock 35+ Endings." }
 ];
 
-let state = JSON.parse(localStorage.getItem("ttd_gw_mega_v35") || "null") || {
+let state = JSON.parse(localStorage.getItem("ttd_gw_mega_v36") || "null") || {
   coins: 60, streak: 0, wipes: 1, boosts: 0, clicks: 0, tapDmg: 1, fwLaunches: 0,
   harisBirthdayClaimed: false,
+  pizzaSecretUnlocked: false,
   unlockedBgs: ["bg-default", "bg-camera", "bg-speaker", "bg-tv"],
   activeBg: "bg-default",
   endings: [],
@@ -263,7 +264,7 @@ function saveState() {
   if (state.endings.length >= 35 && !state.endings.includes("true_completionist")) {
     state.endings.push("true_completionist");
   }
-  localStorage.setItem("ttd_gw_mega_v35", JSON.stringify(state));
+  localStorage.setItem("ttd_gw_mega_v36", JSON.stringify(state));
   updateHud();
 }
 
@@ -298,6 +299,10 @@ function updateHud() {
   if (state.adminBoardUnlocked) {
     document.getElementById("trollPanelBtn").classList.remove("hidden");
   }
+  const pizzaBtn = document.getElementById("trollPizzaBtn");
+  if (pizzaBtn) {
+    pizzaBtn.classList.toggle("hidden", !state.pizzaSecretUnlocked);
+  }
   document.body.className = state.activeBg === "bg-default" ? "" : state.activeBg;
   renderBgGrid();
 }
@@ -314,10 +319,10 @@ function renderBgGrid() {
     const unlocked = bg.reqClicks ? state.clicks >= bg.reqClicks : state.unlockedBgs.includes(bg.id);
     const btn = document.createElement("button");
     btn.className = "bg-chip" + (state.activeBg === bg.id && idx < 18 ? " active-bg" : "");
-    btn.textContent = unlocked ? bg.name : (bg.reqClicks ? bg.name : `${bg.name} (${bg.cost}🪙)`);
+    btn.textContent = unlocked ? bg.name : (bg.reqClicks ? bg.name : bg.name + " (" + bg.cost + "🪙)");
     btn.onclick = () => {
       if (bg.reqClicks && state.clicks < bg.reqClicks) {
-        showCustomPopup(`⚠️ Need ${bg.reqClicks.toLocaleString()} Toilet Clicks!`);
+        showCustomPopup("⚠️ Need " + bg.reqClicks.toLocaleString() + " Toilet Clicks!");
         return;
       }
       selectBg(bg.id, bg.cost || 0);
@@ -374,6 +379,8 @@ function startGame(mode, fromRemote = false) {
       }
       if (elapsedSeconds === 300) {
         unlockEnding("wait_5m", true);
+        unlockEnding("troll_panel", true);
+        state.adminBoardUnlocked = true;
         if (!state.unlockedBgs.includes("bg-troll")) state.unlockedBgs.push("bg-troll");
         state.activeBg = "bg-troll";
         saveState();
@@ -388,6 +395,7 @@ function startGame(mode, fromRemote = false) {
       }
       if (elapsedSeconds === 600) {
         unlockEnding("wait_10m", true);
+        unlockEnding("troll_panel", true);
         state.adminBoardUnlocked = true;
         if (!state.unlockedBgs.includes("bg-admin")) state.unlockedBgs.push("bg-admin");
         saveState();
@@ -564,7 +572,7 @@ function buildToolbars() {
       });
       if (f.label === "❌ Camera" && count > 0) unlockEnding("camera_sweep");
       renderBoard();
-      showCustomPopup(`Removed ${count} matching unit(s)!`);
+      showCustomPopup("Removed " + count + " matching unit(s)!");
     };
     removeBar.appendChild(btn);
   });
@@ -762,8 +770,23 @@ function tapBossTarget() {
 }
 
 // ==========================================
-// BOARD RENDERING, GUESSING & POWER-UPS
+// BOARD RENDERING, 5-TAP PIZZA SECRET & POWER-UPS
 // ==========================================
+let pizzaIconTaps = 0;
+
+function tapPizzaChefIcon() {
+  pizzaIconTaps++;
+  if (pizzaIconTaps >= 5) {
+    pizzaIconTaps = 0;
+    state.pizzaSecretUnlocked = true;
+    state.adminBoardUnlocked = true;
+    unlockEnding("pizza_admin");
+    saveState();
+    triggerPizzaRain();
+    showCustomPopup("🍕 SECRET UNLOCKED! Pizza Rain added to the Secret Admin Panel!");
+  }
+}
+
 function renderBoard() {
   const grid = document.getElementById("boardGrid");
   grid.innerHTML = "";
@@ -786,6 +809,15 @@ function renderBoard() {
       '<div class="unit-name">' + u.name + luckyBadge + '</div>' +
       '<div class="unit-tags">' + u.faction + ' • ' + (u.titan ? "Titan" : "Unit") + (u.flying ? " • Fly" : "") + '</div>' +
       '<span class="rarity-pill r-' + u.rarity + '">' + u.rarity + '</span>';
+
+    if (u.id === 74 || u.id === 78) {
+      const emojiEl = card.querySelector(".unit-emoji");
+      emojiEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        tapPizzaChefIcon();
+      });
+    }
+
     card.onclick = () => handleCardClick(u);
     grid.appendChild(card);
   });
@@ -1108,7 +1140,7 @@ function openFortuneCookie() {
     "🥠 'Try safe dial 777 or 202 to crack the All-Safe!'",
     "🥠 'Wait 5 minutes in You Literally Can't Beat This for a Troll ambush...'",
     "🥠 'Wait 10 minutes in the void to unlock the Admin Board!'",
-    "🥠 'Redeem code 2027 for +202 Coins and fireworks!'"
+    "🥠 'Tap Pizza Cameraman or Chef TV Man icon 5 times on the board...'"
   ];
   state.coins += 15;
   saveState();
@@ -1247,7 +1279,7 @@ function useBoostInMenu() {
 }
 
 // ==========================================
-// ENDINGS, DECK BUILDER & SECRET CODES
+// ENDINGS, DECK BUILDER & PROMO CODES (NO PIZZA OR TROLL CODES!)
 // ==========================================
 function openEndingsModal() {
   const list = document.getElementById("endingsList");
@@ -1294,7 +1326,7 @@ function openDeckModal() {
   openModal("deckModal");
 }
 
-let usedCodes = JSON.parse(localStorage.getItem("ttd_gw_used_codes_v35") || "[]");
+let usedCodes = JSON.parse(localStorage.getItem("ttd_gw_used_codes_v36") || "[]");
 
 function redeemSecretCode() {
   const input = document.getElementById("codeInput");
@@ -1302,28 +1334,19 @@ function redeemSecretCode() {
   input.value = "";
   if (!code) return;
 
-  if (code === "PIZZA") {
-    triggerPizzaRain();
-    unlockEnding("pizza_admin");
-  } else if (code === "ADMIN") {
+  if (code === "ADMIN") {
     if (!state.unlockedBgs.includes("bg-admin")) state.unlockedBgs.push("bg-admin");
     state.activeBg = "bg-admin";
     unlockEnding("admin_bg");
     saveState();
     showCustomPopup("🌈 Admin Rainbow Background Unlocked!");
-  } else if (code === "TROLL") {
-    state.adminBoardUnlocked = true;
-    document.getElementById("trollPanelBtn").classList.remove("hidden");
-    unlockEnding("troll_panel");
-    saveState();
-    showCustomPopup("😈 Host Admin Troll Panel Unlocked in-game!");
   } else if (code === "2027") {
     if (usedCodes.includes(code)) {
       showCustomPopup("⚠️ Already redeemed 2027!");
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v35", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v36", JSON.stringify(usedCodes));
     state.coins += 202;
     launchFireworkToy("rocket");
     launchFireworkToy("sparkler");
@@ -1336,7 +1359,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v35", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v36", JSON.stringify(usedCodes));
     if (!state.unlockedBgs.includes("bg-newyear")) state.unlockedBgs.push("bg-newyear");
     state.activeBg = "bg-newyear";
     state.coins += 100;
@@ -1349,7 +1372,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v35", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v36", JSON.stringify(usedCodes));
     const bonus = code === "100UNITS" ? 80 : code === "TTD2026" ? 75 : code === "ROBBER" ? 60 : 50;
     state.coins += bonus;
     saveState();
