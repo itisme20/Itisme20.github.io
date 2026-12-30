@@ -214,7 +214,7 @@ const ENDINGS_LIST = [
   { id: "true_completionist", name: "50. Ultimate TTD Legend", desc: "Unlock 35+ Endings." }
 ];
 
-let state = JSON.parse(localStorage.getItem("ttd_gw_mega_v28") || "null") || {
+let state = JSON.parse(localStorage.getItem("ttd_gw_mega_v29") || "null") || {
   coins: 60, streak: 0, wipes: 1, boosts: 0, clicks: 0, tapDmg: 1, fwLaunches: 0,
   unlockedBgs: ["bg-default", "bg-camera", "bg-speaker", "bg-tv"],
   activeBg: "bg-default",
@@ -259,7 +259,7 @@ function saveState() {
   if (state.endings.length >= 35 && !state.endings.includes("true_completionist")) {
     state.endings.push("true_completionist");
   }
-  localStorage.setItem("ttd_gw_mega_v28", JSON.stringify(state));
+  localStorage.setItem("ttd_gw_mega_v29", JSON.stringify(state));
   updateHud();
 }
 
@@ -878,9 +878,21 @@ function launchFireworkToy(type) {
 }
 
 // ==========================================
-// COIN SHOP: FIREWORK CRATE, ROBBER CRATE & UPGRADES
+// COIN SHOP + SECRET 7-TAP 🛒 BLACK MARKET
 // ==========================================
+let cartTapCount = 0;
+
+function tapSecretCart(e) {
+  if (e) e.stopPropagation();
+  cartTapCount++;
+  if (cartTapCount >= 7) {
+    cartTapCount = 0;
+    openSecretBlackMarket();
+  }
+}
+
 function openShopModal() {
+  document.getElementById("shopModalTitle").textContent = "🛒 Coin Shop — 🎆 Firework Crate, 💰 Robber Crate & Upgrades";
   const list = document.getElementById("shopItemsList");
   const items = [
     { name: "🎆 Firework Crate (New Year)", desc: "Pull Firework Cam, Party Speakerman, or 2027 Countdown TV Man!", cost: 45, action: () => openThemedCrate("firework") },
@@ -891,6 +903,24 @@ function openShopModal() {
     { name: "✨ Extra Unit Emojis", desc: "Adds sparkle badges to every unit card.", cost: 45, owned: state.extraEmojis, action: () => { state.extraEmojis = true; unlockEnding("extra_emojis"); } },
     { name: "👑 Official Gold Borders", desc: "Upgrades all unit cards with gold borders.", cost: 60, owned: state.goldBorders, action: () => { state.goldBorders = true; unlockEnding("gold_border"); } }
   ];
+  renderShopItems(list, items, "c-gold", openShopModal);
+  openModal("shopModal");
+}
+
+function openSecretBlackMarket() {
+  document.getElementById("shopModalTitle").textContent = "🕶️ SECRET TTD BLACK MARKET (7-Tap Unlocked!)";
+  const list = document.getElementById("shopItemsList");
+  const contraband = [
+    { name: "📦 Black Market Contraband Crate", desc: "High-risk crate: +150 Coin Jackpot, +65 Coins, or +2 Wipes!", cost: 40, action: () => openBlackMarketCrate() },
+    { name: "🥠 Cryptic Fortune Cookie", desc: "Reveals a hidden game secret & +15 bonus Coins!", cost: 30, action: () => openFortuneCookie() },
+    { name: "🔑 Instant All-Safe Bypass", desc: "Unlocks Classified Vault Mode immediately!", cost: 90, owned: state.vaultUnlocked, action: () => { state.vaultUnlocked = true; unlockEnding("safe_cracked"); showCustomPopup("🗄️ Classified Vault Unlocked!"); } }
+  ];
+  renderShopItems(list, contraband, "c-purple", openSecretBlackMarket);
+  openModal("shopModal");
+  showCustomPopup("🕶️ You found the Secret Black Market!");
+}
+
+function renderShopItems(list, items, btnClass, refreshFn) {
   list.innerHTML = "";
   items.forEach(item => {
     const box = document.createElement("div");
@@ -898,7 +928,7 @@ function openShopModal() {
     box.innerHTML = `
       <div style="font-weight:800;margin-bottom:4px;">${item.name}</div>
       <div style="font-size:0.82rem;color:#cbd5e1;margin-bottom:8px;">${item.desc}</div>
-      <button class="${item.owned ? "c-green" : "c-gold"} mini-btn" style="width:100%;">
+      <button class="${item.owned ? "c-green" : btnClass} mini-btn" style="width:100%;">
         ${item.owned ? "✅ Owned" : `Buy (${item.cost} 🪙)`}
       </button>
     `;
@@ -914,11 +944,61 @@ function openShopModal() {
       state.coins -= item.cost;
       item.action();
       saveState();
-      if (!item.name.includes("Crate")) openShopModal();
+      if (!item.name.includes("Crate")) refreshFn();
     };
     list.appendChild(box);
   });
-  openModal("shopModal");
+}
+
+function openBlackMarketCrate() {
+  closeModal("shopModal");
+  const overlay = document.getElementById("crateOverlay");
+  const icon = document.getElementById("crateAnimIcon");
+  const title = document.getElementById("crateAnimTitle");
+  const desc = document.getElementById("crateAnimDesc");
+  const btn = document.getElementById("crateCloseBtn");
+
+  icon.textContent = "📦";
+  title.textContent = "Opening Black Market Crate...";
+  desc.textContent = "Decrypting contraband...";
+  btn.classList.add("hidden");
+  overlay.classList.add("open");
+
+  setTimeout(() => {
+    const roll = Math.random();
+    if (roll < 0.25) {
+      icon.textContent = "💎";
+      title.textContent = "CONTRABAND JACKPOT!";
+      desc.textContent = "+150 Coins & +2 Half-Wipes!";
+      state.coins += 150;
+      state.wipes += 2;
+    } else if (roll < 0.65) {
+      icon.textContent = "🪙";
+      title.textContent = "Coin Stash!";
+      desc.textContent = "+65 Coins added to your wallet!";
+      state.coins += 65;
+    } else {
+      icon.textContent = "🧹";
+      title.textContent = "Tactical Wipe Pack!";
+      desc.textContent = "+2 Half-Board Wipes & +25 Coins!";
+      state.wipes += 2;
+      state.coins += 25;
+    }
+    saveState();
+    btn.classList.remove("hidden");
+  }, 1500);
+}
+
+function openFortuneCookie() {
+  const fortunes = [
+    "🥠 'Try safe dial 777 or 202 to crack the All-Safe!'",
+    "🥠 'Wait 5 minutes in You Literally Can't Beat This for a Troll ambush...'",
+    "🥠 'Wait 10 minutes in the void to unlock the Admin Board!'",
+    "🥠 'Redeem code 2027 for +202 Coins and fireworks!'"
+  ];
+  state.coins += 15;
+  saveState();
+  showCustomPopup(fortunes[Math.floor(Math.random() * fortunes.length)] + " (+15 🪙)");
 }
 
 function openThemedCrate(type) {
@@ -1102,7 +1182,7 @@ function openDeckModal() {
   openModal("deckModal");
 }
 
-let usedCodes = JSON.parse(localStorage.getItem("ttd_gw_used_codes_v28") || "[]");
+let usedCodes = JSON.parse(localStorage.getItem("ttd_gw_used_codes_v29") || "[]");
 
 function redeemSecretCode() {
   const input = document.getElementById("codeInput");
@@ -1131,7 +1211,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v28", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v29", JSON.stringify(usedCodes));
     state.coins += 202;
     launchFireworkToy("rocket");
     launchFireworkToy("sparkler");
@@ -1144,7 +1224,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v28", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v29", JSON.stringify(usedCodes));
     if (!state.unlockedBgs.includes("bg-newyear")) state.unlockedBgs.push("bg-newyear");
     state.activeBg = "bg-newyear";
     state.coins += 100;
@@ -1157,7 +1237,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v28", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v29", JSON.stringify(usedCodes));
     const bonus = code === "100UNITS" ? 80 : code === "TTD2026" ? 75 : code === "ROBBER" ? 60 : 50;
     state.coins += bonus;
     saveState();
