@@ -1306,34 +1306,75 @@ function shuffleBoardEvent() {
   activeBoard = shuffleArray(activeBoard); renderBoard();
   showCustomPopup("🌀 The board was scrambled!"); addChatMessage("🌀 EVENT", "The board was scrambled!");
 }
-
 // ALL-MODES ONLINE MULTIPLAYER
 function hostShortRoom() {
-  if (typeof Peer === "undefined") { showCustomPopup("⚠️ Multiplayer library still loading—check connection and try again!"); return; }
-  const shortCode = String(Math.floor(1000 + Math.random() * 9000));
+  if (typeof Peer === "undefined") {
+    showCustomPopup("⚠️ Multiplayer library still loading—check connection and try again!");
+    return;
+  }
+  const shortCode = "TTD-" + Math.floor(100 + Math.random() * 900);
   const banner = document.getElementById("mpRoomBanner");
-  banner.classList.remove("hidden"); banner.textContent = "Creating Room " + shortCode + "...";
-  if (peer) peer.destroy();
+  if (banner) {
+    banner.classList.remove("hidden");
+    banner.textContent = "Creating Room " + shortCode + "...";
+  }
+  if (peer) {
+    try { peer.destroy(); } catch (e) {}
+  }
   isHostPlayer = true;
-  peer = new Peer("ttd-gw-" + shortCode);
-  peer.on("open", () => { banner.textContent = "✅ Room " + shortCode + " Ready! Friend joins with " + shortCode + " — then pick ANY mode to start!"; });
-  peer.on("connection", connection => { conn = connection; setupConnection(); });
-  peer.on("error", () => { banner.textContent = "⚠️ Code busy—tap Host a Game again for a fresh 4-digit code!"; });
+  peer = new Peer("ttd-gw-" + shortCode.toLowerCase());
+  peer.on("open", () => {
+    if (banner) {
+      banner.textContent = "✅ Room " + shortCode + " Ready! Friend joins with " + shortCode + " — then pick ANY mode to start!";
+    }
+  });
+  peer.on("connection", connection => {
+    conn = connection;
+    setupConnection();
+  });
+  peer.on("error", err => {
+    if (banner) {
+      banner.textContent = "⚠️ Room error (" + (err.type || "busy") + ") — tap Host a Game again!";
+    }
+  });
 }
 
 function joinShortRoom() {
-  if (typeof Peer === "undefined") { showCustomPopup("⚠️ Multiplayer library still loading—check connection and try again!"); return; }
-  const code = document.getElementById("joinCodeInput").value.trim();
-  if (code.length !== 4) { showCustomPopup("⚠️ Enter a 4-digit room code (like 1234)!"); return; }
+  if (typeof Peer === "undefined") {
+    showCustomPopup("⚠️ Multiplayer library still loading—check connection and try again!");
+    return;
+  }
+  const inputEl = document.getElementById("joinCodeInput");
+  let rawCode = inputEl ? inputEl.value.trim().toUpperCase() : "";
+  if (!rawCode) {
+    showCustomPopup("⚠️ Enter a room code (like TTD-123 or 1234)!");
+    return;
+  }
+  const normalized = (/^\d{3}$/.test(rawCode) ? "TTD-" + rawCode : rawCode).toLowerCase();
+  const displayCode = normalized.toUpperCase();
   const banner = document.getElementById("mpRoomBanner");
-  banner.classList.remove("hidden"); banner.textContent = "Joining Room " + code + "...";
-  if (peer) peer.destroy();
+  if (banner) {
+    banner.classList.remove("hidden");
+    banner.textContent = "Joining Room " + displayCode + "...";
+  }
+  if (peer) {
+    try { peer.destroy(); } catch (e) {}
+  }
   isHostPlayer = false;
   peer = new Peer();
-  peer.on("open", () => { conn = peer.connect("ttd-gw-" + code); setupConnection(); });
+  peer.on("open", () => {
+    conn = peer.connect("ttd-gw-" + normalized, { reliable: true });
+    setupConnection();
+  });
+  peer.on("error", err => {
+    if (banner) {
+      banner.textContent = "⚠️ Could not join " + displayCode + " — check the code and try again!";
+    }
+  });
 }
 
 function setupConnection() {
+  if (!conn) return;
   isMultiplayer = true;
   conn.on("open", () => {
     const banner = document.getElementById("mpRoomBanner");
@@ -1347,14 +1388,21 @@ function setupConnection() {
   });
   conn.on("data", data => {
     if (data.type === "start_mode") startGame(data.mode, true);
-    if (data.type === "chat") addChatMessage("🧑 FRIEND", data.text);
-    if (data.type === "reply") addChatMessage("🧑 FRIEND", data.text);
-    if (data.type === "win") { showCustomPopup("🌐 Your friend guessed " + data.unitName + " and won!"); returnToMenu(); }
+    if (data.type === "chat") addChatMessage("🤠 FRIEND", data.text);
+    if (data.type === "reply") addChatMessage("🤠 FRIEND", data.text);
+    if (data.type === "win") {
+      showCustomPopup("🌐 Your friend guessed " + data.unitName + " and won!");
+      returnToMenu();
+    }
+  });
+  conn.on("close", () => {
+    isMultiplayer = false;
+    showCustomPopup("⚠️ Friend disconnected from the room.");
   });
 }
 
 function sendMpReply(ans) {
-  addChatMessage("🧑 YOU", ans);
+  addChatMessage("😎 YOU", ans);
   if (conn && conn.open) conn.send({ type: "reply", text: ans });
 }
 
