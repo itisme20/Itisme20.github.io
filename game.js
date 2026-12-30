@@ -1,5 +1,5 @@
 // ==========================================
-// ULTIMATE TTD GUESS WHO! — NEW YEAR'S 2027 + ROBBER PATCH (HALF 1 OF 2)
+// ULTIMATE TTD GUESS WHO! — BIRTHDAY + NEW YEAR'S 2027 (HALF 1 OF 2)
 // ==========================================
 
 (function ensurePeerJS() {
@@ -213,8 +213,9 @@ const ENDINGS_LIST = [
   { id: "true_completionist", name: "50. Ultimate TTD Legend", desc: "Unlock 35+ Endings." }
 ];
 
-let state = JSON.parse(localStorage.getItem("ttd_gw_mega_v32") || "null") || {
+let state = JSON.parse(localStorage.getItem("ttd_gw_mega_v33") || "null") || {
   coins: 60, streak: 0, wipes: 1, boosts: 0, clicks: 0, tapDmg: 1, fwLaunches: 0,
+  harisBirthdayClaimed: false,
   unlockedBgs: ["bg-default", "bg-camera", "bg-speaker", "bg-tv"],
   activeBg: "bg-default",
   endings: [],
@@ -262,7 +263,7 @@ function saveState() {
   if (state.endings.length >= 35 && !state.endings.includes("true_completionist")) {
     state.endings.push("true_completionist");
   }
-  localStorage.setItem("ttd_gw_mega_v32", JSON.stringify(state));
+  localStorage.setItem("ttd_gw_mega_v33", JSON.stringify(state));
   updateHud();
 }
 
@@ -356,6 +357,7 @@ function startGame(mode, fromRemote = false) {
     document.getElementById("menuScreen").classList.remove("active");
     document.getElementById("gameScreen").classList.remove("active");
     document.getElementById("clickerScreen").classList.remove("active");
+    document.getElementById("birthdayScreen").classList.remove("active");
     document.getElementById("impossibleBlankScreen").classList.add("active");
 
     timerInterval = setInterval(() => {
@@ -437,6 +439,7 @@ function startGame(mode, fromRemote = false) {
   document.getElementById("menuScreen").classList.remove("active");
   document.getElementById("impossibleBlankScreen").classList.remove("active");
   document.getElementById("clickerScreen").classList.remove("active");
+  document.getElementById("birthdayScreen").classList.remove("active");
   document.getElementById("gameScreen").classList.add("active");
   document.getElementById("gameModeLabel").textContent = "Mode: " + mode.toUpperCase();
   document.getElementById("yourSecretLabel").textContent = "Your Unit: " + mySecret.emoji + " " + mySecret.name;
@@ -567,7 +570,7 @@ function buildToolbars() {
   });
 }
 // ==========================================
-// ULTIMATE TTD GUESS WHO! — NEW YEAR'S 2027 + ROBBER PATCH (HALF 2 OF 2)
+// ULTIMATE TTD GUESS WHO! — BIRTHDAY + NEW YEAR'S 2027 (HALF 2 OF 2)
 // ==========================================
 
 // 5-MINUTE SECRET AMBUSH: YOU VS 5 BOTS!
@@ -588,6 +591,7 @@ function startFiveBotsAmbush() {
   document.getElementById("impossibleBlankScreen").classList.remove("active");
   document.getElementById("menuScreen").classList.remove("active");
   document.getElementById("clickerScreen").classList.remove("active");
+  document.getElementById("birthdayScreen").classList.remove("active");
   document.getElementById("gameScreen").classList.add("active");
   document.getElementById("bossArena").classList.add("hidden");
   document.getElementById("gameModeLabel").textContent = "🌈 1 VS 5 BOTS (Bot 1/5)";
@@ -619,6 +623,7 @@ function openClickerScreen() {
   document.getElementById("menuScreen").classList.remove("active");
   document.getElementById("gameScreen").classList.remove("active");
   document.getElementById("impossibleBlankScreen").classList.remove("active");
+  document.getElementById("birthdayScreen").classList.remove("active");
   document.getElementById("clickerScreen").classList.add("active");
   renderClickerScreen();
 }
@@ -940,6 +945,7 @@ function returnToMenu() {
   document.getElementById("gameScreen").classList.remove("active");
   document.getElementById("impossibleBlankScreen").classList.remove("active");
   document.getElementById("clickerScreen").classList.remove("active");
+  document.getElementById("birthdayScreen").classList.remove("active");
   document.getElementById("menuScreen").classList.add("active");
   updateHud();
 }
@@ -1293,7 +1299,7 @@ function openDeckModal() {
   openModal("deckModal");
 }
 
-let usedCodes = JSON.parse(localStorage.getItem("ttd_gw_used_codes_v32") || "[]");
+let usedCodes = JSON.parse(localStorage.getItem("ttd_gw_used_codes_v33") || "[]");
 
 function redeemSecretCode() {
   const input = document.getElementById("codeInput");
@@ -1322,7 +1328,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v32", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v33", JSON.stringify(usedCodes));
     state.coins += 202;
     launchFireworkToy("rocket");
     launchFireworkToy("sparkler");
@@ -1335,7 +1341,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v32", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v33", JSON.stringify(usedCodes));
     if (!state.unlockedBgs.includes("bg-newyear")) state.unlockedBgs.push("bg-newyear");
     state.activeBg = "bg-newyear";
     state.coins += 100;
@@ -1348,7 +1354,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v32", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v33", JSON.stringify(usedCodes));
     const bonus = code === "100UNITS" ? 80 : code === "TTD2026" ? 75 : code === "ROBBER" ? 60 : 50;
     state.coins += bonus;
     saveState();
@@ -1479,4 +1485,72 @@ function sendMpReply(ans) {
   if (conn && conn.open) conn.send({ type: "reply", text: ans });
 }
 
+// ==========================================
+// BIRTHDAY UPDATE: B-I-R-T-H-D-A-Y LETTER PUZZLE FOR HARIS!
+// ==========================================
+const BDAY_WORD = ["B", "I", "R", "T", "H", "D", "A", "Y"];
+let bdayProgress = 0;
+
+function renderBirthdayLetters() {
+  const row = document.getElementById("birthdayLettersRow");
+  if (!row) return;
+  row.innerHTML = "";
+  BDAY_WORD.forEach((letter, idx) => {
+    const btn = document.createElement("button");
+    const lit = idx < bdayProgress;
+    btn.className = lit ? "c-gold mini-btn" : "c-dark mini-btn";
+    btn.style.fontSize = "1.05rem";
+    btn.style.minWidth = "38px";
+    btn.textContent = letter;
+    btn.onclick = () => handleBirthdayLetterTap(idx);
+    row.appendChild(btn);
+  });
+}
+
+function handleBirthdayLetterTap(idx) {
+  if (idx === bdayProgress) {
+    bdayProgress++;
+    renderBirthdayLetters();
+    if (bdayProgress === BDAY_WORD.length) {
+      bdayProgress = 0;
+      renderBirthdayLetters();
+      openBirthdayScreen();
+    }
+  } else {
+    bdayProgress = idx === 0 ? 1 : 0;
+    renderBirthdayLetters();
+    showCustomPopup("🎂 Tap the letters in order: B - I - R - T - H - D - A - Y!");
+  }
+}
+
+function openBirthdayScreen() {
+  if (!state.harisBirthdayClaimed) {
+    state.harisBirthdayClaimed = true;
+    state.coins += 1000;
+    state.clicks += 5000000000;
+    unlockEnding("rich_1000", true);
+    unlockEnding("clicker_5k", true);
+    saveState();
+    document.getElementById("bdayRewardStatus").textContent = "🎁 +1,000 Coins & +5,000,000,000 Clicks Added to Your Account!";
+  } else {
+    document.getElementById("bdayRewardStatus").textContent = "🎂 Happy Birthday Haris! (Birthday Gift Already Claimed!)";
+  }
+
+  document.getElementById("menuScreen").classList.remove("active");
+  document.getElementById("gameScreen").classList.remove("active");
+  document.getElementById("clickerScreen").classList.remove("active");
+  document.getElementById("impossibleBlankScreen").classList.remove("active");
+  document.getElementById("birthdayScreen").classList.add("active");
+
+  launchFireworkToy("confetti");
+  launchFireworkToy("sparkler");
+}
+
+function closeBirthdayScreen() {
+  document.getElementById("birthdayScreen").classList.remove("active");
+  document.getElementById("menuScreen").classList.add("active");
+  updateHud();
+}
+
+renderBirthdayLetters();
 updateHud();
