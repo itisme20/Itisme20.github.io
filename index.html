@@ -3,635 +3,608 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ultimate TTD Guess Who! (New Year's 2027 + Robber Patch)</title>
+  <title>Ultimate TTD Guess Who! — The YouTube Update</title>
+  <script src="https://unpkg.com"></script>
   <style>
     :root {
-      --bg-grad: linear-gradient(135deg, #c2410c, #991b1b, #581c87);
-      --panel-tint: rgba(153, 27, 27, 0.34);
-      --panel-border: rgba(255, 255, 255, 0.28);
+      --bg-theme: linear-gradient(135deg, #2b0909 0%, #5c1313 50%, #7f1d1d 100%);
+      --panel-bg: rgba(15, 18, 30, 0.8);
+      --panel-border: rgba(255, 255, 255, 0.16);
     }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; touch-action: manipulation; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
     body {
-      margin: 0; min-height: 100vh; color: #ffffff; background: var(--bg-grad);
-      background-attachment: fixed; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; padding: 14px; transition: background 0.35s ease;
+      background: var(--bg-theme);
+      background-attachment: fixed;
+      background-size: cover;
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 10px;
       overflow-x: hidden;
     }
-    body.bg-camera { --bg-grad: linear-gradient(135deg, #0284c7, #1e3a8a, #0f172a); --panel-tint: rgba(2, 132, 199, 0.34); }
-    body.bg-speaker { --bg-grad: linear-gradient(135deg, #dc2626, #7f1d1d, #18181b); --panel-tint: rgba(220, 38, 38, 0.34); }
-    body.bg-tv { --bg-grad: linear-gradient(135deg, #7e22ce, #3b0764, #090d16); --panel-tint: rgba(126, 34, 206, 0.34); }
-    body.bg-clock { --bg-grad: linear-gradient(135deg, #d97706, #78350f, #1c1917); --panel-tint: rgba(217, 119, 6, 0.34); }
-    body.bg-drill { --bg-grad: linear-gradient(135deg, #ea580c, #9a3412, #18181b); --panel-tint: rgba(234, 88, 12, 0.34); }
-    body.bg-astro { --bg-grad: linear-gradient(135deg, #312e81, #1e1b4b, #020617); --panel-tint: rgba(49, 46, 129, 0.42); }
-    body.bg-plaza { --bg-grad: linear-gradient(135deg, #059669, #065f46, #022c22); --panel-tint: rgba(5, 150, 105, 0.34); }
-    body.bg-gold { --bg-grad: linear-gradient(135deg, #f59e0b, #b45309, #451a03); --panel-tint: rgba(245, 158, 11, 0.38); }
-    body.bg-yeti { --bg-grad: linear-gradient(135deg, #06b6d4, #0e7490, #164e63); --panel-tint: rgba(6, 182, 212, 0.35); }
-    body.bg-santa { --bg-grad: linear-gradient(135deg, #dc2626, #15803d, #7f1d1d); --panel-tint: rgba(220, 38, 38, 0.36); }
-    body.bg-neon { --bg-grad: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4); --panel-tint: rgba(139, 92, 246, 0.38); }
-    body.bg-redorange { --bg-grad: linear-gradient(135deg, #ef4444, #f97316, #7c2d12); --panel-tint: rgba(239, 68, 68, 0.36); }
-    body.bg-blueyellow { --bg-grad: linear-gradient(135deg, #2563eb, #eab308, #1e3a8a); --panel-tint: rgba(37, 99, 235, 0.36); }
-    body.bg-void { --bg-grad: linear-gradient(135deg, #311042, #1e1b4b, #09090b); --panel-tint: rgba(49, 16, 66, 0.45); }
-    body.bg-godly { --bg-grad: linear-gradient(135deg, #facc15, #f97316, #a855f7); --panel-tint: rgba(250, 204, 21, 0.38); }
-    body.bg-admin { --bg-grad: linear-gradient(135deg, #ef4444, #eab308, #22c55e, #3b82f6, #a855f7); --panel-tint: rgba(0, 0, 0, 0.42); }
-    body.bg-troll { --bg-grad: repeating-linear-gradient(45deg, #ff0080, #ff0080 20px, #7928ca 20px, #7928ca 40px); --panel-tint: rgba(0,0,0,0.55); }
-    body.bg-cookie { --bg-grad: linear-gradient(135deg, #92400e, #d97706, #451a03); --panel-tint: rgba(146, 64, 14, 0.42); }
-    body.bg-newyear { --bg-grad: linear-gradient(135deg, #090d16, #1e1b4b, #b45309, #facc15); --panel-tint: rgba(30, 27, 75, 0.52); }
 
-    .top-right-log {
-      position: fixed; top: 12px; right: 14px; z-index: 500;
-      background: rgba(15, 23, 42, 0.85); border: 1.5px solid #facc15;
-      padding: 7px 13px; border-radius: 12px; font-weight: 800; font-size: 0.82rem;
-    }
-
-    .screen { width: 100%; max-width: 1240px; display: none; flex-direction: column; align-items: center; }
-    .screen.active { display: flex; }
     .hidden { display: none !important; }
 
-    #impossibleBlankScreen {
-      position: fixed; inset: 0; background: #000000; z-index: 950;
-      display: none; align-items: center; justify-content: center;
-    }
-    #impossibleBlankScreen.active { display: flex; }
-    .blank-quit-btn {
-      position: fixed; top: 16px; left: 16px; background: rgba(255,255,255,0.08);
-      color: rgba(255,255,255,0.45); border: 1px solid rgba(255,255,255,0.15);
-      padding: 7px 12px; border-radius: 10px; font-size: 0.8rem;
-    }
-
-    .glass-panel {
-      position: relative;
-      background: var(--panel-tint); backdrop-filter: blur(14px);
-      border: 1.5px solid var(--panel-border); border-radius: 22px;
-      padding: 18px; width: 100%; box-shadow: 0 18px 45px rgba(0,0,0,0.35);
-    }
-
-    /* ALWAYS TWO-COLUMN SPLIT SCREEN */
-    .split-menu-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      width: 100%;
-      align-items: stretch;
-    }
-    .split-col {
-      background: rgba(0, 0, 0, 0.25);
-      border: 1.5px solid rgba(255, 255, 255, 0.22);
-      border-radius: 18px;
-      padding: 14px;
+    .top-utility {
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .col-heading {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 900;
-      text-align: center;
-      color: #fde68a;
-    }
-    .mode-stack {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 11px;
-      width: 100%;
-    }
-    .mode-stack button {
-      min-height: 56px;
-      padding: 14px 14px;
-      font-size: 0.98rem;
-      border-radius: 15px;
-    }
-    .mode-stack button.full-span { grid-column: span 2; }
-
-    h1 { margin: 0 0 4px; font-size: clamp(1.45rem, 3vw, 2.25rem); text-align: center; text-shadow: 0 3px 12px rgba(0,0,0,0.45); }
-    .subtitle { text-align: center; color: #fde68a; font-weight: 600; margin-bottom: 10px; font-size: 0.92rem; }
-
-    .hud-row, .btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 8px; width: 100%; }
-    .hud-pill {
-      background: rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.22);
-      padding: 6px 13px; border-radius: 999px; font-weight: 700; font-size: 0.88rem;
-    }
-
-    .scatter-letter {
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #e2e8f0;
-      font-weight: 900;
-      font-size: 0.85rem;
-      padding: 4px 9px;
-      border-radius: 10px;
-      min-width: 28px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-    }
-    .scatter-letter.lit {
-      background: linear-gradient(135deg, #f59e0b, #b45309);
-      border-color: #fde047;
-      color: #fff;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
     button {
-      border: none; border-radius: 13px; padding: 10px 12px; font-weight: 800;
-      font-size: 0.88rem; color: #fff; cursor: pointer; transition: transform 0.12s, filter 0.15s;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.25); user-select: none;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 700;
+      color: #fff;
+      background: #334155;
+      transition: transform 0.1s ease, opacity 0.15s ease;
     }
-    button:active { transform: scale(0.95); }
-    button:hover { filter: brightness(1.08); }
-    .c-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
-    .c-gold { background: linear-gradient(135deg, #f59e0b, #b45309); }
-    .c-red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
-    .c-green { background: linear-gradient(135deg, #22c55e, #15803d); }
-    .c-purple { background: linear-gradient(135deg, #a855f7, #6d28d9); }
-    .c-cyan { background: linear-gradient(135deg, #06b6d4, #0e7490); }
-    .c-dark { background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(255,255,255,0.22); }
-    .mini-btn { padding: 7px 10px; font-size: 0.8rem; border-radius: 10px; }
+
+    button:active { transform: scale(0.97); }
+
+    .hero-banner { text-align: center; margin-bottom: 12px; }
+    .hero-banner h1 { font-size: 1.48rem; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+    .hero-banner p { font-size: 0.82rem; color: #cbd5e1; margin-top: 3px; }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .stat-pill {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .split-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 740px) {
+      .split-container { grid-template-columns: 1fr; }
+    }
+
+    .glass-card {
+      background: var(--panel-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-header {
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.98rem;
+      margin-bottom: 10px;
+      color: #f1f5f9;
+    }
+
+    .modes-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mode-btn { padding: 13px 10px; font-size: 0.9rem; border-radius: 12px; }
+
+    .btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .btn-amber { background: linear-gradient(135deg, #d97706, #b45309); }
+    .btn-red { background: linear-gradient(135deg, #dc2626, #991b1b); }
+    .btn-purple { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+    .btn-indigo { background: linear-gradient(135deg, #4f46e5, #3730a3); }
+    .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .btn-teal { background: linear-gradient(135deg, #0d9488, #0f766e); }
+    .btn-dark { background: #1e293b; border: 1px solid rgba(255,255,255,0.18); width: 100%; padding: 11px; margin-bottom: 10px; }
+
+    .mp-box, .toy-box {
+      background: rgba(2, 6, 23, 0.48);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 9px;
+      text-align: center;
+    }
+
+    .mp-row { display: flex; gap: 6px; margin-top: 8px; }
 
     input[type="text"] {
-      background: rgba(0,0,0,0.42); border: 1.5px solid rgba(255,255,255,0.3);
-      color: #fff; padding: 8px 10px; border-radius: 12px; font-weight: 700;
-      font-size: 0.88rem; outline: none; text-align: center;
-    }
-    input[type="text"]::placeholder { color: rgba(255,255,255,0.6); }
-
-    .mp-banner {
-      background: rgba(16, 185, 129, 0.25); border: 1.5px solid #34d399;
-      padding: 8px 14px; border-radius: 14px; font-weight: 700; text-align: center;
-      margin-bottom: 10px; width: 100%; font-size: 0.88rem;
-    }
-
-    .toy-box {
-      background: rgba(250, 204, 21, 0.14); border: 1.5px solid rgba(250, 204, 21, 0.45);
-      border-radius: 14px; padding: 8px 10px; width: 100%; text-align: center;
+      flex: 1;
+      min-width: 70px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+      font-size: 0.85rem;
     }
 
-    .big-toilet-box {
-      display: inline-block; background: rgba(15, 23, 42, 0.86); border: 3px solid #facc15;
-      border-radius: 28px; padding: 28px 52px; cursor: pointer; user-select: none;
-      box-shadow: 0 14px 35px rgba(0,0,0,0.45); margin: 10px 0 16px; transition: transform 0.07s;
+    .shop-top-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
     }
-    .big-toilet-box:active { transform: scale(0.92); }
 
-    .boss-arena {
-      background: rgba(127, 29, 29, 0.55); border: 2px solid #f87171;
-      border-radius: 18px; padding: 16px; margin-bottom: 12px; text-align: center; width: 100%;
+    .extras-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
     }
-    .boss-target {
-      display: inline-block; background: rgba(0,0,0,0.5); border: 3px solid #facc15;
-      border-radius: 20px; padding: 10px 18px; cursor: pointer; user-select: none;
-    }
-    .boss-target:active { transform: translate(-50%,-50%) scale(0.92) !important; }
-    .hp-bar-wrap { width: 100%; max-width: 360px; height: 18px; background: #1f2937; border-radius: 999px; margin: 8px auto; overflow: hidden; border: 1px solid #fff; }
-    .hp-bar-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #facc15); transition: width 0.15s; }
 
-    .bg-grid { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 6px; max-height: 155px; overflow-y: auto; }
-    .bg-chip { padding: 5px 8px; font-size: 0.72rem; border-radius: 9px; background: rgba(0,0,0,0.42); border: 1px solid rgba(255,255,255,0.2); }
-    .bg-chip.active-bg { border-color: #facc15; box-shadow: 0 0 10px rgba(250, 204, 21, 0.5); }
+    .toy-box { margin-bottom: 8px; }
+    .toy-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+    .code-safe-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+
+    .bg-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .bg-grid button { font-size: 0.68rem; padding: 6px 4px; }
+
+    /* Active Match */
+    .match-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .chat-panel { margin-bottom: 8px; }
+    .chat-messages {
+      max-height: 95px;
+      overflow-y: auto;
+      background: rgba(2, 6, 23, 0.65);
+      border-radius: 8px;
+      padding: 7px;
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+    }
+
+    .quick-q-row, .quick-remove-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .quick-q-row button {
+      font-size: 0.74rem;
+      padding: 4px 8px;
+      background: rgba(56, 189, 248, 0.25);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .quick-remove-row {
+      background: rgba(220, 38, 38, 0.16);
+      border: 1px solid rgba(220, 38, 38, 0.38);
+      border-radius: 10px;
+      padding: 7px;
+      margin-bottom: 8px;
+    }
+
+    .quick-remove-row button { font-size: 0.76rem; padding: 5px 9px; background: #991b1b; }
 
     .board-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
-      gap: 10px; width: 100%; margin: 12px 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+      gap: 7px;
     }
+
     .unit-card {
-      background: rgba(15, 23, 42, 0.76); border: 2px solid rgba(255,255,255,0.22);
-      border-radius: 16px; padding: 10px 8px; text-align: center; cursor: pointer;
-      transition: transform 0.14s, opacity 0.2s, border-color 0.2s; user-select: none;
-    }
-    .unit-card:hover { transform: translateY(-2px); border-color: #facc15; }
-    .unit-card.eliminated { opacity: 0.24; transform: scale(0.95); border-color: #ef4444; text-decoration: line-through; }
-    .unit-card.secret-pick { border-color: #34d399; box-shadow: 0 0 14px rgba(52, 211, 153, 0.55); }
-    .unit-card.gold-border { border-color: #facc15; box-shadow: 0 0 12px rgba(250, 204, 21, 0.45); }
-    .unit-card.lucky-bonus { box-shadow: 0 0 16px #facc15; border-color: #fde047; }
-    .unit-emoji { font-size: 1.85rem; display: block; margin-bottom: 4px; }
-    .unit-name { font-weight: 800; font-size: 0.82rem; line-height: 1.2; margin-bottom: 4px; }
-    .unit-tags { font-size: 0.66rem; color: #cbd5e1; line-height: 1.25; }
-    .rarity-pill {
-      display: inline-block; font-size: 0.64rem; font-weight: 900; padding: 2px 7px;
-      border-radius: 999px; margin-top: 4px; text-transform: uppercase;
-    }
-    .r-Rare { background: #2563eb; }
-    .r-Epic { background: #7e22ce; }
-    .r-Legendary { background: #d97706; }
-    .r-Mythic { background: #dc2626; }
-    .r-Godly { background: #eab308; color: #000; }
-    .r-Ultimate { background: linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4); }
-
-    .chat-box {
-      width: 100%; max-height: 92px; overflow-y: auto; background: rgba(0,0,0,0.48);
-      border: 1px solid rgba(255,255,255,0.22); border-radius: 14px;
-      padding: 8px 12px; margin-bottom: 8px; font-size: 0.88rem;
-    }
-    .chat-line { margin-bottom: 4px; }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none;
-      align-items: center; justify-content: center; padding: 16px; z-index: 900;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      background: #1e1b4b; border: 2px solid rgba(255,255,255,0.28); border-radius: 22px;
-      padding: 20px; width: 100%; max-width: 720px; max-height: 85vh; overflow-y: auto;
-    }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-    .item-box { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; padding: 12px; }
-
-    #customPopup {
-      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; border: 2px solid #facc15; color: #fff;
-      padding: 12px 20px; border-radius: 16px; font-weight: 800; z-index: 1200;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; max-width: 92vw;
+      background: rgba(30, 41, 59, 0.88);
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      border-radius: 11px;
+      padding: 7px 5px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
-    /* ANIMATED CRATE ROULETTE SPINNER */
-    #crateOverlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 1100;
-      display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px;
-    }
-    #crateOverlay.open { display: flex; }
-    .crate-spin { font-size: 4rem; animation: bounceSpin 0.6s infinite alternate; }
-    @keyframes bounceSpin { from { transform: scale(0.9) rotate(-8deg); } to { transform: scale(1.15) rotate(8deg); } }
+    .unit-card.eliminated { opacity: 0.26; filter: grayscale(100%); transform: scale(0.95); }
+    .unit-card.rarity-Celestial { border-color: #38bdf8; box-shadow: 0 0 14px rgba(56, 189, 248, 0.7); }
+    .unit-card.rarity-Ultimate { border-color: #facc15; box-shadow: 0 0 10px rgba(250, 204, 21, 0.5); }
+    .unit-card.rarity-Godly { border-color: #f43f5e; }
+    .unit-card.rarity-Mythic { border-color: #c084fc; }
+    .unit-card.rarity-Legendary { border-color: #fb923c; }
 
-    .roulette-window {
-      position: relative; width: 100%; max-width: 560px; height: 136px;
-      background: rgba(15, 23, 42, 0.94); border: 3px solid #facc15;
-      border-radius: 18px; overflow: hidden; margin: 14px auto;
-      box-shadow: 0 0 30px rgba(250, 204, 21, 0.5);
-    }
-    .roulette-pointer {
-      position: absolute; top: 0; bottom: 0; left: 50%; width: 4px;
-      background: #ef4444; transform: translateX(-50%); z-index: 10;
-      box-shadow: 0 0 12px #ef4444;
-    }
-    .roulette-pointer::before {
-      content: "▼"; position: absolute; top: -4px; left: 50%;
-      transform: translateX(-50%); color: #facc15; font-size: 1.25rem;
-    }
-    .roulette-track {
-      display: flex; align-items: center; height: 100%; gap: 10px;
-      padding-left: 50%; will-change: transform;
-    }
-    .roulette-slot {
-      flex: 0 0 108px; height: 106px; background: rgba(30, 27, 75, 0.96);
-      border: 2px solid rgba(255,255,255,0.25); border-radius: 14px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 6px; text-align: center; transition: transform 0.25s, box-shadow 0.25s;
-    }
-    .roulette-slot.winner-glow {
-      border-color: #fde047; background: rgba(245, 158, 11, 0.38);
-      box-shadow: 0 0 22px #facc15; transform: scale(1.07);
+    .unit-emoji { font-size: 1.45rem; letter-spacing: 2px; }
+    .unit-title { font-size: 0.75rem; font-weight: 800; margin-top: 2px; line-height: 1.15; }
+    .unit-tag { font-size: 0.65rem; color: #cbd5e1; margin-top: 2px; }
+
+    .boss-bar {
+      background: rgba(127, 29, 29, 0.85);
+      border: 1px solid #f87171;
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
+      text-align: center;
     }
 
-    .pizza-drop { position: fixed; top: -40px; font-size: 2rem; z-index: 1150; pointer-events: none; animation: fallDown 2.6s linear forwards; }
-    @keyframes fallDown { to { transform: translateY(110vh) rotate(360deg); } }
-
-    .fw-particle {
-      position: fixed; font-size: 2.2rem; z-index: 1180; pointer-events: none;
-      animation: fwBurst 1.4s ease-out forwards;
+    /* Modals */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.86);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      z-index: 60;
     }
-    @keyframes fwBurst {
-      0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
-      100% { transform: translate(var(--dx), var(--dy)) scale(1.4); opacity: 0; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 580px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    /* Cinematic Crate Opening Overlay */
+    .cinematic-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #1e1b4b 0%, #020617 85%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 120;
+      text-align: center;
+    }
+
+    .crate-stage {
+      font-size: 4.5rem;
+      margin: 14px 0;
+      transition: transform 0.2s ease;
+    }
+
+    .crate-shaking {
+      animation: crateShake 0.45s infinite;
+    }
+
+    @keyframes crateShake {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-12deg) scale(1.1); }
+      50% { transform: rotate(12deg) scale(1.15); }
+      75% { transform: rotate(-8deg) scale(1.1); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .cinematic-reel {
+      background: rgba(15, 23, 42, 0.92);
+      border: 3px solid #facc15;
+      border-radius: 16px;
+      padding: 16px 22px;
+      min-width: 280px;
+      max-width: 92vw;
+      font-size: 1.25rem;
+      font-weight: 800;
+      box-shadow: 0 0 32px rgba(250, 204, 21, 0.45);
+      margin-bottom: 14px;
+    }
+
+    .batch-results-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 560px;
+      max-height: 36vh;
+      overflow-y: auto;
+      margin-bottom: 14px;
+    }
+
+    .pull-badge {
+      background: rgba(30, 41, 59, 0.95);
+      border: 2px solid #94a3b8;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .inv-section {
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .firework-particle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.6rem;
+      z-index: 99;
+      animation: popUp 1s ease-out forwards;
+    }
+
+    @keyframes popUp {
+      0% { transform: translateY(0) scale(0.7); opacity: 1; }
+      100% { transform: translateY(-130px) scale(1.4); opacity: 0; }
     }
   </style>
 </head>
 <body>
-  <button class="top-right-log" onclick="openModal('updateModal')">🎆 Update Log</button>
-  <div id="customPopup" class="hidden"></div>
 
-  <!-- BLANK SCREEN FOR "YOU LITERALLY CAN'T BEAT THIS" -->
-  <div id="impossibleBlankScreen">
-    <button class="blank-quit-btn" onclick="returnToMenu()">Quit</button>
+  <div class="top-utility">
+    <button onclick="openModal('updateModal')">🎬 Update Log (v3.1)</button>
   </div>
 
-  <!-- ANIMATED CRATE ROULETTE OVERLAY -->
-  <div id="crateOverlay">
-    <div id="crateAnimIcon" class="crate-spin">📦</div>
-    <h2 id="crateAnimTitle" style="margin:6px 0;">Opening Crate...</h2>
-    <div class="roulette-window">
-      <div class="roulette-pointer"></div>
-      <div id="rouletteTrack" class="roulette-track"></div>
+  <div class="hero-banner">
+    <h1>🎬 Ultimate TTD Guess Who! — The YouTube Update</h1>
+    <p>v3.1 — YouTube Crate (0.5% Celestial Telanthric!), Inventory, 1x/3x/5x/10x Crates & Cinematic Openings!</p>
+    <div class="stats-row">
+      <div class="stat-pill">🔥 Streak: <span id="streakDisplay">0</span></div>
+      <div class="stat-pill">🪙 Coins: <span id="coinDisplay">150</span></div>
+      <div class="stat-pill">💣 Wipes: <span id="wipeDisplay">1</span></div>
+      <div class="stat-pill">🏆 Secrets: <span id="secretDisplay">0</span>/50</div>
     </div>
-    <p id="crateAnimDesc" style="color:#fde68a;font-weight:800;font-size:1.05rem;min-height:24px;"></p>
-    <button id="crateCloseBtn" class="c-gold hidden" onclick="closeCrateOverlay()">🎉 Awesome!</button>
   </div>
 
-  <!-- SPLIT-SCREEN WELCOME MENU -->
-  <div id="menuScreen" class="screen active">
-    <div class="glass-panel">
-      <!-- Top scattered letters B & H -->
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
-        <button id="bdayBtn0" class="scatter-letter" onclick="handleBirthdayLetterTap(0)">B</button>
-        <button id="bdayBtn4" class="scatter-letter" onclick="handleBirthdayLetterTap(4)">H</button>
+  <!-- Split-Screen Main Menu -->
+  <div id="menuScreen" class="split-container">
+    <!-- Left Column -->
+    <div class="glass-card">
+      <div class="card-header">🎮 Game Modes & Multiplayer</div>
+      <div class="modes-grid">
+        <button class="mode-btn btn-blue" onclick="startGame('solo')">🎲 Solo Standard (24)</button>
+        <button class="mode-btn btn-amber" onclick="startGame('fast')">⚡ Fast Play (1m 30s)</button>
+        <button class="mode-btn btn-red" onclick="startGame('extreme50')">🔥 50-Card Extreme</button>
+        <button class="mode-btn btn-purple" onclick="startGame('boss')">👹 Boss Rush</button>
+        <button class="mode-btn btn-indigo" onclick="startCustomMatch()">🃏 Custom Deck (24)</button>
+        <button class="mode-btn btn-green" onclick="clickToilet()">🚽 Toilet Clicker (<span id="clickCountDisplay">0</span>)</button>
       </div>
+      <button class="btn-dark" onclick="startGame('unbeatable')">💀 You Literally Can't Beat This</button>
 
-      <h1>🎆 Ultimate TTD Guess Who! — New Year's 2027</h1>
-      <div class="subtitle">v3.0 — Animated Crate Roulette, Moving Boss Rush, 2-Emoji Units, Toilet Clicker & Robber Patch!</div>
-
-      <div class="hud-row">
-        <div class="hud-pill">🔥 Streak: <span id="hudStreak">0</span></div>
-        <div class="hud-pill">🪙 Coins: <span id="hudCoins">60</span></div>
-        <div class="hud-pill">🧹 Wipes: <span id="hudWipes">1</span></div>
-        <div class="hud-pill">🔮 Secrets: <span id="hudSecrets">0/50</span></div>
-      </div>
-
-      <div id="mpRoomBanner" class="mp-banner hidden"></div>
-
-      <!-- TWO-COLUMN SPLIT SCREEN -->
-      <div class="split-menu-grid">
-        <!-- LEFT HALF: BIGGER GAME MODE BUTTONS + TOILET CLICKER + HOST / JOIN GAME -->
-        <div class="split-col">
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <button id="bdayBtn1" class="scatter-letter" onclick="handleBirthdayLetterTap(1)">I</button>
-              <div class="col-heading">🎮 Game Modes & Multiplayer</div>
-              <button id="bdayBtn3" class="scatter-letter" onclick="handleBirthdayLetterTap(3)">T</button>
-            </div>
-
-            <div class="mode-stack">
-              <button class="c-blue" onclick="startGame('standard')">🎮 Solo Standard (24)</button>
-              <button class="c-gold" onclick="startGame('fast')">⚡ Fast Play (1m 30s)</button>
-              <button class="c-red" onclick="startGame('extreme')">🔥 50-Card Extreme</button>
-              <button class="c-purple" onclick="startGame('boss')">👹 Boss Rush</button>
-              <button class="c-purple" onclick="startGame('custom')">🃏 Custom Deck (24)</button>
-              <button class="c-green" onclick="openClickerScreen()">🚽 Toilet Clicker (<span id="hudClicks">0</span>)</button>
-              <button class="c-dark full-span" onclick="startGame('impossible')">💀 You Literally Can't Beat This</button>
-              <button id="vaultMenuBtn" class="c-purple full-span hidden" onclick="startGame('vault')">🗄️ Classified Vault Mode</button>
-            </div>
-          </div>
-
-          <div style="border-top:1px solid rgba(255,255,255,0.18);padding-top:12px;">
-            <div style="font-weight:800;text-align:center;color:#34d399;margin-bottom:8px;font-size:0.95rem;">🌐 Online Multiplayer (4-Digit Room)</div>
-            <div class="btn-row" style="margin-bottom:0;">
-              <button class="c-cyan" style="padding:11px 16px;" onclick="hostShortRoom()">🌐 Host a Game</button>
-              <input id="joinCodeInput" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="ENTER 1234" maxlength="4" style="width:120px;padding:10px;" />
-              <button class="c-green" style="padding:11px 16px;" onclick="joinShortRoom()">🔗 Join a Game</button>
-            </div>
-          </div>
+      <div class="mp-box">
+        <div style="font-size:0.86rem;font-weight:700;color:#86efac;">🌐 Online Multiplayer (4-Digit Room)</div>
+        <div class="mp-row">
+          <button class="btn-teal" onclick="hostRoom()">🌐 Host a Game</button>
+          <input type="text" id="roomCodeInput" maxlength="4" placeholder="1234" />
+          <button class="btn-green" onclick="joinRoom()">🔗 Join a Game</button>
         </div>
+        <div id="mpStatusText" style="font-size:0.75rem;color:#94a3b8;margin-top:6px;">Ready to host or join a 4-digit room</div>
+      </div>
+    </div>
 
-        <!-- RIGHT HALF: SHOP, DECK BUILDER, TOYS, QUESTS, CODES & BACKGROUNDS -->
-        <div class="split-col">
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <button id="bdayBtn2" class="scatter-letter" onclick="handleBirthdayLetterTap(2)">R</button>
-              <div class="col-heading">🛒 Shop & Extras</div>
-              <button id="bdayBtn5" class="scatter-letter" onclick="handleBirthdayLetterTap(5)">D</button>
-            </div>
+    <!-- Right Column -->
+    <div class="glass-card">
+      <div class="card-header">🛒 Shop, Inventory & Extras</div>
+      <div class="shop-top-row">
+        <button class="btn-amber" onclick="openShopModal()">🛒 Coin Shop</button>
+        <button class="btn-purple" onclick="openInventoryModal()">🎒 Inventory (<span id="invCrateBadge">0</span>)</button>
+        <button class="btn-teal" onclick="openDeckModal()">🛠️ Deck Builder</button>
+      </div>
+      <div class="extras-row">
+        <button class="btn-indigo" onclick="buyBoost()">⚡ Boosts (<span id="boostDisplay">0</span>)</button>
+        <button class="btn-amber" onclick="openEndingsModal()">🏅 Endings (<span id="endingBtnDisplay">0</span>/50)</button>
+        <button class="btn-green" onclick="openQuestsModal()">📋 Daily Quests</button>
+      </div>
+      <button class="btn-red" style="width:100%;margin-bottom:8px;" onclick="spinLuckyWheel()">🎡 Lucky Spin (15 🪙)</button>
 
-            <div class="btn-row">
-              <button class="c-gold" onclick="openShopModal()">🛒 Coin Shop (Crates!)</button>
-              <button class="c-cyan" onclick="openDeckModal()">🛠️ Deck Builder</button>
-            </div>
-
-            <div class="btn-row">
-              <button class="c-blue mini-btn" onclick="useBoostInMenu()">⚡ Boosts (<span id="hudBoosts">0</span>)</button>
-              <button class="c-gold mini-btn" onclick="openEndingsModal()">🏆 Endings (<span id="hudEndings">0/50</span>)</button>
-              <button class="c-green mini-btn" onclick="openQuestsModal()">📋 Daily Quests</button>
-              <button class="c-red mini-btn" onclick="spinLuckyWheel()">🎡 Lucky Spin (15🪙)</button>
-            </div>
-
-            <div class="toy-box" style="margin-bottom:8px;">
-              <div style="font-weight:800;color:#fde68a;margin-bottom:5px;font-size:0.84rem;">🧨 Fun New Year's Firework Toys</div>
-              <div class="btn-row" style="margin-bottom:0;">
-                <button class="c-red mini-btn" onclick="launchFireworkToy('rocket')">🚀 Skyrocket</button>
-                <button class="c-gold mini-btn" onclick="launchFireworkToy('sparkler')">✨ Sparkler</button>
-                <button class="c-purple mini-btn" onclick="launchFireworkToy('confetti')">🎊 2027 Burst</button>
-              </div>
-            </div>
-
-            <div class="btn-row">
-              <input id="codeInput" type="text" placeholder="ENTER BOOST CODE" style="width:145px;" />
-              <button class="c-red mini-btn" onclick="redeemSecretCode()">🎟️ Redeem</button>
-              <button class="c-dark mini-btn" onclick="openModal('codesModal')">🎟️ Codes</button>
-              <input id="safeDialInput" type="text" placeholder="SAFE (3)" maxlength="3" style="width:88px;" />
-              <button class="c-cyan mini-btn" onclick="crackAllSafe()">🔐 Safe</button>
-            </div>
-          </div>
-
-          <div>
-            <div style="text-align:center;">
-              <button class="c-purple mini-btn" onclick="toggleBgSection()">🎨 Custom Backgrounds</button>
-            </div>
-            <div id="bgSectionWrap">
-              <div id="bgSelectorGrid" class="bg-grid"></div>
-            </div>
-          </div>
+      <div class="toy-box">
+        <div style="font-size:0.78rem;font-weight:700;color:#fda4af;">🎆 Fun New Year's Firework Toys</div>
+        <div class="toy-btns">
+          <button class="btn-red" style="font-size:0.75rem;" onclick="launchFirework('🚀')">🚀 Skyrocket</button>
+          <button class="btn-amber" style="font-size:0.75rem;" onclick="launchFirework('✨')">✨ Sparkler</button>
+          <button class="btn-indigo" style="font-size:0.75rem;" onclick="launchFirework('🎆')">🎆 2027 Burst</button>
         </div>
       </div>
 
-      <!-- Bottom scattered letters Y & A -->
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
-        <button id="bdayBtn7" class="scatter-letter" onclick="handleBirthdayLetterTap(7)">Y</button>
-        <button id="bdayBtn6" class="scatter-letter" onclick="handleBirthdayLetterTap(6)">A</button>
+      <div class="code-safe-row">
+        <input type="text" id="promoCodeInput" placeholder="ENTER BOOST CODE" style="font-size:0.75rem;" />
+        <button class="btn-red" style="font-size:0.75rem;" onclick="redeemCode()">Redeem</button>
+        <button class="btn-indigo" style="font-size:0.75rem;" onclick="openModal('codesHintModal')">Codes</button>
+        <button class="btn-teal" style="font-size:0.75rem;" onclick="openSafeModal()">SAFE (<span id="safeTriesDisplay">3</span>)</button>
+      </div>
+
+      <div class="toy-box" style="margin-bottom:0;">
+        <div style="font-size:0.78rem;font-weight:700;color:#c4b5fd;">🎨 Quick Backgrounds</div>
+        <div class="bg-grid" id="bgButtonsGrid"></div>
       </div>
     </div>
   </div>
 
-  <!-- SURPRISE BIRTHDAY PAGE -->
-  <div id="birthdayScreen" class="screen">
-    <div class="glass-panel" style="text-align:center;border-color:#facc15;">
-      <div style="font-size:4.2rem;margin-bottom:6px;">🎂🎉🥳</div>
-      <h1 style="color:#fde047;">Happy Birthday Haris!</h1>
-      <p style="font-size:1.12rem;font-weight:800;color:#fff;max-width:640px;margin:12px auto;line-height:1.55;">
-        Here’s <b>1,000 Coins</b>, here is <b>5 Billion Clicks</b>, and here’s how to go to the <b>Black Market Shop</b>:
-        <br/><span style="color:#f472b6;">Click the shopping cart (🛒) a bunch of times!</span>
-      </p>
-      <div id="bdayRewardStatus" style="font-weight:800;color:#34d399;margin-bottom:14px;">🎁 +1,000 Coins & +5,000,000,000 Clicks Added!</div>
-      <div class="btn-row">
-        <button class="c-purple" onclick="launchFireworkToy('confetti')">🎊 Launch Birthday Fireworks</button>
-        <button class="c-gold" onclick="closeBirthdayScreen()">🎮 Back to Game</button>
+  <!-- Active Match Screen -->
+  <div id="gameScreen" class="hidden">
+    <div class="glass-card match-topbar">
+      <div>
+        <strong id="activeModeTitle">Solo Standard</strong> •
+        <span>Secret: <strong id="secretUnitName" style="color:#facc15;">???</strong></span> •
+        <span>Left: <strong id="cardsLeftDisplay">24</strong></span>
+        <span id="timerBadge" class="hidden" style="margin-left:8px;color:#fda4af;font-weight:800;">⏱ 90s</span>
       </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-amber" id="guessModeBtn" onclick="toggleGuessMode()">🎯 Final Guess</button>
+        <button class="btn-purple" onclick="useWipe()">💣 Wipe (<span id="matchWipeDisplay">1</span>)</button>
+        <button class="btn-red" onclick="exitToMenu()">Exit</button>
+      </div>
+    </div>
+
+    <div id="bossRushBar" class="boss-bar hidden">
+      <div id="bossTitle" style="font-weight:800;">👹 BOSS: Titan Clockman — HP: 100/100</div>
+      <button class="btn-amber" id="movingBossBtn" style="margin-top:6px;" onclick="hitMovingBoss()">⚔️ TAP MOVING TARGET!</button>
+    </div>
+
+    <div class="glass-card chat-panel">
+      <div class="chat-messages" id="chatLog"></div>
+      <div class="quick-q-row">
+        <button onclick="askBot('titan')">Titan?</button>
+        <button onclick="askBot('flying')">Flying?</button>
+        <button onclick="askBot('camera')">Camera?</button>
+        <button onclick="askBot('speaker')">Speaker?</button>
+        <button onclick="askBot('tv')">TV?</button>
+        <button onclick="askBot('clock')">Clock?</button>
+        <button onclick="askBot('elemental')">Elemental?</button>
+        <button onclick="askBot('youtuber')">YouTuber?</button>
+      </div>
+      <div class="mp-row">
+        <input type="text" id="chatTextInput" placeholder="Ask a question or type chat..." onkeydown="if(event.key==='Enter') sendChat()" />
+        <button class="btn-blue" onclick="sendChat()">Send</button>
+        <button class="btn-green" onclick="sendDirectReply('YES')">YES</button>
+        <button class="btn-red" onclick="sendDirectReply('NO')">NO</button>
+      </div>
+    </div>
+
+    <div class="quick-remove-row">
+      <strong style="font-size:0.78rem;">⚡ Quick-Remove:</strong>
+      <button onclick="quickFilter('Camera')">Camera</button>
+      <button onclick="quickFilter('Speaker')">Speaker</button>
+      <button onclick="quickFilter('TV')">TV</button>
+      <button onclick="quickFilter('Clock')">Clock</button>
+      <button onclick="quickFilter('Elemental')">Elemental</button>
+      <button onclick="quickFilter('Ground')">Ground Units</button>
+      <button onclick="quickFilter('YouTuber')">YouTubers</button>
+      <button style="background:#334155;" onclick="restoreBoard()">↺ Restore</button>
+    </div>
+
+    <div class="board-grid" id="boardGrid"></div>
+  </div>
+
+  <!-- Coin Shop Modal (Buy 1x, 3x, 5x, 10x Crates) -->
+  <div id="shopModal" class="modal-bg hidden">
+    <div class="glass-card modal-box">
+      <div class="modal-head">
+        <h3>🛒 Coin Shop (Buy 1x / 3x / 5x / 10x)</h3>
+        <button class="btn-red" onclick="closeModal('shopModal')">✕</button>
+      </div>
+      <p style="font-size:0.8rem;color:#cbd5e1;margin-bottom:8px;">Buy crates in bulk or single—open them anytime in your <strong>🎒 Inventory</strong> or right away!</p>
+      <div id="shopItemsList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </div>
 
-  <!-- DEDICATED TOILET CLICKER SCREEN -->
-  <div id="clickerScreen" class="screen">
-    <div class="glass-panel" style="text-align:center;">
-      <div class="hud-row">
-        <div class="hud-pill">🚽 Clicks: <span id="clkTotalDisplay">0</span></div>
-        <div class="hud-pill">👆 Per Tap: <span id="clkPerTapDisplay">1</span></div>
-        <div class="hud-pill">⚡ Auto/sec: <span id="clkAutoDisplay">0</span></div>
-        <div class="hud-pill">🪙 Coins: <span id="clkCoinsDisplay">60</span></div>
-        <button class="c-red mini-btn" onclick="closeClickerScreen()">🚪 Back to Menu</button>
+  <!-- Inventory Modal (Crates, Boosters, Coins, Backgrounds) -->
+  <div id="inventoryModal" class="modal-bg hidden">
+    <div class="glass-card modal-box">
+      <div class="modal-head">
+        <h3>🎒 Your Inventory</h3>
+        <button class="btn-red" onclick="closeModal('inventoryModal')">✕</button>
       </div>
-
-      <h2 style="margin:6px 0;color:#fde68a;">🚽 Toilet Clicker Factory</h2>
-      <p style="font-size:0.92rem;color:#cbd5e1;margin:0 0 10px;">
-        Tap the Toilet Box & buy upgrades! Reach <b>10,000,000,000 (10 Billion)</b> Clicks to claim <b>1,000 Coins</b>!
-      </p>
-
-      <div id="bigToiletBox" class="big-toilet-box" onclick="tapBigToiletBox()">
-        <div style="font-size:5.2rem;line-height:1;">🚽</div>
-        <div style="font-weight:900;font-size:1.15rem;margin-top:8px;color:#fde68a;">TAP THE TOILET BOX!</div>
-      </div>
-
-      <div style="margin-bottom:14px;">
-        <button id="claim10BillionBtn" class="c-gold" onclick="claimTenBillionReward()">
-          🏆 Claim 1,000 Coins (0 / 10,000,000,000)
-        </button>
-      </div>
-
-      <h3 style="margin:8px 0;color:#34d399;">🛠️ Clicker Upgrades (Spend Clicks!)</h3>
-      <div id="clickerUpgradesGrid" class="list-grid"></div>
+      <div id="inventoryContent"></div>
     </div>
   </div>
 
-  <!-- GAME SCREEN -->
-  <div id="gameScreen" class="screen">
-    <div class="glass-panel">
-      <div class="hud-row">
-        <div class="hud-pill" id="gameModeLabel">Mode: Standard</div>
-        <div class="hud-pill" id="gameTimerLabel">⏱️ No Timer</div>
-        <div class="hud-pill" id="gameLeftLabel">Cards Left: 24</div>
-        <div class="hud-pill" id="yourSecretLabel">Your Unit: ???</div>
-        <button class="c-red mini-btn" onclick="returnToMenu()">🚪 Quit</button>
-      </div>
-
-      <!-- MOVING + ATTACKING BOSS ARENA -->
-      <div id="bossArena" class="boss-arena hidden">
-        <div style="font-weight:900;font-size:1.1rem;color:#fde68a;" id="bossTitleLabel">👹 Boss 1/5: Mini Skibidi Boss</div>
-        <div style="position:relative;width:100%;height:175px;background:rgba(0,0,0,0.42);border:1.5px dashed rgba(248,113,113,0.6);border-radius:16px;margin:8px 0;overflow:hidden;">
-          <div id="bossTargetBox" class="boss-target" onclick="tapBossTarget()" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;transition:left 0.35s ease, top 0.35s ease;">
-            <div style="font-size:2.6rem;" id="bossEmojiLabel">🚽</div>
-            <div style="font-weight:800;font-size:0.82rem;" id="bossTapPrompt">👆 HIT!</div>
-          </div>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;">
-          <div style="flex:1;min-width:220px;">
-            <div class="hp-bar-wrap"><div id="bossHpFill" class="hp-bar-fill" style="width:100%;"></div></div>
-            <div style="font-weight:800;font-size:0.86rem;" id="bossHpText">👹 Boss HP: 10 / 10</div>
-          </div>
-          <div style="flex:1;min-width:220px;">
-            <div class="hp-bar-wrap"><div id="playerHpFill" class="hp-bar-fill" style="width:100%;background:linear-gradient(90deg,#22c55e,#34d399);"></div></div>
-            <div style="font-weight:800;font-size:0.86rem;color:#86efac;" id="playerHpText">❤️ Your HP: 100 / 100</div>
-          </div>
-        </div>
-      </div>
-
-      <div style="font-weight:800;font-size:0.85rem;color:#fde68a;margin-bottom:4px;">❓ Ask Opponent (Faction, Traits & Rarity):</div>
-      <div id="askToolbar" class="btn-row" style="justify-content:flex-start;margin-bottom:8px;"></div>
-
-      <!-- ANSWER BOX DIRECTLY ABOVE QUICK-REMOVE BUTTONS -->
-      <div id="chatBox" class="chat-box"></div>
-
-      <div style="font-weight:800;font-size:0.85rem;color:#fca5a5;margin-bottom:4px;">⚡ Quick-Remove Matching Units:</div>
-      <div id="quickRemoveBar" class="btn-row" style="justify-content:flex-start;margin-bottom:8px;"></div>
-
-      <div class="btn-row" style="justify-content:flex-start;">
-        <button class="c-purple mini-btn" onclick="useHalfBoardWipe()">🧹 Half-Board Wipe (<span id="inGameWipes">0</span>)</button>
-        <button class="c-gold mini-btn" onclick="toggleGuessMode()" id="guessModeBtn">🎯 Make Final Guess: OFF</button>
-        <button class="c-cyan mini-btn" onclick="useRarityScanner()">🔍 Rarity Scan (15🪙)</button>
-        <button class="c-green mini-btn" onclick="useOneCardClue()">🕵️ 1-Card Clue (10🪙)</button>
-        <button class="c-red mini-btn" onclick="launchFireworkToy('rocket')">🎆 Launch Firework</button>
-        <button id="trollPanelBtn" class="c-red mini-btn hidden" onclick="openModal('trollModal')">😈 Secret Admin Panel</button>
-      </div>
-
-      <div id="mpReplyBar" class="btn-row hidden" style="justify-content:flex-start;">
-        <span style="font-weight:800;color:#34d399;">Reply to Friend:</span>
-        <button class="c-green mini-btn" onclick="sendMpReply('✅ YES!')">✅ YES</button>
-        <button class="c-red mini-btn" onclick="sendMpReply('❌ NO!')">❌ NO</button>
-        <button class="c-gold mini-btn" onclick="sendMpReply('🤔 MAYBE / KINDA')">🤔 MAYBE</button>
-      </div>
-
-      <div id="boardGrid" class="board-grid"></div>
-    </div>
+  <!-- Full-Screen Cinematic Crate Opening Overlay -->
+  <div id="cinematicCrateOverlay" class="cinematic-overlay hidden">
+    <h2 id="cinematicCrateTitle" style="color:#facc15;font-size:1.5rem;">🎬 Opening YouTube Crate...</h2>
+    <div id="cinematicCrateIcon" class="crate-stage crate-shaking">📦</div>
+    <div id="cinematicReel" class="cinematic-reel">Spinning creators...</div>
+    <div id="batchResultsGrid" class="batch-results-grid hidden"></div>
+    <button id="closeCinematicBtn" class="btn-green hidden" style="padding:12px 24px;font-size:1rem;" onclick="closeCinematicOverlay()">Awesome! Collect Rewards</button>
   </div>
 
-  <!-- SHOP MODAL -->
-  <div id="shopModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="shopModalTitle" style="margin:0;cursor:pointer;user-select:none;">🛒 Coin Shop — 🎆 Firework Crate, 💰 Robber Crate & Upgrades</h3>
-        <button class="c-dark mini-btn" onclick="closeModal('shopModal')">✖</button>
+  <!-- Update Log Modal -->
+  <div id="updateModal" class="modal-bg hidden">
+    <div class="glass-card modal-box">
+      <div class="modal-head">
+        <h3>🎬 Update Log — v3.1 (The YouTube Update)</h3>
+        <button class="btn-red" onclick="closeModal('updateModal')">✕</button>
       </div>
-      <div id="shopItemsList" class="list-grid"></div>
-    </div>
-  </div>
-
-  <!-- DAILY QUESTS MODAL -->
-  <div id="questsModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 style="margin:0;">📋 Daily Quests & Bonus Rewards</h3>
-        <button class="c-dark mini-btn" onclick="closeModal('questsModal')">✖</button>
-      </div>
-      <div id="questsList" class="list-grid"></div>
-    </div>
-  </div>
-
-  <!-- ENDINGS MODAL -->
-  <div id="endingsModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 style="margin:0;">🏆 Endings & Secret Achievements (50 Total)</h3>
-        <button class="c-dark mini-btn" onclick="closeModal('endingsModal')">✖</button>
-      </div>
-      <div id="endingsList" class="list-grid"></div>
-    </div>
-  </div>
-
-  <!-- DECK BUILDER MODAL -->
-  <div id="deckModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 style="margin:0;">🛠️ Custom Deck Builder (Pick 24 Units)</h3>
-        <button class="c-dark mini-btn" onclick="closeModal('deckModal')">✖</button>
-      </div>
-      <div id="deckBuilderList" class="list-grid"></div>
-    </div>
-  </div>
-
-  <!-- CODES MODAL -->
-  <div id="codesModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 style="margin:0;">🎟️ Active Promo Codes</h3>
-        <button class="c-dark mini-btn" onclick="closeModal('codesModal')">✖</button>
-      </div>
-      <ul>
-        <li><code>2027</code> — +202 Coins + Triple Firework Finale!</li>
-        <li><code>NEWYEAR2027</code> — +100 Coins + New Year's Midnight Background!</li>
-        <li><code>ROBBER</code> — +60 Coins for the new Robber Crate!</li>
-        <li><code>100UNITS</code> — +80 Coins to celebrate 100 Units!</li>
-        <li><code>TTD2026</code> — +75 Free Coins (One-time)</li>
-        <li><code>GEMS</code> — +50 Free Coins (One-time)</li>
+      <ul style="padding-left:18px;line-height:1.6;font-size:0.88rem;">
+        <li><strong>YouTube Crate (17 Creators):</strong> Features <strong>Telanthric</strong> as the sole super-rare <strong>0.5% Celestial</strong>, <strong>Doodle and Arkey</strong> & <strong>iamEvan</strong> as Ultimates, and <strong>Thinknoodles</strong> (`🍜🚪`) as Godly!</li>
+        <li><strong>1x, 3x, 5x & 10x Crate Buying:</strong> Buy single or multi-packs in the Coin Shop.</li>
+        <li><strong>New Inventory System:</strong> Stores your Coins, Boosters, Unopened Crates, and Backgrounds—and automatically closes when you trigger a Cinematic Crate Opening!</li>
       </ul>
     </div>
   </div>
 
-  <!-- UPDATE LOG MODAL -->
-  <div id="updateModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 style="margin:0;">🎆 Update Log (New Year's 2027 + Mini Robber Patch)</h3>
-        <button class="c-dark mini-btn" onclick="closeModal('updateModal')">✖</button>
+  <!-- Deck Builder Modal -->
+  <div id="deckModal" class="modal-bg hidden">
+    <div class="glass-card modal-box">
+      <div class="modal-head">
+        <h3>🛠️ Custom Deck Builder (Select 16–24)</h3>
+        <button class="btn-red" onclick="closeModal('deckModal')">✕</button>
       </div>
-      <div>
-        <h4 style="margin:0 0 6px;color:#facc15;">🎆 New Year's 2027 Update (100 Units & Rarity Tiers!)</h4>
-        <ul>
-          <li><b>Animated Crate Roulette:</b> Every crate spins a 28-card roulette track with a red needle and golden winner glow!</li>
-          <li><b>Side-by-Side Split Screen:</b> Bigger Game Mode buttons, Toilet Clicker, and Host/Join multiplayer on the left; shop, toys, quests, and customization on the right!</li>
-          <li><b>Moving + Attacking Boss Rush:</b> Bosses move around the arena, attack your 100 HP bar, and have a rare <b>5% Robber King ambush</b>!</li>
-        </ul>
-      </div>
+      <div id="deckList" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:52vh;overflow-y:auto;margin-bottom:10px;"></div>
+      <button class="btn-green" style="width:100%;" onclick="closeModal('deckModal')">Save Custom Deck</button>
     </div>
   </div>
 
-  <!-- SECRET ADMIN PANEL MODAL -->
-  <div id="trollModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 style="margin:0;color:#fb7185;">😈 Secret Admin Panel</h3>
-        <button class="c-dark mini-btn" onclick="closeModal('trollModal')">✖</button>
+  <!-- Endings Modal -->
+  <div id="endingsModal" class="modal-bg hidden">
+    <div class="glass-card modal-box">
+      <div class="modal-head">
+        <h3>🏅 Secret Endings (50 Total)</h3>
+        <button class="btn-red" onclick="closeModal('endingsModal')">✕</button>
       </div>
-      <div class="btn-row">
-        <button id="trollPizzaBtn" class="c-gold hidden" onclick="triggerPizzaRain()">🍕 Pizza Rain</button>
-        <button class="c-red" onclick="shuffleBoardEvent()">🌀 Scramble Board</button>
-        <button class="c-purple" onclick="selectBg('bg-troll', 0)">🌈 TROLL TROLL TROLL</button>
-      </div>
+      <div id="endingsGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:0.8rem;"></div>
     </div>
   </div>
 
-  <script src="game.js?v=330"></script>
+  <!-- Daily Quests Modal -->
+  <div id="questsModal" class="modal-bg hidden">
+    <div class="glass-card modal-box">
+      <div class="modal-head">
+        <h3>📋 Daily Quests</h3>
+        <button class="btn-red" onclick="closeModal('questsModal')">✕</button>
+      </div>
+      <div id="questsList" style="display:flex;flex-direction:column;gap:8px;font-size:0.86rem;"></div>
+    </div>
+  </div>
+
+  <!-- Safe Dial Modal -->
+  <div id="safeModal" class="modal-bg hidden">
+    <div class="glass-card modal-box" style="text-align:center;">
+      <div class="modal-head">
+        <h3>🔐 Secret Vault Safe</h3>
+        <button class="btn-red" onclick="closeModal('safeModal')">✕</button>
+      </div>
+      <p style="font-size:0.85rem;margin-bottom:8px;">Guess the 3-digit vault code (Hint: New Year's 2027 -> try <strong>207</strong> or <strong>777</strong>)</p>
+      <input type="text" id="safeGuessInput" maxlength="3" placeholder="000" style="max-width:120px;font-size:1.2rem;margin-bottom:8px;" />
+      <br />
+      <button class="btn-green" onclick="tryCrackSafe()">Unlock Safe</button>
+    </div>
+  </div>
+
+  <!-- Codes Hint Modal -->
+  <div id="codesHintModal" class="modal-bg hidden">
+    <div class="glass-card modal-box">
+      <div class="modal-head">
+        <h3>🎟️ Active Promo Codes</h3>
+        <button class="btn-red" onclick="closeModal('codesHintModal')">✕</button>
+      </div>
+      <p style="font-size:0.88rem;line-height:1.6;">
+        • <strong>YOUTUBE2027</strong> — +150 Coins<br/>
+        • <strong>TELANTHRIC</strong> — +1 Free YouTube Crate & +100 Coins<br/>
+        • <strong>THINKNOODLES</strong> — +1 Free YouTube Crate & +1 Wipe
+      </p>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
 </body>
 </html>
