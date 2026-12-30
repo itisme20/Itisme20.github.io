@@ -133,31 +133,23 @@ const UNITS = [
   { id: 100, name: "Ultimate Celestial Clockman", emoji: "🌠", faction: "Clock", category: "TimeTravel", rarity: "Ultimate", titan: true, flying: true, weapon: true }
 ];
 
+// ALL NORMAL BACKGROUNDS ARE 100% FREE + SECRET BACKGROUNDS UNLOCK IN-GAME!
 const BACKGROUNDS = [
-  { id: "bg-default", name: "Default Dark-Red", cost: 0 },
-  { id: "bg-camera", name: "Camera Blue", cost: 0 },
-  { id: "bg-speaker", name: "Speaker Red", cost: 0 },
-  { id: "bg-tv", name: "TV Purple", cost: 0 },
-  { id: "bg-clock", name: "Clock Gold", cost: 15 },
-  { id: "bg-drill", name: "Drill Orange", cost: 15 },
-  { id: "bg-astro", name: "Astro Galaxy", cost: 25 },
-  { id: "bg-plaza", name: "Trading Plaza", cost: 25 },
-  { id: "bg-gold", name: "Ultimate Gold", cost: 40 },
-  { id: "bg-yeti", name: "Yeti Blizzard", cost: 40 },
-  { id: "bg-santa", name: "Santa Holiday", cost: 40 },
-  { id: "bg-neon", name: "Neon Cyber", cost: 50 },
-  { id: "bg-redorange", name: "Red & Orange", cost: 20 },
-  { id: "bg-blueyellow", name: "Blue & Yellow", cost: 20 },
-  { id: "bg-void", name: "Sinister Void", cost: 75 },
-  { id: "bg-godly", name: "Godly Aura", cost: 100 },
-  { id: "bg-newyear", name: "New Year 2027", cost: 0, secret: true },
-  { id: "bg-cookie", name: "Cookie Clicker (5K)", reqClicks: 5000 },
-  { id: "bg-gold", name: "Clicker 10K", reqClicks: 10000 },
-  { id: "bg-neon", name: "Clicker 25K", reqClicks: 25000 },
-  { id: "bg-void", name: "Clicker 50K", reqClicks: 50000 },
-  { id: "bg-godly", name: "Clicker 100K", reqClicks: 100000 },
-  { id: "bg-troll", name: "TROLL TROLL TROLL", cost: 0, secret: true },
-  { id: "bg-admin", name: "Admin Rainbow", cost: 0, secret: true }
+  { id: "bg-default", name: "Default Dark-Red" },
+  { id: "bg-camera", name: "Camera Blue" },
+  { id: "bg-speaker", name: "Speaker Red" },
+  { id: "bg-tv", name: "TV Purple" },
+  { id: "bg-clock", name: "Clock Gold" },
+  { id: "bg-drill", name: "Drill Orange" },
+  { id: "bg-astro", name: "Astro Galaxy" },
+  { id: "bg-plaza", name: "Trading Plaza" },
+  { id: "bg-neon", name: "Neon Cyber" },
+  { id: "bg-godly", name: "Godly Aura" },
+  // SECRET BACKGROUNDS (appear automatically once unlocked!)
+  { id: "bg-void", name: "🔮 Secret: Sinister Void", secret: true },
+  { id: "bg-newyear", name: "🎆 Secret: New Year 2027", secret: true },
+  { id: "bg-troll", name: "🌈 Secret: TROLL TROLL TROLL", secret: true },
+  { id: "bg-admin", name: "👑 Secret: Admin Rainbow", secret: true }
 ];
 
 const ENDINGS_LIST = [
@@ -175,8 +167,8 @@ const ENDINGS_LIST = [
   { id: "wait_2_5m", name: "12. 2.5 Minutes of Silence", desc: "Wait 2.5 minutes in You Literally Can't Beat This." },
   { id: "wait_5m", name: "13. 5-Min Troll Ambush", desc: "Wait 5 minutes for TROLL background & 1v5 Bots!" },
   { id: "wait_7_5m", name: "14. 7.5 Minutes Unfazed", desc: "Wait 7.5 minutes in You Literally Can't Beat This." },
-  { id: "wait_10m", name: "15. 10-Min Admin Board", desc: "Wait 10 minutes to unlock the Admin Board!" },
-  { id: "wait_15m", name: "16. 15-Min Void Walker", desc: "Wait 15 minutes in You Literally Can't Beat This." },
+  { id: "wait_10m", name: "15. 10-Min Void Walker", desc: "Wait 10 minutes in You Literally Can't Beat This." },
+  { id: "wait_15m", name: "16. 15-Min Admin Panel", desc: "Wait 15 minutes to unlock the Secret Admin Panel!" },
   { id: "wait_30m", name: "17. 30-Min Half-Hour Legend", desc: "Wait 30 minutes in You Literally Can't Beat This." },
   { id: "wait_1hr", name: "18. 1-HOUR GOD OF PATIENCE", desc: "Wait 1 FULL HOUR for +100,000 Coins!" },
   { id: "clicker_100", name: "19. Toilet Tapper", desc: "Tap Toilet Clicker 100 times." },
@@ -201,7 +193,7 @@ const ENDINGS_LIST = [
   { id: "tap_upgrade", name: "38. Heavy Hitter", desc: "Upgrade your Boss Tap Damage." },
   { id: "pizza_admin", name: "39. Pizza Rain Secret", desc: "Tap Pizza/Chef icon 5 times on the board!" },
   { id: "admin_bg", name: "40. Rainbow Admin", desc: "Unlock Admin Rainbow Background." },
-  { id: "troll_panel", name: "41. Master Troll", desc: "Unlock Host Admin Troll Panel in the Void." },
+  { id: "troll_panel", name: "41. Master Admin", desc: "Unlock Secret Admin Panel at 15m in the Void." },
   { id: "camera_sweep", name: "42. Camera Commander", desc: "Quick-Remove Camera units." },
   { id: "ultimate_ask", name: "43. Ultimate Hunter", desc: "Ask if the unit is Ultimate rarity." },
   { id: "clock_master", name: "44. Time Lord", desc: "Win with a Clock unit as your secret." },
@@ -213,11 +205,11 @@ const ENDINGS_LIST = [
   { id: "true_completionist", name: "50. Ultimate TTD Legend", desc: "Unlock 35+ Endings." }
 ];
 
-let state = JSON.parse(localStorage.getItem("ttd_gw_mega_v37") || "null") || {
+let state = JSON.parse(localStorage.getItem("ttd_gw_mega_v39") || "null") || {
   coins: 60, streak: 0, wipes: 1, boosts: 0, clicks: 0, tapDmg: 1, fwLaunches: 0,
   harisBirthdayClaimed: false,
   pizzaSecretUnlocked: false,
-  unlockedBgs: ["bg-default", "bg-camera", "bg-speaker", "bg-tv"],
+  unlockedBgs: ["bg-default", "bg-camera", "bg-speaker", "bg-tv", "bg-clock", "bg-drill", "bg-astro", "bg-plaza", "bg-neon", "bg-godly"],
   activeBg: "bg-default",
   endings: [],
   unlockedCrateUnits: [],
@@ -267,7 +259,7 @@ function saveState() {
   if (state.endings.length >= 35 && !state.endings.includes("true_completionist")) {
     state.endings.push("true_completionist");
   }
-  localStorage.setItem("ttd_gw_mega_v37", JSON.stringify(state));
+  localStorage.setItem("ttd_gw_mega_v39", JSON.stringify(state));
   updateHud();
 }
 
@@ -317,37 +309,20 @@ function toggleBgSection() {
 function renderBgGrid() {
   const grid = document.getElementById("bgSelectorGrid");
   grid.innerHTML = "";
-  BACKGROUNDS.forEach((bg, idx) => {
+  BACKGROUNDS.forEach(bg => {
     if (bg.secret && !state.unlockedBgs.includes(bg.id)) return;
-    const unlocked = bg.reqClicks ? state.clicks >= bg.reqClicks : state.unlockedBgs.includes(bg.id);
     const btn = document.createElement("button");
-    btn.className = "bg-chip" + (state.activeBg === bg.id && idx < 18 ? " active-bg" : "");
-    btn.textContent = unlocked ? bg.name : (bg.reqClicks ? bg.name : bg.name + " (" + bg.cost + "🪙)");
-    btn.onclick = () => {
-      if (bg.reqClicks && state.clicks < bg.reqClicks) {
-        showCustomPopup("⚠️ Need " + bg.reqClicks.toLocaleString() + " Toilet Clicks!");
-        return;
-      }
-      selectBg(bg.id, bg.cost || 0);
-    };
+    btn.className = "bg-chip" + (state.activeBg === bg.id ? " active-bg" : "");
+    btn.textContent = bg.name;
+    btn.onclick = () => selectBg(bg.id, 0);
     grid.appendChild(btn);
   });
 }
 
-function selectBg(id, cost) {
-  if (state.unlockedBgs.includes(id) || cost === 0) {
-    if (!state.unlockedBgs.includes(id)) state.unlockedBgs.push(id);
-    state.activeBg = id;
-    saveState();
-  } else if (state.coins >= cost) {
-    state.coins -= cost;
-    state.unlockedBgs.push(id);
-    state.activeBg = id;
-    showCustomPopup("🎨 Unlocked background!");
-    saveState();
-  } else {
-    showCustomPopup("⚠️ Need " + cost + " Coins for that background!");
-  }
+function selectBg(id) {
+  if (!state.unlockedBgs.includes(id)) state.unlockedBgs.push(id);
+  state.activeBg = id;
+  saveState();
 }
 
 function startGame(mode, fromRemote = false) {
@@ -378,13 +353,10 @@ function startGame(mode, fromRemote = false) {
       }
       if (elapsedSeconds === 150) {
         unlockEnding("wait_2_5m", true);
-        if (!state.unlockedBgs.includes("bg-astro")) state.unlockedBgs.push("bg-astro");
         saveState();
       }
       if (elapsedSeconds === 300) {
         unlockEnding("wait_5m", true);
-        unlockEnding("troll_panel", true);
-        state.adminBoardUnlocked = true;
         if (!state.unlockedBgs.includes("bg-troll")) state.unlockedBgs.push("bg-troll");
         state.activeBg = "bg-troll";
         saveState();
@@ -394,24 +366,22 @@ function startGame(mode, fromRemote = false) {
       }
       if (elapsedSeconds === 450) {
         unlockEnding("wait_7_5m", true);
-        if (!state.unlockedBgs.includes("bg-neon")) state.unlockedBgs.push("bg-neon");
         saveState();
       }
       if (elapsedSeconds === 600) {
         unlockEnding("wait_10m", true);
-        unlockEnding("troll_panel", true);
-        state.adminBoardUnlocked = true;
-        if (!state.unlockedBgs.includes("bg-admin")) state.unlockedBgs.push("bg-admin");
         saveState();
       }
       if (elapsedSeconds === 900) {
         unlockEnding("wait_15m", true);
-        if (!state.unlockedBgs.includes("bg-godly")) state.unlockedBgs.push("bg-godly");
+        unlockEnding("troll_panel", true);
+        unlockEnding("admin_bg", true);
+        state.adminBoardUnlocked = true;
+        if (!state.unlockedBgs.includes("bg-admin")) state.unlockedBgs.push("bg-admin");
         saveState();
       }
       if (elapsedSeconds === 1800) {
         unlockEnding("wait_30m", true);
-        if (!state.unlockedBgs.includes("bg-gold")) state.unlockedBgs.push("bg-gold");
         saveState();
       }
       if (elapsedSeconds === 3600) {
@@ -1113,7 +1083,7 @@ function launchFireworkToy(type) {
 }
 
 // ==========================================
-// COIN SHOP + 7-TAP HEADER SECRET BLACK MARKET
+// COIN SHOP + ANIMATED CRATE ROULETTE + 7-TAP BLACK MARKET
 // ==========================================
 let cartTapCount = 0;
 
@@ -1134,8 +1104,8 @@ function openShopModal() {
   document.getElementById("shopModalTitle").textContent = "🛒 Coin Shop — 🎆 Firework Crate, 💰 Robber Crate & Upgrades";
   const list = document.getElementById("shopItemsList");
   const items = [
-    { name: "🎆 Firework Crate (New Year)", desc: "Pull Firework Cam, Party Speakerman, or 2027 Countdown TV Man!", cost: 45, action: () => openThemedCrate("firework") },
-    { name: "🥷 Robber Crate (Heist)", desc: "Pull Robber Cam, Chug Speakerman, or Bandit TV Man!", cost: 45, action: () => openThemedCrate("robber") },
+    { name: "🎆 Firework Crate (New Year)", desc: "Spin the 28-card reel for Firework Cam, Party Speakerman, or 2027 Countdown TV Man!", cost: 45, action: () => openThemedCrate("firework") },
+    { name: "🥷 Robber Crate (Heist)", desc: "Spin the 28-card reel for Robber Cam, Chug Speakerman, or Bandit TV Man!", cost: 45, action: () => openThemedCrate("robber") },
     { name: "⚔️ Boss Tap DMG (+1)", desc: "Current Tap DMG: " + state.tapDmg + ". Shred moving bosses faster!", cost: 35 * state.tapDmg, action: () => { state.tapDmg++; unlockEnding("tap_upgrade"); } },
     { name: "🧹 Half-Board Wipe", desc: "Eliminates half the wrong cards in a match.", cost: 25, action: () => { state.wipes++; } },
     { name: "⚡ Double Coin Boost", desc: "Use in menu for +30 instant Coins.", cost: 20, action: () => { state.boosts++; } },
@@ -1150,7 +1120,7 @@ function openSecretBlackMarket() {
   document.getElementById("shopModalTitle").textContent = "🕶️ SECRET TTD BLACK MARKET (7-Tap Unlocked!)";
   const list = document.getElementById("shopItemsList");
   const contraband = [
-    { name: "📦 Black Market Contraband Crate", desc: "High-risk crate: +150 Coin Jackpot, +65 Coins, or +2 Wipes!", cost: 40, action: () => openBlackMarketCrate() },
+    { name: "📦 Black Market Contraband Crate", desc: "Spin the contraband reel: +150 Coin Jackpot, +65 Coins, or +2 Wipes!", cost: 40, action: () => openBlackMarketCrate() },
     { name: "🥠 Cryptic Fortune Cookie", desc: "Reveals a hidden game secret & +15 bonus Coins!", cost: 30, action: () => openFortuneCookie() },
     { name: "🔑 Instant All-Safe Bypass", desc: "Unlocks Classified Vault Mode immediately!", cost: 90, owned: state.vaultUnlocked, action: () => { state.vaultUnlocked = true; unlockEnding("safe_cracked"); showCustomPopup("🗄️ Classified Vault Unlocked!"); } }
   ];
@@ -1188,43 +1158,76 @@ function renderShopItems(list, items, btnClass, refreshFn) {
   });
 }
 
-function openBlackMarketCrate() {
-  closeModal("shopModal");
+function runCrateRoulette(slots, winIndex, onFinish) {
   const overlay = document.getElementById("crateOverlay");
-  const icon = document.getElementById("crateAnimIcon");
-  const title = document.getElementById("crateAnimTitle");
-  const desc = document.getElementById("crateAnimDesc");
+  const track = document.getElementById("rouletteTrack");
   const btn = document.getElementById("crateCloseBtn");
 
-  icon.textContent = "📦";
-  title.textContent = "Opening Black Market Crate...";
-  desc.textContent = "Decrypting contraband...";
   btn.classList.add("hidden");
+  track.style.transition = "none";
+  track.style.transform = "translateX(0px)";
+  track.innerHTML = "";
+
+  slots.forEach((s, i) => {
+    const div = document.createElement("div");
+    div.className = "roulette-slot";
+    div.id = "rSlot_" + i;
+    div.innerHTML =
+      '<div style="font-size:2.1rem;">' + s.emoji + '</div>' +
+      '<div style="font-weight:800;font-size:0.72rem;line-height:1.15;margin:3px 0;">' + s.name + '</div>' +
+      '<span class="rarity-pill r-' + (s.rarity || "Mythic") + '">' + (s.rarity || "Loot") + '</span>';
+    track.appendChild(div);
+  });
+
   overlay.classList.add("open");
 
+  const slotStep = 118;
+  const jitter = (Math.random() - 0.5) * 32;
+  const targetOffset = (winIndex * slotStep) + 54 + jitter;
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      track.style.transition = "transform 3.1s cubic-bezier(0.12, 0.85, 0.22, 1)";
+      track.style.transform = "translateX(-" + targetOffset + "px)";
+    });
+  });
+
   setTimeout(() => {
-    const roll = Math.random();
-    if (roll < 0.25) {
-      icon.textContent = "💎";
-      title.textContent = "CONTRABAND JACKPOT!";
-      desc.textContent = "+150 Coins & +2 Half-Wipes!";
-      state.coins += 150;
-      state.wipes += 2;
-    } else if (roll < 0.65) {
-      icon.textContent = "🪙";
-      title.textContent = "Coin Stash!";
-      desc.textContent = "+65 Coins added to your wallet!";
-      state.coins += 65;
-    } else {
-      icon.textContent = "🧹";
-      title.textContent = "Tactical Wipe Pack!";
-      desc.textContent = "+2 Half-Board Wipes & +25 Coins!";
-      state.wipes += 2;
-      state.coins += 25;
-    }
-    saveState();
+    const winCard = document.getElementById("rSlot_" + winIndex);
+    if (winCard) winCard.classList.add("winner-glow");
+    onFinish();
     btn.classList.remove("hidden");
-  }, 1500);
+  }, 3200);
+}
+
+function openBlackMarketCrate() {
+  closeModal("shopModal");
+  document.getElementById("crateAnimIcon").textContent = "📦";
+  document.getElementById("crateAnimTitle").textContent = "🕶️ Spinning Black Market Crate...";
+  document.getElementById("crateAnimDesc").textContent = "Rolling contraband...";
+
+  const pool = [
+    { emoji: "💎", name: "JACKPOT +150🪙", rarity: "Ultimate", fn: () => { state.coins += 150; state.wipes += 2; }, desc: "CONTRABAND JACKPOT! +150 Coins & +2 Half-Wipes!" },
+    { emoji: "🪙", name: "+65 Coins Stash", rarity: "Legendary", fn: () => { state.coins += 65; }, desc: "+65 Coins added to your wallet!" },
+    { emoji: "🧹", name: "+2 Wipes & 25🪙", rarity: "Mythic", fn: () => { state.wipes += 2; state.coins += 25; }, desc: "+2 Half-Board Wipes & +25 Coins!" }
+  ];
+
+  const roll = Math.random();
+  const winOutcome = roll < 0.25 ? pool[0] : roll < 0.65 ? pool[1] : pool[2];
+  const winIndex = 22;
+  const slots = [];
+  for (let i = 0; i < 28; i++) {
+    slots.push(i === winIndex ? winOutcome : pool[Math.floor(Math.random() * pool.length)]);
+  }
+
+  runCrateRoulette(slots, winIndex, () => {
+    winOutcome.fn();
+    saveState();
+    document.getElementById("crateAnimIcon").textContent = winOutcome.emoji;
+    document.getElementById("crateAnimTitle").textContent = "🎉 " + winOutcome.name + "!";
+    document.getElementById("crateAnimDesc").textContent = winOutcome.desc;
+    launchFireworkToy("sparkler");
+  });
 }
 
 function openFortuneCookie() {
@@ -1247,39 +1250,39 @@ function openThemedCrate(type) {
     unlockEnding("all_crates");
   }
 
-  const overlay = document.getElementById("crateOverlay");
-  const icon = document.getElementById("crateAnimIcon");
-  const title = document.getElementById("crateAnimTitle");
-  const desc = document.getElementById("crateAnimDesc");
-  const btn = document.getElementById("crateCloseBtn");
+  document.getElementById("crateAnimIcon").textContent = type === "firework" ? "🎆" : "🥷";
+  document.getElementById("crateAnimTitle").textContent = type === "firework" ? "🎆 Spinning Firework Crate..." : "🥷 Spinning Robber Crate...";
+  document.getElementById("crateAnimDesc").textContent = "Rolling exclusive units...";
 
-  icon.textContent = type === "firework" ? "🎆" : "🥷";
-  title.textContent = type === "firework" ? "Opening Firework Crate..." : "Opening Robber Crate...";
-  desc.textContent = "Rolling exclusive units...";
-  btn.classList.add("hidden");
-  overlay.classList.add("open");
+  const poolIds = type === "firework" ? [90, 91, 92] : [93, 94, 95];
+  const poolUnits = poolIds.map(id => UNITS.find(u => u.id === id));
+  const wonUnit = poolUnits[Math.floor(Math.random() * poolUnits.length)];
 
-  setTimeout(() => {
-    const pool = type === "firework" ? [90, 91, 92] : [93, 94, 95];
-    const wonId = pool[Math.floor(Math.random() * pool.length)];
-    const unit = UNITS.find(u => u.id === wonId);
+  const winIndex = 22;
+  const slots = [];
+  for (let i = 0; i < 28; i++) {
+    const u = i === winIndex ? wonUnit : poolUnits[Math.floor(Math.random() * poolUnits.length)];
+    slots.push({ emoji: u.emoji + getSecondEmoji(u), name: u.name, rarity: u.rarity });
+  }
 
-    if (!state.unlockedCrateUnits.includes(wonId)) {
-      state.unlockedCrateUnits.push(wonId);
+  runCrateRoulette(slots, winIndex, () => {
+    let dupeNote = "";
+    if (!state.unlockedCrateUnits.includes(wonUnit.id)) {
+      state.unlockedCrateUnits.push(wonUnit.id);
     } else {
       state.coins += 35;
+      dupeNote = " (Duplicate +35 🪙!)";
     }
 
-    if (wonId === 90) unlockEnding("firework_cam_pull");
-    if (wonId === 93) unlockEnding("robber_cam_pull");
+    if (wonUnit.id === 90) unlockEnding("firework_cam_pull");
+    if (wonUnit.id === 93) unlockEnding("robber_cam_pull");
 
-    icon.textContent = unit.emoji;
-    title.textContent = "PULLED: " + unit.name.toUpperCase() + "!";
-    desc.textContent = "Rarity: " + unit.rarity + " • Added to your playable roster & Deck Builder!";
     saveState();
-    btn.classList.remove("hidden");
-    if (type === "firework") launchFireworkToy("confetti");
-  }, 1500);
+    document.getElementById("crateAnimIcon").textContent = wonUnit.emoji + getSecondEmoji(wonUnit);
+    document.getElementById("crateAnimTitle").textContent = "🎉 PULLED: " + wonUnit.name.toUpperCase() + "!";
+    document.getElementById("crateAnimDesc").textContent = "Rarity: " + wonUnit.rarity + " • Added to your roster & Deck Builder!" + dupeNote;
+    launchFireworkToy(type === "firework" ? "confetti" : "sparkler");
+  });
 }
 
 function closeCrateOverlay() {
@@ -1418,7 +1421,7 @@ function openDeckModal() {
   openModal("deckModal");
 }
 
-let usedCodes = JSON.parse(localStorage.getItem("ttd_gw_used_codes_v37") || "[]");
+let usedCodes = JSON.parse(localStorage.getItem("ttd_gw_used_codes_v39") || "[]");
 
 function redeemSecretCode() {
   const input = document.getElementById("codeInput");
@@ -1432,7 +1435,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v37", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v39", JSON.stringify(usedCodes));
     state.coins += 202;
     launchFireworkToy("rocket");
     launchFireworkToy("sparkler");
@@ -1445,7 +1448,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v37", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v39", JSON.stringify(usedCodes));
     if (!state.unlockedBgs.includes("bg-newyear")) state.unlockedBgs.push("bg-newyear");
     state.activeBg = "bg-newyear";
     state.coins += 100;
@@ -1458,7 +1461,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v37", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v39", JSON.stringify(usedCodes));
     const bonus = code === "100UNITS" ? 80 : code === "TTD2026" ? 75 : code === "ROBBER" ? 60 : 50;
     state.coins += bonus;
     saveState();
