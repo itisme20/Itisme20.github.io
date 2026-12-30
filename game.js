@@ -1367,5 +1367,21 @@ function sendMpReply(ans) {
   addChatMessage("😎 YOU", ans);
   if (conn && conn.open) conn.send({ type: "reply", text: ans });
 }
+// Make 🛒 7-tap super easy & reliable on iPad!
+(function fixSecretCartTouch() {
+  const spans = document.querySelectorAll("button span");
+  spans.forEach(sp => {
+    if (sp.textContent.includes("🛒")) {
+      sp.style.display = "inline-block";
+      sp.style.padding = "4px 10px";
+      sp.style.touchAction = "manipulation";
+    }
+  });
+  const titleEl = document.getElementById("shopModalTitle");
+  if (titleEl) {
+    titleEl.style.cursor = "pointer";
+    titleEl.onclick = () => tapSecretCart();
+  }
+})();
 
 updateHud();
