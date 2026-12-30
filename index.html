@@ -65,7 +65,7 @@
       padding: 18px; width: 100%; box-shadow: 0 18px 45px rgba(0,0,0,0.35);
     }
 
-    /* ALWAYS TWO-COLUMN SPLIT SCREEN: MODES + TOILET CLICKER + HOST ON LEFT | EXTRAS ON RIGHT */
+    /* ALWAYS TWO-COLUMN SPLIT SCREEN */
     .split-menu-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -242,13 +242,44 @@
       box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; max-width: 92vw;
     }
 
+    /* ANIMATED CRATE ROULETTE SPINNER */
     #crateOverlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 1100;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 1100;
       display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px;
     }
     #crateOverlay.open { display: flex; }
-    .crate-spin { font-size: 4.5rem; animation: bounceSpin 0.6s infinite alternate; }
+    .crate-spin { font-size: 4rem; animation: bounceSpin 0.6s infinite alternate; }
     @keyframes bounceSpin { from { transform: scale(0.9) rotate(-8deg); } to { transform: scale(1.15) rotate(8deg); } }
+
+    .roulette-window {
+      position: relative; width: 100%; max-width: 560px; height: 136px;
+      background: rgba(15, 23, 42, 0.94); border: 3px solid #facc15;
+      border-radius: 18px; overflow: hidden; margin: 14px auto;
+      box-shadow: 0 0 30px rgba(250, 204, 21, 0.5);
+    }
+    .roulette-pointer {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 4px;
+      background: #ef4444; transform: translateX(-50%); z-index: 10;
+      box-shadow: 0 0 12px #ef4444;
+    }
+    .roulette-pointer::before {
+      content: "▼"; position: absolute; top: -4px; left: 50%;
+      transform: translateX(-50%); color: #facc15; font-size: 1.25rem;
+    }
+    .roulette-track {
+      display: flex; align-items: center; height: 100%; gap: 10px;
+      padding-left: 50%; will-change: transform;
+    }
+    .roulette-slot {
+      flex: 0 0 108px; height: 106px; background: rgba(30, 27, 75, 0.96);
+      border: 2px solid rgba(255,255,255,0.25); border-radius: 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 6px; text-align: center; transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .roulette-slot.winner-glow {
+      border-color: #fde047; background: rgba(245, 158, 11, 0.38);
+      box-shadow: 0 0 22px #facc15; transform: scale(1.07);
+    }
 
     .pizza-drop { position: fixed; top: -40px; font-size: 2rem; z-index: 1150; pointer-events: none; animation: fallDown 2.6s linear forwards; }
     @keyframes fallDown { to { transform: translateY(110vh) rotate(360deg); } }
@@ -272,11 +303,16 @@
     <button class="blank-quit-btn" onclick="returnToMenu()">Quit</button>
   </div>
 
+  <!-- ANIMATED CRATE ROULETTE OVERLAY -->
   <div id="crateOverlay">
     <div id="crateAnimIcon" class="crate-spin">📦</div>
-    <h2 id="crateAnimTitle">Opening Crate...</h2>
-    <p id="crateAnimDesc" style="color:#fde68a;font-weight:700;"></p>
-    <button id="crateCloseBtn" class="c-gold hidden" onclick="closeCrateOverlay()">Awesome!</button>
+    <h2 id="crateAnimTitle" style="margin:6px 0;">Opening Crate...</h2>
+    <div class="roulette-window">
+      <div class="roulette-pointer"></div>
+      <div id="rouletteTrack" class="roulette-track"></div>
+    </div>
+    <p id="crateAnimDesc" style="color:#fde68a;font-weight:800;font-size:1.05rem;min-height:24px;"></p>
+    <button id="crateCloseBtn" class="c-gold hidden" onclick="closeCrateOverlay()">🎉 Awesome!</button>
   </div>
 
   <!-- SPLIT-SCREEN WELCOME MENU -->
@@ -289,7 +325,7 @@
       </div>
 
       <h1>🎆 Ultimate TTD Guess Who! — New Year's 2027</h1>
-      <div class="subtitle">v2.9 — Moving Boss Rush, 2-Emoji Units, Firework Toys, Toilet Clicker Factory & Robber Patch!</div>
+      <div class="subtitle">v3.0 — Animated Crate Roulette, Moving Boss Rush, 2-Emoji Units, Toilet Clicker & Robber Patch!</div>
 
       <div class="hud-row">
         <div class="hud-pill">🔥 Streak: <span id="hudStreak">0</span></div>
@@ -300,7 +336,7 @@
 
       <div id="mpRoomBanner" class="mp-banner hidden"></div>
 
-      <!-- TWO-COLUMN SPLIT SCREEN: MODES + TOILET CLICKER + HOST/JOIN ON LEFT | EXTRAS ON RIGHT -->
+      <!-- TWO-COLUMN SPLIT SCREEN -->
       <div class="split-menu-grid">
         <!-- LEFT HALF: BIGGER GAME MODE BUTTONS + TOILET CLICKER + HOST / JOIN GAME -->
         <div class="split-col">
@@ -573,8 +609,8 @@
       <div>
         <h4 style="margin:0 0 6px;color:#facc15;">🎆 New Year's 2027 Update (100 Units & Rarity Tiers!)</h4>
         <ul>
+          <li><b>Animated Crate Roulette:</b> Every crate spins a 28-card roulette track with a red needle and golden winner glow!</li>
           <li><b>Side-by-Side Split Screen:</b> Bigger Game Mode buttons, Toilet Clicker, and Host/Join multiplayer on the left; shop, toys, quests, and customization on the right!</li>
-          <li><b>100 Total Units + 2 Emojis:</b> Every unit card shows 2 themed emojis plus full Fly/Ground & Weapon tags!</li>
           <li><b>Moving + Attacking Boss Rush:</b> Bosses move around the arena, attack your 100 HP bar, and have a rare <b>5% Robber King ambush</b>!</li>
         </ul>
       </div>
@@ -596,6 +632,6 @@
     </div>
   </div>
 
-  <script src="game.js?v=320"></script>
+  <script src="game.js?v=330"></script>
 </body>
 </html>
