@@ -168,7 +168,7 @@ const ENDINGS_LIST = [
   { id: "fast_win", name: "5. Speedrunner", desc: "Win a Fast Play match." },
   { id: "extreme_win", name: "6. Extreme Survivor", desc: "Win 50-Card Extreme Mode." },
   { id: "boss_win", name: "7. Boss Slayer", desc: "Defeat all 5 Bosses in Boss Rush." },
-  { id: "boss_6_win", name: "8. Robber King Slayer", desc: "Defeat Secret Boss 6 (250 HP)." },
+  { id: "boss_6_win", name: "8. Robber King Slayer", desc: "Defeat Secret Boss 6 (5% Rare Spawn)." },
   { id: "custom_win", name: "9. Deck Master", desc: "Win using a Custom Deck." },
   { id: "mp_win", name: "10. Online Champion", desc: "Win an Online Multiplayer match." },
   { id: "wait_1m", name: "11. 1 Minute in the Void", desc: "Wait 1 minute in You Literally Can't Beat This." },
@@ -213,7 +213,7 @@ const ENDINGS_LIST = [
   { id: "true_completionist", name: "50. Ultimate TTD Legend", desc: "Unlock 35+ Endings." }
 ];
 
-let state = JSON.parse(localStorage.getItem("ttd_gw_mega_v36") || "null") || {
+let state = JSON.parse(localStorage.getItem("ttd_gw_mega_v37") || "null") || {
   coins: 60, streak: 0, wipes: 1, boosts: 0, clicks: 0, tapDmg: 1, fwLaunches: 0,
   harisBirthdayClaimed: false,
   pizzaSecretUnlocked: false,
@@ -252,8 +252,11 @@ const BOSS_STAGES = [
   { name: "Boss 5/5: Sinister Clock Overlord", emoji: "👁️", hp: 150 },
   { name: "SECRET BOSS 6/6: Robber King Vault Boss", emoji: "🥷", hp: 250 }
 ];
+const BOSS_ATTACK_DMG = [6, 10, 14, 18, 22, 28];
 let bossStageIdx = 0;
 let bossCurrentHp = 10;
+let playerHp = 100;
+let bossMoveInterval = null;
 
 let peer = null;
 let conn = null;
@@ -264,7 +267,7 @@ function saveState() {
   if (state.endings.length >= 35 && !state.endings.includes("true_completionist")) {
     state.endings.push("true_completionist");
   }
-  localStorage.setItem("ttd_gw_mega_v36", JSON.stringify(state));
+  localStorage.setItem("ttd_gw_mega_v37", JSON.stringify(state));
   updateHud();
 }
 
@@ -353,6 +356,7 @@ function startGame(mode, fromRemote = false) {
   guessMode = false;
   elapsedSeconds = 0;
   clearInterval(timerInterval);
+  clearInterval(bossMoveInterval);
 
   if (isMultiplayer && isHostPlayer && !fromRemote && conn && conn.open) {
     conn.send({ type: "start_mode", mode });
@@ -432,6 +436,7 @@ function startGame(mode, fromRemote = false) {
   } else if (mode === "boss") {
     bossStageIdx = 0;
     bossCurrentHp = BOSS_STAGES[0].hp;
+    playerHp = 100;
     pool = available.filter(u => u.titan).slice(0, 12);
   } else if (mode === "vault") {
     pool = available.filter(u => u.rarity === "Godly" || u.rarity === "Ultimate" || u.category === "TimeTravel").slice(0, 24);
@@ -460,6 +465,7 @@ function startGame(mode, fromRemote = false) {
   if (mode === "boss") {
     bossArena.classList.remove("hidden");
     updateBossArenaUi();
+    startMovingBossLoop();
   } else {
     bossArena.classList.add("hidden");
   }
@@ -492,8 +498,8 @@ function startGame(mode, fromRemote = false) {
   buildToolbars();
   renderBoard();
   addChatMessage("🤖 SYSTEM", mode === "boss"
-    ? "Boss Rush started! Tap the Boss to deplete its HP, then guess the secret Titan!"
-    : (isMultiplayer ? "Multiplayer match started! Ask questions or eliminate units." : "Solo match started! Ask a question (including Rarity!) or tap cards to eliminate."));
+    ? "Boss Rush started! Chase the moving Boss and defeat it before your 100 HP runs out!"
+    : (isMultiplayer ? "Multiplayer match started! Ask questions or eliminate units." : "Solo match started! Ask a question or tap cards to eliminate."));
 }
 
 function buildToolbars() {
@@ -540,16 +546,31 @@ function buildToolbars() {
   const removeBar = document.getElementById("quickRemoveBar");
   const removeFilters = [
     { label: "❌ Titans", fn: u => u.titan },
+    { label: "❌ Non-Titans", fn: u => !u.titan },
     { label: "❌ Flying", fn: u => u.flying },
+    { label: "❌ Ground (Non-Fly)", fn: u => !u.flying },
+    { label: "❌ Has Weapon", fn: u => u.weapon },
+    { label: "❌ No Weapon", fn: u => !u.weapon },
     { label: "❌ Camera", fn: u => u.faction === "Camera" },
+    { label: "❌ Non-Camera", fn: u => u.faction !== "Camera" },
     { label: "❌ Speaker", fn: u => u.faction === "Speaker" },
+    { label: "❌ Non-Speaker", fn: u => u.faction !== "Speaker" },
     { label: "❌ TV", fn: u => u.faction === "TV" },
+    { label: "❌ Non-TV", fn: u => u.faction !== "TV" },
     { label: "❌ Clock", fn: u => u.faction === "Clock" },
+    { label: "❌ Non-Clock", fn: u => u.faction !== "Clock" },
     { label: "❌ Drill", fn: u => u.faction === "Drill" },
+    { label: "❌ Non-Drill", fn: u => u.faction !== "Drill" },
     { label: "❌ Toilet", fn: u => u.faction === "Toilet" },
+    { label: "❌ Non-Toilet", fn: u => u.faction !== "Toilet" },
     { label: "❌ Food", fn: u => u.category === "Food" },
+    { label: "❌ Non-Food", fn: u => u.category !== "Food" },
     { label: "❌ Future", fn: u => u.category === "TimeTravel" },
+    { label: "❌ Non-Future", fn: u => u.category !== "TimeTravel" },
     { label: "❌ Elemental", fn: u => u.category === "Elemental" },
+    { label: "❌ Non-Elemental", fn: u => u.category !== "Elemental" },
+    { label: "❌ Holiday", fn: u => u.category === "Holiday" },
+    { label: "❌ Non-Holiday", fn: u => u.category !== "Holiday" },
     { label: "❌ Rare", fn: u => u.rarity === "Rare" },
     { label: "❌ Epic", fn: u => u.rarity === "Epic" },
     { label: "❌ Legendary", fn: u => u.rarity === "Legendary" },
@@ -729,35 +750,90 @@ setInterval(() => {
 }, 1000);
 
 // ==========================================
-// BOSS TAP-HP COMBAT (10 -> 25 -> 50 -> 75 -> 150 -> 250 HP)
+// MOVING + ATTACKING BOSS RUSH (5% ROBBER KING RARE SPAWN)
 // ==========================================
+function moveBossRandomly() {
+  const target = document.getElementById("bossTargetBox");
+  if (!target) return;
+  const rx = 18 + Math.random() * 64;
+  const ry = 24 + Math.random() * 52;
+  target.style.left = rx + "%";
+  target.style.top = ry + "%";
+}
+
+function startMovingBossLoop() {
+  clearInterval(bossMoveInterval);
+  let tickCount = 0;
+  bossMoveInterval = setInterval(() => {
+    if (currentMode !== "boss") {
+      clearInterval(bossMoveInterval);
+      return;
+    }
+    tickCount++;
+    moveBossRandomly();
+
+    if (tickCount % 2 === 0) {
+      const dmg = BOSS_ATTACK_DMG[bossStageIdx] || 10;
+      playerHp -= dmg;
+      const arena = document.getElementById("bossArena");
+      if (arena) {
+        arena.style.boxShadow = "inset 0 0 28px #ef4444";
+        setTimeout(() => { arena.style.boxShadow = "none"; }, 220);
+      }
+      if (playerHp <= 0) {
+        playerHp = 0;
+        updateBossArenaUi();
+        clearInterval(bossMoveInterval);
+        showCustomPopup("💀 The Boss knocked you out! Upgrade Boss Tap DMG in the Coin Shop!");
+        state.streak = 0;
+        saveState();
+        returnToMenu();
+        return;
+      }
+      updateBossArenaUi();
+    }
+  }, 1100);
+}
+
 function updateBossArenaUi() {
   const b = BOSS_STAGES[bossStageIdx];
   if (!b) return;
-  document.getElementById("bossTitleLabel").textContent = "👹 " + b.name;
+  document.getElementById("bossTitleLabel").textContent = "👹 " + b.name + " (Hits for -" + (BOSS_ATTACK_DMG[bossStageIdx] || 10) + " HP)";
   document.getElementById("bossEmojiLabel").textContent = b.emoji;
-  document.getElementById("bossTapPrompt").textContent = "👆 TAP BOSS TO ATTACK! (-" + state.tapDmg + " HP)";
-  document.getElementById("bossHpText").textContent = "HP: " + Math.max(0, bossCurrentHp) + " / " + b.hp;
-  const pct = Math.max(0, (bossCurrentHp / b.hp) * 100);
-  document.getElementById("bossHpFill").style.width = pct + "%";
+  document.getElementById("bossTapPrompt").textContent = "👆 HIT! (-" + state.tapDmg + " HP)";
+  document.getElementById("bossHpText").textContent = "👹 Boss HP: " + Math.max(0, bossCurrentHp) + " / " + b.hp;
+  document.getElementById("bossHpFill").style.width = Math.max(0, (bossCurrentHp / b.hp) * 100) + "%";
+  document.getElementById("playerHpText").textContent = "❤️ Your HP: " + Math.max(0, playerHp) + " / 100";
+  document.getElementById("playerHpFill").style.width = Math.max(0, playerHp) + "%";
 }
 
 function tapBossTarget() {
   if (currentMode !== "boss") return;
   bossCurrentHp -= state.tapDmg;
   state.quests.bossTaps = (state.quests.bossTaps || 0) + 1;
+  moveBossRandomly();
 
   if (bossCurrentHp <= 0) {
     if (bossStageIdx < 4) {
       bossStageIdx++;
       bossCurrentHp = BOSS_STAGES[bossStageIdx].hp;
-      showCustomPopup("💥 Boss Defeated! Next: " + BOSS_STAGES[bossStageIdx].name + "!");
+      playerHp = Math.min(100, playerHp + 20);
+      showCustomPopup("💥 Boss Defeated! +20 HP healed! Next: " + BOSS_STAGES[bossStageIdx].name + "!");
     } else if (bossStageIdx === 4) {
       unlockEnding("boss_win");
-      bossStageIdx = 5;
-      bossCurrentHp = BOSS_STAGES[5].hp;
-      showCustomPopup("🚨 SECRET BOSS 6 APPEARED: Robber King (250 HP)!");
+      if (Math.random() < 0.05) {
+        bossStageIdx = 5;
+        bossCurrentHp = BOSS_STAGES[5].hp;
+        playerHp = Math.min(100, playerHp + 25);
+        showCustomPopup("🚨 RARE 5% AMBUSH! SECRET BOSS 6: Robber King (250 HP)!");
+      } else {
+        clearInterval(bossMoveInterval);
+        showCustomPopup("🏆 All 5 Bosses Defeated! Now guess the secret Titan to finish!");
+        document.getElementById("bossArena").classList.add("hidden");
+        return;
+      }
     } else {
+      clearInterval(bossMoveInterval);
       unlockEnding("boss_6_win");
       state.coins += 500;
       saveState();
@@ -770,7 +846,7 @@ function tapBossTarget() {
 }
 
 // ==========================================
-// BOARD RENDERING, 5-TAP PIZZA SECRET & POWER-UPS
+// 2-EMOJI CARDS, TRAIT LABELS & 5-TAP PIZZA SECRET
 // ==========================================
 let pizzaIconTaps = 0;
 
@@ -779,12 +855,26 @@ function tapPizzaChefIcon() {
   if (pizzaIconTaps >= 5) {
     pizzaIconTaps = 0;
     state.pizzaSecretUnlocked = true;
-    state.adminBoardUnlocked = true;
     unlockEnding("pizza_admin");
     saveState();
     triggerPizzaRain();
-    showCustomPopup("🍕 SECRET UNLOCKED! Pizza Rain added to the Secret Admin Panel!");
+    showCustomPopup(state.adminBoardUnlocked
+      ? "🍕 SECRET UNLOCKED! Pizza Rain added to the Admin Panel!"
+      : "🍕 SECRET UNLOCKED! Wait 15m in the Void to open the Admin Panel & use Pizza Rain!");
   }
+}
+
+function getSecondEmoji(u) {
+  if (u.category === "Food") return "🍽️";
+  if (u.category === "Holiday") return "🎄";
+  if (u.category === "Robber") return "💰";
+  if (u.category === "Space") return "🪐";
+  if (u.category === "Elemental") return "⚡";
+  if (u.titan && u.flying) return "🚀";
+  if (u.titan) return "👑";
+  if (u.weapon) return "⚔️";
+  if (u.flying) return "🪽";
+  return "🛡️";
 }
 
 function renderBoard() {
@@ -805,9 +895,9 @@ function renderBoard() {
     const extraBadge = state.extraEmojis ? " ✨" : "";
     const luckyBadge = isLucky ? " ⭐+50🪙" : "";
     card.innerHTML =
-      '<span class="unit-emoji">' + u.emoji + extraBadge + '</span>' +
+      '<span class="unit-emoji">' + u.emoji + getSecondEmoji(u) + extraBadge + '</span>' +
       '<div class="unit-name">' + u.name + luckyBadge + '</div>' +
-      '<div class="unit-tags">' + u.faction + ' • ' + (u.titan ? "Titan" : "Unit") + (u.flying ? " • Fly" : "") + '</div>' +
+      '<div class="unit-tags">' + u.faction + ' • ' + (u.titan ? "Titan" : "Unit") + ' • ' + (u.flying ? "Fly" : "Ground") + ' • ' + (u.weapon ? "⚔️ Weapon" : "No Weapon") + '</div>' +
       '<span class="rarity-pill r-' + u.rarity + '">' + u.rarity + '</span>';
 
     if (u.id === 74 || u.id === 78) {
@@ -927,6 +1017,7 @@ function handleWin() {
   }
 
   clearInterval(timerInterval);
+  clearInterval(bossMoveInterval);
   let reward = currentMode === "vs5bots" ? 500
     : currentMode === "extreme" ? 45
     : currentMode === "boss" ? 75
@@ -972,6 +1063,7 @@ function handleWin() {
 
 function returnToMenu() {
   clearInterval(timerInterval);
+  clearInterval(bossMoveInterval);
   document.getElementById("gameScreen").classList.remove("active");
   document.getElementById("impossibleBlankScreen").classList.remove("active");
   document.getElementById("clickerScreen").classList.remove("active");
@@ -1044,7 +1136,7 @@ function openShopModal() {
   const items = [
     { name: "🎆 Firework Crate (New Year)", desc: "Pull Firework Cam, Party Speakerman, or 2027 Countdown TV Man!", cost: 45, action: () => openThemedCrate("firework") },
     { name: "🥷 Robber Crate (Heist)", desc: "Pull Robber Cam, Chug Speakerman, or Bandit TV Man!", cost: 45, action: () => openThemedCrate("robber") },
-    { name: "⚔️ Boss Tap DMG (+1)", desc: "Current Tap DMG: " + state.tapDmg + ". Shred bosses faster!", cost: 35 * state.tapDmg, action: () => { state.tapDmg++; unlockEnding("tap_upgrade"); } },
+    { name: "⚔️ Boss Tap DMG (+1)", desc: "Current Tap DMG: " + state.tapDmg + ". Shred moving bosses faster!", cost: 35 * state.tapDmg, action: () => { state.tapDmg++; unlockEnding("tap_upgrade"); } },
     { name: "🧹 Half-Board Wipe", desc: "Eliminates half the wrong cards in a match.", cost: 25, action: () => { state.wipes++; } },
     { name: "⚡ Double Coin Boost", desc: "Use in menu for +30 instant Coins.", cost: 20, action: () => { state.boosts++; } },
     { name: "✨ Extra Unit Emojis", desc: "Adds sparkle badges to every unit card.", cost: 45, owned: state.extraEmojis, action: () => { state.extraEmojis = true; unlockEnding("extra_emojis"); } },
@@ -1139,7 +1231,7 @@ function openFortuneCookie() {
   const fortunes = [
     "🥠 'Try safe dial 777 or 202 to crack the All-Safe!'",
     "🥠 'Wait 5 minutes in You Literally Can't Beat This for a Troll ambush...'",
-    "🥠 'Wait 10 minutes in the void to unlock the Admin Board!'",
+    "🥠 'Wait 15 minutes in the void to unlock the Secret Admin Panel!'",
     "🥠 'Tap Pizza Cameraman or Chef TV Man icon 5 times on the board...'"
   ];
   state.coins += 15;
@@ -1279,7 +1371,7 @@ function useBoostInMenu() {
 }
 
 // ==========================================
-// ENDINGS, DECK BUILDER & PROMO CODES (NO PIZZA OR TROLL CODES!)
+// ENDINGS, DECK BUILDER & PROMO CODES
 // ==========================================
 function openEndingsModal() {
   const list = document.getElementById("endingsList");
@@ -1307,7 +1399,7 @@ function openDeckModal() {
     box.className = "item-box";
     box.style.cursor = "pointer";
     box.style.borderColor = selected ? "#34d399" : "rgba(255,255,255,0.2)";
-    box.innerHTML = '<b>' + u.emoji + ' ' + u.name + '</b><div style="font-size:0.75rem;color:#fde68a;">' + u.rarity + ' • ' + (selected ? "✅ In Deck" : "Tap to Add") + '</div>';
+    box.innerHTML = '<b>' + u.emoji + getSecondEmoji(u) + ' ' + u.name + '</b><div style="font-size:0.75rem;color:#fde68a;">' + u.rarity + ' • ' + (selected ? "✅ In Deck" : "Tap to Add") + '</div>';
     box.onclick = () => {
       if (state.customDeck.includes(u.id)) {
         state.customDeck = state.customDeck.filter(id => id !== u.id);
@@ -1326,7 +1418,7 @@ function openDeckModal() {
   openModal("deckModal");
 }
 
-let usedCodes = JSON.parse(localStorage.getItem("ttd_gw_used_codes_v36") || "[]");
+let usedCodes = JSON.parse(localStorage.getItem("ttd_gw_used_codes_v37") || "[]");
 
 function redeemSecretCode() {
   const input = document.getElementById("codeInput");
@@ -1334,19 +1426,13 @@ function redeemSecretCode() {
   input.value = "";
   if (!code) return;
 
-  if (code === "ADMIN") {
-    if (!state.unlockedBgs.includes("bg-admin")) state.unlockedBgs.push("bg-admin");
-    state.activeBg = "bg-admin";
-    unlockEnding("admin_bg");
-    saveState();
-    showCustomPopup("🌈 Admin Rainbow Background Unlocked!");
-  } else if (code === "2027") {
+  if (code === "2027") {
     if (usedCodes.includes(code)) {
       showCustomPopup("⚠️ Already redeemed 2027!");
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v36", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v37", JSON.stringify(usedCodes));
     state.coins += 202;
     launchFireworkToy("rocket");
     launchFireworkToy("sparkler");
@@ -1359,7 +1445,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v36", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v37", JSON.stringify(usedCodes));
     if (!state.unlockedBgs.includes("bg-newyear")) state.unlockedBgs.push("bg-newyear");
     state.activeBg = "bg-newyear";
     state.coins += 100;
@@ -1372,7 +1458,7 @@ function redeemSecretCode() {
       return;
     }
     usedCodes.push(code);
-    localStorage.setItem("ttd_gw_used_codes_v36", JSON.stringify(usedCodes));
+    localStorage.setItem("ttd_gw_used_codes_v37", JSON.stringify(usedCodes));
     const bonus = code === "100UNITS" ? 80 : code === "TTD2026" ? 75 : code === "ROBBER" ? 60 : 50;
     state.coins += bonus;
     saveState();
