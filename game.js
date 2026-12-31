@@ -1,5 +1,5 @@
 // ==========================================
-// Ultimate TTD Guess Who! v3.5 (Pinned Coin Shop Upgrades + YouTube Update)
+// Ultimate TTD Guess Who! v3.9 (10B Toilet Clicker + Single Blaster Upgrade)
 // game.js - Part 1 of 4
 // ==========================================
 
@@ -13,6 +13,7 @@ const DEFAULT_SAVE = {
   sfxEnabled: true,
   adminUnlocked: false,
   clicks: 0,
+  tcUpgrades: { plunger: 0, turbo: 0, drone: 0, press: 0, factory: 0 },
   safeTries: 3,
   safeCracked: false,
   redeemedCodes: [],
@@ -31,6 +32,7 @@ const DEFAULT_SAVE = {
 
 let save = JSON.parse(localStorage.getItem("ttdGuessWho_v31")) || JSON.parse(JSON.stringify(DEFAULT_SAVE));
 if (!save.blasterLevel) save.blasterLevel = 1;
+if (!save.tcUpgrades) save.tcUpgrades = { plunger: 0, turbo: 0, drone: 0, press: 0, factory: 0 };
 
 function persistSave() {
   localStorage.setItem("ttdGuessWho_v31", JSON.stringify(save));
@@ -244,7 +246,7 @@ const ENDING_NAMES = [
   "First Victory", "Speedrunner Win", "Extreme 50 Survivor", "3-Win Streak", "10-Win Legend",
   "Titan Hunter", "5-Boss Rush Champion", "Robber Catcher", "Wipe Master", "No-Wipe Purist",
   "1-Minute Unbeatable Survivor", "5-Minute Troll Survivor", "10-Minute Admin God", "Creator Catcher", "Golden Plunger (100 Clicks)",
-  "Plunger Emperor (500 Clicks)", "Crate Beginner", "10x Crate Whale", "Thinknoodles Fan", "Doodle & Arkey Prankster",
+  "10 Billion Clicks Emperor (+1,000 Coins)", "Crate Beginner", "10x Crate Whale", "Thinknoodles Fan", "Doodle & Arkey Prankster",
   "iamEvan Co-Creator", "Lucky Wheel Winner", "Firework Showman", "Promo Code Hunter", "Master Safe Cracker",
   "Custom Deck Strategist", "Foodie Detective", "Elemental Master", "Clockwork Genius", "TV Alliance Hero",
   "Speaker Squad Leader", "Camera Commander", "Ground Control", "Sky Patrol", "Secret Agent Found",
@@ -352,20 +354,18 @@ function openShopModal() {
   const lvl = save.blasterLevel || 1;
   const upgCost = lvl * 40;
   const vis = getBlasterVisuals();
-  const upgBox = document.getElementById("shopBlasterUpgradeBox");
-  if (upgBox) {
-    const upgBtn = lvl >= 10
-      ? `<button class="btn-green" disabled>🌟 MAX LV 10</button>`
-      : `<button class="btn-amber" onclick="upgradeBlasterDamage()">⬆️ Upgrade (${upgCost}🪙)</button>`;
-    upgBox.innerHTML = `
-      <div>
-        <strong style="color:#facc15;">${vis.icon} Blaster Damage Upgrade (Lv ${lvl}/10)</strong>
-        <div style="font-size:0.76rem;color:#e2e8f0;margin-top:2px;">Currently deals <strong>${lvl} DMG</strong> per laser shot in Boss Rush!</div>
-      </div>
-      ${upgBtn}`;
-  }
+  const upgBtn = lvl >= 10
+    ? `<button class="btn-green" disabled>🌟 MAX LV 10</button>`
+    : `<button class="btn-amber" onclick="upgradeBlasterDamage()">⬆️ Upgrade (${upgCost}🪙)</button>`;
 
   document.getElementById("shopItemsList").innerHTML =
+    `<div class="inv-section" style="border:2px solid #facc15;background:rgba(245,158,11,0.12);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div>
+        <strong style="color:#facc15;">${vis.icon} Blaster Damage Upgrade (Lv ${lvl}/10)</strong>
+        <div style="font-size:0.76rem;color:#e2e8f0;margin-top:2px;">Currently deals <strong>${lvl} DMG</strong> per laser shot in Boss Rush! (Evolves at Lv 3, 5 &amp; 8)</div>
+      </div>
+      ${upgBtn}
+    </div>` +
     renderCrateCardHTML("youtube", "shop") +
     renderCrateCardHTML("blackmarket", "shop") +
     renderCrateCardHTML("contraband", "shop") +
@@ -551,7 +551,7 @@ function closeCinematicOverlay() {
   document.getElementById("cinematicCrateOverlay").classList.add("hidden");
 }
 // ==========================================
-// game.js - Part 4 of 4 (Blaster Upgrades + Zoom-In Blaster)
+// game.js - Part 4 of 4 (Toilet Clicker Tycoon + Blaster Upgrades)
 // ==========================================
 
 let currentMode = "solo";
@@ -584,6 +584,124 @@ let aimX = 50;
 let aimY = 42;
 let isFiring = false;
 let fireLoopInterval = null;
+
+// ==========================================
+// Full-Page Toilet Clicker & Upgrades
+// ==========================================
+
+const TC_UPGRADE_DEFS = [
+  { key: "plunger", name: "🪠 Golden Plunger", baseCost: 25, clickBonus: 2, secBonus: 0, desc: "+2 Coins & +2 Clicks per tap" },
+  { key: "turbo", name: "🌪️ Turbo Flush", baseCost: 100, clickBonus: 10, secBonus: 0, desc: "+10 Coins & +10 Clicks per tap" },
+  { key: "drone", name: "🛸 Auto-Flush Drone", baseCost: 150, clickBonus: 0, secBonus: 5, desc: "+5 Coins & +5 Clicks every second" },
+  { key: "press", name: "🤖 Titan Toilet Press", baseCost: 500, clickBonus: 75, secBonus: 25, desc: "+75/click & +25/sec" },
+  { key: "factory", name: "🌌 Cosmic Toilet Factory", baseCost: 2500, clickBonus: 500, secBonus: 250, desc: "+500/click & +250/sec toward 10B!" }
+];
+
+function getToiletStats() {
+  const u = save.tcUpgrades || { plunger: 0, turbo: 0, drone: 0, press: 0, factory: 0 };
+  const perClick = 1 + (u.plunger * 2) + (u.turbo * 10) + (u.press * 75) + (u.factory * 500);
+  const perSec = (u.drone * 5) + (u.press * 25) + (u.factory * 250);
+  return { perClick, perSec };
+}
+
+function openToiletClickerPage() {
+  playSFX("click");
+  document.getElementById("menuScreen").classList.add("hidden");
+  document.getElementById("toiletClickerScreen").classList.remove("hidden");
+  renderToiletClickerPage();
+}
+
+function closeToiletClickerPage() {
+  playSFX("click");
+  document.getElementById("toiletClickerScreen").classList.add("hidden");
+  document.getElementById("menuScreen").classList.remove("hidden");
+}
+
+function renderToiletClickerPage() {
+  const stats = getToiletStats();
+  document.getElementById("tcPageClicks").textContent = save.clicks.toLocaleString();
+  document.getElementById("tcPerClickDisplay").textContent = stats.perClick.toLocaleString();
+  document.getElementById("tcPerSecDisplay").textContent = stats.perSec.toLocaleString();
+
+  document.getElementById("tcUpgradesList").innerHTML = TC_UPGRADE_DEFS.map(item => {
+    const lvl = (save.tcUpgrades && save.tcUpgrades[item.key]) || 0;
+    const cost = Math.round(item.baseCost * Math.pow(1.45, lvl));
+    return `<div class="inv-section" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0;">
+      <div>
+        <strong>${item.name} (Lv ${lvl})</strong>
+        <div style="font-size:0.75rem;color:#cbd5e1;">${item.desc}</div>
+      </div>
+      <button class="btn-amber" onclick="buyToiletUpgrade('${item.key}')">Buy (${cost.toLocaleString()}🪙)</button>
+    </div>`;
+  }).join("");
+}
+
+function buyToiletUpgrade(key) {
+  const item = TC_UPGRADE_DEFS.find(x => x.key === key);
+  if (!item) return;
+  const lvl = (save.tcUpgrades && save.tcUpgrades[key]) || 0;
+  const cost = Math.round(item.baseCost * Math.pow(1.45, lvl));
+  if (save.coins < cost) { showToast("❌ Need " + cost.toLocaleString() + " Coins!"); return; }
+  save.coins -= cost;
+  save.tcUpgrades[key] = lvl + 1;
+  playSFX("win");
+  persistSave();
+  renderToiletClickerPage();
+  showToast("✅ Upgraded " + item.name + " to Lv " + save.tcUpgrades[key] + "!");
+}
+
+function checkToiletMilestones() {
+  if (save.clicks >= 100) unlockEnding(15, "Golden Plunger (100 Clicks)");
+  if (save.clicks >= 10000000000 && !save.unlockedEndings.includes(16)) {
+    save.coins += 1000;
+    unlockEnding(16, "10 Billion Clicks Emperor (+1,000 Coins)");
+    playSFX("jackpot");
+    launchFirework("🚽");
+    launchFirework("🏆");
+    showToast("🏆 10 BILLION CLICKS REACHED! +1,000 Coins Awarded!");
+  }
+}
+
+function clickToilet(e) {
+  const stats = getToiletStats();
+  save.clicks += stats.perClick;
+  save.quests.clicks += stats.perClick;
+  save.coins += stats.perClick;
+  playSFX("click");
+
+  if (e && e.clientX) {
+    const pop = document.createElement("div");
+    pop.className = "dmg-popup";
+    pop.textContent = "+" + stats.perClick.toLocaleString() + " 🪙";
+    pop.style.left = (e.clientX - 20) + "px";
+    pop.style.top = (e.clientY - 20) + "px";
+    document.body.appendChild(pop);
+    setTimeout(() => pop.remove(), 650);
+  }
+
+  checkToiletMilestones();
+  persistSave();
+  if (!document.getElementById("toiletClickerScreen").classList.contains("hidden")) {
+    renderToiletClickerPage();
+  }
+}
+
+setInterval(() => {
+  const stats = getToiletStats();
+  if (stats.perSec > 0) {
+    save.clicks += stats.perSec;
+    save.coins += stats.perSec;
+    checkToiletMilestones();
+    persistSave();
+    if (!document.getElementById("toiletClickerScreen").classList.contains("hidden")) {
+      renderToiletClickerPage();
+    }
+  }
+}, 1000);
+
+// ==========================================
+// Blaster Damage Upgrade & Zoom-In Blaster
+// ==========================================
 
 function getBlasterVisuals() {
   const lvl = save.blasterLevel || 1;
@@ -770,13 +888,13 @@ function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
 function updateTopStats() {
   document.getElementById("streakDisplay").textContent = save.streak;
-  document.getElementById("coinDisplay").textContent = save.coins;
+  document.getElementById("coinDisplay").textContent = save.coins.toLocaleString();
   document.getElementById("wipeDisplay").textContent = save.wipes;
   document.getElementById("blasterLvlDisplay").textContent = save.blasterLevel || 1;
   document.getElementById("secretDisplay").textContent = save.unlockedEndings.length;
   document.getElementById("endingBtnDisplay").textContent = save.unlockedEndings.length;
   document.getElementById("boostDisplay").textContent = save.boosts;
-  document.getElementById("clickCountDisplay").textContent = save.clicks;
+  document.getElementById("clickCountDisplay").textContent = save.clicks.toLocaleString();
   document.getElementById("safeTriesDisplay").textContent = save.safeTries;
   const totalCrates = (save.crates.youtube || 0) + (save.crates.blackmarket || 0) + (save.crates.contraband || 0);
   document.getElementById("invCrateBadge").textContent = totalCrates;
@@ -840,6 +958,7 @@ function startGame(mode) {
   botSecret = boardUnits[Math.floor(Math.random() * boardUnits.length)];
 
   document.getElementById("menuScreen").classList.add("hidden");
+  document.getElementById("toiletClickerScreen").classList.add("hidden");
   document.getElementById("gameScreen").classList.remove("hidden");
   document.getElementById("activeModeTitle").textContent = mode.toUpperCase();
   document.getElementById("secretUnitName").textContent = playerSecret.emojis + " " + playerSecret.name;
@@ -933,6 +1052,7 @@ function startCustomMatch() {
   playerSecret = boardUnits[Math.floor(Math.random() * boardUnits.length)];
   botSecret = boardUnits[Math.floor(Math.random() * boardUnits.length)];
   document.getElementById("menuScreen").classList.add("hidden");
+  document.getElementById("toiletClickerScreen").classList.add("hidden");
   document.getElementById("gameScreen").classList.remove("hidden");
   document.getElementById("activeModeTitle").textContent = "CUSTOM DECK";
   document.getElementById("secretUnitName").textContent = playerSecret.emojis + " " + playerSecret.name;
@@ -1119,6 +1239,7 @@ function exitToMenu() {
   clearMatchTimers();
   closeZoomBlaster();
   document.getElementById("gameScreen").classList.add("hidden");
+  document.getElementById("toiletClickerScreen").classList.add("hidden");
   document.getElementById("menuScreen").classList.remove("hidden");
 }
 
@@ -1148,16 +1269,6 @@ function joinRoom() {
     });
     conn.on("data", data => { if (data.type === "chat") appendChat("Friend: " + data.text); });
   });
-}
-
-function clickToilet() {
-  save.clicks += 1;
-  save.quests.clicks += 1;
-  playSFX("click");
-  if (save.clicks % 10 === 0) save.coins += 5;
-  if (save.clicks >= 100) unlockEnding(15, "Golden Plunger (100 Clicks)");
-  if (save.clicks >= 500) unlockEnding(16, "Plunger Emperor (500 Clicks)");
-  persistSave();
 }
 
 function launchFirework(emoji) {
