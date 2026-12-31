@@ -541,7 +541,7 @@ let guessMode = false;
 let matchTimer = null;
 let timeLeft = 90;
 let bossStage = 1;
-let bossHP = 100;
+let bossHP = 15;
 let bossMoveInterval = null;
 let robberTimeout = null;
 let unbeatableInterval = null;
@@ -550,12 +550,20 @@ let peer = null;
 let conn = null;
 
 const BOSS_ROSTER = [
-  { name: "Titan Clockman", hp: 100 },
-  { name: "Sinister Titan Clock", hp: 125 },
-  { name: "Void Titan", hp: 150 },
-  { name: "Doodle and Arkey Ultimate", hp: 175 },
-  { name: "Celestial Telanthric Boss", hp: 200 }
+  { name: "Titan Clockman", hp: 15 },
+  { name: "Sinister Titan Clock", hp: 20 },
+  { name: "Void Titan", hp: 25 },
+  { name: "Doodle and Arkey Ultimate", hp: 30 },
+  { name: "Celestial Telanthric Boss", hp: 40 }
 ];
+
+function moveBossTarget() {
+  const btn = document.getElementById("movingBossBtn");
+  if (!btn) return;
+  const offsetX = Math.floor(Math.random() * 200) - 100;
+  const offsetY = Math.floor(Math.random() * 14) - 7;
+  btn.style.transform = "translate(" + offsetX + "px, " + offsetY + "px)";
+}
 
 function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
 function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
@@ -654,7 +662,7 @@ function startGame(mode) {
     timerBadge.classList.add("hidden");
   }
 
-  // 5-Boss Moving Boss Rush
+  // 5-Boss Moving Boss Rush (1 HP per tap + instant millisecond teleport on hit!)
   const bossBar = document.getElementById("bossRushBar");
   if (mode === "boss") {
     bossStage = 1;
@@ -662,15 +670,10 @@ function startGame(mode) {
     bossBar.classList.remove("hidden");
     bossBar.innerHTML = `
       <div id="bossTitle" style="font-weight:800;">👹 BOSS 1/5: ${BOSS_ROSTER[0].name} — HP: ${bossHP}/${bossHP}</div>
-      <button class="btn-amber" id="movingBossBtn" style="margin-top:6px;" onclick="hitMovingBoss()">⚔️ TAP MOVING TARGET!</button>
+      <button class="btn-amber" id="movingBossBtn" style="margin-top:6px;transition:none;" onclick="hitMovingBoss()">⚔️ TAP MOVING TARGET (-1 HP)!</button>
     `;
-    bossMoveInterval = setInterval(() => {
-      const btn = document.getElementById("movingBossBtn");
-      if (btn) {
-        const offset = Math.floor(Math.random() * 170) - 85;
-        btn.style.transform = "translateX(" + offset + "px)";
-      }
-    }, 620);
+    moveBossTarget();
+    bossMoveInterval = setInterval(moveBossTarget, 750);
   } else {
     bossBar.classList.add("hidden");
   }
@@ -821,8 +824,11 @@ function useWipe() {
 }
 
 function hitMovingBoss() {
-  bossHP -= 25;
+  bossHP -= 1;
   playSFX("click");
+
+  // Teleport the exact millisecond you tap it!
+  moveBossTarget();
 
   if (bossHP <= 0) {
     if (bossStage < 5) {
