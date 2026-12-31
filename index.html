@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ultimate TTD Guess Who! — The YouTube Update (v3.5)</title>
+  <title>Ultimate TTD Guess Who! — The YouTube Update (v3.6)</title>
   <script src="https://unpkg.com"></script>
   <style>
     :root {
@@ -304,13 +304,13 @@
     <button id="soundToggleBtn" onclick="toggleSound()">🔊 SFX: ON</button>
     <div style="display:flex;gap:6px;">
       <button id="trollPanelBtn" class="btn-purple hidden" onclick="openModal('adminTrollModal')">👑 Troll Panel</button>
-      <button onclick="openModal('updateModal')">🎬 Update Log (v3.5)</button>
+      <button onclick="openModal('updateModal')">🎬 Update Log (v3.6)</button>
     </div>
   </div>
 
   <div class="hero-banner">
     <h1>🎬 Ultimate TTD Guess Who! — The YouTube Update</h1>
-    <p>v3.5 — 117 Units, Blaster Damage Upgrades (Lv 1–10), Zoom-In First-Person Blaster 5-Boss Rush &amp; Crates!</p>
+    <p>v3.6 — 117 Units, Blaster Damage Upgrades (Lv 1–10), Zoom-In First-Person Blaster 5-Boss Rush &amp; Crates!</p>
     <div class="stats-row">
       <div class="stat-pill">🔥 Streak: <span id="streakDisplay">0</span></div>
       <div class="stat-pill">🪙 Coins: <span id="coinDisplay">150</span></div>
@@ -492,13 +492,6 @@
         <h3>🛒 Coin Shop — Upgrades &amp; Crates</h3>
         <button class="btn-red" onclick="closeModal('shopModal')">✕</button>
       </div>
-      <div id="shopBlasterUpgradeBox" class="inv-section" style="border:2px solid #facc15;background:rgba(245,158,11,0.16);display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <div>
-          <strong style="color:#facc15;">🔫 Blaster Damage Upgrade (Lv 1/10)</strong>
-          <div style="font-size:0.76rem;color:#e2e8f0;margin-top:2px;">Currently deals <strong>1 DMG</strong> per shot in Boss Rush!</div>
-        </div>
-        <button class="btn-amber" onclick="upgradeBlasterDamage()">⬆️ Upgrade (40🪙)</button>
-      </div>
       <div id="shopItemsList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </div>
@@ -524,11 +517,11 @@
   <div id="updateModal" class="modal-bg hidden">
     <div class="glass-card modal-box">
       <div class="modal-head">
-        <h3>🎬 Update Log — v3.5 (Pinned Coin Shop Upgrades + YouTube Update)</h3>
+        <h3>🎬 Update Log — v3.6 (Coin Shop Upgrades + YouTube Update)</h3>
         <button class="btn-red" onclick="closeModal('updateModal')">✕</button>
       </div>
       <ul style="padding-left:18px;line-height:1.6;font-size:0.86rem;">
-        <li><strong>🔫 Pinned Blaster Damage Upgrades (Lv 1–10 in Coin Shop):</strong> Upgrade your blaster right at the top of the <strong>🛒 Coin Shop</strong> (or inside Zoom-In Blaster mode!) to deal up to <strong>10 DMG per shot</strong> and evolve your gun &amp; laser colors!</li>
+        <li><strong>🔫 Blaster Damage Upgrades (Lv 1–10 in Coin Shop):</strong> Upgrade your blaster in the <strong>🛒 Coin Shop</strong> (or inside Zoom-In Blaster mode!) to deal up to <strong>10 DMG per shot</strong> and evolve your gun &amp; laser colors!</li>
         <li><strong>🔍 PC &amp; Mobile Zoom-In First-Person Blaster:</strong> On Computer, aim with your mouse and hold <strong>Spacebar</strong> or <strong>Click &amp; Hold</strong> inside the arena; on iPad/Mobile, drag to aim and hold the red <strong>🔥 FIRE</strong> button!</li>
         <li><strong>YouTube Crate (17 Creators) + Inventory:</strong> Features <strong>Telanthric</strong> (0.5% Celestial), <strong>Doodle and Arkey</strong>, <strong>iamEvan</strong>, and <strong>Thinknoodles</strong>.</li>
       </ul>
@@ -609,6 +602,6 @@
     </div>
   </div>
 
-  <script src="game.js?v=35"></script>
+  <script src="game.js?v=36"></script>
 </body>
 </html>
