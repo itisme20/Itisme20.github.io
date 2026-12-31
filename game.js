@@ -35,6 +35,16 @@ function persistSave() {
   updateTopStats();
 }
 
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("gameToast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+}
+
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let audioCtx = null;
 
@@ -230,7 +240,7 @@ const YOUTUBE_CREATORS = [
 
 const ENDING_NAMES = [
   "First Victory", "Speedrunner Win", "Extreme 50 Survivor", "3-Win Streak", "10-Win Legend",
-  "Titan Hunter", "Boss Rush Champion", "Robber Catcher", "Wipe Master", "No-Wipe Purist",
+  "Titan Hunter", "5-Boss Rush Champion", "Robber Catcher", "Wipe Master", "No-Wipe Purist",
   "1-Minute Unbeatable Survivor", "5-Minute Troll Survivor", "10-Minute Admin God", "Creator Catcher", "Golden Plunger (100 Clicks)",
   "Plunger Emperor (500 Clicks)", "Crate Beginner", "10x Crate Whale", "Thinknoodles Fan", "Doodle & Arkey Prankster",
   "iamEvan Co-Creator", "Lucky Wheel Winner", "Firework Showman", "Promo Code Hunter", "Master Safe Cracker",
@@ -355,33 +365,34 @@ function openShopModal() {
 function buyCrates(crateKey, qty) {
   const c = CRATE_DEFS[crateKey];
   const cost = c.price * qty;
-  if (save.coins < cost) { alert("Not enough coins! Need " + cost + " Coins."); return; }
+  if (save.coins < cost) { showToast("❌ Not enough coins! Need " + cost + " Coins."); return; }
   save.coins -= cost;
   save.crates[crateKey] = (save.crates[crateKey] || 0) + qty;
   if (qty >= 10) unlockEnding(18, "10x Crate Whale");
   playSFX("win");
   persistSave();
   openShopModal();
-  alert("Bought " + qty + "x " + c.name + "! Open it in your 🎒 Inventory.");
+  showToast("✅ Bought " + qty + "x " + c.name + "! Check your 🎒 Inventory.");
 }
 
 function buyShopItem(type, cost) {
-  if (save.coins < cost) { alert("Not enough coins!"); return; }
+  if (save.coins < cost) { showToast("❌ Not enough coins!"); return; }
   save.coins -= cost;
   if (type === "wipe") save.wipes += 2;
   if (type === "boost") save.boosts += 1;
   playSFX("click");
   persistSave();
   openShopModal();
+  showToast("✅ Purchased item!");
 }
 
 function buyBoost() {
-  if (save.coins < 45) { alert("Need 45 Coins!"); return; }
+  if (save.coins < 45) { showToast("❌ Need 45 Coins!"); return; }
   save.coins -= 45;
   save.boosts += 1;
   playSFX("click");
   persistSave();
-  alert("⚡ Bought +1 Booster! Activate it in your 🎒 Inventory.");
+  showToast("⚡ Bought +1 Booster! Activate it in your 🎒 Inventory.");
 }
 
 function openInventoryModal() {
@@ -408,14 +419,15 @@ function openInventoryModal() {
 }
 
 function activateInventoryBoost() {
-  if (save.activeBoost) { alert("Booster already active!"); return; }
-  if (save.boosts <= 0) { alert("No boosters left!"); return; }
+  if (save.activeBoost) { showToast("⚡ Booster already active!"); return; }
+  if (save.boosts <= 0) { showToast("❌ No boosters left!"); return; }
   save.boosts -= 1;
   save.activeBoost = true;
+  unlockEnding(44, "Booster User");
   playSFX("win");
   persistSave();
   openInventoryModal();
-  alert("⚡ 2x Coin & Luck Booster activated!");
+  showToast("⚡ 2x Coin & Luck Booster activated!");
 }
 
 function rollSingleFromPool(pool) {
@@ -435,7 +447,7 @@ function rollSingleFromPool(pool) {
 
 function openCratesFromInventory(crateKey, qty) {
   const owned = save.crates[crateKey] || 0;
-  if (owned < qty) { alert("You only have " + owned + " of that crate!"); return; }
+  if (owned < qty) { showToast("❌ You only have " + owned + " of that crate!"); return; }
 
   closeModal("inventoryModal");
   closeModal("shopModal");
@@ -452,7 +464,6 @@ function openCratesFromInventory(crateKey, qty) {
     if (drop.isCoins) save.coins += drop.isCoins;
     else if (drop.isWipes) save.wipes += drop.isWipes;
     else if (isNew) save.unlockedCreators.push(drop.id);
-
     if (drop.id === "yt_telanthric") unlockEnding(50, "Celestial Telanthric Jackpot!");
     if (drop.id === "yt_thinknoodles") unlockEnding(19, "Thinknoodles Fan");
     if (drop.id === "yt_doodle") unlockEnding(20, "Doodle & Arkey Prankster");
@@ -538,6 +549,14 @@ let unbeatableSeconds = 0;
 let peer = null;
 let conn = null;
 
+const BOSS_ROSTER = [
+  { name: "Titan Clockman", hp: 100 },
+  { name: "Sinister Titan Clock", hp: 125 },
+  { name: "Void Titan", hp: 150 },
+  { name: "Doodle and Arkey Ultimate", hp: 175 },
+  { name: "Celestial Telanthric Boss", hp: 200 }
+];
+
 function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
 function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
@@ -576,6 +595,7 @@ function unlockEnding(id, title) {
     save.unlockedEndings.push(id);
     save.coins += 25;
     persistSave();
+    showToast("🏆 Secret Ending #" + id + ": " + title + " (+25 Coins)!");
     appendChat("🏆 Secret Ending #" + id + " Unlocked: " + title + " (+25 Coins)!");
   }
 }
@@ -585,6 +605,13 @@ function clearMatchTimers() {
   clearInterval(bossMoveInterval);
   clearInterval(unbeatableInterval);
   clearTimeout(robberTimeout);
+}
+
+function showMatchResult(title, desc) {
+  clearMatchTimers();
+  document.getElementById("resultModalTitle").textContent = title;
+  document.getElementById("resultModalDesc").textContent = desc;
+  openModal("matchResultModal");
 }
 
 function startGame(mode) {
@@ -618,27 +645,37 @@ function startGame(mode) {
     matchTimer = setInterval(() => {
       timeLeft--;
       timerBadge.textContent = "⏱ " + timeLeft + "s";
-      if (timeLeft <= 0) { clearMatchTimers(); alert("⏱ Time's up!"); exitToMenu(); }
+      if (timeLeft <= 0) {
+        playSFX("alarm");
+        showMatchResult("⏱ Time's Up!", "You ran out of time in Fast Play!");
+      }
     }, 1000);
   } else {
     timerBadge.classList.add("hidden");
   }
 
+  // 5-Boss Moving Boss Rush
   const bossBar = document.getElementById("bossRushBar");
   if (mode === "boss") {
     bossStage = 1;
-    bossHP = 100;
+    bossHP = BOSS_ROSTER[0].hp;
     bossBar.classList.remove("hidden");
-    document.getElementById("bossTitle").textContent = "👹 STAGE 1 BOSS: Titan Clockman — HP: 100/100";
+    bossBar.innerHTML = `
+      <div id="bossTitle" style="font-weight:800;">👹 BOSS 1/5: ${BOSS_ROSTER[0].name} — HP: ${bossHP}/${bossHP}</div>
+      <button class="btn-amber" id="movingBossBtn" style="margin-top:6px;" onclick="hitMovingBoss()">⚔️ TAP MOVING TARGET!</button>
+    `;
     bossMoveInterval = setInterval(() => {
       const btn = document.getElementById("movingBossBtn");
-      const offset = Math.floor(Math.random() * 160) - 80;
-      btn.style.transform = "translateX(" + offset + "px)";
-    }, 650);
+      if (btn) {
+        const offset = Math.floor(Math.random() * 170) - 85;
+        btn.style.transform = "translateX(" + offset + "px)";
+      }
+    }, 620);
   } else {
     bossBar.classList.add("hidden");
   }
 
+  // You Literally Can't Beat This Survival Unlocks
   const unbBanner = document.getElementById("unbeatableBanner");
   if (mode === "unbeatable") {
     unbeatableSeconds = 0;
@@ -679,13 +716,14 @@ function stopRobber() {
   unlockEnding(8, "Robber Catcher");
   playSFX("win");
   persistSave();
+  showToast("🛡️ Robber Caught! +15 Coins!");
   appendChat("🛡️ You caught the Robber and earned +15 Coins!");
 }
 
 function startCustomMatch() {
   const pool = getPlayablePool();
   if (save.customDeck.length < 16) {
-    alert("Select at least 16 units in 🛠️ Deck Builder first!");
+    showToast("🛠️ Select at least 16 units in Deck Builder first!");
     openDeckModal();
     return;
   }
@@ -734,14 +772,12 @@ function handleCardClick(idx) {
       if (unit.id === "u100") unlockEnding(35, "Secret Agent Found");
       playSFX("win");
       persistSave();
-      alert("🎉 YOU WON! It was " + botSecret.emojis + " " + botSecret.name + "! (+" + reward + " Coins)");
-      exitToMenu();
+      showMatchResult("🎉 YOU WON!", "You guessed " + botSecret.emojis + " " + botSecret.name + "! (+" + reward + " Coins)");
     } else {
       save.streak = 0;
       playSFX("alarm");
       persistSave();
-      alert("❌ Wrong guess! It was " + botSecret.emojis + " " + botSecret.name + ".");
-      exitToMenu();
+      showMatchResult("❌ Wrong Guess!", "The secret unit was " + botSecret.emojis + " " + botSecret.name + ".");
     }
     return;
   }
@@ -771,7 +807,7 @@ function restoreBoard() {
 }
 
 function useWipe() {
-  if (save.wipes <= 0) { alert("No Wipes left! Buy more in the Coin Shop."); return; }
+  if (save.wipes <= 0) { showToast("❌ No Wipes left! Buy more in the Coin Shop."); return; }
   const candidates = boardUnits.filter(u => !u.eliminated && u.id !== botSecret.id);
   const half = Math.ceil(candidates.length / 2);
   candidates.sort(() => Math.random() - 0.5).slice(0, half).forEach(u => u.eliminated = true);
@@ -787,24 +823,37 @@ function useWipe() {
 function hitMovingBoss() {
   bossHP -= 25;
   playSFX("click");
-  const bosses = ["Titan Clockman", "Sinister Titan Clock", "Celestial Telanthric Boss"];
+
   if (bossHP <= 0) {
-    if (bossStage < 3) {
+    if (bossStage < 5) {
       bossStage++;
-      bossHP = 100 + bossStage * 25;
-      appendChat("🔥 Stage " + bossStage + " Boss Appeared: " + bosses[bossStage - 1] + "!");
+      const nextBoss = BOSS_ROSTER[bossStage - 1];
+      bossHP = nextBoss.hp;
+      playSFX("win");
+      showToast("🔥 BOSS " + bossStage + "/5: " + nextBoss.name + "!");
+      appendChat("🔥 BOSS " + bossStage + "/5 APPEARED: " + nextBoss.name + " (" + bossHP + " HP)!");
     } else {
       clearMatchTimers();
-      save.coins += 80;
-      unlockEnding(7, "Boss Rush Champion");
+      save.coins += 120;
+      unlockEnding(7, "5-Boss Rush Champion");
       playSFX("jackpot");
+      launchFirework("🎆");
+      launchFirework("🏆");
       persistSave();
-      alert("🏆 ALL 3 BOSSES DEFEATED! +80 Coins!");
-      exitToMenu();
+
+      const bossBar = document.getElementById("bossRushBar");
+      bossBar.innerHTML = `
+        <div style="font-size:1.15rem;font-weight:800;color:#facc15;">🏆 ALL 5 BOSSES DEFEATED! (+120 Coins)</div>
+        <div style="font-size:0.84rem;margin:4px 0 8px;">You conquered all 5 Titans & Creators!</div>
+        <button class="btn-green" onclick="exitToMenu()">🎉 Claim Rewards & Exit</button>
+      `;
       return;
     }
   }
-  document.getElementById("bossTitle").textContent = "👹 STAGE " + bossStage + " BOSS: " + bosses[bossStage - 1] + " — HP: " + bossHP;
+
+  const currentBoss = BOSS_ROSTER[bossStage - 1];
+  document.getElementById("bossTitle").textContent =
+    "👹 BOSS " + bossStage + "/5: " + currentBoss.name + " — HP: " + bossHP + "/" + currentBoss.hp;
 }
 
 function askBot(trait) {
@@ -866,7 +915,7 @@ function hostRoom() {
 
 function joinRoom() {
   const code = document.getElementById("roomCodeInput").value.trim();
-  if (code.length !== 4) { alert("Enter a 4-digit room code!"); return; }
+  if (code.length !== 4) { showToast("❌ Enter a 4-digit room code!"); return; }
   document.getElementById("mpStatusText").textContent = "Connecting to " + code + "...";
   peer = new Peer();
   peer.on("open", () => {
@@ -904,7 +953,7 @@ function launchFirework(emoji) {
 }
 
 function spinLuckyWheel() {
-  if (save.coins < 15) { alert("Need 15 Coins to spin!"); return; }
+  if (save.coins < 15) { showToast("❌ Need 15 Coins to spin!"); return; }
   save.coins -= 15;
   const prizes = [
     () => { save.coins += 40; return "🪙 +40 Coins!"; },
@@ -916,28 +965,28 @@ function spinLuckyWheel() {
   unlockEnding(22, "Lucky Wheel Winner");
   playSFX("win");
   persistSave();
-  alert("🎡 Lucky Spin Won: " + result);
+  showToast("🎡 Lucky Spin Won: " + result);
 }
 
 function redeemCode() {
   const code = document.getElementById("promoCodeInput").value.trim().toUpperCase();
-  if (!code || save.redeemedCodes.includes(code)) { alert("Invalid or already redeemed code!"); return; }
+  if (!code || save.redeemedCodes.includes(code)) { showToast("❌ Invalid or already redeemed code!"); return; }
   if (code === "YOUTUBE2027") save.coins += 150;
   else if (code === "TELANTHRIC") { save.crates.youtube += 1; save.coins += 100; }
   else if (code === "THINKNOODLES") { save.crates.youtube += 1; save.wipes += 1; }
   else if (code === "PIZZARAIN") { save.adminUnlocked = true; launchFirework("🍕"); }
-  else { alert("Unknown promo code!"); return; }
+  else { showToast("❌ Unknown promo code!"); return; }
   save.redeemedCodes.push(code);
   unlockEnding(24, "Promo Code Hunter");
   playSFX("win");
   persistSave();
-  alert("🎟️ Code " + code + " redeemed!");
+  showToast("🎟️ Code " + code + " redeemed!");
 }
 
 function openSafeModal() { openModal("safeModal"); }
 function tryCrackSafe() {
-  if (save.safeCracked) { alert("Safe already cracked!"); return; }
-  if (save.safeTries <= 0) { alert("No tries left!"); return; }
+  if (save.safeCracked) { showToast("🔓 Safe already cracked!"); return; }
+  if (save.safeTries <= 0) { showToast("❌ No tries left!"); return; }
   const guess = document.getElementById("safeGuessInput").value.trim();
   save.safeTries -= 1;
   if (guess === "207" || guess === "777") {
@@ -946,10 +995,11 @@ function tryCrackSafe() {
     save.crates.youtube += 2;
     unlockEnding(25, "Master Safe Cracker");
     playSFX("jackpot");
-    alert("🔓 SAFE UNLOCKED! +200 Coins & +2 YouTube Crates!");
+    closeModal("safeModal");
+    showToast("🔓 SAFE UNLOCKED! +200 Coins & +2 YouTube Crates!");
   } else {
     playSFX("alarm");
-    alert("❌ Wrong code! Tries left: " + save.safeTries);
+    showToast("❌ Wrong code! Tries left: " + save.safeTries);
   }
   persistSave();
 }
