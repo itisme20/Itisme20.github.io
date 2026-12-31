@@ -550,24 +550,63 @@ let peer = null;
 let conn = null;
 
 const BOSS_ROSTER = [
-  { name: "Titan Clockman", hp: 15 },
-  { name: "Sinister Titan Clock", hp: 20 },
-  { name: "Void Titan", hp: 25 },
-  { name: "Doodle and Arkey Ultimate", hp: 30 },
-  { name: "Celestial Telanthric Boss", hp: 40 }
+  { name: "Titan Clockman", sprite: "⏰👑", attack: "⏳⚡", hp: 15 },
+  { name: "Sinister Titan Clock", sprite: "😈⏰", attack: "🔮💥", hp: 20 },
+  { name: "Void Titan", sprite: "🌌👁️", attack: "🕳️⚡", hp: 25 },
+  { name: "Doodle and Arkey Ultimate", sprite: "🎭🤣", attack: "🍕🚀", hp: 30 },
+  { name: "Celestial Telanthric Boss", sprite: "🛠️🚽", attack: "🚽🔥", hp: 40 }
 ];
+
+function renderBossArena() {
+  const bossBar = document.getElementById("bossRushBar");
+  const b = BOSS_ROSTER[bossStage - 1];
+  const pct = Math.max(0, Math.round((bossHP / b.hp) * 100));
+  bossBar.innerHTML = `
+    <div class="boss-arena-header">
+      <span id="bossSpriteEl" class="boss-sprite">${b.sprite}</span>
+      <div style="text-align:left;">
+        <div id="bossTitle" style="font-weight:800;font-size:0.95rem;">👹 BOSS ${bossStage}/5: ${b.name}</div>
+        <div id="bossSubHp" style="font-size:0.8rem;color:#fde047;font-weight:700;">HP: ${bossHP} / ${b.hp} • Skibidi Boss Battle!</div>
+      </div>
+    </div>
+    <div class="boss-hp-track">
+      <div id="bossHpFill" class="boss-hp-fill" style="width:${pct}%;"></div>
+    </div>
+    <button class="btn-amber" id="movingBossBtn" style="margin-top:4px;transition:none;" onclick="hitMovingBoss(event)">⚔️ TAP MOVING TARGET (-1 HP)!</button>
+  `;
+}
 
 function moveBossTarget() {
   const btn = document.getElementById("movingBossBtn");
   const bar = document.getElementById("bossRushBar");
   if (!btn || !bar) return;
 
-  // Measure the full width of the red box minus the button width & padding
   const maxSwing = Math.max(40, (bar.clientWidth - btn.offsetWidth) / 2 - 14);
   const offsetX = Math.floor(Math.random() * (maxSwing * 2)) - maxSwing;
   const offsetY = Math.floor(Math.random() * 14) - 7;
-
   btn.style.transform = "translate(" + offsetX + "px, " + offsetY + "px)";
+
+  if (Math.random() < 0.35) {
+    const b = BOSS_ROSTER[bossStage - 1];
+    const beam = document.createElement("div");
+    beam.className = "boss-attack-beam";
+    beam.textContent = b.attack;
+    beam.style.top = (bar.getBoundingClientRect().top + 35) + "px";
+    document.body.appendChild(beam);
+    setTimeout(() => beam.remove(), 750);
+  }
+}
+
+function spawnDamagePopup(e) {
+  const pop = document.createElement("div");
+  pop.className = "dmg-popup";
+  pop.textContent = "-1 HP 💥";
+  const x = (e && e.clientX) ? e.clientX : window.innerWidth / 2;
+  const y = (e && e.clientY) ? e.clientY : 220;
+  pop.style.left = (x - 24) + "px";
+  pop.style.top = (y - 18) + "px";
+  document.body.appendChild(pop);
+  setTimeout(() => pop.remove(), 650);
 }
 
 function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
@@ -667,16 +706,13 @@ function startGame(mode) {
     timerBadge.classList.add("hidden");
   }
 
-  // Full-Arena 5-Boss Moving Boss Rush (1 HP per tap + instant millisecond teleport!)
+  // Animated Skibidi Toilet 5-Boss Rush
   const bossBar = document.getElementById("bossRushBar");
   if (mode === "boss") {
     bossStage = 1;
     bossHP = BOSS_ROSTER[0].hp;
     bossBar.classList.remove("hidden");
-    bossBar.innerHTML = `
-      <div id="bossTitle" style="font-weight:800;">👹 BOSS 1/5: ${BOSS_ROSTER[0].name} — HP: ${bossHP}/${bossHP}</div>
-      <button class="btn-amber" id="movingBossBtn" style="margin-top:10px;transition:none;" onclick="hitMovingBoss()">⚔️ TAP MOVING TARGET (-1 HP)!</button>
-    `;
+    renderBossArena();
     moveBossTarget();
     bossMoveInterval = setInterval(moveBossTarget, 750);
   } else {
@@ -828,34 +864,51 @@ function useWipe() {
   appendChat("💣 Half-Board Wipe eliminated half of the wrong units!");
 }
 
-function hitMovingBoss() {
+function hitMovingBoss(e) {
   bossHP -= 1;
   playSFX("click");
+  spawnDamagePopup(e);
 
-  // Teleport across the full red box the exact millisecond you tap it!
+  const spriteEl = document.getElementById("bossSpriteEl");
+  if (spriteEl) {
+    spriteEl.classList.remove("boss-hit-flash");
+    void spriteEl.offsetWidth;
+    spriteEl.classList.add("boss-hit-flash");
+  }
+
   moveBossTarget();
 
   if (bossHP <= 0) {
+    if (spriteEl) {
+      spriteEl.textContent = "🚽🌀";
+      spriteEl.classList.add("boss-flush-spin");
+    }
+
     if (bossStage < 5) {
       bossStage++;
       const nextBoss = BOSS_ROSTER[bossStage - 1];
       bossHP = nextBoss.hp;
       playSFX("win");
-      showToast("🔥 BOSS " + bossStage + "/5: " + nextBoss.name + "!");
-      appendChat("🔥 BOSS " + bossStage + "/5 APPEARED: " + nextBoss.name + " (" + bossHP + " HP)!");
+      showToast("🚽 FLUSHED! BOSS " + bossStage + "/5: " + nextBoss.name + "!");
+      appendChat("🚽 Boss Flushed! BOSS " + bossStage + "/5 APPEARED: " + nextBoss.name + " (" + bossHP + " HP)!");
+      setTimeout(() => {
+        renderBossArena();
+        moveBossTarget();
+      }, 450);
+      return;
     } else {
       clearMatchTimers();
       save.coins += 120;
       unlockEnding(7, "5-Boss Rush Champion");
       playSFX("jackpot");
-      launchFirework("🎆");
+      launchFirework("🚽");
       launchFirework("🏆");
       persistSave();
 
       const bossBar = document.getElementById("bossRushBar");
       bossBar.innerHTML = `
-        <div style="font-size:1.15rem;font-weight:800;color:#facc15;">🏆 ALL 5 BOSSES DEFEATED! (+120 Coins)</div>
-        <div style="font-size:0.84rem;margin:4px 0 8px;">You conquered all 5 Titans & Creators!</div>
+        <div style="font-size:1.2rem;font-weight:800;color:#facc15;">🚽🏆 ALL 5 SKIBIDI BOSSES FLUSHED! (+120 Coins)</div>
+        <div style="font-size:0.84rem;margin:4px 0 8px;">You defeated Titan Clockman, Sinister Clock, Void Titan, Doodle & Arkey, and Celestial Telanthric!</div>
         <button class="btn-green" onclick="exitToMenu()">🎉 Claim Rewards & Exit</button>
       `;
       return;
@@ -863,8 +916,11 @@ function hitMovingBoss() {
   }
 
   const currentBoss = BOSS_ROSTER[bossStage - 1];
-  document.getElementById("bossTitle").textContent =
-    "👹 BOSS " + bossStage + "/5: " + currentBoss.name + " — HP: " + bossHP + "/" + currentBoss.hp;
+  const pct = Math.max(0, Math.round((bossHP / currentBoss.hp) * 100));
+  const fill = document.getElementById("bossHpFill");
+  if (fill) fill.style.width = pct + "%";
+  const sub = document.getElementById("bossSubHp");
+  if (sub) sub.textContent = "HP: " + bossHP + " / " + currentBoss.hp + " • Skibidi Boss Battle!";
 }
 
 function askBot(trait) {
