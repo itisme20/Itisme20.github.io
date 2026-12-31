@@ -1,6 +1,6 @@
 // ==========================================
 // Ultimate TTD Guess Who! v3.1 (YouTube Update)
-// game.js - Part 1 of 3
+// game.js - Part 1 of 4
 // ==========================================
 
 const DEFAULT_SAVE = {
@@ -9,6 +9,8 @@ const DEFAULT_SAVE = {
   wipes: 1,
   boosts: 0,
   activeBoost: false,
+  sfxEnabled: true,
+  adminUnlocked: false,
   clicks: 0,
   safeTries: 3,
   safeCracked: false,
@@ -16,23 +18,14 @@ const DEFAULT_SAVE = {
   unlockedEndings: [],
   unlockedCreators: [],
   customDeck: [],
-  crates: {
-    youtube: 1,
-    blackmarket: 0,
-    contraband: 0
-  },
+  crates: { youtube: 1, blackmarket: 0, contraband: 0 },
   unlockedBgs: [
     "Default Dark-Red", "Camera Blue", "Speaker Red", "TV Purple",
     "Clock Gold", "Drill Orange", "Astro Galaxy", "Trading Plaza",
     "Neon Cyber", "Godly Aura", "YouTube Studio"
   ],
   activeBg: "Default Dark-Red",
-  quests: {
-    wins: 0,
-    cratesOpened: 0,
-    clicks: 0,
-    claimed: []
-  }
+  quests: { wins: 0, cratesOpened: 0, clicks: 0, claimed: [] }
 };
 
 let save = JSON.parse(localStorage.getItem("ttdGuessWho_v31")) || JSON.parse(JSON.stringify(DEFAULT_SAVE));
@@ -40,6 +33,55 @@ let save = JSON.parse(localStorage.getItem("ttdGuessWho_v31")) || JSON.parse(JSO
 function persistSave() {
   localStorage.setItem("ttdGuessWho_v31", JSON.stringify(save));
   updateTopStats();
+}
+
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function playSFX(type) {
+  if (!save.sfxEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    if (type === "click") {
+      osc.frequency.setValueAtTime(520, now);
+      gain.gain.setValueAtTime(0.08, now);
+      osc.start(now); osc.stop(now + 0.06);
+    } else if (type === "spin") {
+      osc.frequency.setValueAtTime(340 + Math.random() * 260, now);
+      gain.gain.setValueAtTime(0.06, now);
+      osc.start(now); osc.stop(now + 0.05);
+    } else if (type === "win") {
+      osc.frequency.setValueAtTime(523, now);
+      osc.frequency.setValueAtTime(659, now + 0.1);
+      osc.frequency.setValueAtTime(784, now + 0.2);
+      gain.gain.setValueAtTime(0.12, now);
+      osc.start(now); osc.stop(now + 0.35);
+    } else if (type === "jackpot") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(587, now);
+      osc.frequency.setValueAtTime(880, now + 0.12);
+      osc.frequency.setValueAtTime(1174, now + 0.25);
+      gain.gain.setValueAtTime(0.16, now);
+      osc.start(now); osc.stop(now + 0.5);
+    } else if (type === "alarm") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.setValueAtTime(160, now + 0.15);
+      gain.gain.setValueAtTime(0.12, now);
+      osc.start(now); osc.stop(now + 0.3);
+    }
+  } catch (e) {}
+}
+
+function toggleSound() {
+  save.sfxEnabled = !save.sfxEnabled;
+  document.getElementById("soundToggleBtn").textContent = save.sfxEnabled ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+  persistSave();
 }
 
 const BACKGROUNDS = {
@@ -53,91 +95,158 @@ const BACKGROUNDS = {
   "Trading Plaza": "linear-gradient(135deg, #06281e 0%, #047857 100%)",
   "Neon Cyber": "linear-gradient(135deg, #042f2e 0%, #0284c7 100%)",
   "Godly Aura": "linear-gradient(135deg, #3b0764 0%, #db2777 50%, #f59e0b 100%)",
-  "YouTube Studio": "linear-gradient(135deg, #18181b 0%, #991b1b 55%, #ef4444 100%)"
+  "YouTube Studio": "linear-gradient(135deg, #18181b 0%, #991b1b 55%, #ef4444 100%)",
+  "TROLL TROLL TROLL": "repeating-linear-gradient(45deg, #facc15 0px, #facc15 20px, #dc2626 20px, #dc2626 40px)"
 };
 
-// Base TTD Roster (50 Core Units)
 const BASE_UNITS = [
-  { id: "cam1", name: "Cameraman", emojis: "📷👔", type: "Camera", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Basic" },
-  { id: "cam2", name: "Titan Cameraman", emojis: "📷🛡️", type: "Camera", titan: true, flying: true, elemental: false, youtuber: false, rarity: "Mythic" },
-  { id: "cam3", name: "Upgraded Titan Cam", emojis: "📷⚡", type: "Camera", titan: true, flying: true, elemental: false, youtuber: false, rarity: "Godly" },
-  { id: "cam4", name: "Camera Helicopter", emojis: "📷🚁", type: "Camera", titan: false, flying: true, elemental: false, youtuber: false, rarity: "Rare" },
-  { id: "cam5", name: "Camera Spider", emojis: "📷🕷️", type: "Camera", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Uncommon" },
-  { id: "cam6", name: "Plungerman", emojis: "🪠📷", type: "Camera", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Legendary" },
-  { id: "cam7", name: "Glitch Cameraman", emojis: "👾📷", type: "Camera", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Mythic" },
-  { id: "cam8", name: "Santa Cameraman", emojis: "🎅📷", type: "Camera", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Legendary" },
-  { id: "spk1", name: "Speakerman", emojis: "🔊🕶️", type: "Speaker", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Basic" },
-  { id: "spk2", name: "Titan Speakerman", emojis: "🔊🔥", type: "Speaker", titan: true, flying: true, elemental: false, youtuber: false, rarity: "Mythic" },
-  { id: "spk3", name: "Upgraded Titan Spk", emojis: "🔊💥", type: "Speaker", titan: true, flying: true, elemental: false, youtuber: false, rarity: "Godly" },
-  { id: "spk4", name: "Dark Speakerman", emojis: "🗡️🔊", type: "Speaker", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Legendary" },
-  { id: "spk5", name: "DJ Speakerman", emojis: "🎧🔊", type: "Speaker", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Godly" },
-  { id: "spk6", name: "Speaker Helicopter", emojis: "🔊🚁", type: "Speaker", titan: false, flying: true, elemental: false, youtuber: false, rarity: "Rare" },
-  { id: "tv1", name: "TV Man", emojis: "📺🟣", type: "TV", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Rare" },
-  { id: "tv2", name: "Titan TV Man", emojis: "📺⚔️", type: "TV", titan: true, flying: false, elemental: false, youtuber: false, rarity: "Mythic" },
-  { id: "tv3", name: "Upgraded Titan TV", emojis: "📺👑", type: "TV", titan: true, flying: true, elemental: false, youtuber: false, rarity: "Godly" },
-  { id: "tv4", name: "TV Woman", emojis: "📺💜", type: "TV", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Legendary" },
-  { id: "tv5", name: "Chef TV Man", emojis: "👨‍🍳📺", type: "TV", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Godly" },
-  { id: "tv6", name: "Scientist TV Man", emojis: "🧪📺", type: "TV", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Mythic" },
-  { id: "clk1", name: "Clockman", emojis: "⏰🎩", type: "Clock", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Epic" },
-  { id: "clk2", name: "Titan Clockman", emojis: "⏰👑", type: "Clock", titan: true, flying: true, elemental: false, youtuber: false, rarity: "Godly" },
-  { id: "clk3", name: "Upgraded Titan Clock", emojis: "⏳🌟", type: "Clock", titan: true, flying: true, elemental: false, youtuber: false, rarity: "Ultimate" },
-  { id: "clk4", name: "Chief Clockman", emojis: "🕰️📜", type: "Clock", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Mythic" },
-  { id: "clk5", name: "Clock Spider", emojis: "⏰🕷️", type: "Clock", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Legendary" },
-  { id: "clk6", name: "Golden Future Clock", emojis: "✨⏳", type: "Clock", titan: false, flying: true, elemental: false, youtuber: false, rarity: "Godly" },
-  { id: "elm1", name: "Inferno Cameraman", emojis: "🔥📷", type: "Elemental", titan: false, flying: false, elemental: true, youtuber: false, rarity: "Mythic" },
-  { id: "elm2", name: "Frost Speakerman", emojis: "❄️🔊", type: "Elemental", titan: false, flying: false, elemental: true, youtuber: false, rarity: "Legendary" },
-  { id: "elm3", name: "Lightning TV Man", emojis: "⚡📺", type: "Elemental", titan: false, flying: true, elemental: true, youtuber: false, rarity: "Mythic" },
-  { id: "elm4", name: "Magma Titan", emojis: "🌋👹", type: "Elemental", titan: true, flying: false, elemental: true, youtuber: false, rarity: "Godly" },
-  { id: "elm5", name: "Solar Flare Clock", emojis: "☀️⏰", type: "Elemental", titan: false, flying: true, elemental: true, youtuber: false, rarity: "Godly" },
-  { id: "elm6", name: "Aqua Drillman", emojis: "🌊🔩", type: "Elemental", titan: false, flying: false, elemental: true, youtuber: false, rarity: "Epic" },
-  { id: "elm7", name: "Void Titan", emojis: "🌌👁️", type: "Elemental", titan: true, flying: true, elemental: true, youtuber: false, rarity: "Ultimate" },
-  { id: "elm8", name: "Storm Dragon", emojis: "🌩️🐉", type: "Elemental", titan: true, flying: true, elemental: true, youtuber: false, rarity: "Ultimate" },
-  { id: "drl1", name: "Drillman", emojis: "🔩🟡", type: "Other", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Rare" },
-  { id: "drl2", name: "Titan Drillman", emojis: "🔩🦖", type: "Other", titan: true, flying: false, elemental: false, youtuber: false, rarity: "Mythic" },
-  { id: "drl3", name: "Upgraded Titan Drill", emojis: "🐉🔩", type: "Other", titan: true, flying: true, elemental: false, youtuber: false, rarity: "Ultimate" },
-  { id: "oth1", name: "Green Laser Cam", emojis: "💚🔫", type: "Camera", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Epic" },
-  { id: "oth2", name: "Medic Cameraman", emojis: "➕📷", type: "Camera", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Uncommon" },
-  { id: "oth3", name: "Jetpack Cameraman", emojis: "🚀📷", type: "Camera", titan: false, flying: true, elemental: false, youtuber: false, rarity: "Rare" },
-  { id: "oth4", name: "Astro Toilet", emojis: "🛸🚽", type: "Other", titan: true, flying: true, elemental: false, youtuber: false, rarity: "Godly" },
-  { id: "oth5", name: "G-Man Toilet", emojis: "😎🚽", type: "Other", titan: true, flying: true, elemental: false, youtuber: false, rarity: "Mythic" },
-  { id: "oth6", name: "Scientist Toilet", emojis: "🥼🚽", type: "Other", titan: true, flying: false, elemental: false, youtuber: false, rarity: "Mythic" },
-  { id: "oth7", name: "Spider Toilet", emojis: "🕷️🚽", type: "Other", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Uncommon" },
-  { id: "oth8", name: "Sinister Titan Clock", emojis: "😈⏰", type: "Clock", titan: true, flying: true, elemental: true, youtuber: false, rarity: "Ultimate" },
-  { id: "oth9", name: "Hyper Titan Speakerman", emojis: "🔴🔊", type: "Speaker", titan: true, flying: true, elemental: false, youtuber: false, rarity: "Ultimate" },
-  { id: "oth10", name: "Corrupted Cameraman", emojis: "🟣📷", type: "Camera", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Godly" },
-  { id: "oth11", name: "Golden Cameraman", emojis: "🏆📷", type: "Camera", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Godly" },
-  { id: "oth12", name: "Mace Cameraman", emojis: "🔨📷", type: "Camera", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Epic" },
-  { id: "oth13", name: "Saw Upgraded Cam", emojis: "🪚📷", type: "Camera", titan: false, flying: false, elemental: false, youtuber: false, rarity: "Legendary" }
+  { id: "u01", name: "Cameraman", emojis: "📷👔", type: "Camera", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Basic" },
+  { id: "u02", name: "Large Cameraman", emojis: "📷💪", type: "Camera", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Uncommon" },
+  { id: "u03", name: "Titan Cameraman", emojis: "📷🛡️", type: "Camera", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Mythic" },
+  { id: "u04", name: "Upgraded Titan Cam", emojis: "📷⚡", type: "Camera", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u05", name: "Camera Helicopter", emojis: "📷🚁", type: "Camera", titan: false, flying: true, elemental: false, food: false, youtuber: false, rarity: "Rare" },
+  { id: "u06", name: "Camera Spider", emojis: "📷🕷️", type: "Camera", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Uncommon" },
+  { id: "u07", name: "Plungerman", emojis: "🪠📷", type: "Camera", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Legendary" },
+  { id: "u08", name: "Glitch Cameraman", emojis: "👾📷", type: "Camera", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Mythic" },
+  { id: "u09", name: "Santa Cameraman", emojis: "🎅📷", type: "Camera", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Legendary" },
+  { id: "u10", name: "Medic Cameraman", emojis: "➕📷", type: "Camera", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Uncommon" },
+  { id: "u11", name: "Jetpack Cameraman", emojis: "🚀📷", type: "Camera", titan: false, flying: true, elemental: false, food: false, youtuber: false, rarity: "Rare" },
+  { id: "u12", name: "Green Laser Cam", emojis: "💚🔫", type: "Camera", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Epic" },
+  { id: "u13", name: "Corrupted Cameraman", emojis: "🟣📷", type: "Camera", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u14", name: "Golden Cameraman", emojis: "🏆📷", type: "Camera", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u15", name: "Mace Cameraman", emojis: "🔨📷", type: "Camera", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Epic" },
+  { id: "u16", name: "Saw Upgraded Cam", emojis: "🪚📷", type: "Camera", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Legendary" },
+  { id: "u17", name: "Camera Repair Drone", emojis: "🛸🔧", type: "Camera", titan: false, flying: true, elemental: false, food: false, youtuber: false, rarity: "Legendary" },
+  { id: "u18", name: "Mafia Boss Cam", emojis: "🎩💼", type: "Camera", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u19", name: "Cyber Titan Cam", emojis: "🤖📷", type: "Camera", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Ultimate" },
+  { id: "u20", name: "Camerawoman", emojis: "📷🎯", type: "Camera", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Rare" },
+  { id: "u21", name: "Speakerman", emojis: "🔊🕶️", type: "Speaker", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Basic" },
+  { id: "u22", name: "Large Speakerman", emojis: "🔊💪", type: "Speaker", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Uncommon" },
+  { id: "u23", name: "Titan Speakerman", emojis: "🔊🔥", type: "Speaker", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Mythic" },
+  { id: "u24", name: "Upgraded Titan Spk", emojis: "🔊💥", type: "Speaker", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u25", name: "Dark Speakerman", emojis: "🗡️🔊", type: "Speaker", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Legendary" },
+  { id: "u26", name: "DJ Speakerman", emojis: "🎧🔊", type: "Speaker", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u27", name: "Speaker Helicopter", emojis: "🔊🚁", type: "Speaker", titan: false, flying: true, elemental: false, food: false, youtuber: false, rarity: "Rare" },
+  { id: "u28", name: "Speaker Spider", emojis: "🔊🕷️", type: "Speaker", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Uncommon" },
+  { id: "u29", name: "Hyper Titan Spk", emojis: "🔴🔊", type: "Speaker", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Ultimate" },
+  { id: "u30", name: "Axe Upgraded Titan Spk", emojis: "🪓🔊", type: "Speaker", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u31", name: "Speakerwoman", emojis: "🔊💃", type: "Speaker", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Epic" },
+  { id: "u32", name: "Announcer Cam", emojis: "📢📷", type: "Speaker", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Mythic" },
+  { id: "u33", name: "TV Man", emojis: "📺🟣", type: "TV", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Rare" },
+  { id: "u34", name: "Large TV Man", emojis: "📺💥", type: "TV", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Epic" },
+  { id: "u35", name: "Titan TV Man", emojis: "📺⚔️", type: "TV", titan: true, flying: false, elemental: false, food: false, youtuber: false, rarity: "Mythic" },
+  { id: "u36", name: "Upgraded Titan TV", emojis: "📺👑", type: "TV", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u37", name: "TV Woman", emojis: "📺💜", type: "TV", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Legendary" },
+  { id: "u38", name: "Scientist TV Man", emojis: "🧪📺", type: "TV", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Mythic" },
+  { id: "u39", name: "DJ TV Man", emojis: "🎵📺", type: "TV", titan: false, flying: true, elemental: false, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u40", name: "Santa TV Man", emojis: "🎅📺", type: "TV", titan: false, flying: true, elemental: false, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u41", name: "Titan Yeti TV Man", emojis: "❄️📺", type: "TV", titan: true, flying: false, elemental: true, food: false, youtuber: false, rarity: "Ultimate" },
+  { id: "u42", name: "Shadow TV Man", emojis: "🌑📺", type: "TV", titan: false, flying: true, elemental: false, food: false, youtuber: false, rarity: "Mythic" },
+  { id: "u43", name: "Clockman", emojis: "⏰🎩", type: "Clock", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Epic" },
+  { id: "u44", name: "Large Clockman", emojis: "⏰🛡️", type: "Clock", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Legendary" },
+  { id: "u45", name: "Titan Clockman", emojis: "⏰👑", type: "Clock", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u46", name: "Upgraded Titan Clock", emojis: "⏳🌟", type: "Clock", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Ultimate" },
+  { id: "u47", name: "Chief Clockman", emojis: "🕰️📜", type: "Clock", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Mythic" },
+  { id: "u48", name: "Clock Spider", emojis: "⏰🕷️", type: "Clock", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Legendary" },
+  { id: "u49", name: "Golden Future Clock", emojis: "✨⏳", type: "Clock", titan: false, flying: true, elemental: false, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u50", name: "Titan Rewind Clock", emojis: "⏪⏰", type: "Clock", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Ultimate" }
+];
+// ==========================================
+// game.js - Part 2 of 4
+// ==========================================
+
+const BASE_UNITS_B = [
+  { id: "u51", name: "Sinister Titan Clock", emojis: "😈⏰", type: "Clock", titan: true, flying: true, elemental: true, food: false, youtuber: false, rarity: "Ultimate" },
+  { id: "u52", name: "Drillman", emojis: "🔩🟡", type: "Other", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Rare" },
+  { id: "u53", name: "Large Drillman", emojis: "🔩💪", type: "Other", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Epic" },
+  { id: "u54", name: "Titan Drillman", emojis: "🔩🦖", type: "Other", titan: true, flying: false, elemental: false, food: false, youtuber: false, rarity: "Mythic" },
+  { id: "u55", name: "Upgraded Titan Drill", emojis: "🐉🔩", type: "Other", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Ultimate" },
+  { id: "u56", name: "Assassin Drillman", emojis: "🥷🔩", type: "Other", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Legendary" },
+  { id: "u57", name: "Drillwoman", emojis: "🔩💎", type: "Other", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Mythic" },
+  { id: "u58", name: "Pencilman", emojis: "✏️📄", type: "Other", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Rare" },
+  { id: "u59", name: "Titan Pencilwoman", emojis: "✏️👑", type: "Other", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u60", name: "Upgraded Titan Pencil", emojis: "🎨✏️", type: "Other", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Ultimate" },
+  { id: "u61", name: "Inferno Cameraman", emojis: "🔥📷", type: "Elemental", titan: false, flying: false, elemental: true, food: false, youtuber: false, rarity: "Mythic" },
+  { id: "u62", name: "Frost Speakerman", emojis: "❄️🔊", type: "Elemental", titan: false, flying: false, elemental: true, food: false, youtuber: false, rarity: "Legendary" },
+  { id: "u63", name: "Lightning TV Man", emojis: "⚡📺", type: "Elemental", titan: false, flying: true, elemental: true, food: false, youtuber: false, rarity: "Mythic" },
+  { id: "u64", name: "Magma Titan", emojis: "🌋👹", type: "Elemental", titan: true, flying: false, elemental: true, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u65", name: "Solar Flare Clock", emojis: "☀️⏰", type: "Elemental", titan: false, flying: true, elemental: true, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u66", name: "Aqua Drillman", emojis: "🌊🔩", type: "Elemental", titan: false, flying: false, elemental: true, food: false, youtuber: false, rarity: "Epic" },
+  { id: "u67", name: "Void Titan", emojis: "🌌👁️", type: "Elemental", titan: true, flying: true, elemental: true, food: false, youtuber: false, rarity: "Ultimate" },
+  { id: "u68", name: "Storm Dragon", emojis: "🌩️🐉", type: "Elemental", titan: true, flying: true, elemental: true, food: false, youtuber: false, rarity: "Ultimate" },
+  { id: "u69", name: "Toxic Cameraman", emojis: "☣️📷", type: "Elemental", titan: false, flying: false, elemental: true, food: false, youtuber: false, rarity: "Epic" },
+  { id: "u70", name: "Crystal Speakerman", emojis: "💎🔊", type: "Elemental", titan: false, flying: false, elemental: true, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u71", name: "Chef TV Man", emojis: "👨‍🍳📺", type: "TV", titan: false, flying: false, elemental: false, food: true, youtuber: false, rarity: "Godly" },
+  { id: "u72", name: "Pizza Cameraman", emojis: "🍕📷", type: "Camera", titan: false, flying: false, elemental: false, food: true, youtuber: false, rarity: "Epic" },
+  { id: "u73", name: "Burger Speakerman", emojis: "🍔🔊", type: "Speaker", titan: false, flying: false, elemental: false, food: true, youtuber: false, rarity: "Rare" },
+  { id: "u74", name: "Taco Clockman", emojis: "🌮⏰", type: "Clock", titan: false, flying: false, elemental: false, food: true, youtuber: false, rarity: "Legendary" },
+  { id: "u75", name: "Donut Drillman", emojis: "🍩🔩", type: "Other", titan: false, flying: false, elemental: false, food: true, youtuber: false, rarity: "Uncommon" },
+  { id: "u76", name: "Ice Cream TV Woman", emojis: "🍦📺", type: "TV", titan: false, flying: false, elemental: true, food: true, youtuber: false, rarity: "Mythic" },
+  { id: "u77", name: "Turkey Titan", emojis: "🦃👑", type: "Other", titan: true, flying: false, elemental: false, food: true, youtuber: false, rarity: "Godly" },
+  { id: "u78", name: "Cupcake Cameraman", emojis: "🧁📷", type: "Camera", titan: false, flying: false, elemental: false, food: true, youtuber: false, rarity: "Legendary" },
+  { id: "u79", name: "Astro Toilet", emojis: "🛸🚽", type: "Other", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u80", name: "G-Man Toilet", emojis: "😎🚽", type: "Other", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Mythic" },
+  { id: "u81", name: "Scientist Toilet", emojis: "🥼🚽", type: "Other", titan: true, flying: false, elemental: false, food: false, youtuber: false, rarity: "Mythic" },
+  { id: "u82", name: "Spider Toilet", emojis: "🕷️🚽", type: "Other", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Uncommon" },
+  { id: "u83", name: "Rocket Toilet", emojis: "🚀🚽", type: "Other", titan: false, flying: true, elemental: false, food: false, youtuber: false, rarity: "Rare" },
+  { id: "u84", name: "Hydra Toilet", emojis: "🐉🚽", type: "Other", titan: true, flying: false, elemental: false, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u85", name: "DJ Toilet", emojis: "🎧🚽", type: "Other", titan: true, flying: false, elemental: false, food: false, youtuber: false, rarity: "Legendary" },
+  { id: "u86", name: "Ghost Cameraman", emojis: "👻📷", type: "Camera", titan: false, flying: true, elemental: false, food: false, youtuber: false, rarity: "Legendary" },
+  { id: "u87", name: "Pumpkin Farmer Cam", emojis: "🎃📷", type: "Camera", titan: false, flying: false, elemental: false, food: true, youtuber: false, rarity: "Mythic" },
+  { id: "u88", name: "Vampire Cameraman", emojis: "🧛📷", type: "Camera", titan: false, flying: true, elemental: false, food: false, youtuber: false, rarity: "Mythic" },
+  { id: "u89", name: "Reaper Speakerman", emojis: "💀🔊", type: "Speaker", titan: false, flying: true, elemental: false, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u90", name: "Healer TV Woman", emojis: "💖📺", type: "TV", titan: false, flying: true, elemental: false, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u91", name: "Elf Cameraman", emojis: "🧝📷", type: "Camera", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Uncommon" },
+  { id: "u92", name: "Gingerbread Cam", emojis: "🍪📷", type: "Camera", titan: false, flying: false, elemental: false, food: true, youtuber: false, rarity: "Rare" },
+  { id: "u93", name: "Frost Titan Cam", emojis: "🧊📷", type: "Camera", titan: true, flying: true, elemental: true, food: false, youtuber: false, rarity: "Godly" },
+  { id: "u94", name: "Bunny Cameraman", emojis: "🐰📷", type: "Camera", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Rare" },
+  { id: "u95", name: "Egg Launcher Cam", emojis: "🥚📷", type: "Camera", titan: false, flying: false, elemental: false, food: true, youtuber: false, rarity: "Epic" },
+  { id: "u96", name: "Mecha Bunny Titan", emojis: "🤖🐰", type: "Other", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Ultimate" },
+  { id: "u97", name: "Quantum Cameraman", emojis: "⚛️📷", type: "Camera", titan: false, flying: true, elemental: true, food: false, youtuber: false, rarity: "Ultimate" },
+  { id: "u98", name: "Titan Clover Man", emojis: "🍀👑", type: "Other", titan: true, flying: true, elemental: false, food: false, youtuber: false, rarity: "Ultimate" },
+  { id: "u99", name: "Leprechaun Cam", emojis: "🌈📷", type: "Camera", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Legendary" },
+  { id: "u100", name: "Secret Agent", emojis: "🕵️🕶️", type: "Other", titan: false, flying: false, elemental: false, food: false, youtuber: false, rarity: "Ultimate" }
 ];
 
-// 17 YouTube Crate Creators (Telanthric = Sole 0.5% Celestial!)
 const YOUTUBE_CREATORS = [
-  { id: "yt_telanthric", name: "Telanthric", emojis: "🛠️🚽", type: "YouTuber", titan: true, flying: true, elemental: true, youtuber: true, rarity: "Celestial", weight: 0.5 },
-  { id: "yt_doodle", name: "Doodle and Arkey", emojis: "🎭🤣", type: "YouTuber", titan: true, flying: false, elemental: false, youtuber: true, rarity: "Ultimate", weight: 0.75 },
-  { id: "yt_iamevan", name: "iamEvan", emojis: "💻⚡", type: "YouTuber", titan: true, flying: true, elemental: true, youtuber: true, rarity: "Ultimate", weight: 0.75 },
-  { id: "yt_thinknoodles", name: "Thinknoodles", emojis: "🍜🚪", type: "YouTuber", titan: false, flying: false, elemental: false, youtuber: true, rarity: "Godly", weight: 2.0 },
-  { id: "yt_sunny", name: "Sunny and Melon", emojis: "☀️🍉", type: "YouTuber", titan: false, flying: true, elemental: true, youtuber: true, rarity: "Godly", weight: 2.0 },
-  { id: "yt_digito", name: "Digito", emojis: "🔥👑", type: "YouTuber", titan: true, flying: false, elemental: true, youtuber: true, rarity: "Godly", weight: 2.0 },
-  { id: "yt_flintt", name: "Flintt", emojis: "🔥⚡", type: "YouTuber", titan: false, flying: true, elemental: true, youtuber: true, rarity: "Godly", weight: 2.0 },
-  { id: "yt_bemmy", name: "BemmyBlox", emojis: "🦆💎", type: "YouTuber", titan: false, flying: true, elemental: false, youtuber: true, rarity: "Mythic", weight: 5.0 },
-  { id: "yt_gravy", name: "Gravycatman", emojis: "🐱🍲", type: "YouTuber", titan: true, flying: false, elemental: false, youtuber: true, rarity: "Mythic", weight: 5.0 },
-  { id: "yt_bitcoin", name: "MrBitcoin", emojis: "🪙📢", type: "YouTuber", titan: false, flying: false, elemental: false, youtuber: true, rarity: "Mythic", weight: 5.0 },
-  { id: "yt_lonnie", name: "MoreLonnie", emojis: "😎🎮", type: "YouTuber", titan: false, flying: false, elemental: false, youtuber: true, rarity: "Mythic", weight: 5.0 },
-  { id: "yt_socks", name: "Socksfor1", emojis: "🧦🚀", type: "YouTuber", titan: false, flying: true, elemental: false, youtuber: true, rarity: "Legendary", weight: 11.7 },
-  { id: "yt_taj", name: "manofTaj", emojis: "🏆⚔️", type: "YouTuber", titan: true, flying: false, elemental: false, youtuber: true, rarity: "Legendary", weight: 11.7 },
-  { id: "yt_saito", name: "SaitoBlox", emojis: "⚔️🌀", type: "YouTuber", titan: false, flying: false, elemental: true, youtuber: true, rarity: "Legendary", weight: 11.6 },
-  { id: "yt_dino", name: "DinoBlox", emojis: "🦖🧱", type: "YouTuber", titan: false, flying: false, elemental: false, youtuber: true, rarity: "Epic", weight: 11.7 },
-  { id: "yt_andy", name: "AndyBlocks", emojis: "🧱🍀", type: "YouTuber", titan: false, flying: false, elemental: false, youtuber: true, rarity: "Epic", weight: 11.7 },
-  { id: "yt_banana", name: "BananaBlocks", emojis: "🍌🧱", type: "YouTuber", titan: false, flying: false, elemental: false, youtuber: true, rarity: "Epic", weight: 11.6 }
+  { id: "yt_telanthric", name: "Telanthric", emojis: "🛠️🚽", type: "YouTuber", titan: true, flying: true, elemental: true, food: false, youtuber: true, rarity: "Celestial", weight: 0.5 },
+  { id: "yt_doodle", name: "Doodle and Arkey", emojis: "🎭🤣", type: "YouTuber", titan: true, flying: false, elemental: false, food: false, youtuber: true, rarity: "Ultimate", weight: 0.75 },
+  { id: "yt_iamevan", name: "iamEvan", emojis: "💻⚡", type: "YouTuber", titan: true, flying: true, elemental: true, food: false, youtuber: true, rarity: "Ultimate", weight: 0.75 },
+  { id: "yt_thinknoodles", name: "Thinknoodles", emojis: "🍜🚪", type: "YouTuber", titan: false, flying: false, elemental: false, food: true, youtuber: true, rarity: "Godly", weight: 2.0 },
+  { id: "yt_sunny", name: "Sunny and Melon", emojis: "☀️🍉", type: "YouTuber", titan: false, flying: true, elemental: true, food: true, youtuber: true, rarity: "Godly", weight: 2.0 },
+  { id: "yt_digito", name: "Digito", emojis: "🔥👑", type: "YouTuber", titan: true, flying: false, elemental: true, food: false, youtuber: true, rarity: "Godly", weight: 2.0 },
+  { id: "yt_flintt", name: "Flintt", emojis: "🔥⚡", type: "YouTuber", titan: false, flying: true, elemental: true, food: false, youtuber: true, rarity: "Godly", weight: 2.0 },
+  { id: "yt_bemmy", name: "BemmyBlox", emojis: "🦆💎", type: "YouTuber", titan: false, flying: true, elemental: false, food: false, youtuber: true, rarity: "Mythic", weight: 5.0 },
+  { id: "yt_gravy", name: "Gravycatman", emojis: "🐱🍲", type: "YouTuber", titan: true, flying: false, elemental: false, food: true, youtuber: true, rarity: "Mythic", weight: 5.0 },
+  { id: "yt_bitcoin", name: "MrBitcoin", emojis: "🪙📢", type: "YouTuber", titan: false, flying: false, elemental: false, food: false, youtuber: true, rarity: "Mythic", weight: 5.0 },
+  { id: "yt_lonnie", name: "MoreLonnie", emojis: "😎🎮", type: "YouTuber", titan: false, flying: false, elemental: false, food: false, youtuber: true, rarity: "Mythic", weight: 5.0 },
+  { id: "yt_socks", name: "Socksfor1", emojis: "🧦🚀", type: "YouTuber", titan: false, flying: true, elemental: false, food: false, youtuber: true, rarity: "Legendary", weight: 11.7 },
+  { id: "yt_taj", name: "manofTaj", emojis: "🏆⚔️", type: "YouTuber", titan: true, flying: false, elemental: false, food: false, youtuber: true, rarity: "Legendary", weight: 11.7 },
+  { id: "yt_saito", name: "SaitoBlox", emojis: "⚔️🌀", type: "YouTuber", titan: false, flying: false, elemental: true, food: false, youtuber: true, rarity: "Legendary", weight: 11.6 },
+  { id: "yt_dino", name: "DinoBlox", emojis: "🦖🧱", type: "YouTuber", titan: false, flying: false, elemental: false, food: false, youtuber: true, rarity: "Epic", weight: 11.7 },
+  { id: "yt_andy", name: "AndyBlocks", emojis: "🧱🍀", type: "YouTuber", titan: false, flying: false, elemental: false, food: false, youtuber: true, rarity: "Epic", weight: 11.7 },
+  { id: "yt_banana", name: "BananaBlocks", emojis: "🍌🧱", type: "YouTuber", titan: false, flying: false, elemental: false, food: true, youtuber: true, rarity: "Epic", weight: 11.6 }
+];
+
+const ENDING_NAMES = [
+  "First Victory", "Speedrunner Win", "Extreme 50 Survivor", "3-Win Streak", "10-Win Legend",
+  "Titan Hunter", "Boss Rush Champion", "Robber Catcher", "Wipe Master", "No-Wipe Purist",
+  "1-Minute Unbeatable Survivor", "5-Minute Troll Survivor", "10-Minute Admin God", "Creator Catcher", "Golden Plunger (100 Clicks)",
+  "Plunger Emperor (500 Clicks)", "Crate Beginner", "10x Crate Whale", "Thinknoodles Fan", "Doodle & Arkey Prankster",
+  "iamEvan Co-Creator", "Lucky Wheel Winner", "Firework Showman", "Promo Code Hunter", "Master Safe Cracker",
+  "Custom Deck Strategist", "Foodie Detective", "Elemental Master", "Clockwork Genius", "TV Alliance Hero",
+  "Speaker Squad Leader", "Camera Commander", "Ground Control", "Sky Patrol", "Secret Agent Found",
+  "Chef TV Gourmet", "Pizza Rain Party", "Multiplayer Winner", "2027 Celebrator", "Zero Mistakes",
+  "Last Card Standing", "Coin Collector (500)", "Rich Tycoon (2000)", "Booster User", "Background Stylist",
+  "Quest Completer", "Socksfor1 Astronaut", "BemmyBlox Trader", "Ultimate Collector", "Celestial Telanthric Jackpot!"
 ];
 
 function getPlayablePool() {
   const unlocked = YOUTUBE_CREATORS.filter(c => save.unlockedCreators.includes(c.id));
-  return [...BASE_UNITS, ...unlocked];
+  return [...BASE_UNITS, ...BASE_UNITS_B, ...unlocked];
 }
 // ==========================================
-// game.js - Part 2 of 3
-// Shop, Hover Crate Odds, Inventory & Cinematic Opening
+// game.js - Part 3 of 4
 // ==========================================
 
 const CRATE_DEFS = {
@@ -156,11 +265,11 @@ const CRATE_DEFS = {
     price: 75,
     desc: "High-tier Godly & Ultimate TTD units + bonus Half-Board Wipes!",
     pool: [
-      { id: "oth10", name: "Corrupted Cameraman", emojis: "🟣📷", rarity: "Godly", weight: 25 },
-      { id: "oth11", name: "Golden Cameraman", emojis: "🏆📷", rarity: "Godly", weight: 25 },
-      { id: "tv5", name: "Chef TV Man", emojis: "👨‍🍳📺", rarity: "Godly", weight: 25 },
-      { id: "clk3", name: "Upgraded Titan Clock", emojis: "⏳🌟", rarity: "Ultimate", weight: 15 },
-      { id: "elm7", name: "Void Titan", emojis: "🌌👁️", rarity: "Ultimate", weight: 10 }
+      { id: "u13", name: "Corrupted Cameraman", emojis: "🟣📷", rarity: "Godly", weight: 25 },
+      { id: "u14", name: "Golden Cameraman", emojis: "🏆📷", rarity: "Godly", weight: 25 },
+      { id: "u71", name: "Chef TV Man", emojis: "👨‍🍳📺", rarity: "Godly", weight: 25 },
+      { id: "u46", name: "Upgraded Titan Clock", emojis: "⏳🌟", rarity: "Ultimate", weight: 15 },
+      { id: "u67", name: "Void Titan", emojis: "🌌👁️", rarity: "Ultimate", weight: 10 }
     ]
   },
   contraband: {
@@ -172,8 +281,8 @@ const CRATE_DEFS = {
     pool: [
       { id: "jackpot_coins", name: "+250 Bonus Coins", emojis: "💰🪙", rarity: "Godly", weight: 40, isCoins: 250 },
       { id: "jackpot_wipes", name: "+3 Half-Board Wipes", emojis: "💣🔥", rarity: "Godly", weight: 30, isWipes: 3 },
-      { id: "oth8", name: "Sinister Titan Clock", emojis: "😈⏰", rarity: "Ultimate", weight: 15 },
-      { id: "oth9", name: "Hyper Titan Speakerman", emojis: "🔴🔊", rarity: "Ultimate", weight: 15 }
+      { id: "u51", name: "Sinister Titan Clock", emojis: "😈⏰", rarity: "Ultimate", weight: 15 },
+      { id: "u29", name: "Hyper Titan Spk", emojis: "🔴🔊", rarity: "Ultimate", weight: 15 }
     ]
   }
 };
@@ -219,7 +328,7 @@ function renderCrateCardHTML(crateKey, mode) {
       <button class="btn-teal" style="font-size:0.72rem;padding:4px 8px;" onclick="event.stopPropagation();document.getElementById('${oddsId}').classList.toggle('hidden')">📊 View Chances</button>
     </div>
     <div id="${oddsId}" class="hidden" style="margin-top:6px;padding:8px;background:rgba(2,6,23,0.85);border-radius:8px;font-size:0.75rem;max-height:140px;overflow-y:auto;">
-      <div style="font-weight:800;color:#facc15;margin-bottom:4px;">📊 Drop Chances:</div>
+      <div style="font-weight:800;color:#facc15;margin-bottom:4px;">📊 Exact Drop Chances:</div>
       ${oddsRows}
     </div>
     ${buttons}
@@ -227,6 +336,7 @@ function renderCrateCardHTML(crateKey, mode) {
 }
 
 function openShopModal() {
+  playSFX("click");
   document.getElementById("shopItemsList").innerHTML =
     renderCrateCardHTML("youtube", "shop") +
     renderCrateCardHTML("blackmarket", "shop") +
@@ -248,6 +358,8 @@ function buyCrates(crateKey, qty) {
   if (save.coins < cost) { alert("Not enough coins! Need " + cost + " Coins."); return; }
   save.coins -= cost;
   save.crates[crateKey] = (save.crates[crateKey] || 0) + qty;
+  if (qty >= 10) unlockEnding(18, "10x Crate Whale");
+  playSFX("win");
   persistSave();
   openShopModal();
   alert("Bought " + qty + "x " + c.name + "! Open it in your 🎒 Inventory.");
@@ -258,6 +370,7 @@ function buyShopItem(type, cost) {
   save.coins -= cost;
   if (type === "wipe") save.wipes += 2;
   if (type === "boost") save.boosts += 1;
+  playSFX("click");
   persistSave();
   openShopModal();
 }
@@ -266,11 +379,13 @@ function buyBoost() {
   if (save.coins < 45) { alert("Need 45 Coins!"); return; }
   save.coins -= 45;
   save.boosts += 1;
+  playSFX("click");
   persistSave();
   alert("⚡ Bought +1 Booster! Activate it in your 🎒 Inventory.");
 }
 
 function openInventoryModal() {
+  playSFX("click");
   const bgButtons = save.unlockedBgs.map(bg =>
     `<button class="${save.activeBg === bg ? 'btn-green' : 'btn-dark'}" style="font-size:0.72rem;padding:6px;" onclick="equipBackground('${bg}')">${save.activeBg === bg ? '✅ ' : ''}${bg}</button>`
   ).join("");
@@ -297,6 +412,7 @@ function activateInventoryBoost() {
   if (save.boosts <= 0) { alert("No boosters left!"); return; }
   save.boosts -= 1;
   save.activeBoost = true;
+  playSFX("win");
   persistSave();
   openInventoryModal();
   alert("⚡ 2x Coin & Luck Booster activated!");
@@ -326,6 +442,7 @@ function openCratesFromInventory(crateKey, qty) {
 
   save.crates[crateKey] -= qty;
   save.quests.cratesOpened += qty;
+  unlockEnding(17, "Crate Beginner");
 
   const crate = CRATE_DEFS[crateKey];
   const pulls = [];
@@ -335,6 +452,11 @@ function openCratesFromInventory(crateKey, qty) {
     if (drop.isCoins) save.coins += drop.isCoins;
     else if (drop.isWipes) save.wipes += drop.isWipes;
     else if (isNew) save.unlockedCreators.push(drop.id);
+
+    if (drop.id === "yt_telanthric") unlockEnding(50, "Celestial Telanthric Jackpot!");
+    if (drop.id === "yt_thinknoodles") unlockEnding(19, "Thinknoodles Fan");
+    if (drop.id === "yt_doodle") unlockEnding(20, "Doodle & Arkey Prankster");
+    if (drop.id === "yt_iamevan") unlockEnding(21, "iamEvan Co-Creator");
     pulls.push({ ...drop, isNew });
   }
 
@@ -363,6 +485,7 @@ function playCinematicCrateOpening(crate, pulls) {
 
   let ticks = 0;
   const spinTimer = setInterval(() => {
+    playSFX("spin");
     const sample = crate.pool[Math.floor(Math.random() * crate.pool.length)];
     reelEl.innerHTML = sample.emojis + " " + sample.name + ' <span style="font-size:0.85rem;color:#94a3b8;">(' + sample.rarity + ')</span>';
     ticks++;
@@ -382,8 +505,11 @@ function playCinematicCrateOpening(crate, pulls) {
       gridEl.classList.remove("hidden");
       closeBtn.classList.remove("hidden");
       if (bestPull.rarity === "Celestial" || bestPull.rarity === "Ultimate") {
+        playSFX("jackpot");
         launchFirework("🎆");
         launchFirework("🌟");
+      } else {
+        playSFX("win");
       }
     }
   }, 95);
@@ -393,8 +519,7 @@ function closeCinematicOverlay() {
   document.getElementById("cinematicCrateOverlay").classList.add("hidden");
 }
 // ==========================================
-// game.js - Part 3 of 3
-// Gameplay, Quick-Remove, Boss Rush, Multiplayer & Extras
+// game.js - Part 4 of 4
 // ==========================================
 
 let currentMode = "solo";
@@ -404,8 +529,12 @@ let botSecret = null;
 let guessMode = false;
 let matchTimer = null;
 let timeLeft = 90;
+let bossStage = 1;
 let bossHP = 100;
 let bossMoveInterval = null;
+let robberTimeout = null;
+let unbeatableInterval = null;
+let unbeatableSeconds = 0;
 let peer = null;
 let conn = null;
 
@@ -423,20 +552,21 @@ function updateTopStats() {
   document.getElementById("safeTriesDisplay").textContent = save.safeTries;
   const totalCrates = (save.crates.youtube || 0) + (save.crates.blackmarket || 0) + (save.crates.contraband || 0);
   document.getElementById("invCrateBadge").textContent = totalCrates;
+  if (save.adminUnlocked) document.getElementById("trollPanelBtn").classList.remove("hidden");
 }
 
 function equipBackground(name) {
   if (!BACKGROUNDS[name]) return;
   save.activeBg = name;
   document.documentElement.style.setProperty("--bg-theme", BACKGROUNDS[name]);
+  unlockEnding(45, "Background Stylist");
   persistSave();
   renderQuickBgButtons();
   if (!document.getElementById("inventoryModal").classList.contains("hidden")) openInventoryModal();
 }
 
 function renderQuickBgButtons() {
-  const grid = document.getElementById("bgButtonsGrid");
-  grid.innerHTML = Object.keys(BACKGROUNDS).slice(0, 8).map(bg =>
+  document.getElementById("bgButtonsGrid").innerHTML = Object.keys(BACKGROUNDS).slice(0, 8).map(bg =>
     `<button class="${save.activeBg === bg ? 'btn-green' : 'btn-dark'}" onclick="equipBackground('${bg}')">${bg.split(' ')[0]}</button>`
   ).join("");
 }
@@ -446,15 +576,22 @@ function unlockEnding(id, title) {
     save.unlockedEndings.push(id);
     save.coins += 25;
     persistSave();
-    appendChat("🏆 Secret Ending Unlocked: " + title + " (+25 Coins)!");
+    appendChat("🏆 Secret Ending #" + id + " Unlocked: " + title + " (+25 Coins)!");
   }
+}
+
+function clearMatchTimers() {
+  clearInterval(matchTimer);
+  clearInterval(bossMoveInterval);
+  clearInterval(unbeatableInterval);
+  clearTimeout(robberTimeout);
 }
 
 function startGame(mode) {
   currentMode = mode;
   guessMode = false;
-  clearInterval(matchTimer);
-  clearInterval(bossMoveInterval);
+  clearMatchTimers();
+  playSFX("click");
 
   const pool = getPlayablePool();
   const count = mode === "extreme50" ? Math.min(50, pool.length) : 24;
@@ -470,6 +607,7 @@ function startGame(mode) {
   document.getElementById("secretUnitName").textContent = playerSecret.emojis + " " + playerSecret.name;
   document.getElementById("matchWipeDisplay").textContent = save.wipes;
   document.getElementById("chatLog").innerHTML = "";
+  document.getElementById("robberBanner").classList.add("hidden");
   appendChat("🎮 Match started! Ask questions or eliminate wrong units.");
 
   const timerBadge = document.getElementById("timerBadge");
@@ -480,7 +618,7 @@ function startGame(mode) {
     matchTimer = setInterval(() => {
       timeLeft--;
       timerBadge.textContent = "⏱ " + timeLeft + "s";
-      if (timeLeft <= 0) { clearInterval(matchTimer); alert("⏱ Time's up!"); exitToMenu(); }
+      if (timeLeft <= 0) { clearMatchTimers(); alert("⏱ Time's up!"); exitToMenu(); }
     }, 1000);
   } else {
     timerBadge.classList.add("hidden");
@@ -488,19 +626,60 @@ function startGame(mode) {
 
   const bossBar = document.getElementById("bossRushBar");
   if (mode === "boss") {
+    bossStage = 1;
     bossHP = 100;
     bossBar.classList.remove("hidden");
-    document.getElementById("bossTitle").textContent = "👹 BOSS: Titan Clockman — HP: " + bossHP + "/100";
+    document.getElementById("bossTitle").textContent = "👹 STAGE 1 BOSS: Titan Clockman — HP: 100/100";
     bossMoveInterval = setInterval(() => {
       const btn = document.getElementById("movingBossBtn");
-      const offset = Math.floor(Math.random() * 140) - 70;
+      const offset = Math.floor(Math.random() * 160) - 80;
       btn.style.transform = "translateX(" + offset + "px)";
-    }, 700);
+    }, 650);
   } else {
     bossBar.classList.add("hidden");
   }
 
+  const unbBanner = document.getElementById("unbeatableBanner");
+  if (mode === "unbeatable") {
+    unbeatableSeconds = 0;
+    unbBanner.classList.remove("hidden");
+    unbeatableInterval = setInterval(() => {
+      unbeatableSeconds++;
+      document.getElementById("unbeatableTimerText").textContent = unbeatableSeconds + "s";
+      if (unbeatableSeconds === 60) {
+        unlockEnding(11, "1-Minute Unbeatable Survivor");
+        appendChat("🔥 1 Minute Survived! 5 Bots vs. You chaos unlocked!");
+      } else if (unbeatableSeconds === 300) {
+        unlockEnding(12, "5-Minute Troll Survivor");
+        if (!save.unlockedBgs.includes("TROLL TROLL TROLL")) save.unlockedBgs.push("TROLL TROLL TROLL");
+        equipBackground("TROLL TROLL TROLL");
+      } else if (unbeatableSeconds === 600) {
+        unlockEnding(13, "10-Minute Admin God");
+        save.adminUnlocked = true;
+        persistSave();
+      }
+    }, 1000);
+  } else {
+    unbBanner.classList.add("hidden");
+  }
+
+  robberTimeout = setTimeout(() => {
+    if (!document.getElementById("gameScreen").classList.contains("hidden")) {
+      playSFX("alarm");
+      document.getElementById("robberBanner").classList.remove("hidden");
+    }
+  }, 15000);
+
   renderBoard();
+}
+
+function stopRobber() {
+  document.getElementById("robberBanner").classList.add("hidden");
+  save.coins += 15;
+  unlockEnding(8, "Robber Catcher");
+  playSFX("win");
+  persistSave();
+  appendChat("🛡️ You caught the Robber and earned +15 Coins!");
 }
 
 function startCustomMatch() {
@@ -535,6 +714,7 @@ function renderBoard() {
 
 function handleCardClick(idx) {
   const unit = boardUnits[idx];
+  playSFX("click");
   if (guessMode) {
     guessMode = false;
     document.getElementById("guessModeBtn").textContent = "🎯 Final Guess";
@@ -545,13 +725,20 @@ function handleCardClick(idx) {
       save.quests.wins += 1;
       save.activeBoost = false;
       unlockEnding(1, "First Victory");
-      if (unit.youtuber) unlockEnding(12, "Creator Catcher");
-      if (unit.id === "yt_telanthric") unlockEnding(50, "Found the Creator!");
+      if (currentMode === "fast") unlockEnding(2, "Speedrunner Win");
+      if (currentMode === "extreme50") unlockEnding(3, "Extreme 50 Survivor");
+      if (save.streak >= 3) unlockEnding(4, "3-Win Streak");
+      if (save.streak >= 10) unlockEnding(5, "10-Win Legend");
+      if (unit.titan) unlockEnding(6, "Titan Hunter");
+      if (unit.youtuber) unlockEnding(14, "Creator Catcher");
+      if (unit.id === "u100") unlockEnding(35, "Secret Agent Found");
+      playSFX("win");
       persistSave();
       alert("🎉 YOU WON! It was " + botSecret.emojis + " " + botSecret.name + "! (+" + reward + " Coins)");
       exitToMenu();
     } else {
       save.streak = 0;
+      playSFX("alarm");
       persistSave();
       alert("❌ Wrong guess! It was " + botSecret.emojis + " " + botSecret.name + ".");
       exitToMenu();
@@ -568,9 +755,11 @@ function toggleGuessMode() {
 }
 
 function quickFilter(category) {
+  playSFX("click");
   boardUnits.forEach(u => {
     if (category === "Ground" && !u.flying) u.eliminated = true;
     else if (category === "YouTuber" && u.youtuber) u.eliminated = true;
+    else if (category === "Food" && u.food) u.eliminated = true;
     else if (u.type === category) u.eliminated = true;
   });
   renderBoard();
@@ -588,22 +777,34 @@ function useWipe() {
   candidates.sort(() => Math.random() - 0.5).slice(0, half).forEach(u => u.eliminated = true);
   save.wipes -= 1;
   document.getElementById("matchWipeDisplay").textContent = save.wipes;
+  unlockEnding(9, "Wipe Master");
+  playSFX("win");
   persistSave();
   renderBoard();
   appendChat("💣 Half-Board Wipe eliminated half of the wrong units!");
 }
 
 function hitMovingBoss() {
-  bossHP -= 20;
-  document.getElementById("bossTitle").textContent = "👹 BOSS: Titan Clockman — HP: " + Math.max(0, bossHP) + "/100";
+  bossHP -= 25;
+  playSFX("click");
+  const bosses = ["Titan Clockman", "Sinister Titan Clock", "Celestial Telanthric Boss"];
   if (bossHP <= 0) {
-    clearInterval(bossMoveInterval);
-    save.coins += 50;
-    unlockEnding(7, "Boss Slayer");
-    persistSave();
-    alert("🏆 BOSS DEFEATED! +50 Coins!");
-    exitToMenu();
+    if (bossStage < 3) {
+      bossStage++;
+      bossHP = 100 + bossStage * 25;
+      appendChat("🔥 Stage " + bossStage + " Boss Appeared: " + bosses[bossStage - 1] + "!");
+    } else {
+      clearMatchTimers();
+      save.coins += 80;
+      unlockEnding(7, "Boss Rush Champion");
+      playSFX("jackpot");
+      persistSave();
+      alert("🏆 ALL 3 BOSSES DEFEATED! +80 Coins!");
+      exitToMenu();
+      return;
+    }
   }
+  document.getElementById("bossTitle").textContent = "👹 STAGE " + bossStage + " BOSS: " + bosses[bossStage - 1] + " — HP: " + bossHP;
 }
 
 function askBot(trait) {
@@ -615,6 +816,7 @@ function askBot(trait) {
     tv: ["Is it a TV unit?", botSecret.type === "TV"],
     clock: ["Is it a Clock unit?", botSecret.type === "Clock"],
     elemental: ["Is it Elemental?", botSecret.elemental],
+    food: ["Is it a Food unit?", botSecret.food],
     youtuber: ["Is it a YouTuber?", botSecret.youtuber]
   };
   const [q, ans] = labels[trait];
@@ -644,8 +846,7 @@ function sendDirectReply(ans) {
 }
 
 function exitToMenu() {
-  clearInterval(matchTimer);
-  clearInterval(bossMoveInterval);
+  clearMatchTimers();
   document.getElementById("gameScreen").classList.add("hidden");
   document.getElementById("menuScreen").classList.remove("hidden");
 }
@@ -681,20 +882,24 @@ function joinRoom() {
 function clickToilet() {
   save.clicks += 1;
   save.quests.clicks += 1;
+  playSFX("click");
   if (save.clicks % 10 === 0) save.coins += 5;
-  if (save.clicks >= 100) unlockEnding(15, "Golden Plunger Clicker");
+  if (save.clicks >= 100) unlockEnding(15, "Golden Plunger (100 Clicks)");
+  if (save.clicks >= 500) unlockEnding(16, "Plunger Emperor (500 Clicks)");
   persistSave();
 }
 
 function launchFirework(emoji) {
-  for (let i = 0; i < 6; i++) {
+  playSFX("win");
+  unlockEnding(23, "Firework Showman");
+  for (let i = 0; i < 8; i++) {
     const el = document.createElement("div");
     el.className = "firework-particle";
     el.textContent = emoji;
     el.style.left = Math.random() * 90 + "vw";
     el.style.top = 55 + Math.random() * 30 + "vh";
     document.body.appendChild(el);
-    setTimeout(() => el.remove(), 1000);
+    setTimeout(() => el.remove(), 1050);
   }
 }
 
@@ -708,6 +913,8 @@ function spinLuckyWheel() {
     () => { save.boosts += 1; return "⚡ +1 Luck Booster!"; }
   ];
   const result = prizes[Math.floor(Math.random() * prizes.length)]();
+  unlockEnding(22, "Lucky Wheel Winner");
+  playSFX("win");
   persistSave();
   alert("🎡 Lucky Spin Won: " + result);
 }
@@ -718,8 +925,11 @@ function redeemCode() {
   if (code === "YOUTUBE2027") save.coins += 150;
   else if (code === "TELANTHRIC") { save.crates.youtube += 1; save.coins += 100; }
   else if (code === "THINKNOODLES") { save.crates.youtube += 1; save.wipes += 1; }
+  else if (code === "PIZZARAIN") { save.adminUnlocked = true; launchFirework("🍕"); }
   else { alert("Unknown promo code!"); return; }
   save.redeemedCodes.push(code);
+  unlockEnding(24, "Promo Code Hunter");
+  playSFX("win");
   persistSave();
   alert("🎟️ Code " + code + " redeemed!");
 }
@@ -735,8 +945,10 @@ function tryCrackSafe() {
     save.coins += 200;
     save.crates.youtube += 2;
     unlockEnding(25, "Master Safe Cracker");
+    playSFX("jackpot");
     alert("🔓 SAFE UNLOCKED! +200 Coins & +2 YouTube Crates!");
   } else {
+    playSFX("alarm");
     alert("❌ Wrong code! Tries left: " + save.safeTries);
   }
   persistSave();
@@ -760,10 +972,10 @@ function toggleDeckUnit(id) {
 }
 
 function openEndingsModal() {
-  document.getElementById("endingsGrid").innerHTML = Array.from({ length: 50 }, (_, i) => {
+  document.getElementById("endingsGrid").innerHTML = ENDING_NAMES.map((title, i) => {
     const id = i + 1;
     const unlocked = save.unlockedEndings.includes(id);
-    return `<div style="padding:5px;border-radius:6px;background:rgba(2,6,23,0.6);">${unlocked ? "✅ Ending #" + id : "🔒 Secret Ending #" + id}</div>`;
+    return `<div style="padding:5px;border-radius:6px;background:rgba(2,6,23,0.65);">${unlocked ? "✅ #" + id + ": " + title : "🔒 Secret Ending #" + id}</div>`;
   }).join("");
   openModal("endingsModal");
 }
