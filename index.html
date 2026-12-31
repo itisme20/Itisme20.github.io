@@ -3,15 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ultimate TTD Guess Who! — v4.0 Cinematic Boss Rush</title>
+  <title>Ultimate TTD Guess Who! — v4.1 Cinematic Boss Rush</title>
   <script src="https://unpkg.com"></script>
   <style>
     :root {
-      --bg-main: #0f172a;
-      --bg-card: #1e293b;
-      --bg-panel: #111827;
+      --bg-card: rgba(30, 41, 59, 0.92);
+      --bg-panel: rgba(15, 23, 42, 0.88);
       --text-main: #f8fafc;
-      --text-muted: #94a3b8;
       --accent-blue: #2563eb;
       --accent-green: #16a34a;
       --accent-red: #dc2626;
@@ -20,14 +18,16 @@
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      margin: 0; padding: 12px; background: var(--bg-main); color: var(--text-main);
+      margin: 0; padding: 12px;
+      background: radial-gradient(circle at 25% 15%, #9a3412 0%, #7f1d1d 45%, #1c0a14 100%);
+      color: var(--text-main);
       min-height: 100vh; transition: background 0.4s ease; overflow-x: hidden;
     }
     body.bg-camera { background: radial-gradient(circle at top, #1e3a8a, #090d16); }
-    body.bg-speaker { background: radial-gradient(circle at top, #7f1d1d, #090d16); }
+    body.bg-speaker { background: radial-gradient(circle at top, #991b1b, #090d16); }
     body.bg-tv { background: radial-gradient(circle at top, #581c87, #090d16); }
-    body.bg-clock { background: radial-gradient(circle at top, #92400e, #090d16); }
-    body.bg-drill { background: radial-gradient(circle at top, #b45309, #090d16); }
+    body.bg-clock { background: radial-gradient(circle at top, #b45309, #090d16); }
+    body.bg-drill { background: radial-gradient(circle at top, #c2410c, #090d16); }
     body.bg-astro { background: radial-gradient(circle at top, #312e81, #050811); }
     body.bg-trading { background: radial-gradient(circle at top, #065f46, #090d16); }
     body.bg-troll { background: repeating-linear-gradient(45deg, #ff0055, #ff0055 20px, #ffcc00 20px, #ffcc00 40px); }
@@ -42,10 +42,10 @@
     .shake-active { animation: screenShake 0.45s ease-in-out; }
 
     header { text-align: center; margin-bottom: 14px; }
-    .subtitle { font-size: 0.85rem; color: #cbd5e1; margin-bottom: 10px; font-weight: 600; }
+    .subtitle { font-size: 0.85rem; color: #fed7aa; margin-bottom: 10px; font-weight: 700; }
     .stats-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
     .stat-pill {
-      background: #1e293b; border: 1px solid #334155; padding: 6px 12px;
+      background: rgba(15, 23, 42, 0.88); border: 1px solid #fb923c; padding: 6px 12px;
       border-radius: 999px; font-size: 0.85rem; font-weight: 700;
     }
 
@@ -55,11 +55,12 @@
     @media (max-width: 820px) { .lobby-grid { grid-template-columns: 1fr; } }
 
     .panel {
-      background: var(--bg-card); border: 1px solid #334155; border-radius: 14px; padding: 14px;
+      background: var(--bg-card); border: 1px solid rgba(251, 146, 60, 0.35); border-radius: 14px; padding: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
     }
     .panel h2 {
       margin: 0 0 12px 0; font-size: 1rem; text-align: center;
-      border-bottom: 1px solid #334155; padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 8px;
     }
     .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -68,6 +69,7 @@
     button {
       border: none; border-radius: 8px; padding: 10px 12px; font-weight: 700;
       color: white; cursor: pointer; font-size: 0.85rem; transition: transform 0.1s, opacity 0.2s;
+      touch-action: manipulation;
     }
     button:active { transform: scale(0.96); }
     .btn-blue { background: var(--accent-blue); }
@@ -79,7 +81,7 @@
     .btn-full { width: 100%; margin-top: 8px; }
 
     .mp-box {
-      margin-top: 12px; background: var(--bg-panel); padding: 10px; border-radius: 10px; border: 1px solid #334155;
+      margin-top: 12px; background: var(--bg-panel); padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15);
     }
     .mp-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
     input[type="text"] {
@@ -87,19 +89,21 @@
       border-radius: 8px; text-align: center; font-weight: 700; width: 100%;
     }
 
-    /* Active Board & Cinematic Boss Rush Views */
     .hidden { display: none !important; }
     .view-container { max-width: 1100px; margin: 0 auto; }
 
     .toolbar {
       display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
       background: var(--bg-card); padding: 10px; border-radius: 12px; margin-bottom: 12px;
+      border: 1px solid rgba(251, 146, 60, 0.35);
     }
+    .toolbar button { padding: 7px 10px; font-size: 0.78rem; }
+
     .board-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px;
     }
     .unit-card {
-      background: #1e293b; border: 2px solid #475569; border-radius: 10px; padding: 8px;
+      background: rgba(30, 41, 59, 0.95); border: 2px solid #475569; border-radius: 10px; padding: 8px;
       text-align: center; cursor: pointer; user-select: none; transition: 0.15s;
     }
     .unit-card.eliminated { opacity: 0.22; filter: grayscale(100%); transform: scale(0.95); }
@@ -107,21 +111,22 @@
     .unit-card.rarity-celestial { border-color: #ec4899; box-shadow: 0 0 10px rgba(236,72,153,0.5); }
     .unit-icon { font-size: 2rem; display: block; margin-bottom: 4px; }
     .unit-name { font-size: 0.75rem; font-weight: 700; line-height: 1.2; }
+    .unit-tags { font-size: 0.62rem; color: #cbd5e1; margin-top: 3px; }
 
     /* Roblox Cinematic Boss Rush Stage */
     #bossRushView {
-      background: radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%);
-      border: 2px solid #4f46e5; border-radius: 16px; padding: 16px; position: relative; overflow: hidden;
+      background: radial-gradient(circle at center, #431407 0%, #1e1b4b 55%, #090d16 100%);
+      border: 2px solid #f97316; border-radius: 16px; padding: 16px; position: relative; overflow: hidden;
     }
     .cinematic-banner {
-      position: absolute; top: 0; left: 0; right: 0; background: rgba(220, 38, 38, 0.95);
+      position: absolute; top: 0; left: 0; right: 0; background: rgba(220, 38, 38, 0.96);
       color: white; font-weight: 900; text-align: center; padding: 10px; letter-spacing: 1.5px;
       font-size: 1rem; z-index: 20; transform: translateY(-100%); transition: transform 0.35s ease;
     }
     .cinematic-banner.show { transform: translateY(0); }
 
     .boss-hud {
-      background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.88); border: 1px solid #475569; border-radius: 12px;
       padding: 12px; margin-bottom: 14px;
     }
     .hp-track {
@@ -132,13 +137,11 @@
       height: 100%; background: linear-gradient(90deg, #dc2626, #f97316);
       width: 100%; transition: width 0.2s ease;
     }
-    .player-hp-fill {
-      background: linear-gradient(90deg, #16a34a, #22c55e);
-    }
+    .player-hp-fill { background: linear-gradient(90deg, #16a34a, #22c55e); }
 
     .arena-stage {
       height: 290px; background: linear-gradient(180deg, #0f172a 0%, #1e293b 65%, #334155 100%);
-      border-radius: 14px; border: 2px solid #334155; position: relative;
+      border-radius: 14px; border: 2px solid #475569; position: relative;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       cursor: crosshair; user-select: none; overflow: hidden;
     }
@@ -151,7 +154,7 @@
 
     .telegraph-bar {
       position: absolute; bottom: 12px; left: 16px; right: 16px;
-      background: rgba(220, 38, 38, 0.9); border: 2px solid #fca5a5;
+      background: rgba(220, 38, 38, 0.94); border: 2px solid #fca5a5;
       border-radius: 10px; padding: 8px 12px; text-align: center; font-weight: 800; z-index: 15;
     }
     .dmg-popup {
@@ -171,11 +174,11 @@
 
     /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
       display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 50;
     }
     .modal-box {
-      background: #1e293b; border: 1px solid #475569; border-radius: 14px;
+      background: #1e293b; border: 1px solid #fb923c; border-radius: 14px;
       width: 100%; max-width: 680px; max-height: 85vh; overflow-y: auto; padding: 16px;
     }
     .modal-header {
@@ -185,16 +188,14 @@
     .shop-card {
       background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 10px;
     }
-    #fireworkCanvas {
-      position: fixed; inset: 0; pointer-events: none; z-index: 40;
-    }
+    #fireworkCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
   </style>
 </head>
 <body>
   <canvas id="fireworkCanvas"></canvas>
 
   <header>
-    <div class="subtitle">v4.0 — Roblox Cinematic Boss Rush, 117 Units, Blaster (Lv 1–10), Full-Page Toilet Clicker & Crates!</div>
+    <div class="subtitle">v4.1 — Roblox Cinematic Boss Rush, Titan/Non-Titan Quick-Remove, 117 Units & Crates!</div>
     <div class="stats-bar">
       <div class="stat-pill">🔥 Streak: <span id="statStreak">1</span></div>
       <div class="stat-pill">🪙 Coins: <span id="statCoins">25</span></div>
@@ -209,21 +210,21 @@
     <section class="panel">
       <h2>🎮 Game Modes & Multiplayer</h2>
       <div class="btn-grid-2">
-        <button class="btn-blue" onclick="startBoardMode('solo', 24)">🎲 Solo Standard (24)</button>
-        <button class="btn-gold" onclick="startBoardMode('fast', 24)">⚡ Fast Play (1m 30s)</button>
-        <button class="btn-red" onclick="startBoardMode('extreme', 50)">🔥 50-Card Extreme</button>
-        <button class="btn-purple" onclick="startCinematicBossRush()">🎬 Boss Rush (5 Bosses)</button>
-        <button class="btn-blue" onclick="startBoardMode('custom', 24)">🛠️ Custom Deck (24)</button>
-        <button class="btn-green" onclick="openClickerView()">🚽 Toilet Clicker (3)</button>
+        <button class="btn-blue" id="btnSolo">🎲 Solo Standard (24)</button>
+        <button class="btn-gold" id="btnFast">⚡ Fast Play (1m 30s)</button>
+        <button class="btn-red" id="btnExtreme">🔥 50-Card Extreme</button>
+        <button class="btn-purple" id="btnBossRush">🎬 Boss Rush (5 Bosses)</button>
+        <button class="btn-blue" id="btnCustom">🛠️ Custom Deck (24)</button>
+        <button class="btn-green" id="btnClicker">🚽 Toilet Clicker (3)</button>
       </div>
-      <button class="btn-dark btn-full" onclick="startUnbeatableMode()">💀 You Literally Can't Beat This</button>
+      <button class="btn-dark btn-full" id="btnUnbeatable">💀 You Literally Can't Beat This</button>
 
       <div class="mp-box">
         <div style="text-align:center; font-weight:700; font-size:0.9rem;">🌐 Online Multiplayer (4-Digit Room)</div>
         <div class="mp-row">
-          <button class="btn-green" style="white-space:nowrap;" onclick="hostRoom()">🌐 Host a Game</button>
+          <button class="btn-green" style="white-space:nowrap;" id="btnHost">🌐 Host a Game</button>
           <input type="text" id="roomCodeInput" maxlength="4" value="1234" />
-          <button class="btn-green" style="white-space:nowrap;" onclick="joinRoom()">🔗 Join a Game</button>
+          <button class="btn-green" style="white-space:nowrap;" id="btnJoin">🔗 Join a Game</button>
         </div>
         <div id="mpStatus" style="text-align:center; font-size:0.8rem; color:#94a3b8; margin-top:6px;">
           Ready to host or join a 4-digit room
@@ -234,41 +235,41 @@
     <section class="panel">
       <h2>🛒 Shop, Inventory & Extras</h2>
       <div class="btn-grid-3">
-        <button class="btn-gold" onclick="openModal('shopModal')">🪙 Coin Shop</button>
-        <button class="btn-purple" onclick="openModal('invModal')">🎒 Inventory (<span id="invCount">0</span>)</button>
-        <button class="btn-green" onclick="openModal('deckModal')">🛠️ Deck Builder</button>
-        <button class="btn-blue" onclick="useWipe()">⚡ Boosts (<span id="boostCount">96</span>)</button>
-        <button class="btn-gold" onclick="openModal('secretsModal')">🏅 Endings (<span id="secretBtnCount">15</span>/50)</button>
-        <button class="btn-green" onclick="openModal('questsModal')">📋 Daily Quests</button>
+        <button class="btn-gold" id="btnShop">🪙 Coin Shop</button>
+        <button class="btn-purple" id="btnInv">🎒 Inventory (<span id="invCount">0</span>)</button>
+        <button class="btn-green" id="btnDeck">🛠️ Deck Builder</button>
+        <button class="btn-blue" id="btnBoosts">⚡ Boosts (<span id="boostCount">96</span>)</button>
+        <button class="btn-gold" id="btnSecrets">🏅 Endings (<span id="secretBtnCount">15</span>/50)</button>
+        <button class="btn-green" id="btnQuests">📋 Daily Quests</button>
       </div>
-      <button class="btn-red btn-full" onclick="luckySpin()">🎡 Lucky Spin (15 🪙)</button>
+      <button class="btn-red btn-full" id="btnSpin">🎡 Lucky Spin (15 🪙)</button>
 
       <div class="mp-box">
         <div style="text-align:center; font-weight:700; font-size:0.85rem; margin-bottom:8px;">🎆 Fun New Year's Firework Toys</div>
         <div class="btn-grid-3">
-          <button class="btn-red" onclick="launchFirework('skyrocket')">🚀 Skyrocket</button>
-          <button class="btn-gold" onclick="launchFirework('sparkler')">✨ Sparkler</button>
-          <button class="btn-purple" onclick="launchFirework('2027')">🎆 2027 Burst</button>
+          <button class="btn-red" id="btnFwSky">🚀 Skyrocket</button>
+          <button class="btn-gold" id="btnFwSpark">✨ Sparkler</button>
+          <button class="btn-purple" id="btnFw2027">🎆 2027 Burst</button>
         </div>
       </div>
 
       <div class="mp-row">
         <input type="text" id="promoInput" placeholder="ENTER BOOST CODE" />
-        <button class="btn-red" onclick="redeemCode()">Redeem</button>
-        <button class="btn-blue" onclick="openModal('codesModal')">Codes</button>
-        <button class="btn-green" onclick="openSafe()">SAFE (3)</button>
+        <button class="btn-red" id="btnRedeem">Redeem</button>
+        <button class="btn-blue" id="btnCodes">Codes</button>
+        <button class="btn-green" id="btnSafe">SAFE (3)</button>
       </div>
 
       <div style="text-align:center; font-size:0.8rem; font-weight:700; margin:10px 0 6px;">🎨 Quick Backgrounds</div>
       <div class="btn-grid-4">
-        <button class="btn-green" onclick="setBg('default')">Default</button>
-        <button class="btn-dark" onclick="setBg('camera')">Camera</button>
-        <button class="btn-dark" onclick="setBg('speaker')">Speaker</button>
-        <button class="btn-dark" onclick="setBg('tv')">TV</button>
-        <button class="btn-dark" onclick="setBg('clock')">Clock</button>
-        <button class="btn-dark" onclick="setBg('drill')">Drill</button>
-        <button class="btn-dark" onclick="setBg('astro')">Astro</button>
-        <button class="btn-dark" onclick="setBg('trading')">Trading</button>
+        <button class="btn-green" data-bg="default">Default</button>
+        <button class="btn-dark" data-bg="camera">Camera</button>
+        <button class="btn-dark" data-bg="speaker">Speaker</button>
+        <button class="btn-dark" data-bg="tv">TV</button>
+        <button class="btn-dark" data-bg="clock">Clock</button>
+        <button class="btn-dark" data-bg="drill">Drill</button>
+        <button class="btn-dark" data-bg="astro">Astro</button>
+        <button class="btn-dark" data-bg="trading">Trading</button>
       </div>
     </section>
   </main>
@@ -276,13 +277,17 @@
   <!-- GUESS WHO BOARD VIEW -->
   <section id="boardView" class="view-container hidden">
     <div class="toolbar">
-      <button class="btn-dark" onclick="returnToLobby()">⬅️ Lobby</button>
-      <button class="btn-blue" onclick="quickRemoveType('Camera')">📷 Camera</button>
-      <button class="btn-red" onclick="quickRemoveType('Speaker')">🔊 Speaker</button>
-      <button class="btn-purple" onclick="quickRemoveType('TV')">📺 TV</button>
-      <button class="btn-gold" onclick="quickRemoveType('Clock')">⏰ Clock</button>
-      <button class="btn-green" onclick="quickRemoveType('Elemental')">🔥 Elemental</button>
-      <button class="btn-gold" onclick="useWipe()">🧹 Half-Wipe</button>
+      <button class="btn-dark" id="btnBoardLobby">⬅️ Lobby</button>
+      <button class="btn-blue" data-qr-type="Camera">📷 Camera</button>
+      <button class="btn-red" data-qr-type="Speaker">🔊 Speaker</button>
+      <button class="btn-purple" data-qr-type="TV">📺 TV</button>
+      <button class="btn-gold" data-qr-type="Clock">⏰ Clock</button>
+      <button class="btn-green" data-qr-type="Elemental">🔥 Elemental</button>
+      <button class="btn-gold" id="btnQrTitan">🤖 Titan</button>
+      <button class="btn-dark" id="btnQrNonTitan">👤 Non-Titan</button>
+      <button class="btn-blue" id="btnQrFlying">🪽 Flying</button>
+      <button class="btn-dark" id="btnQrGrounded">🦶 Grounded</button>
+      <button class="btn-purple" id="btnBoardWipe">🧹 Half-Wipe</button>
       <span id="boardTimer" style="align-self:center; font-weight:800; padding:0 8px;"></span>
     </div>
     <div id="secretTargetBanner" style="text-align:center; margin-bottom:10px; font-weight:700;"></div>
@@ -294,9 +299,9 @@
     <div id="cinematicBanner" class="cinematic-banner">⚠️ WARNING: BOSS APPROACHING ⚠️</div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <button class="btn-dark" onclick="exitBossRush()">⬅️ Exit Arena</button>
+      <button class="btn-dark" id="btnExitBoss">⬅️ Exit Arena</button>
       <div style="font-weight:900; color:#facc15;">🎬 ROBLOX CINEMATIC BOSS RUSH (<span id="bossStageNum">1</span>/5)</div>
-      <button class="btn-gold" onclick="upgradeBlasterInBattle()">⬆️ Blaster Lv <span id="arenaBlasterLv">10</span></button>
+      <button class="btn-gold" id="btnUpgradeInBattle">⬆️ Blaster Lv <span id="arenaBlasterLv">10</span></button>
     </div>
 
     <div class="boss-hud">
@@ -307,7 +312,7 @@
       <div class="hp-track"><div id="bossHpBar" class="hp-fill"></div></div>
     </div>
 
-    <div id="arenaStage" class="arena-stage" onclick="fireBlasterAtBoss(event)">
+    <div id="arenaStage" class="arena-stage">
       <div id="bossPhaseBadge" style="position:absolute; top:10px; right:12px; font-size:0.75rem; font-weight:800; color:#fb923c;">PHASE 1</div>
       <div id="bossSprite" class="boss-sprite">🚽</div>
       <div id="bossDialogue" style="margin-top:10px; font-weight:800; color:#e2e8f0; text-align:center; padding:0 12px;">
@@ -324,8 +329,8 @@
           <div style="font-size:0.8rem; font-weight:800;">🛡️ Player Shield / HP: <span id="playerHpText">100</span>/100</div>
           <div class="hp-track" style="height:14px;"><div id="playerHpBar" class="hp-fill player-hp-fill"></div></div>
         </div>
-        <button class="btn-blue" style="padding:12px 18px; font-size:0.95rem;" onclick="activateShieldDodge()">⚡ DODGE / SHIELD</button>
-        <button class="btn-red" style="padding:12px 18px; font-size:0.95rem;" onclick="fireBlasterAtBoss()">🔫 BLAST!</button>
+        <button class="btn-blue" style="padding:12px 18px; font-size:0.95rem;" id="btnDodgeShield">⚡ DODGE / SHIELD</button>
+        <button class="btn-red" style="padding:12px 18px; font-size:0.95rem;" id="btnBlastBoss">🔫 BLAST!</button>
       </div>
     </div>
   </section>
@@ -333,16 +338,16 @@
   <!-- FULL-PAGE TOILET CLICKER VIEW -->
   <section id="clickerView" class="view-container panel hidden" style="text-align:center;">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <button class="btn-dark" onclick="returnToLobby()">⬅️ Lobby</button>
+      <button class="btn-dark" id="btnClickerLobby">⬅️ Lobby</button>
       <h2>🚽 Full-Page Toilet Clicker</h2>
       <div>10B Clicks = +1,000 🪙</div>
     </div>
     <div style="font-size:1.6rem; font-weight:900; margin:12px 0;">Clicks: <span id="clickCountDisplay">0</span></div>
-    <button onclick="clickToilet()" style="font-size:5rem; background:#0f172a; border:3px solid #38bdf8; border-radius:50%; width:150px; height:150px;">🚽</button>
+    <button id="btnBigToilet" style="font-size:5rem; background:#0f172a; border:3px solid #38bdf8; border-radius:50%; width:150px; height:150px;">🚽</button>
     <div class="btn-grid-3" style="margin-top:16px;">
-      <button class="btn-blue" onclick="buyClickUpgrade(1, 50)">+10/Click (50 🪙)</button>
-      <button class="btn-purple" onclick="buyClickUpgrade(2, 250)">+100/Click (250 🪙)</button>
-      <button class="btn-gold" onclick="claim10BillionReward()">Claim 10B Reward (+1,000 🪙)</button>
+      <button class="btn-blue" id="btnClickUpg1">+10/Click (50 🪙)</button>
+      <button class="btn-purple" id="btnClickUpg2">+100/Click (250 🪙)</button>
+      <button class="btn-gold" id="btnClaim10B">Claim 10B Reward (+1,000 🪙)</button>
     </div>
   </section>
 
@@ -351,17 +356,17 @@
     <div class="modal-box">
       <div class="modal-header">
         <strong>🪙 Coin Shop — Blaster Upgrade & Crates</strong>
-        <button class="btn-red" onclick="closeModal('shopModal')">✕</button>
+        <button class="btn-red" id="btnCloseShop">✕</button>
       </div>
 
       <div class="shop-card">
         <div style="display:flex; justify-content:space-between;"><strong>🎬 YouTube Creator Crate</strong><span>Owned: <span id="ownYt">0</span></span></div>
         <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">17 TTD YouTubers! Sole 0.5% Celestial Telanthric, Ultimates Doodle & Arkey + iamEvan, and Godly Thinknoodles!</div>
         <div class="btn-grid-4">
-          <button class="btn-green" onclick="buyCrate('yt', 1, 50)">1x (50 🪙)</button>
-          <button class="btn-blue" onclick="buyCrate('yt', 3, 150)">3x (150 🪙)</button>
-          <button class="btn-purple" onclick="buyCrate('yt', 5, 250)">5x (250 🪙)</button>
-          <button class="btn-gold" onclick="buyCrate('yt', 10, 500)">10x (500 🪙)</button>
+          <button class="btn-green" data-crate="yt" data-qty="1" data-cost="50">1x (50 🪙)</button>
+          <button class="btn-blue" data-crate="yt" data-qty="3" data-cost="150">3x (150 🪙)</button>
+          <button class="btn-purple" data-crate="yt" data-qty="5" data-cost="250">5x (250 🪙)</button>
+          <button class="btn-gold" data-crate="yt" data-qty="10" data-cost="500">10x (500 🪙)</button>
         </div>
       </div>
 
@@ -369,10 +374,10 @@
         <div style="display:flex; justify-content:space-between;"><strong>🏴‍☠️ Black Market Crate</strong><span>Owned: <span id="ownBm">0</span></span></div>
         <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">High-tier Godly & Ultimate TTD units + bonus Half-Board Wipes!</div>
         <div class="btn-grid-4">
-          <button class="btn-green" onclick="buyCrate('bm', 1, 75)">1x (75 🪙)</button>
-          <button class="btn-blue" onclick="buyCrate('bm', 3, 225)">3x (225 🪙)</button>
-          <button class="btn-purple" onclick="buyCrate('bm', 5, 375)">5x (375 🪙)</button>
-          <button class="btn-gold" onclick="buyCrate('bm', 10, 750)">10x (750 🪙)</button>
+          <button class="btn-green" data-crate="bm" data-qty="1" data-cost="75">1x (75 🪙)</button>
+          <button class="btn-blue" data-crate="bm" data-qty="3" data-cost="225">3x (225 🪙)</button>
+          <button class="btn-purple" data-crate="bm" data-qty="5" data-cost="375">5x (375 🪙)</button>
+          <button class="btn-gold" data-crate="bm" data-qty="10" data-cost="750">10x (750 🪙)</button>
         </div>
       </div>
 
@@ -380,36 +385,36 @@
         <div style="display:flex; justify-content:space-between;"><strong>🟠 Contraband Jackpot Crate</strong><span>Owned: <span id="ownCb">0</span></span></div>
         <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">Massive coin jackpots, bonus wipes & Ultimate Titans!</div>
         <div class="btn-grid-4">
-          <button class="btn-green" onclick="buyCrate('cb', 1, 120)">1x (120 🪙)</button>
-          <button class="btn-blue" onclick="buyCrate('cb', 3, 360)">3x (360 🪙)</button>
-          <button class="btn-purple" onclick="buyCrate('cb', 5, 600)">5x (600 🪙)</button>
-          <button class="btn-gold" onclick="buyCrate('cb', 10, 1200)">10x (1200 🪙)</button>
+          <button class="btn-green" data-crate="cb" data-qty="1" data-cost="120">1x (120 🪙)</button>
+          <button class="btn-blue" data-crate="cb" data-qty="3" data-cost="360">3x (360 🪙)</button>
+          <button class="btn-purple" data-crate="cb" data-qty="5" data-cost="600">5x (600 🪙)</button>
+          <button class="btn-gold" data-crate="cb" data-qty="10" data-cost="1200">10x (1200 🪙)</button>
         </div>
       </div>
 
       <div class="shop-card" style="display:flex; justify-content:space-between; align-items:center;">
         <div><strong>🔫 Blaster Damage Upgrade (Lv 1–10)</strong><div style="font-size:0.8rem; color:#94a3b8;">Boosts Boss Rush plasma damage!</div></div>
-        <button class="btn-gold" onclick="upgradeBlasterShop()">Upgrade (60 🪙)</button>
+        <button class="btn-gold" id="btnShopBlaster">Upgrade (60 🪙)</button>
       </div>
 
       <div class="shop-card" style="display:flex; justify-content:space-between; align-items:center;">
         <div><strong>🧹 Half-Board Wipe Pack (+2)</strong><div style="font-size:0.8rem; color:#94a3b8;">Removes half the wrong units</div></div>
-        <button class="btn-purple" onclick="buyWipePack()">Buy (40 🪙)</button>
+        <button class="btn-purple" id="btnShopWipe">Buy (40 🪙)</button>
       </div>
 
       <div class="shop-card" style="display:flex; justify-content:space-between; align-items:center;">
         <div><strong>⚡ 2x Coin & Luck Booster</strong><div style="font-size:0.8rem; color:#94a3b8;">2x Celestial/Ultimate luck + 2x win coins</div></div>
-        <button class="btn-purple" onclick="buyLuckBooster()">Buy (45 🪙)</button>
+        <button class="btn-purple" id="btnShopLuck">Buy (45 🪙)</button>
       </div>
     </div>
   </div>
 
-  <!-- GENERIC INFO MODAL (Inventory, Secrets, Quests, Codes, Deck) -->
+  <!-- GENERIC INFO MODAL -->
   <div id="infoModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
         <strong id="infoModalTitle">Details</strong>
-        <button class="btn-red" onclick="closeModal('infoModal')">✕</button>
+        <button class="btn-red" id="btnCloseInfo">✕</button>
       </div>
       <div id="infoModalBody"></div>
     </div>
