@@ -175,13 +175,12 @@
       100% { transform: translateY(-140px) scale(1.45); opacity: 0; }
     }
 
-    /* Skibidi Toilet Boss Rush Battle Animations */
-    .boss-arena-header { display: flex; justify-content: center; align-items: center; gap: 12px; margin-bottom: 6px; }
+    /* Cinematic Skibidi Toilet Boss Rush Battle Animations */
     .boss-sprite {
-      font-size: 2.6rem;
+      font-size: 3.1rem;
       display: inline-block;
       animation: bossFloat 1.2s ease-in-out infinite alternate;
-      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.6));
+      filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.65));
     }
     @keyframes bossFloat {
       0% { transform: translateY(0px) scale(1); }
@@ -189,7 +188,7 @@
     }
     .boss-hit-flash {
       animation: bossHurt 0.22s ease-out !important;
-      filter: brightness(2.4) drop-shadow(0 0 16px #ef4444) !important;
+      filter: brightness(2.4) drop-shadow(0 0 18px #ef4444) !important;
     }
     @keyframes bossHurt {
       0% { transform: translateX(-10px) rotate(-12deg) scale(1.25); }
@@ -203,7 +202,7 @@
     }
     .boss-hp-track {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       height: 12px;
       background: rgba(2, 6, 23, 0.8);
       border: 1px solid rgba(255, 255, 255, 0.25);
@@ -258,7 +257,7 @@
 
   <div class="hero-banner">
     <h1>🎬 Ultimate TTD Guess Who! — The YouTube Update</h1>
-    <p>v3.1 — 117 Units (100 TTD + 17 YouTubers!), 0.5% Celestial Telanthric, Animated Skibidi 5-Boss Rush & Cinematic Crates!</p>
+    <p>v3.1 — 117 Units (100 TTD + 17 YouTubers!), 0.5% Celestial Telanthric, Cinematic Skibidi 5-Boss Rush & Crates!</p>
     <div class="stats-row">
       <div class="stat-pill">🔥 Streak: <span id="streakDisplay">0</span></div>
       <div class="stat-pill">🪙 Coins: <span id="coinDisplay">150</span></div>
@@ -343,7 +342,7 @@
       </div>
     </div>
 
-    <div id="bossRushBar" class="event-banner hidden" style="min-height:110px;"></div>
+    <div id="bossRushBar" class="event-banner hidden" style="min-height:165px;"></div>
 
     <div id="robberBanner" class="event-banner hidden" style="background:rgba(180,83,9,0.9);border-color:#facc15;">
       <strong>🥷 ROBBER ALERT!</strong> A robber is trying to steal 25 Coins!
@@ -435,7 +434,7 @@
         <button class="btn-red" onclick="closeModal('updateModal')">✕</button>
       </div>
       <ul style="padding-left:18px;line-height:1.6;font-size:0.86rem;">
-        <li><strong>Animated Skibidi 5-Boss Rush:</strong> Includes live HP bars, floating <code>-1 HP 💥</code> damage popups, boss hit-flash & shake, Skibidi laser attacks, and spinning <code>🚽🌀</code> Toilet Flush defeats!</li>
+        <li><strong>Cinematic Skibidi 5-Boss Rush:</strong> Alliance Titans clash against G-Man Toilet, Scientist Mech, Astro Juggernaut, Sinister Clock & Celestial Telanthric with live HP bars, floating <code>-1 HP 💥</code> damage popups, and spinning <code>🚽🌀</code> Toilet Flush defeats!</li>
         <li><strong>YouTube Crate (17 Creators):</strong> Features <strong>Telanthric</strong> as the sole super-rare <strong>0.5% Celestial</strong>, <strong>Doodle and Arkey</strong> & <strong>iamEvan</strong> as Ultimates, and <strong>Thinknoodles</strong> (🍜🚪) as Godly!</li>
         <li><strong>Inventory + 1x/3x/5x/10x Crates + Hover Odds Prompt:</strong> Tap or hover any crate to view drop odds, and open crates from Inventory with full-screen cinematic animations.</li>
       </ul>
