@@ -1,5 +1,5 @@
 // ==========================================
-// Ultimate TTD Guess Who! v3.2 (Zoom-In Blaster + YouTube Update)
+// Ultimate TTD Guess Who! v3.3 (PC + Mobile Zoom-In Blaster & YouTube Update)
 // game.js - Part 1 of 4
 // ==========================================
 
@@ -530,7 +530,7 @@ function closeCinematicOverlay() {
   document.getElementById("cinematicCrateOverlay").classList.add("hidden");
 }
 // ==========================================
-// game.js - Part 4 of 4 (Zoom-In First-Person Blaster)
+// game.js - Part 4 of 4 (PC + Mobile Zoom-In Blaster)
 // ==========================================
 
 let currentMode = "solo";
@@ -636,8 +636,23 @@ function aimZoomGun(e) {
   if (gun) { gun.style.right = (92 - aimX * 0.75) + "%"; }
 }
 
+// Desktop mouse click & hold directly inside the arena aims AND fires!
+function arenaPointerDown(e) {
+  aimZoomGun(e);
+  if (e.pointerType === "mouse") {
+    startHoldFire(e);
+  }
+}
+
+function arenaPointerUp(e) {
+  if (e.pointerType === "mouse") {
+    stopHoldFire();
+  }
+}
+
 function startHoldFire(e) {
   if (e) e.preventDefault();
+  if (isFiring) return;
   isFiring = true;
   fireZoomShot();
   clearInterval(fireLoopInterval);
@@ -1190,6 +1205,21 @@ function openQuestsModal() {
   `;
   openModal("questsModal");
 }
+
+// Desktop Spacebar firing listener for Zoom-In Blaster Mode
+window.addEventListener("keydown", (e) => {
+  const overlay = document.getElementById("zoomBlasterOverlay");
+  if (e.code === "Space" && overlay && !overlay.classList.contains("hidden")) {
+    e.preventDefault();
+    startHoldFire();
+  }
+});
+
+window.addEventListener("keyup", (e) => {
+  if (e.code === "Space") {
+    stopHoldFire();
+  }
+});
 
 equipBackground(save.activeBg);
 updateTopStats();
