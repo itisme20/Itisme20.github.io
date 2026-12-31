@@ -1,5 +1,5 @@
 // ==========================================
-// Ultimate TTD Guess Who! v3.1 (YouTube Update)
+// Ultimate TTD Guess Who! v3.2 (Zoom-In Blaster + YouTube Update)
 // game.js - Part 1 of 4
 // ==========================================
 
@@ -530,7 +530,7 @@ function closeCinematicOverlay() {
   document.getElementById("cinematicCrateOverlay").classList.add("hidden");
 }
 // ==========================================
-// game.js - Part 4 of 4 (First-Person Skibidi Blaster)
+// game.js - Part 4 of 4 (Zoom-In First-Person Blaster)
 // ==========================================
 
 let currentMode = "solo";
@@ -573,81 +573,101 @@ function renderBossArena() {
   bossBar.style.padding = "10px";
 
   bossBar.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;font-weight:800;color:#fde047;margin-bottom:4px;">
-      <span>🔫 SKIBIDI BLASTER — BOSS ${bossStage}/5: ${b.name}</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;font-weight:800;color:#fde047;margin-bottom:4px;">
+      <span>🔫 BOSS ${bossStage}/5: ${b.name}</span>
       <span id="bossSubHp">HP: ${bossHP} / ${b.hp}</span>
     </div>
     <div class="boss-hp-track">
       <div id="bossHpFill" class="boss-hp-fill" style="width:${pct}%;"></div>
     </div>
-    <div id="shooterStage" class="shooter-stage"
-      onpointerdown="startFiringGun(event)"
-      onpointermove="aimGun(event)"
-      onpointerup="stopFiringGun()"
-      onpointerleave="stopFiringGun()">
-      <div style="position:absolute;top:6px;left:10px;font-size:0.7rem;color:#94a3b8;pointer-events:none;">Hold & drag finger to aim & fire (-1 HP/hit)!</div>
-      <div id="bossSpriteEl" class="shooter-boss" style="left:${bossPosX}%;top:${bossPosY}%;">${b.sprite}</div>
-      <div id="crosshairEl" class="shooter-crosshair" style="left:${aimX}%;top:${aimY}%;">🎯</div>
-      <div id="playerGunEl" class="shooter-gun" style="left:${aimX}%;">🔫</div>
+    <div style="display:flex;justify-content:center;align-items:center;gap:12px;margin-top:6px;">
+      <span style="font-size:2.3rem;">${b.sprite}</span>
+      <button class="btn-amber" style="padding:10px 16px;font-size:0.92rem;box-shadow:0 0 14px rgba(245,158,11,0.7);" onclick="openZoomBlaster()">🔍 ZOOM IN & EQUIP BLASTER 🔫</button>
     </div>
   `;
+  syncZoomOverlayUI();
+}
+
+function syncZoomOverlayUI() {
+  const b = BOSS_ROSTER[bossStage - 1];
+  if (!b) return;
+  const pct = Math.max(0, Math.round((bossHP / b.hp) * 100));
+  const nameEl = document.getElementById("zoomBossName");
+  const hpText = document.getElementById("zoomBossHpText");
+  const hpFill = document.getElementById("zoomHpFill");
+  const sprite = document.getElementById("zoomBossSprite");
+  if (nameEl) nameEl.textContent = "🔫 BOSS " + bossStage + "/5: " + b.name;
+  if (hpText) hpText.textContent = "HP: " + bossHP + " / " + b.hp;
+  if (hpFill) hpFill.style.width = pct + "%";
+  if (sprite) sprite.textContent = b.sprite;
+}
+
+function openZoomBlaster() {
+  playSFX("click");
+  syncZoomOverlayUI();
+  document.getElementById("zoomBlasterOverlay").classList.remove("hidden");
+}
+
+function closeZoomBlaster() {
+  stopHoldFire();
+  document.getElementById("zoomBlasterOverlay").classList.add("hidden");
 }
 
 function moveBossTarget() {
-  bossPosX = 14 + Math.floor(Math.random() * 72);
-  bossPosY = 24 + Math.floor(Math.random() * 44);
-  const spriteEl = document.getElementById("bossSpriteEl");
-  if (spriteEl) {
-    spriteEl.style.left = bossPosX + "%";
-    spriteEl.style.top = bossPosY + "%";
+  bossPosX = 15 + Math.floor(Math.random() * 70);
+  bossPosY = 22 + Math.floor(Math.random() * 48);
+  const sprite = document.getElementById("zoomBossSprite");
+  if (sprite) {
+    sprite.style.left = bossPosX + "%";
+    sprite.style.top = bossPosY + "%";
   }
 }
 
-function aimGun(e) {
-  const stage = document.getElementById("shooterStage");
-  if (!stage) return;
-  const rect = stage.getBoundingClientRect();
+function aimZoomGun(e) {
+  const arena = document.getElementById("zoomArena");
+  if (!arena) return;
+  const rect = arena.getBoundingClientRect();
   aimX = Math.max(6, Math.min(94, ((e.clientX - rect.left) / rect.width) * 100));
   aimY = Math.max(10, Math.min(82, ((e.clientY - rect.top) / rect.height) * 100));
 
-  const ch = document.getElementById("crosshairEl");
-  const gun = document.getElementById("playerGunEl");
+  const ch = document.getElementById("zoomCrosshair");
+  const gun = document.getElementById("zoomFpGun");
   if (ch) { ch.style.left = aimX + "%"; ch.style.top = aimY + "%"; }
-  if (gun) { gun.style.left = aimX + "%"; }
+  if (gun) { gun.style.right = (92 - aimX * 0.75) + "%"; }
 }
 
-function startFiringGun(e) {
-  aimGun(e);
+function startHoldFire(e) {
+  if (e) e.preventDefault();
   isFiring = true;
-  fireSingleShot();
+  fireZoomShot();
   clearInterval(fireLoopInterval);
   fireLoopInterval = setInterval(() => {
-    if (isFiring) fireSingleShot();
-  }, 150);
+    if (isFiring) fireZoomShot();
+  }, 130);
 }
 
-function stopFiringGun() {
+function stopHoldFire() {
   isFiring = false;
   clearInterval(fireLoopInterval);
 }
 
-function fireSingleShot() {
-  const stage = document.getElementById("shooterStage");
-  if (!stage || bossHP <= 0) return;
+function fireZoomShot() {
+  const arena = document.getElementById("zoomArena");
+  if (!arena || bossHP <= 0) return;
 
   playSFX("click");
 
-  const gun = document.getElementById("playerGunEl");
+  const gun = document.getElementById("zoomFpGun");
   if (gun) {
-    gun.style.transform = "translateX(-50%) translateY(6px) scale(1.15)";
-    setTimeout(() => { if (gun) gun.style.transform = "translateX(-50%) translateY(0) scale(1)"; }, 70);
+    gun.style.transform = "translateY(14px) rotate(12deg) scale(1.12)";
+    setTimeout(() => { if (gun) gun.style.transform = "translateY(0) rotate(0deg) scale(1)"; }, 65);
   }
 
   const bolt = document.createElement("div");
   bolt.className = "laser-bolt";
-  bolt.style.left = aimX + "%";
-  bolt.style.top = "86%";
-  stage.appendChild(bolt);
+  bolt.style.left = (aimX + 8) + "%";
+  bolt.style.top = "88%";
+  arena.appendChild(bolt);
   requestAnimationFrame(() => {
     bolt.style.left = aimX + "%";
     bolt.style.top = aimY + "%";
@@ -655,12 +675,13 @@ function fireSingleShot() {
   });
   setTimeout(() => bolt.remove(), 120);
 
-  const hitDist = Math.hypot(aimX - bossPosX, aimY - bossPosY);
-  if (hitDist <= 15) {
-    const rect = stage.getBoundingClientRect();
-    const hitClientX = rect.left + (bossPosX / 100) * rect.width;
-    const hitClientY = rect.top + (bossPosY / 100) * rect.height;
-    hitMovingBoss({ clientX: hitClientX, clientY: hitClientY });
+  const dist = Math.hypot(aimX - bossPosX, aimY - bossPosY);
+  if (dist <= 16) {
+    const rect = arena.getBoundingClientRect();
+    hitMovingBoss({
+      clientX: rect.left + (bossPosX / 100) * rect.width,
+      clientY: rect.top + (bossPosY / 100) * rect.height
+    });
   }
 }
 
@@ -935,19 +956,19 @@ function hitMovingBoss(e) {
   bossHP -= 1;
   spawnDamagePopup(e);
 
-  const spriteEl = document.getElementById("bossSpriteEl");
-  if (spriteEl) {
-    spriteEl.classList.remove("boss-hit-flash");
-    void spriteEl.offsetWidth;
-    spriteEl.classList.add("boss-hit-flash");
+  const sprite = document.getElementById("zoomBossSprite");
+  if (sprite) {
+    sprite.classList.remove("boss-hit-flash");
+    void sprite.offsetWidth;
+    sprite.classList.add("boss-hit-flash");
   }
 
   moveBossTarget();
 
   if (bossHP <= 0) {
-    if (spriteEl) {
-      spriteEl.textContent = "🚽🌀";
-      spriteEl.classList.add("boss-flush-spin");
+    if (sprite) {
+      sprite.textContent = "🚽🌀";
+      sprite.classList.add("boss-flush-spin");
     }
 
     if (bossStage < 5) {
@@ -958,12 +979,14 @@ function hitMovingBoss(e) {
       showToast("🚽 FLUSHED! BOSS " + bossStage + "/5: " + nextBoss.name + "!");
       appendChat("🚽 Boss Flushed! BOSS " + bossStage + "/5 APPEARED: " + nextBoss.name + " (" + bossHP + " HP)!");
       setTimeout(() => {
+        if (sprite) sprite.classList.remove("boss-flush-spin");
         renderBossArena();
         moveBossTarget();
       }, 500);
       return;
     } else {
       clearMatchTimers();
+      closeZoomBlaster();
       save.coins += 120;
       unlockEnding(7, "5-Boss Rush Champion");
       playSFX("jackpot");
@@ -974,19 +997,14 @@ function hitMovingBoss(e) {
       const bossBar = document.getElementById("bossRushBar");
       bossBar.innerHTML = `
         <div style="font-size:1.2rem;font-weight:800;color:#facc15;">🚽🏆 ALL 5 SKIBIDI BOSSES FLUSHED! (+120 Coins)</div>
-        <div style="font-size:0.84rem;margin:4px 0 8px;">Your blaster defeated G-Man, Scientist Mech, Astro Juggernaut, Sinister Clock & Celestial Telanthric!</div>
+        <div style="font-size:0.84rem;margin:4px 0 8px;">Your zoomed-in blaster defeated all 5 bosses!</div>
         <button class="btn-green" onclick="exitToMenu()">🎉 Claim Rewards & Exit</button>
       `;
       return;
     }
   }
 
-  const currentBoss = BOSS_ROSTER[bossStage - 1];
-  const pct = Math.max(0, Math.round((bossHP / currentBoss.hp) * 100));
-  const fill = document.getElementById("bossHpFill");
-  if (fill) fill.style.width = pct + "%";
-  const sub = document.getElementById("bossSubHp");
-  if (sub) sub.textContent = "HP: " + bossHP + " / " + currentBoss.hp;
+  renderBossArena();
 }
 
 function askBot(trait) {
@@ -1029,6 +1047,7 @@ function sendDirectReply(ans) {
 
 function exitToMenu() {
   clearMatchTimers();
+  closeZoomBlaster();
   document.getElementById("gameScreen").classList.add("hidden");
   document.getElementById("menuScreen").classList.remove("hidden");
 }
