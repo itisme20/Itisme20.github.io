@@ -530,7 +530,7 @@ function closeCinematicOverlay() {
   document.getElementById("cinematicCrateOverlay").classList.add("hidden");
 }
 // ==========================================
-// game.js - Part 4 of 4 (Cinematic Skibidi 5-Boss Battle)
+// game.js - Part 4 of 4 (First-Person Skibidi Blaster)
 // ==========================================
 
 let currentMode = "solo";
@@ -550,12 +550,19 @@ let peer = null;
 let conn = null;
 
 const BOSS_ROSTER = [
-  { name: "G-Man Skibidi Toilet", ally: "📷🛡️", sprite: "😎🚽", attack: "🟡⚡", hp: 15, bg: "linear-gradient(135deg, #1e1b4b, #7f1d1d)" },
-  { name: "Scientist Mech Toilet", ally: "🔊🔥", sprite: "🥼🚽", attack: "🧪💥", hp: 20, bg: "linear-gradient(135deg, #31102f, #991b1b)" },
-  { name: "Astro Juggernaut Toilet", ally: "📺⚔️", sprite: "🛸🚽", attack: "🔴☄️", hp: 25, bg: "linear-gradient(135deg, #090d16, #6d28d9)" },
-  { name: "Sinister Titan Clock", ally: "⏰👑", sprite: "😈⏰", attack: "⏳🌀", hp: 30, bg: "linear-gradient(135deg, #291d05, #b91c1c)" },
-  { name: "Celestial Telanthric Boss", ally: "🌌👑", sprite: "🛠️🚽", attack: "💎🔥", hp: 40, bg: "linear-gradient(135deg, #042f2e, #1d4ed8, #7e22ce)" }
+  { name: "G-Man Skibidi Toilet", sprite: "😎🚽", hp: 15, bg: "linear-gradient(135deg, #1e1b4b, #7f1d1d)" },
+  { name: "Scientist Mech Toilet", sprite: "🥼🚽", hp: 20, bg: "linear-gradient(135deg, #31102f, #991b1b)" },
+  { name: "Astro Juggernaut Toilet", sprite: "🛸🚽", hp: 25, bg: "linear-gradient(135deg, #090d16, #6d28d9)" },
+  { name: "Sinister Titan Clock", sprite: "😈⏰", hp: 30, bg: "linear-gradient(135deg, #291d05, #b91c1c)" },
+  { name: "Celestial Telanthric Boss", sprite: "🛠️🚽", hp: 40, bg: "linear-gradient(135deg, #042f2e, #1d4ed8, #7e22ce)" }
 ];
+
+let bossPosX = 50;
+let bossPosY = 42;
+let aimX = 50;
+let aimY = 42;
+let isFiring = false;
+let fireLoopInterval = null;
 
 function renderBossArena() {
   const bossBar = document.getElementById("bossRushBar");
@@ -563,51 +570,97 @@ function renderBossArena() {
   const pct = Math.max(0, Math.round((bossHP / b.hp) * 100));
   bossBar.style.background = b.bg;
   bossBar.style.border = "2px solid #facc15";
-  bossBar.style.boxShadow = "0 0 24px rgba(250, 204, 21, 0.35)";
-  bossBar.style.padding = "14px";
-  bossBar.style.minHeight = "165px";
+  bossBar.style.padding = "10px";
 
   bossBar.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;font-weight:800;color:#fde047;margin-bottom:6px;">
-      <span>🎬 CINEMATIC SKIBIDI BATTLE — STAGE ${bossStage}/5</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;font-weight:800;color:#fde047;margin-bottom:4px;">
+      <span>🔫 SKIBIDI BLASTER — BOSS ${bossStage}/5: ${b.name}</span>
       <span id="bossSubHp">HP: ${bossHP} / ${b.hp}</span>
-    </div>
-    <div style="display:flex;justify-content:space-around;align-items:center;background:rgba(2,6,23,0.65);border-radius:12px;padding:10px;margin-bottom:8px;position:relative;overflow:hidden;">
-      <div style="text-align:center;">
-        <div id="allySpriteEl" style="font-size:2.8rem;transition:transform 0.1s;">${b.ally}</div>
-        <div style="font-size:0.7rem;color:#38bdf8;font-weight:800;">ALLIANCE TITAN</div>
-      </div>
-      <div id="battleClashFx" style="font-size:1.5rem;font-weight:900;color:#facc15;">⚡ VS ⚡</div>
-      <div style="text-align:center;">
-        <div id="bossSpriteEl" class="boss-sprite" style="font-size:3.1rem;">${b.sprite}</div>
-        <div id="bossTitle" style="font-size:0.75rem;color:#fda4af;font-weight:800;">${b.name}</div>
-      </div>
     </div>
     <div class="boss-hp-track">
       <div id="bossHpFill" class="boss-hp-fill" style="width:${pct}%;"></div>
     </div>
-    <button class="btn-amber" id="movingBossBtn" style="margin-top:6px;transition:none;box-shadow:0 0 14px rgba(245,158,11,0.7);" onclick="hitMovingBoss(event)">⚔️ STRIKE BOSS (-1 HP)!</button>
+    <div id="shooterStage" class="shooter-stage"
+      onpointerdown="startFiringGun(event)"
+      onpointermove="aimGun(event)"
+      onpointerup="stopFiringGun()"
+      onpointerleave="stopFiringGun()">
+      <div style="position:absolute;top:6px;left:10px;font-size:0.7rem;color:#94a3b8;pointer-events:none;">Hold & drag finger to aim & fire (-1 HP/hit)!</div>
+      <div id="bossSpriteEl" class="shooter-boss" style="left:${bossPosX}%;top:${bossPosY}%;">${b.sprite}</div>
+      <div id="crosshairEl" class="shooter-crosshair" style="left:${aimX}%;top:${aimY}%;">🎯</div>
+      <div id="playerGunEl" class="shooter-gun" style="left:${aimX}%;">🔫</div>
+    </div>
   `;
 }
 
 function moveBossTarget() {
-  const btn = document.getElementById("movingBossBtn");
-  const bar = document.getElementById("bossRushBar");
-  if (!btn || !bar) return;
+  bossPosX = 14 + Math.floor(Math.random() * 72);
+  bossPosY = 24 + Math.floor(Math.random() * 44);
+  const spriteEl = document.getElementById("bossSpriteEl");
+  if (spriteEl) {
+    spriteEl.style.left = bossPosX + "%";
+    spriteEl.style.top = bossPosY + "%";
+  }
+}
 
-  const maxSwing = Math.max(40, (bar.clientWidth - btn.offsetWidth) / 2 - 16);
-  const offsetX = Math.floor(Math.random() * (maxSwing * 2)) - maxSwing;
-  const offsetY = Math.floor(Math.random() * 14) - 7;
-  btn.style.transform = "translate(" + offsetX + "px, " + offsetY + "px)";
+function aimGun(e) {
+  const stage = document.getElementById("shooterStage");
+  if (!stage) return;
+  const rect = stage.getBoundingClientRect();
+  aimX = Math.max(6, Math.min(94, ((e.clientX - rect.left) / rect.width) * 100));
+  aimY = Math.max(10, Math.min(82, ((e.clientY - rect.top) / rect.height) * 100));
 
-  if (Math.random() < 0.4) {
-    const b = BOSS_ROSTER[bossStage - 1];
-    const beam = document.createElement("div");
-    beam.className = "boss-attack-beam";
-    beam.textContent = b.attack;
-    beam.style.top = (bar.getBoundingClientRect().top + 55) + "px";
-    document.body.appendChild(beam);
-    setTimeout(() => beam.remove(), 750);
+  const ch = document.getElementById("crosshairEl");
+  const gun = document.getElementById("playerGunEl");
+  if (ch) { ch.style.left = aimX + "%"; ch.style.top = aimY + "%"; }
+  if (gun) { gun.style.left = aimX + "%"; }
+}
+
+function startFiringGun(e) {
+  aimGun(e);
+  isFiring = true;
+  fireSingleShot();
+  clearInterval(fireLoopInterval);
+  fireLoopInterval = setInterval(() => {
+    if (isFiring) fireSingleShot();
+  }, 150);
+}
+
+function stopFiringGun() {
+  isFiring = false;
+  clearInterval(fireLoopInterval);
+}
+
+function fireSingleShot() {
+  const stage = document.getElementById("shooterStage");
+  if (!stage || bossHP <= 0) return;
+
+  playSFX("click");
+
+  const gun = document.getElementById("playerGunEl");
+  if (gun) {
+    gun.style.transform = "translateX(-50%) translateY(6px) scale(1.15)";
+    setTimeout(() => { if (gun) gun.style.transform = "translateX(-50%) translateY(0) scale(1)"; }, 70);
+  }
+
+  const bolt = document.createElement("div");
+  bolt.className = "laser-bolt";
+  bolt.style.left = aimX + "%";
+  bolt.style.top = "86%";
+  stage.appendChild(bolt);
+  requestAnimationFrame(() => {
+    bolt.style.left = aimX + "%";
+    bolt.style.top = aimY + "%";
+    bolt.style.opacity = "0.2";
+  });
+  setTimeout(() => bolt.remove(), 120);
+
+  const hitDist = Math.hypot(aimX - bossPosX, aimY - bossPosY);
+  if (hitDist <= 15) {
+    const rect = stage.getBoundingClientRect();
+    const hitClientX = rect.left + (bossPosX / 100) * rect.width;
+    const hitClientY = rect.top + (bossPosY / 100) * rect.height;
+    hitMovingBoss({ clientX: hitClientX, clientY: hitClientY });
   }
 }
 
@@ -670,7 +723,9 @@ function clearMatchTimers() {
   clearInterval(matchTimer);
   clearInterval(bossMoveInterval);
   clearInterval(unbeatableInterval);
+  clearInterval(fireLoopInterval);
   clearTimeout(robberTimeout);
+  isFiring = false;
 }
 
 function showMatchResult(title, desc) {
@@ -727,7 +782,7 @@ function startGame(mode) {
     bossBar.classList.remove("hidden");
     renderBossArena();
     moveBossTarget();
-    bossMoveInterval = setInterval(moveBossTarget, 750);
+    bossMoveInterval = setInterval(moveBossTarget, 900);
   } else {
     bossBar.classList.add("hidden");
   }
@@ -878,19 +933,7 @@ function useWipe() {
 
 function hitMovingBoss(e) {
   bossHP -= 1;
-  playSFX("click");
   spawnDamagePopup(e);
-
-  const allyEl = document.getElementById("allySpriteEl");
-  const clashEl = document.getElementById("battleClashFx");
-  if (allyEl) {
-    allyEl.style.transform = "translateX(26px) scale(1.2)";
-    setTimeout(() => { if (allyEl) allyEl.style.transform = "translateX(0) scale(1)"; }, 140);
-  }
-  if (clashEl) {
-    clashEl.textContent = "💥🔥💥";
-    setTimeout(() => { if (clashEl) clashEl.textContent = "⚡ VS ⚡"; }, 180);
-  }
 
   const spriteEl = document.getElementById("bossSpriteEl");
   if (spriteEl) {
@@ -931,7 +974,7 @@ function hitMovingBoss(e) {
       const bossBar = document.getElementById("bossRushBar");
       bossBar.innerHTML = `
         <div style="font-size:1.2rem;font-weight:800;color:#facc15;">🚽🏆 ALL 5 SKIBIDI BOSSES FLUSHED! (+120 Coins)</div>
-        <div style="font-size:0.84rem;margin:4px 0 8px;">The Alliance defeated G-Man, Scientist Mech, Astro Juggernaut, Sinister Clock & Celestial Telanthric!</div>
+        <div style="font-size:0.84rem;margin:4px 0 8px;">Your blaster defeated G-Man, Scientist Mech, Astro Juggernaut, Sinister Clock & Celestial Telanthric!</div>
         <button class="btn-green" onclick="exitToMenu()">🎉 Claim Rewards & Exit</button>
       `;
       return;
