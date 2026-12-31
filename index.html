@@ -147,7 +147,7 @@
     .unit-tags { font-size: 0.64rem; color: #fbbf24; margin-top: 3px; font-weight: 700; }
     .unit-desc { font-size: 0.63rem; color: #cbd5e1; margin-top: 4px; line-height: 1.25; }
 
-    /* Custom Color-Morphing Evolution Chamber */
+    /* Custom Color-Morphing Evolution & Crate Unboxing Chamber */
     #evolutionOverlay {
       position: fixed; inset: 0; background: rgba(5, 8, 17, 0.94); z-index: 140;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -163,7 +163,7 @@
       50% { transform: scale(1.22) rotate(180deg); }
       100% { transform: scale(1.05) rotate(360deg); }
     }
-    .evo-orb.morphing { animation: evoSpinPulse 1.4s ease-in-out forwards; }
+    .evo-orb.morphing { animation: evoSpinPulse 1.3s ease-in-out forwards; }
 
     /* AI Opponent Chat Panel */
     .ai-chat-panel {
@@ -301,7 +301,7 @@
       <button type="button" id="btnLobbyAdmin" class="update-log-btn hidden" style="border-color:#ef4444; color:#fca5a5;" onclick="toggleAdminPanel(true)">👑 Admin</button>
       <button type="button" class="update-log-btn" onclick="openModal('updateLogModal')">📜 Update Log</button>
     </div>
-    <div class="subtitle">v5.0 — 9-Tier Rarities, Color-Morphing Evolution Forge (1% Overdrive + 4 Forge Units), Click-Based Clicker & 50K Custom Unit!</div>
+    <div class="subtitle">v5.0 — 9-Tier Rarities, Animated Crate Unboxing & Evolution Forge (1% Overdrive + 4 Forge Units) & 50K Custom Unit!</div>
     <div class="stats-bar">
       <div class="stat-pill">🔥 Streak: <span id="statStreak">1</span></div>
       <div class="stat-pill">🪙 Coins: <span id="statCoins">25</span></div>
@@ -546,13 +546,13 @@
     </div>
   </section>
 
-  <!-- CUSTOM COLOR-MORPHING EVOLUTION FORGE ANIMATION OVERLAY -->
+  <!-- CUSTOM COLOR-MORPHING EVOLUTION & CRATE UNBOXING CHAMBER OVERLAY -->
   <div id="evolutionOverlay" class="hidden">
     <div id="evoTitleBanner" style="font-size:1.5rem; font-weight:900; color:#f8fafc; letter-spacing:1.5px;">⚗️ FUSING 3 UNITS...</div>
     <div id="evoOrb" class="evo-orb">⚗️</div>
-    <div id="evoResultLabel" style="font-size:1.25rem; font-weight:900; color:#fde047; margin-bottom:6px;">Channeling Rarity Energy...</div>
-    <div id="evoSubLabel" style="font-size:0.9rem; color:#cbd5e1; max-width:420px; margin-bottom:18px;"></div>
-    <button type="button" id="evoCloseBtn" class="btn-green hidden" style="padding:12px 26px; font-size:1rem;" onclick="closeEvolutionOverlay()">✅ Collect Evolved Unit</button>
+    <div id="evoResultLabel" style="font-size:1.25rem; font-weight:900; color:#fde047; margin-bottom:6px;">Channeling Energy...</div>
+    <div id="evoSubLabel" style="font-size:0.9rem; color:#cbd5e1; max-width:440px; margin-bottom:18px; line-height:1.45;"></div>
+    <button type="button" id="evoCloseBtn" class="btn-green hidden" style="padding:12px 26px; font-size:1rem;" onclick="closeEvolutionOverlay()">✅ Collect Units</button>
   </div>
 
   <!-- HOST ADMIN TROLL PANEL OVERLAY -->
@@ -719,7 +719,6 @@
     let questionsUsed = 0;
     let cartTapCount = 0;
     let toastTimeout = null;
-    let lastCratePullSummary = '';
 
     function showToast(msg, duration = 3400) {
       const el = document.getElementById('customToast');
@@ -858,7 +857,7 @@
       } catch (e) {}
     }
 
-    // 78 Free Board Units + 17 YouTuber Crate Units + 4 Forge Exclusives = 99 Core + Variants (122 Total Index)
+    // 78 Free Board Units + YouTuber Crate Units + 4 Forge Exclusives
     const BASE_UNITS = [
       { name: 'Cameraman', type: 'Camera', icons: '📷🎥', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Standard Alliance scout with sharp lens vision.' },
       { name: 'Speakerman', type: 'Speaker', icons: '🔊🎵', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Acoustic fighter blasting rhythmic bass waves.' },
@@ -894,7 +893,6 @@
       { name: 'Thinknoodles', type: 'Camera', icons: '🍜🎥', rarity: 'godly', isTitan: false, isFlying: false, isYT: true, isUpgraded: false, desc: 'Godly TTD YouTuber serving noodle-powered rapid blasts.' }
     ];
 
-    // Build 78 Free Playable Board Units (excluding YouTubers & never spawning Celestial variants)
     const NON_YT_BASE = BASE_UNITS.filter((u) => !u.isYT);
     const FREE_BOARD_ROSTER = [...NON_YT_BASE];
     const PREFIXES = ['Golden', 'Shadow', 'Astro', 'Cosmic', 'Neon', 'Void', 'Omega'];
@@ -935,15 +933,12 @@
       });
       if (matchingIndices.length < 3) return showToast(`Need 3 ${RARITY_META[fromRarity].label} units to evolve!`);
 
-      // Remove 3 units of fromRarity
       matchingIndices.slice(0, 3).reverse().forEach((i) => state.inventory.splice(i, 1));
 
-      // 1% Super-Evolution Overdrive (+2 Tiers, capped at Ultimate!)
       const isOverdrive = Math.random() < 0.01 && fromIdx + 2 < RARITY_ORDER.length;
       const targetIdx = isOverdrive ? fromIdx + 2 : fromIdx + 1;
       const toRarity = RARITY_ORDER[targetIdx];
 
-      // Small 12% jackpot chance for Forge-Exclusive units if target tier has one!
       let evolvedUnit = null;
       if (FORGE_EXCLUSIVES[toRarity] && Math.random() < 0.12) {
         evolvedUnit = { ...FORGE_EXCLUSIVES[toRarity] };
@@ -956,7 +951,6 @@
       addUnitToInventory(evolvedUnit);
       saveGame();
 
-      // Trigger Custom Color-Morphing Evolution Animation Overlay!
       const overlay = document.getElementById('evolutionOverlay');
       const orb = document.getElementById('evoOrb');
       const banner = document.getElementById('evoTitleBanner');
@@ -992,6 +986,7 @@
           : `✨ EVOLUTION COMPLETE! (${startMeta.label} ➔ ${endMeta.label}) ✨`;
         resLabel.textContent = `${endMeta.emoji} [${endMeta.label.toUpperCase()}] ${evolvedUnit.name}`;
         subLabel.textContent = evolvedUnit.desc;
+        closeBtn.textContent = '✅ Collect Evolved Unit';
         closeBtn.classList.remove('hidden');
         launchFirework('2027');
       }, 1250);
@@ -1002,7 +997,6 @@
       renderInventoryModal();
     }
 
-    // ===== 7-DAY DAILY STREAK CHEST & UNIT INDEX =====
     function claimDailyStreak() {
       const today = new Date().toDateString();
       if (state.lastDailyDate === today) return showToast('🎁 You already claimed today’s Daily Chest! Come back tomorrow!');
@@ -1037,6 +1031,7 @@
       html += '</div>';
       document.getElementById('infoModalBody').innerHTML = html;
     }
+
     // 5 Hardcore Roblox Cinematic Bosses
     const CINEMATIC_BOSSES = [
       { name: 'Giant Boss Toilet', sprite: '🚽', maxHp: 3500, reward: 10, attackName: 'MEGA FLUSH SHOCKWAVE', introLine: 'A colossal armored toilet drops from the sky, cracking the arena floor!', phase2Line: '⚠️ PHASE 2: ARMOR PLATING + TURBO FLUSH!' },
@@ -1051,7 +1046,6 @@
       playerHp: 100, shieldActive: false, shieldCooldown: false, attackPending: false,
       attackTimer: null, telegraphTimer: null, introLocked: false, totalShots: 0
     };
-
     function hideAllViews() {
       ['lobbyView', 'boardView', 'unbeatableView', 'bossRushView', 'resultPageView', 'clickerView'].forEach((id) => {
         const el = document.getElementById(id);
@@ -1716,7 +1710,7 @@
       }
     }
 
-    // ===== SHOP, INVENTORY CRATE UNBOXING & EVOLUTION FORGE UI =====
+    // ===== SHOP, ANIMATED CRATE UNBOXING & SWAPPED INVENTORY UI =====
     function openModal(id) {
       if (id === 'invModal') renderInventoryModal();
       if (id === 'indexModal') renderUnitIndexModal();
@@ -1763,7 +1757,7 @@
 
       state.crates[type] -= count;
       const luckMult = state.luckBoostRounds > 0 ? 2 : 1;
-      let pulledLabels = [];
+      let pulledUnits = [];
       let bonusCoins = 0;
       let bonusWipes = 0;
 
@@ -1800,24 +1794,61 @@
         }
 
         addUnitToInventory(unitObj);
-        const meta = RARITY_META[unitObj.rarity] || RARITY_META.basic;
-        pulledLabels.push(`${unitObj.icons} [${meta.label.toUpperCase()}] ${unitObj.name}`);
+        pulledUnits.push(unitObj);
       }
 
       state.coins += bonusCoins;
       state.wipes += bonusWipes;
       saveGame();
-      launchFirework('sparkler');
 
-      lastCratePullSummary = `
-        <div style="background:rgba(22,163,74,0.22); border:1px solid #22c55e; border-radius:10px; padding:10px; margin-bottom:12px;">
-          <div style="font-weight:900; color:#86efac; margin-bottom:6px;">🎁 Opened ${count}x Crate(s) — You Got:</div>
-          <div style="font-size:0.85rem; line-height:1.45;">• ${pulledLabels.join('<br>• ')}</div>
-          ${bonusCoins ? `<div style="margin-top:6px; font-weight:800; color:#fde047;">🪙 Bonus Coins: +${bonusCoins}</div>` : ''}
-          ${bonusWipes ? `<div style="font-weight:800; color:#93c5fd;">🧹 Bonus Wipes: +${bonusWipes}</div>` : ''}
-        </div>
-      `;
-      renderInventoryModal();
+      const crateIcon = type === 'yt' ? '🎬' : type === 'bm' ? '🏴‍☠️' : type === 'cb' ? '🟠' : '📦';
+      const fullOrder = ['basic', 'uncommon', 'rare', 'epic', 'legendary', 'mythic', 'godly', 'ultimate', 'celestial'];
+      const bestUnit = pulledUnits.reduce((best, cur) =>
+        fullOrder.indexOf(cur.rarity) > fullOrder.indexOf(best.rarity) ? cur : best, pulledUnits[0]
+      );
+      const bestMeta = RARITY_META[bestUnit.rarity] || RARITY_META.basic;
+
+      const overlay = document.getElementById('evolutionOverlay');
+      const orb = document.getElementById('evoOrb');
+      const banner = document.getElementById('evoTitleBanner');
+      const resLabel = document.getElementById('evoResultLabel');
+      const subLabel = document.getElementById('evoSubLabel');
+      const closeBtn = document.getElementById('evoCloseBtn');
+
+      overlay.classList.remove('hidden');
+      closeBtn.classList.add('hidden');
+      banner.textContent = `${crateIcon} UNBOXING ${count}x CRATE(S)...`;
+      resLabel.textContent = 'Shaking Crate...';
+      subLabel.textContent = '';
+
+      orb.classList.remove('morphing');
+      orb.style.background = '#1e293b';
+      orb.style.boxShadow = '0 0 35px rgba(251,146,60,0.7)';
+      orb.textContent = crateIcon;
+
+      void orb.offsetWidth;
+      orb.classList.add('morphing');
+      playSFX('evolve');
+
+      setTimeout(() => {
+        orb.style.background = bestMeta.color;
+        orb.style.boxShadow = `0 0 55px ${bestMeta.glow}`;
+        orb.textContent = bestUnit.icons;
+
+        banner.textContent = `🎉 CRATE UNBOXED! (${count}x PULLED)`;
+        resLabel.textContent = `Best Pull: ${bestMeta.emoji} [${bestMeta.label.toUpperCase()}] ${bestUnit.name}`;
+        const listLines = pulledUnits.map((u) => {
+          const m = RARITY_META[u.rarity] || RARITY_META.basic;
+          return `${u.icons} [${m.label}] ${u.name}`;
+        });
+        subLabel.innerHTML = listLines.join('<br>') +
+          (bonusCoins ? `<br><strong style="color:#fde047;">+ ${bonusCoins} Bonus Coins</strong>` : '') +
+          (bonusWipes ? `<br><strong style="color:#93c5fd;">+ ${bonusWipes} Bonus Wipes</strong>` : '');
+
+        closeBtn.textContent = '✅ Collect Units';
+        closeBtn.classList.remove('hidden');
+        launchFirework('2027');
+      }, 1150);
     }
 
     function renderInventoryModal() {
@@ -1827,35 +1858,7 @@
       const bm = state.crates.bm || 0;
       const cb = state.crates.cb || 0;
 
-      const counts = {};
-      RARITY_ORDER.forEach((r) => (counts[r] = 0));
-      state.inventory.forEach((u) => {
-        if (counts[u.rarity] !== undefined) counts[u.rarity] += 1;
-      });
-
-      let forgeRows = '';
-      for (let i = 0; i < RARITY_ORDER.length - 1; i++) {
-        const r = RARITY_ORDER[i];
-        const nextR = RARITY_ORDER[i + 1];
-        const meta = RARITY_META[r];
-        const nextMeta = RARITY_META[nextR];
-        const have = counts[r];
-        forgeRows += `
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #1e293b;">
-            <span style="font-size:0.82rem;">${meta.emoji} <strong>${meta.label}</strong> (${have}/3) ➔ ${nextMeta.emoji} ${nextMeta.label}</span>
-            <button type="button" class="btn-purple" style="padding:5px 10px; min-height:30px; font-size:0.76rem;" ${have < 3 ? 'disabled' : ''} onclick="evolveRarityGroup('${r}')">⚗️ Evolve 3x</button>
-          </div>
-        `;
-      }
-
-      const forgeSection = `
-        <div class="shop-card" style="border-color:#a855f7;">
-          <div style="font-weight:900; color:#d8b4fe; margin-bottom:4px;">⚗️ Evolution Forge (Final Tier: Ultimate 🌟)</div>
-          <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:8px;">Fuse 3 units of the same rarity! Includes a 1% Overdrive chance (+2 Tiers) & 4 Forge-Exclusive units!</div>
-          ${forgeRows}
-        </div>
-      `;
-
+      // 1. UNOPENED CRATES FIRST (Top of Inventory!)
       const crateSection = `
         <div class="shop-card">
           <div style="font-weight:900; margin-bottom:8px; color:#fbbf24;">📦 Unopened Crates</div>
@@ -1890,6 +1893,36 @@
         </div>
       `;
 
+      // 2. EVOLUTION FORGE SECOND (Swapped below Unopened Crates!)
+      const counts = {};
+      RARITY_ORDER.forEach((r) => (counts[r] = 0));
+      state.inventory.forEach((u) => {
+        if (counts[u.rarity] !== undefined) counts[u.rarity] += 1;
+      });
+
+      let forgeRows = '';
+      for (let i = 0; i < RARITY_ORDER.length - 1; i++) {
+        const r = RARITY_ORDER[i];
+        const nextR = RARITY_ORDER[i + 1];
+        const meta = RARITY_META[r];
+        const nextMeta = RARITY_META[nextR];
+        const have = counts[r];
+        forgeRows += `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #1e293b;">
+            <span style="font-size:0.82rem;">${meta.emoji} <strong>${meta.label}</strong> (${have}/3) ➔ ${nextMeta.emoji} ${nextMeta.label}</span>
+            <button type="button" class="btn-purple" style="padding:5px 10px; min-height:30px; font-size:0.76rem;" ${have < 3 ? 'disabled' : ''} onclick="evolveRarityGroup('${r}')">⚗️ Evolve 3x</button>
+          </div>
+        `;
+      }
+
+      const forgeSection = `
+        <div class="shop-card" style="border-color:#a855f7;">
+          <div style="font-weight:900; color:#d8b4fe; margin-bottom:4px;">⚗️ Evolution Forge (Final Tier: Ultimate 🌟)</div>
+          <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:8px;">Fuse 3 units of the same rarity! Includes a 1% Overdrive chance (+2 Tiers) & 4 Forge-Exclusive units!</div>
+          ${forgeRows}
+        </div>
+      `;
+
       const unitsHtml = state.inventory.length
         ? state.inventory.slice().reverse().map((u) => {
             const meta = RARITY_META[u.rarity] || RARITY_META.basic;
@@ -1898,7 +1931,7 @@
         : '<p style="color:#94a3b8;">No units yet! Open crates above to start collecting and evolving.</p>';
 
       document.getElementById('infoModalBody').innerHTML =
-        lastCratePullSummary + forgeSection + crateSection +
+        crateSection + forgeSection +
         `<div style="font-weight:800; margin:10px 0 6px;">🏆 Your Units (${state.inventory.length})</div>` + unitsHtml;
     }
 
@@ -2076,7 +2109,7 @@
     function renderUpdateLogModal() {
       document.getElementById('infoModalTitle').textContent = '📜 Update Log (Spoiler-Free)';
       document.getElementById('infoModalBody').innerHTML = `
-        <div class="shop-card"><strong>⚗️ v5.0 (Part 1) — 9-Tier Rarities, Color-Morphing Evolution Forge & 50K Custom Unit</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Added all 9 TTD rarities (Basic through Ultimate + sole Celestial Telanthric), custom color-morphing Evolution animations with 1% Overdrive (+2 tiers) and 4 Forge-exclusive units, click-based Toilet Clicker upgrades with a 50,000-click custom-named unit, 7-Day Daily Streak Chest, and Unit Index!</div></div>
+        <div class="shop-card"><strong>⚗️ v5.0 — 9-Tier Rarities, Animated Crate Unboxing & Evolution Forge & 50K Custom Unit</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Added all 9 TTD rarities (Basic through Ultimate + sole Celestial Telanthric), animated Crate Unboxing Chamber, color-morphing Evolution animations with 1% Overdrive (+2 tiers) and 4 Forge-exclusive units, click-based Toilet Clicker upgrades with a 50,000-click custom-named unit, 7-Day Daily Streak Chest, and Unit Index!</div></div>
         <div class="shop-card"><strong>🎬 v4.9 — Desktop Adaptive Scaling, Unlimited Smart AI Chat & Hardcore Boss Rush</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Added big desktop screen scaling while keeping iPad layout intact, unlimited smart AI questions, reliable 🎯 GUESS buttons, pure blank void endurance milestones, Hardcore Boss Rush, and Inventory crate unboxing!</div></div>
       `;
     }
