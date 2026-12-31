@@ -1,5 +1,5 @@
 // ==========================================
-// Ultimate TTD Guess Who! v3.4 (Blaster Damage Upgrades + YouTube Update)
+// Ultimate TTD Guess Who! v3.5 (Pinned Coin Shop Upgrades + YouTube Update)
 // game.js - Part 1 of 4
 // ==========================================
 
@@ -352,18 +352,20 @@ function openShopModal() {
   const lvl = save.blasterLevel || 1;
   const upgCost = lvl * 40;
   const vis = getBlasterVisuals();
-  const upgBtn = lvl >= 10
-    ? `<button class="btn-green" disabled>🌟 MAX LV 10</button>`
-    : `<button class="btn-amber" onclick="upgradeBlasterDamage()">⬆️ Upgrade (${upgCost}🪙)</button>`;
-
-  document.getElementById("shopItemsList").innerHTML =
-    `<div class="inv-section" style="border:2px solid #facc15;background:rgba(245,158,11,0.12);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+  const upgBox = document.getElementById("shopBlasterUpgradeBox");
+  if (upgBox) {
+    const upgBtn = lvl >= 10
+      ? `<button class="btn-green" disabled>🌟 MAX LV 10</button>`
+      : `<button class="btn-amber" onclick="upgradeBlasterDamage()">⬆️ Upgrade (${upgCost}🪙)</button>`;
+    upgBox.innerHTML = `
       <div>
         <strong style="color:#facc15;">${vis.icon} Blaster Damage Upgrade (Lv ${lvl}/10)</strong>
-        <div style="font-size:0.76rem;color:#e2e8f0;margin-top:2px;">Currently deals <strong>${lvl} DMG</strong> per laser shot in Boss Rush! (Evolves at Lv 3, 5 &amp; 8)</div>
+        <div style="font-size:0.76rem;color:#e2e8f0;margin-top:2px;">Currently deals <strong>${lvl} DMG</strong> per laser shot in Boss Rush!</div>
       </div>
-      ${upgBtn}
-    </div>` +
+      ${upgBtn}`;
+  }
+
+  document.getElementById("shopItemsList").innerHTML =
     renderCrateCardHTML("youtube", "shop") +
     renderCrateCardHTML("blackmarket", "shop") +
     renderCrateCardHTML("contraband", "shop") +
