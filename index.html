@@ -112,7 +112,7 @@
     .unit-emoji { font-size: 1.45rem; letter-spacing: 2px; }
     .unit-title { font-size: 0.75rem; font-weight: 800; margin-top: 2px; line-height: 1.15; }
     .unit-tag { font-size: 0.65rem; color: #cbd5e1; margin-top: 2px; }
-    .event-banner { background: rgba(127, 29, 29, 0.88); border: 1px solid #f87171; border-radius: 10px; padding: 8px; margin-bottom: 8px; text-align: center; }
+    .event-banner { background: rgba(127, 29, 29, 0.88); border: 1px solid #f87171; border-radius: 10px; padding: 12px 10px; margin-bottom: 8px; text-align: center; overflow: hidden; }
     .modal-bg { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); display: flex; justify-content: center; align-items: center; padding: 12px; z-index: 60; }
     .modal-box { width: 100%; max-width: 600px; max-height: 88vh; overflow-y: auto; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
@@ -190,7 +190,7 @@
 
   <div class="hero-banner">
     <h1>🎬 Ultimate TTD Guess Who! — The YouTube Update</h1>
-    <p>v3.1 — 117 Units (100 TTD + 17 YouTubers!), 0.5% Celestial Telanthric, 5-Boss Rush (1 HP/tap!), Inventory & Cinematic Crates!</p>
+    <p>v3.1 — 117 Units (100 TTD + 17 YouTubers!), 0.5% Celestial Telanthric, Full-Arena 5-Boss Rush, Inventory & Cinematic Crates!</p>
     <div class="stats-row">
       <div class="stat-pill">🔥 Streak: <span id="streakDisplay">0</span></div>
       <div class="stat-pill">🪙 Coins: <span id="coinDisplay">150</span></div>
@@ -275,9 +275,9 @@
       </div>
     </div>
 
-    <div id="bossRushBar" class="event-banner hidden">
+    <div id="bossRushBar" class="event-banner hidden" style="min-height:86px;">
       <div id="bossTitle" style="font-weight:800;">👹 BOSS 1/5: Titan Clockman — HP: 15/15</div>
-      <button class="btn-amber" id="movingBossBtn" style="margin-top:6px;transition:none;" onclick="hitMovingBoss()">⚔️ TAP MOVING TARGET (-1 HP)!</button>
+      <button class="btn-amber" id="movingBossBtn" style="margin-top:10px;transition:none;" onclick="hitMovingBoss()">⚔️ TAP MOVING TARGET (-1 HP)!</button>
     </div>
 
     <div id="robberBanner" class="event-banner hidden" style="background:rgba(180,83,9,0.9);border-color:#facc15;">
@@ -371,7 +371,7 @@
       </div>
       <ul style="padding-left:18px;line-height:1.6;font-size:0.86rem;">
         <li><strong>YouTube Crate (17 Creators):</strong> Features <strong>Telanthric</strong> as the sole super-rare <strong>0.5% Celestial</strong>, <strong>Doodle and Arkey</strong> & <strong>iamEvan</strong> as Ultimates, and <strong>Thinknoodles</strong> (🍜🚪) as Godly!</li>
-        <li><strong>5-Boss Rush (1 HP per Tap + Instant Millisecond Dodge):</strong> Every tap deals 1 HP and teleports the boss the exact millisecond you hit it!</li>
+        <li><strong>Full-Arena 5-Boss Rush (1 HP/tap + Instant Millisecond Teleport):</strong> The boss target jumps across the entire width of the red arena the instant you tap it!</li>
         <li><strong>Inventory + 1x/3x/5x/10x Crates + Hover Odds Prompt:</strong> Tap or hover any crate to view drop odds, and open crates from Inventory with full-screen cinematic animations.</li>
       </ul>
     </div>
