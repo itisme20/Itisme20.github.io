@@ -1,5 +1,5 @@
 // ==========================================
-// Ultimate TTD Guess Who! v3.3 (PC + Mobile Zoom-In Blaster & YouTube Update)
+// Ultimate TTD Guess Who! v3.4 (Blaster Damage Upgrades + YouTube Update)
 // game.js - Part 1 of 4
 // ==========================================
 
@@ -7,6 +7,7 @@ const DEFAULT_SAVE = {
   coins: 150,
   streak: 0,
   wipes: 1,
+  blasterLevel: 1,
   boosts: 0,
   activeBoost: false,
   sfxEnabled: true,
@@ -29,6 +30,7 @@ const DEFAULT_SAVE = {
 };
 
 let save = JSON.parse(localStorage.getItem("ttdGuessWho_v31")) || JSON.parse(JSON.stringify(DEFAULT_SAVE));
+if (!save.blasterLevel) save.blasterLevel = 1;
 
 function persistSave() {
   localStorage.setItem("ttdGuessWho_v31", JSON.stringify(save));
@@ -347,7 +349,21 @@ function renderCrateCardHTML(crateKey, mode) {
 
 function openShopModal() {
   playSFX("click");
+  const lvl = save.blasterLevel || 1;
+  const upgCost = lvl * 40;
+  const vis = getBlasterVisuals();
+  const upgBtn = lvl >= 10
+    ? `<button class="btn-green" disabled>🌟 MAX LV 10</button>`
+    : `<button class="btn-amber" onclick="upgradeBlasterDamage()">⬆️ Upgrade (${upgCost}🪙)</button>`;
+
   document.getElementById("shopItemsList").innerHTML =
+    `<div class="inv-section" style="border:2px solid #facc15;background:rgba(245,158,11,0.12);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div>
+        <strong style="color:#facc15;">${vis.icon} Blaster Damage Upgrade (Lv ${lvl}/10)</strong>
+        <div style="font-size:0.76rem;color:#e2e8f0;margin-top:2px;">Currently deals <strong>${lvl} DMG</strong> per laser shot in Boss Rush! (Evolves at Lv 3, 5 &amp; 8)</div>
+      </div>
+      ${upgBtn}
+    </div>` +
     renderCrateCardHTML("youtube", "shop") +
     renderCrateCardHTML("blackmarket", "shop") +
     renderCrateCardHTML("contraband", "shop") +
@@ -356,7 +372,7 @@ function openShopModal() {
       <button class="btn-purple" onclick="buyShopItem('wipe',40)">Buy (40🪙)</button>
     </div>
     <div class="inv-section" style="display:flex;justify-content:space-between;align-items:center;">
-      <div><strong>⚡ 2x Coin & Luck Booster</strong><div style="font-size:0.75rem;color:#cbd5e1;">2x Celestial/Ultimate luck + 2x win coins</div></div>
+      <div><strong>⚡ 2x Coin &amp; Luck Booster</strong><div style="font-size:0.75rem;color:#cbd5e1;">2x Celestial/Ultimate luck + 2x win coins</div></div>
       <button class="btn-indigo" onclick="buyShopItem('boost',45)">Buy (45🪙)</button>
     </div>`;
   openModal("shopModal");
@@ -397,6 +413,8 @@ function buyBoost() {
 
 function openInventoryModal() {
   playSFX("click");
+  const lvl = save.blasterLevel || 1;
+  const vis = getBlasterVisuals();
   const bgButtons = save.unlockedBgs.map(bg =>
     `<button class="${save.activeBg === bg ? 'btn-green' : 'btn-dark'}" style="font-size:0.72rem;padding:6px;" onclick="equipBackground('${bg}')">${save.activeBg === bg ? '✅ ' : ''}${bg}</button>`
   ).join("");
@@ -404,6 +422,7 @@ function openInventoryModal() {
   document.getElementById("inventoryContent").innerHTML = `
     <div class="inv-section" style="display:flex;justify-content:space-around;text-align:center;">
       <div><div style="font-size:0.74rem;color:#94a3b8;">Coins</div><strong style="color:#facc15;">🪙 ${save.coins}</strong></div>
+      <div><div style="font-size:0.74rem;color:#94a3b8;">Blaster</div><strong>${vis.icon} Lv ${lvl} (${lvl} DMG)</strong></div>
       <div><div style="font-size:0.74rem;color:#94a3b8;">Wipes</div><strong>💣 ${save.wipes}</strong></div>
       <div><div style="font-size:0.74rem;color:#94a3b8;">Boosters</div><strong>⚡ ${save.boosts} ${save.activeBoost ? '(ON)' : ''}</strong></div>
     </div>
@@ -530,7 +549,7 @@ function closeCinematicOverlay() {
   document.getElementById("cinematicCrateOverlay").classList.add("hidden");
 }
 // ==========================================
-// game.js - Part 4 of 4 (PC + Mobile Zoom-In Blaster)
+// game.js - Part 4 of 4 (Blaster Upgrades + Zoom-In Blaster)
 // ==========================================
 
 let currentMode = "solo";
@@ -564,6 +583,28 @@ let aimY = 42;
 let isFiring = false;
 let fireLoopInterval = null;
 
+function getBlasterVisuals() {
+  const lvl = save.blasterLevel || 1;
+  if (lvl >= 8) return { icon: "🌌⚡", boltColor: "linear-gradient(180deg, #fff, #c084fc, #7e22ce)" };
+  if (lvl >= 5) return { icon: "🔥🚀", boltColor: "linear-gradient(180deg, #fff, #facc15, #ea580c)" };
+  if (lvl >= 3) return { icon: "⚡🔫", boltColor: "linear-gradient(180deg, #fff, #22d3ee, #0284c7)" };
+  return { icon: "🔫", boltColor: "linear-gradient(180deg, #fff, #38bdf8, #2563eb)" };
+}
+
+function upgradeBlasterDamage() {
+  const lvl = save.blasterLevel || 1;
+  if (lvl >= 10) { showToast("🌟 Blaster is already MAX Level 10!"); return; }
+  const cost = lvl * 40;
+  if (save.coins < cost) { showToast("❌ Need " + cost + " Coins to upgrade Blaster!"); return; }
+  save.coins -= cost;
+  save.blasterLevel = lvl + 1;
+  playSFX("jackpot");
+  persistSave();
+  syncZoomOverlayUI();
+  if (!document.getElementById("shopModal").classList.contains("hidden")) openShopModal();
+  showToast("🔫 Blaster Upgraded to Lv " + save.blasterLevel + " (" + save.blasterLevel + " DMG/hit)!");
+}
+
 function renderBossArena() {
   const bossBar = document.getElementById("bossRushBar");
   const b = BOSS_ROSTER[bossStage - 1];
@@ -592,14 +633,24 @@ function syncZoomOverlayUI() {
   const b = BOSS_ROSTER[bossStage - 1];
   if (!b) return;
   const pct = Math.max(0, Math.round((bossHP / b.hp) * 100));
+  const lvl = save.blasterLevel || 1;
+  const vis = getBlasterVisuals();
+
   const nameEl = document.getElementById("zoomBossName");
   const hpText = document.getElementById("zoomBossHpText");
   const hpFill = document.getElementById("zoomHpFill");
   const sprite = document.getElementById("zoomBossSprite");
+  const gunEl = document.getElementById("zoomFpGun");
+  const dmgLbl = document.getElementById("zoomDmgLabel");
+  const upgBtn = document.getElementById("zoomUpgradeBtn");
+
   if (nameEl) nameEl.textContent = "🔫 BOSS " + bossStage + "/5: " + b.name;
   if (hpText) hpText.textContent = "HP: " + bossHP + " / " + b.hp;
   if (hpFill) hpFill.style.width = pct + "%";
   if (sprite) sprite.textContent = b.sprite;
+  if (gunEl) gunEl.textContent = vis.icon;
+  if (dmgLbl) dmgLbl.textContent = lvl;
+  if (upgBtn) upgBtn.textContent = lvl >= 10 ? "🌟 MAX LV 10" : "⬆️ +1 DMG (" + (lvl * 40) + "🪙)";
 }
 
 function openZoomBlaster() {
@@ -636,7 +687,6 @@ function aimZoomGun(e) {
   if (gun) { gun.style.right = (92 - aimX * 0.75) + "%"; }
 }
 
-// Desktop mouse click & hold directly inside the arena aims AND fires!
 function arenaPointerDown(e) {
   aimZoomGun(e);
   if (e.pointerType === "mouse") {
@@ -680,6 +730,7 @@ function fireZoomShot() {
 
   const bolt = document.createElement("div");
   bolt.className = "laser-bolt";
+  bolt.style.background = getBlasterVisuals().boltColor;
   bolt.style.left = (aimX + 8) + "%";
   bolt.style.top = "88%";
   arena.appendChild(bolt);
@@ -700,10 +751,10 @@ function fireZoomShot() {
   }
 }
 
-function spawnDamagePopup(e) {
+function spawnDamagePopup(e, dmg) {
   const pop = document.createElement("div");
   pop.className = "dmg-popup";
-  pop.textContent = "-1 HP 💥";
+  pop.textContent = "-" + dmg + " HP 💥";
   const x = (e && e.clientX) ? e.clientX : window.innerWidth / 2;
   const y = (e && e.clientY) ? e.clientY : 220;
   pop.style.left = (x - 24) + "px";
@@ -719,6 +770,7 @@ function updateTopStats() {
   document.getElementById("streakDisplay").textContent = save.streak;
   document.getElementById("coinDisplay").textContent = save.coins;
   document.getElementById("wipeDisplay").textContent = save.wipes;
+  document.getElementById("blasterLvlDisplay").textContent = save.blasterLevel || 1;
   document.getElementById("secretDisplay").textContent = save.unlockedEndings.length;
   document.getElementById("endingBtnDisplay").textContent = save.unlockedEndings.length;
   document.getElementById("boostDisplay").textContent = save.boosts;
@@ -968,8 +1020,9 @@ function useWipe() {
 }
 
 function hitMovingBoss(e) {
-  bossHP -= 1;
-  spawnDamagePopup(e);
+  const dmg = save.blasterLevel || 1;
+  bossHP = Math.max(0, bossHP - dmg);
+  spawnDamagePopup(e, dmg);
 
   const sprite = document.getElementById("zoomBossSprite");
   if (sprite) {
@@ -1012,7 +1065,7 @@ function hitMovingBoss(e) {
       const bossBar = document.getElementById("bossRushBar");
       bossBar.innerHTML = `
         <div style="font-size:1.2rem;font-weight:800;color:#facc15;">🚽🏆 ALL 5 SKIBIDI BOSSES FLUSHED! (+120 Coins)</div>
-        <div style="font-size:0.84rem;margin:4px 0 8px;">Your zoomed-in blaster defeated all 5 bosses!</div>
+        <div style="font-size:0.84rem;margin:4px 0 8px;">Your Lv ${dmg} Blaster defeated all 5 bosses!</div>
         <button class="btn-green" onclick="exitToMenu()">🎉 Claim Rewards & Exit</button>
       `;
       return;
@@ -1206,7 +1259,6 @@ function openQuestsModal() {
   openModal("questsModal");
 }
 
-// Desktop Spacebar firing listener for Zoom-In Blaster Mode
 window.addEventListener("keydown", (e) => {
   const overlay = document.getElementById("zoomBlasterOverlay");
   if (e.code === "Space" && overlay && !overlay.classList.contains("hidden")) {
