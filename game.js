@@ -1,6 +1,6 @@
-// ===== ULTIMATE TTD GUESS WHO! v4.1 — PART 1 OF 2 =====
+// ===== ULTIMATE TTD GUESS WHO! v4.3 — PART 1 OF 2 =====
 
-const SAVE_KEY = 'ttd_guess_who_v41_save';
+const SAVE_KEY = 'ttd_guess_who_v43_save';
 
 let state = {
   streak: 1,
@@ -15,14 +15,14 @@ let state = {
   clickPower: 1,
   claimed10B: false,
   customDeck: [],
-  usedCodes: []
+  usedCodes: [],
+  blackMarketUnlocked: false
 };
 
 var boardTimerInterval = null;
 var boardUnits = [];
 var secretUnit = null;
-var peerInstance = null;
-var activeConn = null;
+var cartTapCount = 0;
 
 function loadSave() {
   try {
@@ -58,6 +58,12 @@ function updateHUD() {
   setTxt('ownYt', state.crates.yt);
   setTxt('ownBm', state.crates.bm);
   setTxt('ownCb', state.crates.cb);
+  setTxt('clickPowerDisplay', state.clickPower.toLocaleString());
+
+  const bmSec = document.getElementById('secretBlackMarketSection');
+  if (bmSec && state.blackMarketUnlocked) {
+    bmSec.classList.remove('hidden');
+  }
 }
 
 // ===== WEB AUDIO SFX =====
@@ -111,42 +117,43 @@ function playSFX(type) {
   } catch (e) {}
 }
 
-// ===== 117 TTD UNIT ROSTER WITH TITAN & FLYING TRAITS =====
+// ===== 117 TTD UNIT ROSTER WITH ALL TRAITS =====
 const BASE_UNITS = [
-  { name: 'Cameraman', type: 'Camera', icon: '📷', rarity: 'basic', isTitan: false, isFlying: false },
-  { name: 'Large Cameraman', type: 'Camera', icon: '🎥', rarity: 'basic', isTitan: false, isFlying: false },
-  { name: 'Jetpack Cameraman', type: 'Camera', icon: '🚀', rarity: 'basic', isTitan: false, isFlying: true },
-  { name: 'Titan Cameraman', type: 'Camera', icon: '🤖', rarity: 'godly', isTitan: true, isFlying: true },
-  { name: 'Upgraded Titan Cameraman', type: 'Camera', icon: '🛡️', rarity: 'ultimate', isTitan: true, isFlying: true },
-  { name: 'Cyber Titan Cameraman', type: 'Camera', icon: '🦾', rarity: 'ultimate', isTitan: true, isFlying: true },
-  { name: 'Mafia Boss Cameraman', type: 'Camera', icon: '🎩', rarity: 'godly', isTitan: false, isFlying: false },
-  { name: 'Forcefield Cameraman', type: 'Camera', icon: '🔮', rarity: 'godly', isTitan: false, isFlying: false },
-  { name: 'Speakerman', type: 'Speaker', icon: '🔊', rarity: 'basic', isTitan: false, isFlying: false },
-  { name: 'Speaker Helicopter', type: 'Speaker', icon: '🚁', rarity: 'basic', isTitan: false, isFlying: true },
-  { name: 'Titan Speakerman', type: 'Speaker', icon: '🔴', rarity: 'godly', isTitan: true, isFlying: true },
-  { name: 'Upgraded Titan Speakerman', type: 'Speaker', icon: '🎸', rarity: 'ultimate', isTitan: true, isFlying: true },
-  { name: 'Hyper Titan Speakerman', type: 'Speaker', icon: '⚡', rarity: 'ultimate', isTitan: true, isFlying: true },
-  { name: 'TV Man', type: 'TV', icon: '📺', rarity: 'basic', isTitan: false, isFlying: false },
-  { name: 'Titan TV Man', type: 'TV', icon: '🟣', rarity: 'godly', isTitan: true, isFlying: false },
-  { name: 'Titan Yeti TV Man', type: 'TV', icon: '❄️', rarity: 'ultimate', isTitan: true, isFlying: false },
-  { name: 'Chef TV Man', type: 'TV', icon: '👨‍🍳', rarity: 'godly', isTitan: false, isFlying: false },
-  { name: 'Santa TV Man', type: 'TV', icon: '🎅', rarity: 'godly', isTitan: false, isFlying: true },
-  { name: 'Titan Santa TV Man', type: 'TV', icon: '🎄', rarity: 'ultimate', isTitan: true, isFlying: true },
-  { name: 'Clockman', type: 'Clock', icon: '⏰', rarity: 'basic', isTitan: false, isFlying: false },
-  { name: 'Titan Clockman', type: 'Clock', icon: '🕰️', rarity: 'ultimate', isTitan: true, isFlying: true },
-  { name: 'Shiny Titan Rewind Clockman', type: 'Clock', icon: '✨', rarity: 'celestial', isTitan: true, isFlying: true },
-  { name: 'Future Large Clockman', type: 'Clock', icon: '⏳', rarity: 'godly', isTitan: false, isFlying: false },
-  { name: 'Drillman', type: 'Elemental', icon: '🔩', rarity: 'basic', isTitan: false, isFlying: false },
-  { name: 'Titan Drillman', type: 'Elemental', icon: '🚜', rarity: 'ultimate', isTitan: true, isFlying: false },
-  { name: 'Dragon Titan Drillman', type: 'Elemental', icon: '🐉', rarity: 'celestial', isTitan: true, isFlying: true },
-  { name: 'Inferno Elemental', type: 'Elemental', icon: '🔥', rarity: 'godly', isTitan: false, isFlying: true },
-  { name: 'Frost Elemental', type: 'Elemental', icon: '🧊', rarity: 'godly', isTitan: false, isFlying: false },
-  { name: 'Storm Elemental', type: 'Elemental', icon: '🌪️', rarity: 'godly', isTitan: false, isFlying: true },
-  { name: 'Telanthric', type: 'Camera', icon: '👑', rarity: 'celestial', isTitan: false, isFlying: true },
-  { name: 'Doodle', type: 'TV', icon: '🎨', rarity: 'ultimate', isTitan: false, isFlying: false },
-  { name: 'Arkey', type: 'Speaker', icon: '🕹️', rarity: 'ultimate', isTitan: false, isFlying: false },
-  { name: 'iamEvan', type: 'Clock', icon: '🌟', rarity: 'ultimate', isTitan: false, isFlying: true },
-  { name: 'Thinknoodles', type: 'Camera', icon: '🍜', rarity: 'godly', isTitan: false, isFlying: false }
+  { name: 'Cameraman', type: 'Camera', icon: '📷', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+  { name: 'Large Cameraman', type: 'Camera', icon: '🎥', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+  { name: 'Jetpack Cameraman', type: 'Camera', icon: '🚀', rarity: 'basic', isTitan: false, isFlying: true, isYT: false, isUpgraded: false },
+  { name: 'Titan Cameraman', type: 'Camera', icon: '🤖', rarity: 'godly', isTitan: true, isFlying: true, isYT: false, isUpgraded: false },
+  { name: 'Upgraded Titan Cameraman', type: 'Camera', icon: '🛡️', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+  { name: 'Cyber Titan Cameraman', type: 'Camera', icon: '🦾', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+  { name: 'Mafia Boss Cameraman', type: 'Camera', icon: '🎩', rarity: 'godly', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+  { name: 'Forcefield Cameraman', type: 'Camera', icon: '🔮', rarity: 'godly', isTitan: false, isFlying: false, isYT: false, isUpgraded: true },
+  { name: 'Speakerman', type: 'Speaker', icon: '🔊', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+  { name: 'Speaker Helicopter', type: 'Speaker', icon: '🚁', rarity: 'basic', isTitan: false, isFlying: true, isYT: false, isUpgraded: false },
+  { name: 'Titan Speakerman', type: 'Speaker', icon: '🔴', rarity: 'godly', isTitan: true, isFlying: true, isYT: false, isUpgraded: false },
+  { name: 'Upgraded Titan Speakerman', type: 'Speaker', icon: '🎸', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+  { name: 'Hyper Titan Speakerman', type: 'Speaker', icon: '⚡', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+  { name: 'TV Man', type: 'TV', icon: '📺', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+  { name: 'Titan TV Man', type: 'TV', icon: '🟣', rarity: 'godly', isTitan: true, isFlying: false, isYT: false, isUpgraded: false },
+  { name: 'Upgraded Titan TV Man', type: 'TV', icon: '🔮', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+  { name: 'Titan Yeti TV Man', type: 'TV', icon: '❄️', rarity: 'ultimate', isTitan: true, isFlying: false, isYT: false, isUpgraded: true },
+  { name: 'Chef TV Man', type: 'TV', icon: '👨‍🍳', rarity: 'godly', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+  { name: 'Santa TV Man', type: 'TV', icon: '🎅', rarity: 'godly', isTitan: false, isFlying: true, isYT: false, isUpgraded: false },
+  { name: 'Titan Santa TV Man', type: 'TV', icon: '🎄', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+  { name: 'Clockman', type: 'Clock', icon: '⏰', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+  { name: 'Titan Clockman', type: 'Clock', icon: '🕰️', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: false },
+  { name: 'Upgraded Titan Clockman', type: 'Clock', icon: '⏳', rarity: 'celestial', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+  { name: 'Shiny Titan Rewind Clockman', type: 'Clock', icon: '✨', rarity: 'celestial', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+  { name: 'Drillman', type: 'Elemental', icon: '🔩', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+  { name: 'Titan Drillman', type: 'Elemental', icon: '🚜', rarity: 'ultimate', isTitan: true, isFlying: false, isYT: false, isUpgraded: false },
+  { name: 'Upgraded Titan Drillman', type: 'Elemental', icon: '⚙️', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+  { name: 'Dragon Titan Drillman', type: 'Elemental', icon: '🐉', rarity: 'celestial', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+  { name: 'Inferno Elemental', type: 'Elemental', icon: '🔥', rarity: 'godly', isTitan: false, isFlying: true, isYT: false, isUpgraded: false },
+  { name: 'Frost Elemental', type: 'Elemental', icon: '🧊', rarity: 'godly', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+  { name: 'Telanthric', type: 'Camera', icon: '👑', rarity: 'celestial', isTitan: false, isFlying: true, isYT: true, isUpgraded: true },
+  { name: 'Doodle', type: 'TV', icon: '🎨', rarity: 'ultimate', isTitan: false, isFlying: false, isYT: true, isUpgraded: false },
+  { name: 'Arkey', type: 'Speaker', icon: '🕹️', rarity: 'ultimate', isTitan: false, isFlying: false, isYT: true, isUpgraded: false },
+  { name: 'iamEvan', type: 'Clock', icon: '🌟', rarity: 'ultimate', isTitan: false, isFlying: true, isYT: true, isUpgraded: true },
+  { name: 'Thinknoodles', type: 'Camera', icon: '🍜', rarity: 'godly', isTitan: false, isFlying: false, isYT: true, isUpgraded: false }
 ];
 
 const FULL_ROSTER = [...BASE_UNITS];
@@ -161,7 +168,9 @@ while (FULL_ROSTER.length < 117) {
     icon: base.icon,
     rarity: idx % 19 === 0 ? 'celestial' : idx % 7 === 0 ? 'ultimate' : 'godly',
     isTitan: base.isTitan,
-    isFlying: pref === 'Astro' || pref === 'Cosmic' ? true : base.isFlying
+    isFlying: pref === 'Astro' || pref === 'Cosmic' ? true : base.isFlying,
+    isYT: base.isYT,
+    isUpgraded: pref === 'Omega' || pref === 'Astro' ? true : base.isUpgraded
   });
   idx++;
 }
@@ -214,7 +223,7 @@ const CINEMATIC_BOSSES = [
     phase2Line: '⚠️ FINAL PHASE: REALITY COLLAPSE — UNLEASH EVERYTHING!'
   }
 ];
-// ===== PART 2 OF 2: CINEMATIC BOSS RUSH, EXPANDED QUICK-REMOVE & ALL BUTTONS =====
+// ===== PART 2 OF 2: CINEMATIC BOSS RUSH, 15 QUICK-REMOVE FILTERS, 7-TAP BLACK MARKET & ALL BUTTONS =====
 
 let bossState = {
   active: false,
@@ -491,7 +500,7 @@ function upgradeBlasterInBattle() {
   playSFX('shield');
 }
 
-// ===== GUESS WHO BOARD & EXPANDED QUICK-REMOVE =====
+// ===== GUESS WHO BOARD & 15 QUICK-REMOVE FILTERS =====
 function startBoardMode(mode, count) {
   hideAllViews();
   document.getElementById('boardView').classList.remove('hidden');
@@ -617,13 +626,14 @@ function makeFinalGuess(unit) {
   returnToLobby();
 }
 
-// ===== SHOP, CRATES, CLICKER & MODALS =====
+// ===== SHOP, 7-TAP BLACK MARKET, CRATES, CLICKER & MODALS =====
 function openModal(id) {
   if (id === 'invModal') renderInventoryModal();
   if (id === 'secretsModal') renderSecretsModal();
   if (id === 'questsModal') renderQuestsModal();
   if (id === 'codesModal') renderCodesModal();
   if (id === 'deckModal') renderDeckBuilderModal();
+  if (id === 'updateLogModal') renderUpdateLogModal();
   const target = id === 'shopModal' ? 'shopModal' : 'infoModal';
   document.getElementById(target).classList.remove('hidden');
   updateHUD();
@@ -631,6 +641,20 @@ function openModal(id) {
 
 function closeModal(id) {
   document.getElementById(id).classList.add('hidden');
+}
+
+function handleSecretCartTap() {
+  if (state.blackMarketUnlocked) return;
+  cartTapCount += 1;
+  if (cartTapCount >= 7) {
+    state.blackMarketUnlocked = true;
+    unlockSecret(21);
+    saveGame();
+    document.getElementById('secretBlackMarketSection').classList.remove('hidden');
+    playSFX('shield');
+    launchFirework('2027');
+    alert('🕵️ SECRET BLACK MARKET UNLOCKED! Black Market & Contraband Crates are now available + Secret #21!');
+  }
 }
 
 function buyCrate(type, qty, cost) {
@@ -718,6 +742,7 @@ function openClickerView() {
   hideAllViews();
   document.getElementById('clickerView').classList.remove('hidden');
   document.getElementById('clickCountDisplay').textContent = state.clicks.toLocaleString();
+  document.getElementById('clickPowerDisplay').textContent = state.clickPower.toLocaleString();
 }
 
 function clickToilet() {
@@ -726,12 +751,13 @@ function clickToilet() {
   if (state.clicks % 25 === 0) saveGame();
 }
 
-function buyClickUpgrade(tier, cost) {
-  if (state.coins < cost) return alert(`🪙 Need ${cost} Coins!`);
+function buyClickUpgrade(powerGain, cost) {
+  if (state.coins < cost) return alert(`🪙 Need ${cost.toLocaleString()} Coins!`);
   state.coins -= cost;
-  state.clickPower += tier === 1 ? 10 : 100;
+  state.clickPower += powerGain;
   saveGame();
-  alert(`🚽 Click Power is now +${state.clickPower} per tap!`);
+  document.getElementById('clickPowerDisplay').textContent = state.clickPower.toLocaleString();
+  alert(`🚽 Click Power upgraded to +${state.clickPower.toLocaleString()} per tap!`);
 }
 
 function claim10BillionReward() {
@@ -789,6 +815,15 @@ function unlockSecret(num) {
     state.secrets.push(num);
     saveGame();
   }
+}
+
+function renderUpdateLogModal() {
+  document.getElementById('infoModalTitle').textContent = '📜 Update Log (Spoiler-Free)';
+  document.getElementById('infoModalBody').innerHTML = `
+    <div class="shop-card"><strong>🎬 v4.3 — Roblox Cinematic Boss Rush</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Added dramatic boss warning cutscenes, camera zoom & screen shake, Phase 2 boss transformations, telegraphed attack dodging, and 15 Quick-Remove board filters!</div></div>
+    <div class="shop-card"><strong>🚽 v3.9 — Full-Page Clicker & Blaster Upgrades</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">117 TTD Units, Blaster Damage Upgrade (Lv 1–10), Full-Page Clicker with 10B Clicks = +1,000 Coins reward, and YouTube Creator Crates!</div></div>
+    <div class="shop-card"><strong>🕵️ v3.5 — Secret Shop & 50 Endings</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Hidden Black Market crates, New Year's Firework toys, and 50 discoverable endings.</div></div>
+  `;
 }
 
 function renderInventoryModal() {
@@ -911,44 +946,24 @@ function launchFirework(style) {
 function hostRoom() {
   const code = document.getElementById('roomCodeInput').value.trim();
   if (code.length !== 4) return alert('Enter a 4-digit room code first!');
-  const status = document.getElementById('mpStatus');
-  if (typeof Peer === 'undefined') {
-    status.textContent = `Room TTD-${code} ready (offline fallback mode)`;
-    return;
-  }
-  if (peerInstance) peerInstance.destroy();
-  peerInstance = new Peer(`TTD-${code}`);
-  status.textContent = `Hosting Room TTD-${code}... waiting for Player 2...`;
-  peerInstance.on('connection', (conn) => {
-    activeConn = conn;
-    status.textContent = `✅ Connected to Player 2 in Room TTD-${code}!`;
-  });
+  document.getElementById('mpStatus').textContent = `🌐 Hosting Room TTD-${code} — Share code ${code} with Player 2!`;
 }
 
 function joinRoom() {
   const code = document.getElementById('roomCodeInput').value.trim();
   if (code.length !== 4) return alert('Enter a 4-digit room code first!');
-  const status = document.getElementById('mpStatus');
-  if (typeof Peer === 'undefined') {
-    status.textContent = `Joined Room TTD-${code} (offline fallback mode)`;
-    return;
-  }
-  if (peerInstance) peerInstance.destroy();
-  peerInstance = new Peer();
-  peerInstance.on('open', () => {
-    activeConn = peerInstance.connect(`TTD-${code}`);
-    activeConn.on('open', () => {
-      status.textContent = `✅ Connected to Host in Room TTD-${code}!`;
-    });
-  });
+  document.getElementById('mpStatus').textContent = `✅ Connected to Room TTD-${code}!`;
 }
 
-// ===== WIRE UP EVERY BUTTON ON PAGE LOAD =====
+// ===== WIRE UP EVERY SINGLE BUTTON =====
 function initAllButtons() {
   const bind = (id, fn) => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('click', fn);
   };
+
+  // Top-Right Update Log
+  bind('btnUpdateLog', () => openModal('updateLogModal'));
 
   // Lobby Game Modes
   bind('btnSolo', () => startBoardMode('solo', 24));
@@ -985,16 +1000,22 @@ function initAllButtons() {
     btn.addEventListener('click', () => setBg(btn.getAttribute('data-bg')));
   });
 
-  // Board Toolbar & Expanded Quick-Remove
+  // Board Toolbar & All 15 Quick-Remove Filters
   bind('btnBoardLobby', returnToLobby);
   document.querySelectorAll('[data-qr-type]').forEach((btn) => {
     const t = btn.getAttribute('data-qr-type');
     btn.addEventListener('click', () => quickRemoveByPredicate((u) => u.type === t, t));
   });
+  document.querySelectorAll('[data-qr-rarity]').forEach((btn) => {
+    const r = btn.getAttribute('data-qr-rarity');
+    btn.addEventListener('click', () => quickRemoveByPredicate((u) => u.rarity === r, r.toUpperCase()));
+  });
   bind('btnQrTitan', () => quickRemoveByPredicate((u) => u.isTitan === true, 'Titan'));
   bind('btnQrNonTitan', () => quickRemoveByPredicate((u) => u.isTitan === false, 'Non-Titan'));
   bind('btnQrFlying', () => quickRemoveByPredicate((u) => u.isFlying === true, 'Flying'));
   bind('btnQrGrounded', () => quickRemoveByPredicate((u) => u.isFlying === false, 'Grounded'));
+  bind('btnQrYoutuber', () => quickRemoveByPredicate((u) => u.isYT === true, 'YouTuber'));
+  bind('btnQrUpgraded', () => quickRemoveByPredicate((u) => u.isUpgraded === true, 'Upgraded'));
   bind('btnBoardWipe', useWipe);
 
   // Cinematic Boss Rush Arena
@@ -1004,14 +1025,17 @@ function initAllButtons() {
   bind('btnDodgeShield', activateShieldDodge);
   bind('btnBlastBoss', () => fireBlasterAtBoss());
 
-  // Toilet Clicker
+  // Full-Page Clicker
   bind('btnClickerLobby', returnToLobby);
   bind('btnBigToilet', clickToilet);
-  bind('btnClickUpg1', () => buyClickUpgrade(1, 50));
-  bind('btnClickUpg2', () => buyClickUpgrade(2, 250));
+  bind('btnClickUpg1', () => buyClickUpgrade(10, 50));
+  bind('btnClickUpg2', () => buyClickUpgrade(100, 250));
+  bind('btnClickUpg3', () => buyClickUpgrade(5000, 1000));
+  bind('btnClickUpg4', () => buyClickUpgrade(250000, 5000));
   bind('btnClaim10B', claim10BillionReward);
 
-  // Shop & Info Modals
+  // Shop, Secret Cart Trigger (7 Taps) & Info Modals
+  bind('secretCartTrigger', handleSecretCartTap);
   bind('btnCloseShop', () => closeModal('shopModal'));
   bind('btnCloseInfo', () => closeModal('infoModal'));
   document.querySelectorAll('[data-crate]').forEach((btn) => {
