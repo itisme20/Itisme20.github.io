@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ultimate TTD Guess Who! — The YouTube Update (v3.3)</title>
+  <title>Ultimate TTD Guess Who! — The YouTube Update (v3.4)</title>
   <script src="https://unpkg.com"></script>
   <style>
     :root {
@@ -233,7 +233,7 @@
     .fire-trigger-btn {
       flex: 1;
       padding: 16px;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       border-radius: 14px;
       background: linear-gradient(135deg, #ef4444, #b91c1c);
       box-shadow: 0 0 20px rgba(239, 68, 68, 0.7);
@@ -304,24 +304,25 @@
     <button id="soundToggleBtn" onclick="toggleSound()">🔊 SFX: ON</button>
     <div style="display:flex;gap:6px;">
       <button id="trollPanelBtn" class="btn-purple hidden" onclick="openModal('adminTrollModal')">👑 Troll Panel</button>
-      <button onclick="openModal('updateModal')">🎬 Update Log (v3.3)</button>
+      <button onclick="openModal('updateModal')">🎬 Update Log (v3.4)</button>
     </div>
   </div>
 
   <div class="hero-banner">
     <h1>🎬 Ultimate TTD Guess Who! — The YouTube Update</h1>
-    <p>v3.3 — 117 Units (100 TTD + 17 YouTubers!), 0.5% Celestial Telanthric, PC & Mobile Zoom-In Blaster & Crates!</p>
+    <p>v3.4 — 117 Units, Blaster Damage Upgrades (Lv 1–10), Zoom-In First-Person Blaster 5-Boss Rush &amp; Crates!</p>
     <div class="stats-row">
       <div class="stat-pill">🔥 Streak: <span id="streakDisplay">0</span></div>
       <div class="stat-pill">🪙 Coins: <span id="coinDisplay">150</span></div>
       <div class="stat-pill">💣 Wipes: <span id="wipeDisplay">1</span></div>
+      <div class="stat-pill">🔫 Blaster: Lv <span id="blasterLvlDisplay">1</span></div>
       <div class="stat-pill">🏆 Secrets: <span id="secretDisplay">0</span>/50</div>
     </div>
   </div>
 
   <div id="menuScreen" class="split-container">
     <div class="glass-card">
-      <div class="card-header">🎮 Game Modes & Multiplayer</div>
+      <div class="card-header">🎮 Game Modes &amp; Multiplayer</div>
       <div class="modes-grid">
         <button class="mode-btn btn-blue" onclick="startGame('solo')">🎲 Solo Standard (24)</button>
         <button class="mode-btn btn-amber" onclick="startGame('fast')">⚡ Fast Play (1m 30s)</button>
@@ -344,7 +345,7 @@
     </div>
 
     <div class="glass-card">
-      <div class="card-header">🛒 Shop, Inventory & Extras</div>
+      <div class="card-header">🛒 Shop, Upgrades &amp; Extras</div>
       <div class="shop-top-row">
         <button class="btn-amber" onclick="openShopModal()">🛒 Coin Shop</button>
         <button class="btn-purple" onclick="openInventoryModal()">🎒 Inventory (<span id="invCrateBadge">0</span>)</button>
@@ -403,7 +404,7 @@
     </div>
 
     <div id="unbeatableBanner" class="event-banner hidden" style="background:rgba(88,28,135,0.9);border-color:#c084fc;">
-      <strong>💀 Impossible Survival Timer:</strong> <span id="unbeatableTimerText">0s</span> (Survive 1m, 5m & 10m for secret unlocks!)
+      <strong>💀 Impossible Survival Timer:</strong> <span id="unbeatableTimerText">0s</span> (Survive 1m, 5m &amp; 10m for secret unlocks!)
     </div>
 
     <div class="glass-card chat-panel">
@@ -472,7 +473,8 @@
         onpointerdown="startHoldFire(event)"
         onpointerup="stopHoldFire()"
         onpointerleave="stopHoldFire()"
-        onpointercancel="stopHoldFire()">🔥 HOLD TO FIRE BLASTER (OR SPACEBAR)!</button>
+        onpointercancel="stopHoldFire()">🔥 HOLD TO FIRE (<span id="zoomDmgLabel">1</span> DMG)!</button>
+      <button id="zoomUpgradeBtn" class="btn-amber" style="padding:16px 14px;font-size:0.95rem;border-radius:14px;" onclick="upgradeBlasterDamage()">⬆️ +1 DMG (40🪙)</button>
     </div>
   </div>
 
@@ -487,10 +489,10 @@
   <div id="shopModal" class="modal-bg hidden">
     <div class="glass-card modal-box">
       <div class="modal-head">
-        <h3>🛒 Coin Shop (Buy 1x / 3x / 5x / 10x)</h3>
+        <h3>🛒 Coin Shop — Upgrades &amp; Crates</h3>
         <button class="btn-red" onclick="closeModal('shopModal')">✕</button>
       </div>
-      <p style="font-size:0.8rem;color:#cbd5e1;margin-bottom:8px;">Buy crates in 1x, 3x, 5x, or 10x packs—open them anytime in your <strong>🎒 Inventory</strong>!</p>
+      <p style="font-size:0.8rem;color:#cbd5e1;margin-bottom:8px;">Upgrade your <strong>🔫 Blaster Damage</strong> up to Lv 10, or buy crates in 1x, 3x, 5x, or 10x packs!</p>
       <div id="shopItemsList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </div>
@@ -516,13 +518,13 @@
   <div id="updateModal" class="modal-bg hidden">
     <div class="glass-card modal-box">
       <div class="modal-head">
-        <h3>🎬 Update Log — v3.3 (PC + Mobile Zoom-In Blaster &amp; YouTube Update)</h3>
+        <h3>🎬 Update Log — v3.4 (Blaster Damage Upgrades + YouTube Update)</h3>
         <button class="btn-red" onclick="closeModal('updateModal')">✕</button>
       </div>
       <ul style="padding-left:18px;line-height:1.6;font-size:0.86rem;">
-        <li><strong>🔍 PC &amp; Mobile Zoom-In First-Person Blaster:</strong> On Computer, move your mouse to steer the blaster and hold <strong>Spacebar</strong> or <strong>Click &amp; Hold</strong> inside the arena to shoot! On iPad/Mobile, drag to aim and hold the red <strong>🔥 FIRE</strong> button!</li>
-        <li><strong>YouTube Crate (17 Creators):</strong> Features <strong>Telanthric</strong> as the sole super-rare <strong>0.5% Celestial</strong>, <strong>Doodle and Arkey</strong> &amp; <strong>iamEvan</strong> as Ultimates, and <strong>Thinknoodles</strong> (🍜🚪) as Godly!</li>
-        <li><strong>Inventory + 1x/3x/5x/10x Crates + Hover Odds Prompt:</strong> Tap or hover any crate to view drop odds, and open crates from Inventory with full-screen cinematic animations.</li>
+        <li><strong>🔫 Blaster Damage Upgrades (Lv 1–10 in Coin Shop):</strong> Upgrade your blaster in the <strong>🛒 Coin Shop</strong> (or right inside Zoom-In Blaster mode!) to deal up to <strong>10 DMG per shot</strong> and evolve your gun &amp; laser colors!</li>
+        <li><strong>🔍 PC &amp; Mobile Zoom-In First-Person Blaster:</strong> On Computer, aim with your mouse and hold <strong>Spacebar</strong> or <strong>Click &amp; Hold</strong> inside the arena; on iPad/Mobile, drag to aim and hold the red <strong>🔥 FIRE</strong> button!</li>
+        <li><strong>YouTube Crate (17 Creators) + Inventory:</strong> Features <strong>Telanthric</strong> (0.5% Celestial), <strong>Doodle and Arkey</strong>, <strong>iamEvan</strong>, and <strong>Thinknoodles</strong>.</li>
       </ul>
     </div>
   </div>
@@ -601,6 +603,6 @@
     </div>
   </div>
 
-  <script src="game.js?v=33"></script>
+  <script src="game.js?v=34"></script>
 </body>
 </html>
