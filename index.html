@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ultimate TTD Guess Who! — v5.0 Evolution & Clicker Edition</title>
+  <title>Ultimate TTD Guess Who! — v5.0 Celestial Forge & Ownful Edition</title>
   <style>
     :root {
       --bg-card: rgba(30, 41, 59, 0.93);
@@ -139,8 +139,10 @@
     .unit-card.rarity-legendary { border-color: #eab308; box-shadow: 0 0 8px rgba(234,179,8,0.35); }
     .unit-card.rarity-mythic { border-color: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.4); }
     .unit-card.rarity-godly { border-color: #f97316; box-shadow: 0 0 9px rgba(249,115,22,0.45); }
+    .unit-card.rarity-exclusive { border-color: #38bdf8; box-shadow: 0 0 11px rgba(56,189,248,0.55); }
     .unit-card.rarity-ultimate { border-color: #facc15; box-shadow: 0 0 11px rgba(250,204,21,0.55); }
-    .unit-card.rarity-celestial { border-color: #ec4899; box-shadow: 0 0 14px rgba(236,72,153,0.7); }
+    .unit-card.rarity-celestial { border-color: #c084fc; box-shadow: 0 0 14px rgba(192,132,252,0.75); }
+    .unit-card.rarity-ownful { border-color: #ec4899; box-shadow: 0 0 16px rgba(236,72,153,0.9); }
 
     .unit-icons { font-size: 1.75rem; display: block; margin-bottom: 3px; letter-spacing: 2px; }
     .unit-name { font-size: 0.76rem; font-weight: 800; line-height: 1.2; color: #f8fafc; }
@@ -301,7 +303,7 @@
       <button type="button" id="btnLobbyAdmin" class="update-log-btn hidden" style="border-color:#ef4444; color:#fca5a5;" onclick="toggleAdminPanel(true)">👑 Admin</button>
       <button type="button" class="update-log-btn" onclick="openModal('updateLogModal')">📜 Update Log</button>
     </div>
-    <div class="subtitle">v5.0 — 9-Tier Rarities, Animated Crate Unboxing & Evolution Forge (1% Overdrive + 4 Forge Units) & 50K Custom Unit!</div>
+    <div class="subtitle">v5.0 — 11 Rarity Tiers, 2-Hr Rotating Exclusive Shop, Forge-Only Celestials, Sole Ownful Telanthric & 50K Custom Unit!</div>
     <div class="stats-bar">
       <div class="stat-pill">🔥 Streak: <span id="statStreak">1</span></div>
       <div class="stat-pill">🪙 Coins: <span id="statCoins">25</span></div>
@@ -343,7 +345,7 @@
       <div class="btn-grid-3">
         <button type="button" class="btn-gold" onclick="openModal('shopModal')">🪙 Coin Shop</button>
         <button type="button" class="btn-purple" onclick="openModal('invModal')">🎒 Inv & Forge (<span id="invCount">0</span>)</button>
-        <button type="button" class="btn-green" onclick="openModal('indexModal')">📖 Unit Index (<span id="indexCount">0</span>/122)</button>
+        <button type="button" class="btn-green" onclick="openModal('indexModal')">📖 Unit Index (<span id="indexCount">0</span>/127)</button>
         <button type="button" class="btn-blue" onclick="openModal('deckModal')">🛠️ Deck Builder</button>
         <button type="button" class="btn-gold" onclick="openModal('secretsModal')">🏅 Endings (<span id="secretBtnCount">15</span>/50)</button>
         <button type="button" class="btn-green" onclick="openModal('questsModal')">📋 Daily Quests</button>
@@ -402,8 +404,10 @@
       <button type="button" class="btn-gold" onclick="qrRarity('legendary')">🟡 Legendary</button>
       <button type="button" class="btn-red" onclick="qrRarity('mythic')">🔴 Mythic</button>
       <button type="button" class="btn-gold" onclick="qrRarity('godly')">🟠 Godly</button>
+      <button type="button" class="btn-blue" onclick="qrRarity('exclusive')">💎 Exclusive</button>
       <button type="button" class="btn-gold" onclick="qrRarity('ultimate')">🌟 Ultimate</button>
-      <button type="button" class="btn-red" onclick="qrRarity('celestial')">👑 Celestial</button>
+      <button type="button" class="btn-purple" onclick="qrRarity('celestial')">🌌 Celestial</button>
+      <button type="button" class="btn-red" onclick="qrRarity('ownful')">👑 Ownful</button>
       <button type="button" class="btn-green" onclick="qrBool('isYT', true, 'YouTuber')">🎬 YouTuber</button>
       <button type="button" class="btn-blue" onclick="qrBool('isUpgraded', true, 'Upgraded')">⬆️ Upgraded</button>
       <button type="button" class="btn-purple" onclick="useWipe()">🧹 Half-Wipe</button>
@@ -431,7 +435,7 @@
           <button type="button" class="btn-dark" onclick="askAIQuestion('Is it a YouTuber?')">🎬 YouTuber?</button>
         </div>
         <div class="mp-row" style="margin-top:2px;">
-          <input type="text" id="aiQuestionInput" placeholder="Ask anything (shockwaves, Mythic, Golden...)" />
+          <input type="text" id="aiQuestionInput" placeholder="Ask anything (shockwaves, Exclusive, Golden...)" />
           <button type="button" class="btn-blue" onclick="sendCustomAIQuestion()">Ask</button>
         </div>
         <div class="btn-grid-2">
@@ -580,11 +584,18 @@
   <div id="shopModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
-        <strong><span onclick="handleSecretCartTap()" style="cursor:pointer; font-size:1.35rem; padding:6px;">🛒</span> Coin Shop — Buy Crates & Upgrades</strong>
+        <strong><span onclick="handleSecretCartTap()" style="cursor:pointer; font-size:1.35rem; padding:6px;">🛒</span> Coin Shop — Exclusive Unit, Crates & Upgrades</strong>
         <button type="button" class="btn-red" onclick="closeModal('shopModal')">✕</button>
       </div>
-      <div style="font-size:0.8rem; color:#fde047; margin-bottom:10px; font-weight:700;">
-        💡 Open crates & evolve 3 units at a time inside 🎒 Inv & Forge!
+
+      <!-- 2-HOUR ROTATING FEATURED EXCLUSIVE UNIT (4:00 - 6:00, 6:00 - 8:00, etc.) -->
+      <div class="shop-card" style="border:2px solid #38bdf8; background:rgba(14,116,144,0.22);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>💎 2-Hour Featured Exclusive Unit</strong>
+          <span id="exclusiveTimerLabel" style="font-size:0.75rem; color:#38bdf8; font-weight:800;">Rotates every 2h</span>
+        </div>
+        <div id="featuredExclusiveInfo" style="margin:6px 0 8px; font-size:0.85rem;"></div>
+        <button type="button" class="btn-blue btn-full" style="margin-top:0;" onclick="buyFeaturedExclusive()">💎 Buy Featured Exclusive (250 🪙)</button>
       </div>
 
       <div class="shop-card">
@@ -600,7 +611,7 @@
 
       <div class="shop-card">
         <div style="display:flex; justify-content:space-between;"><strong>🎬 YouTube Creator Crate</strong><span>In Inv: <span id="ownYt">0</span></span></div>
-        <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">17 TTD YouTubers! Sole 0.5% Celestial Telanthric, Ultimates Doodle, Arkey, iamEvan, and Godly Thinknoodles!</div>
+        <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">17 TTD YouTubers! Sole 0.5% OWNFUL Telanthric, Ultimates Doodle, Arkey, iamEvan, and Godly Thinknoodles!</div>
         <div class="btn-grid-4">
           <button type="button" class="btn-green" onclick="buyCrate('yt', 1, 75)">1x (75 🪙)</button>
           <button type="button" class="btn-blue" onclick="buyCrate('yt', 3, 225)">3x (225 🪙)</button>
@@ -613,7 +624,7 @@
         <div style="text-align:center; font-weight:900; color:#fbbf24; margin-bottom:8px;">🕵️ SECRET BLACK MARKET UNLOCKED!</div>
         <div class="shop-card">
           <div style="display:flex; justify-content:space-between;"><strong>🏴‍☠️ Black Market Crate</strong><span>In Inv: <span id="ownBm">0</span></span></div>
-          <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">High-tier Mythic, Godly & Ultimate TTD units + bonus Half-Board Wipes!</div>
+          <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">High-tier Godly & Ultimate TTD units + bonus Half-Board Wipes!</div>
           <div class="btn-grid-4">
             <button type="button" class="btn-green" onclick="buyCrate('bm', 1, 110)">1x (110 🪙)</button>
             <button type="button" class="btn-blue" onclick="buyCrate('bm', 3, 330)">3x (330 🪙)</button>
@@ -664,7 +675,8 @@
   <script>
     const SAVE_KEY = 'ttd_guess_who_v50_evolution';
 
-    const RARITY_ORDER = ['basic', 'uncommon', 'rare', 'epic', 'legendary', 'mythic', 'godly', 'ultimate'];
+    // 11 Authentic Rarities (Celestial is Forge-only from 3x Ultimate; Ownful is Telanthric-only!)
+    const FORGE_ORDER = ['basic', 'uncommon', 'rare', 'epic', 'legendary', 'mythic', 'godly', 'exclusive', 'ultimate', 'celestial'];
     const RARITY_META = {
       basic: { label: 'Basic', emoji: '⚪', color: '#94a3b8', glow: 'rgba(148,163,184,0.6)' },
       uncommon: { label: 'Uncommon', emoji: '🟢', color: '#22c55e', glow: 'rgba(34,197,94,0.75)' },
@@ -673,15 +685,26 @@
       legendary: { label: 'Legendary', emoji: '🟡', color: '#eab308', glow: 'rgba(234,179,8,0.85)' },
       mythic: { label: 'Mythic', emoji: '🔴', color: '#ef4444', glow: 'rgba(239,68,68,0.85)' },
       godly: { label: 'Godly', emoji: '🟠', color: '#f97316', glow: 'rgba(249,115,22,0.9)' },
+      exclusive: { label: 'Exclusive', emoji: '💎', color: '#38bdf8', glow: 'rgba(56,189,248,0.9)' },
       ultimate: { label: 'Ultimate', emoji: '🌟', color: '#facc15', glow: 'rgba(250,204,21,0.95)' },
-      celestial: { label: 'Celestial', emoji: '👑', color: '#ec4899', glow: 'rgba(236,72,153,0.95)' }
+      celestial: { label: 'Celestial', emoji: '🌌', color: '#c084fc', glow: 'rgba(192,132,252,0.95)' },
+      ownful: { label: 'Ownful', emoji: '👑', color: '#ec4899', glow: 'rgba(236,72,153,0.98)' }
     };
+
+    // 2-Hour Rotating Exclusive Shop Pool (1 Featured Exclusive active every 2h: 4-6 PM, 6-8 PM, etc.)
+    const EXCLUSIVE_ROTATION_POOL = [
+      { name: 'Quantum Cameraman', icons: '💎⚡', rarity: 'exclusive', desc: 'Limited 2-Hour Shop Exclusive bending space-time lenses.' },
+      { name: 'DJ Speakerman', icons: '🎧💎', rarity: 'exclusive', desc: 'Limited 2-Hour Shop Exclusive dropping ultra-bass shockwaves.' },
+      { name: 'Engineer Cameraman', icons: '🔧💎', rarity: 'exclusive', desc: 'Limited 2-Hour Shop Exclusive deploying turret barrages.' },
+      { name: 'Future Large Clockman', icons: '⏳💎', rarity: 'exclusive', desc: 'Limited 2-Hour Shop Exclusive freezing lanes in golden light.' }
+    ];
 
     const FORGE_EXCLUSIVES = {
       rare: { name: 'Forged Cameraman', icons: '🔨📷', rarity: 'rare', desc: 'Forge-Exclusive Rare unit tempered in molten Alliance steel.' },
       legendary: { name: 'Charcoal Speakerman', icons: '🖤🔊', rarity: 'legendary', desc: 'Forge-Exclusive Legendary unit blasting scorching ember shockwaves.' },
       godly: { name: 'Lava TV Man', icons: '🌋📺', rarity: 'godly', desc: 'Forge-Exclusive Godly unit radiating blinding magma screen beams.' },
-      ultimate: { name: 'Ultimate Blacksmith', icons: '⚒️🔥', rarity: 'ultimate', desc: 'Forge-Exclusive Ultimate master giving +30 bonus Blaster damage!' }
+      ultimate: { name: 'Ultimate Blacksmith', icons: '⚒️🔥', rarity: 'ultimate', desc: 'Forge-Exclusive Ultimate master giving +30 bonus Blaster damage!' },
+      celestial: { name: 'Cosmic Forge Titan', icons: '🌌⚡', rarity: 'celestial', desc: 'Forge-Only Celestial Titan giving +50 bonus Blaster damage!' }
     };
 
     let state = {
@@ -762,7 +785,8 @@
     function getUltimateDamageBonus() {
       let bonus = 0;
       state.inventory.forEach((u) => {
-        if (u.name === 'Ultimate Blacksmith') bonus += 30;
+        if (u.rarity === 'celestial') bonus += 50;
+        else if (u.name === 'Ultimate Blacksmith') bonus += 30;
         else if (u.rarity === 'ultimate') bonus += 15;
       });
       return bonus;
@@ -771,6 +795,42 @@
     function totalCrateCount() {
       return (state.crates.std || 0) + (state.crates.yt || 0) + (state.crates.bm || 0) + (state.crates.cb || 0);
     }
+
+    // ===== 2-HOUR ROTATING EXCLUSIVE UNIT SHOP (4:00 - 6:00 PM, 6:00 - 8:00 PM, etc.) =====
+    function getCurrentExclusiveOffer() {
+      const twoHoursMs = 2 * 60 * 60 * 1000;
+      const now = Date.now();
+      const slot = Math.floor(now / twoHoursMs);
+      const msLeft = twoHoursMs - (now % twoHoursMs);
+      const unit = EXCLUSIVE_ROTATION_POOL[slot % EXCLUSIVE_ROTATION_POOL.length];
+      return { unit, msLeft };
+    }
+
+    function updateExclusiveShopDisplay() {
+      const infoEl = document.getElementById('featuredExclusiveInfo');
+      const timerEl = document.getElementById('exclusiveTimerLabel');
+      if (!infoEl || !timerEl) return;
+
+      const { unit, msLeft } = getCurrentExclusiveOffer();
+      const mins = Math.floor(msLeft / 60000);
+      const hrs = Math.floor(mins / 60);
+      const remMins = mins % 60;
+      timerEl.textContent = `⏳ Next in ${hrs}h ${remMins}m`;
+      infoEl.innerHTML = `<strong>${unit.icons} [EXCLUSIVE] ${unit.name}</strong><div style="font-size:0.76rem; color:#bae6fd; margin-top:2px;">${unit.desc}</div>`;
+    }
+
+    function buyFeaturedExclusive() {
+      const cost = 250;
+      if (state.coins < cost) return showToast(`🪙 Need ${cost} Coins for the Featured Exclusive Unit!`);
+      const { unit } = getCurrentExclusiveOffer();
+      state.coins -= cost;
+      addUnitToInventory(unit);
+      saveGame();
+      launchFirework('2027');
+      showToast(`💎 Bought Featured Exclusive: ${unit.icons} ${unit.name}!`, 4000);
+    }
+
+    setInterval(updateExclusiveShopDisplay, 15000);
 
     function updateHUD() {
       const setTxt = (id, val) => {
@@ -793,6 +853,7 @@
       setTxt('ownCb', state.crates.cb || 0);
       setTxt('clickPowerDisplay', state.clickPower.toLocaleString());
       setTxt('autoClickDisplay', state.autoClickRate.toLocaleString());
+      updateExclusiveShopDisplay();
 
       const bmSec = document.getElementById('secretBlackMarketSection');
       if (bmSec && state.blackMarketUnlocked) bmSec.classList.remove('hidden');
@@ -857,7 +918,7 @@
       } catch (e) {}
     }
 
-    // 78 Free Board Units + YouTuber Crate Units + 4 Forge Exclusives
+    // 78 Free Board Units + YouTuber Crate Units + 2-Hour Exclusives + Forge Exclusives
     const BASE_UNITS = [
       { name: 'Cameraman', type: 'Camera', icons: '📷🎥', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Standard Alliance scout with sharp lens vision.' },
       { name: 'Speakerman', type: 'Speaker', icons: '🔊🎵', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Acoustic fighter blasting rhythmic bass waves.' },
@@ -885,14 +946,15 @@
       { name: 'Hyper Titan Speakerman', type: 'Speaker', icons: '⚡🔴', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Overcharged red energy Titan firing relentless barrages.' },
       { name: 'Upgraded Titan Clockman', type: 'Clock', icons: '⏳👑', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Ascended chrono Titan commanding golden wings and time-stop.' },
       { name: 'Dragon Titan Drillman', type: 'Elemental', icons: '🐉🔥', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Mythic winged dragon Titan breathing inferno beams.' },
-      // YouTube Creators (Telanthric is the 1 SOLE Celestial!)
-      { name: 'Telanthric', type: 'Camera', icons: '👑💎', rarity: 'celestial', isTitan: false, isFlying: true, isYT: true, isUpgraded: true, desc: 'THE 1 SOLE CELESTIAL! Supreme TTD Creator with developer commands.' },
+      // YouTube Creators (Telanthric is the 1 SOLE OWNFUL!)
+      { name: 'Telanthric', type: 'Camera', icons: '👑💎', rarity: 'ownful', isTitan: false, isFlying: true, isYT: true, isUpgraded: true, desc: 'THE 1 SOLE OWNFUL! Supreme TTD Creator with developer commands.' },
       { name: 'Doodle', type: 'TV', icons: '🎨🖌️', rarity: 'ultimate', isTitan: false, isFlying: false, isYT: true, isUpgraded: false, desc: 'Ultimate TTD YouTuber sketching cosmic ink attacks.' },
       { name: 'Arkey', type: 'Speaker', icons: '🕹️⚡', rarity: 'ultimate', isTitan: false, isFlying: false, isYT: true, isUpgraded: false, desc: 'Ultimate TTD Creator unleashing arcade combo shockwaves.' },
       { name: 'iamEvan', type: 'Clock', icons: '🌟⏱️', rarity: 'ultimate', isTitan: false, isFlying: true, isYT: true, isUpgraded: true, desc: 'Ultimate TTD YouTuber bending match speed and starlight.' },
       { name: 'Thinknoodles', type: 'Camera', icons: '🍜🎥', rarity: 'godly', isTitan: false, isFlying: false, isYT: true, isUpgraded: false, desc: 'Godly TTD YouTuber serving noodle-powered rapid blasts.' }
     ];
 
+    // Build 78 Free Playable Board Units (never spawning Celestial or Ownful variants!)
     const NON_YT_BASE = BASE_UNITS.filter((u) => !u.isYT);
     const FREE_BOARD_ROSTER = [...NON_YT_BASE];
     const PREFIXES = ['Golden', 'Shadow', 'Astro', 'Cosmic', 'Neon', 'Void', 'Omega'];
@@ -918,14 +980,15 @@
 
     const ALL_INDEX_UNITS = [
       ...FREE_BOARD_ROSTER,
+      ...EXCLUSIVE_ROTATION_POOL,
       ...BASE_UNITS.filter((u) => u.isYT),
       ...Object.values(FORGE_EXCLUSIVES)
     ];
 
-    // ===== COLOR-MORPHING EVOLUTION FORGE (1% OVERDRIVE + 4 FORGE EXCLUSIVES) =====
+    // ===== COLOR-MORPHING EVOLUTION FORGE (CELESTIAL IS FORGE-ONLY FROM 3x ULTIMATE!) =====
     function evolveRarityGroup(fromRarity) {
-      const fromIdx = RARITY_ORDER.indexOf(fromRarity);
-      if (fromIdx < 0 || fromIdx >= RARITY_ORDER.length - 1) return;
+      const fromIdx = FORGE_ORDER.indexOf(fromRarity);
+      if (fromIdx < 0 || fromIdx >= FORGE_ORDER.length - 1) return;
 
       const matchingIndices = [];
       state.inventory.forEach((u, i) => {
@@ -935,19 +998,28 @@
 
       matchingIndices.slice(0, 3).reverse().forEach((i) => state.inventory.splice(i, 1));
 
-      const isOverdrive = Math.random() < 0.01 && fromIdx + 2 < RARITY_ORDER.length;
-      const targetIdx = isOverdrive ? fromIdx + 2 : fromIdx + 1;
-      const toRarity = RARITY_ORDER[targetIdx];
+      // 1% Overdrive (+2 Tiers) is strictly blocked from jumping into Celestial!
+      const celestialIdx = FORGE_ORDER.indexOf('celestial');
+      const canOverdrive = Math.random() < 0.01 && (fromIdx + 2) < celestialIdx;
+      const targetIdx = canOverdrive ? fromIdx + 2 : fromIdx + 1;
+      const toRarity = FORGE_ORDER[targetIdx];
 
       let evolvedUnit = null;
-      if (FORGE_EXCLUSIVES[toRarity] && Math.random() < 0.12) {
+      if (toRarity === 'celestial') {
+        evolvedUnit = { ...FORGE_EXCLUSIVES.celestial };
+        unlockSecret(35);
+      } else if (FORGE_EXCLUSIVES[toRarity] && Math.random() < 0.14) {
         evolvedUnit = { ...FORGE_EXCLUSIVES[toRarity] };
+      } else if (toRarity === 'exclusive') {
+        const pick = EXCLUSIVE_ROTATION_POOL[Math.floor(Math.random() * EXCLUSIVE_ROTATION_POOL.length)];
+        evolvedUnit = { ...pick };
       } else {
         const pool = FREE_BOARD_ROSTER.filter((u) => u.rarity === toRarity);
         const pick = pool[Math.floor(Math.random() * pool.length)] || FREE_BOARD_ROSTER[0];
         evolvedUnit = { name: pick.name, icons: pick.icons, rarity: toRarity, desc: pick.desc };
       }
 
+      if (canOverdrive) unlockSecret(30);
       addUnitToInventory(evolvedUnit);
       saveGame();
 
@@ -981,8 +1053,10 @@
         orb.style.boxShadow = `0 0 55px ${endMeta.glow}`;
         orb.textContent = evolvedUnit.icons;
 
-        banner.textContent = isOverdrive
+        banner.textContent = canOverdrive
           ? `⚡ 1% OVERDRIVE DOUBLE-EVOLUTION! (${startMeta.label} ➔ ${endMeta.label}) ⚡`
+          : toRarity === 'celestial'
+          ? `🌌 FORGE-ONLY CELESTIAL ASCENSION! 🌌`
           : `✨ EVOLUTION COMPLETE! (${startMeta.label} ➔ ${endMeta.label}) ✨`;
         resLabel.textContent = `${endMeta.emoji} [${endMeta.label.toUpperCase()}] ${evolvedUnit.name}`;
         subLabel.textContent = evolvedUnit.desc;
@@ -1230,7 +1304,7 @@
         bossState.introLocked = false;
         const ultBonus = getUltimateDamageBonus();
         document.getElementById('bossDialogue').textContent = ultBonus > 0
-          ? `🔫 FIRE! (Ultimate Forge Bonus: +${ultBonus} DMG/shot!)`
+          ? `🔫 FIRE! (Forge Bonus: +${ultBonus} DMG/shot!)`
           : '🔫 TAP BOSS OR PRESS SPACEBAR TO FIRE!';
         scheduleBossAttack();
       }, 1900);
@@ -1478,7 +1552,7 @@
 
       document.getElementById('aiCardsLeftBadge').textContent = `AI Cards: ${aiRemainingCount}`;
       document.getElementById('aiChatLog').innerHTML = '';
-      appendChat('ai', `🤖 ${mode.toUpperCase()} started! Your secret card is ${playerSecretUnit.icons} ${playerSecretUnit.name}. Ask unlimited questions (shockwaves, lasers, all 9 rarities, variants)!`);
+      appendChat('ai', `🤖 ${mode.toUpperCase()} started! Your secret card is ${playerSecretUnit.icons} ${playerSecretUnit.name}. Ask unlimited questions (shockwaves, lasers, all 11 rarities, variants)!`);
 
       document.getElementById('secretTargetBanner').textContent =
         `🕵️ Your Secret Card: ${playerSecretUnit.icons} ${playerSecretUnit.name} — Tap card to flip down, or tap 🎯 GUESS!`;
@@ -1802,7 +1876,7 @@
       saveGame();
 
       const crateIcon = type === 'yt' ? '🎬' : type === 'bm' ? '🏴‍☠️' : type === 'cb' ? '🟠' : '📦';
-      const fullOrder = ['basic', 'uncommon', 'rare', 'epic', 'legendary', 'mythic', 'godly', 'ultimate', 'celestial'];
+      const fullOrder = ['basic', 'uncommon', 'rare', 'epic', 'legendary', 'mythic', 'godly', 'exclusive', 'ultimate', 'celestial', 'ownful'];
       const bestUnit = pulledUnits.reduce((best, cur) =>
         fullOrder.indexOf(cur.rarity) > fullOrder.indexOf(best.rarity) ? cur : best, pulledUnits[0]
       );
@@ -1895,15 +1969,15 @@
 
       // 2. EVOLUTION FORGE SECOND (Swapped below Unopened Crates!)
       const counts = {};
-      RARITY_ORDER.forEach((r) => (counts[r] = 0));
+      FORGE_ORDER.forEach((r) => (counts[r] = 0));
       state.inventory.forEach((u) => {
         if (counts[u.rarity] !== undefined) counts[u.rarity] += 1;
       });
 
       let forgeRows = '';
-      for (let i = 0; i < RARITY_ORDER.length - 1; i++) {
-        const r = RARITY_ORDER[i];
-        const nextR = RARITY_ORDER[i + 1];
+      for (let i = 0; i < FORGE_ORDER.length - 1; i++) {
+        const r = FORGE_ORDER[i];
+        const nextR = FORGE_ORDER[i + 1];
         const meta = RARITY_META[r];
         const nextMeta = RARITY_META[nextR];
         const have = counts[r];
@@ -1917,8 +1991,8 @@
 
       const forgeSection = `
         <div class="shop-card" style="border-color:#a855f7;">
-          <div style="font-weight:900; color:#d8b4fe; margin-bottom:4px;">⚗️ Evolution Forge (Final Tier: Ultimate 🌟)</div>
-          <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:8px;">Fuse 3 units of the same rarity! Includes a 1% Overdrive chance (+2 Tiers) & 4 Forge-Exclusive units!</div>
+          <div style="font-weight:900; color:#d8b4fe; margin-bottom:4px;">⚗️ Evolution Forge (Forge-Only Celestial: 3x Ultimate ➔ Celestial 🌌)</div>
+          <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:8px;">1% Overdrive (+2 Tiers) up to Ultimate • Celestials can only be forged from 3 Ultimates!</div>
           ${forgeRows}
         </div>
       `;
@@ -2109,20 +2183,20 @@
     function renderUpdateLogModal() {
       document.getElementById('infoModalTitle').textContent = '📜 Update Log (Spoiler-Free)';
       document.getElementById('infoModalBody').innerHTML = `
-        <div class="shop-card"><strong>⚗️ v5.0 — 9-Tier Rarities, Animated Crate Unboxing & Evolution Forge & 50K Custom Unit</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Added all 9 TTD rarities (Basic through Ultimate + sole Celestial Telanthric), animated Crate Unboxing Chamber, color-morphing Evolution animations with 1% Overdrive (+2 tiers) and 4 Forge-exclusive units, click-based Toilet Clicker upgrades with a 50,000-click custom-named unit, 7-Day Daily Streak Chest, and Unit Index!</div></div>
+        <div class="shop-card"><strong>⚗️ v5.0 — 11 Rarity Tiers, 2-Hr Rotating Exclusive Shop, Forge-Only Celestials & Sole Ownful Telanthric</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Added all 11 TTD rarities (including Exclusive, Forge-Only Celestial, and sole Ownful Telanthric), a 2-hour rotating Featured Exclusive Unit in the Coin Shop, animated Crate Unboxing, color-morphing Evolution Forge with 1% Overdrive, 50 named endings, and a 50,000-click custom-named unit!</div></div>
         <div class="shop-card"><strong>🎬 v4.9 — Desktop Adaptive Scaling, Unlimited Smart AI Chat & Hardcore Boss Rush</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Added big desktop screen scaling while keeping iPad layout intact, unlimited smart AI questions, reliable 🎯 GUESS buttons, pure blank void endurance milestones, Hardcore Boss Rush, and Inventory crate unboxing!</div></div>
       `;
     }
 
-        const ENDING_NAMES = [
+    const ENDING_NAMES = [
       'Rookie Detective', 'First Blood', 'Camera Scout', 'Speaker Bass', 'TV Static',
       'Clockwork Tick', 'Drill Breaker', 'Fast Fingers', 'Extreme Survivor', 'Lucky Spinner',
       'Coin Collector', 'Wipe Master', 'Deck Architect', 'Theme Explorer', 'Firework Starter',
       'Boss Rush Conqueror', 'Void Walker', 'Ten Billion Taps', 'Cheesy Downpour', 'Vault Cracker',
       'Shadow Merchant', 'Void Drifter', 'Void Stargazer', 'Void Phantom', 'Crown of Chaos',
       'Abyssal Patience', 'Timeless Watcher', 'Eternal Void Sovereign', 'Creator of Legends', '1% Overdrive Surge',
-      'Master Blacksmith', 'Molten Screen', 'Ember Acoustics', 'Steel Tempered', 'Sole Celestial',
-      'Streak Legend', 'Midnight Countdown', 'Troll Victim', 'Earthquake Survivor', 'Blaster Maxed',
+      'Master Blacksmith', 'Molten Screen', 'Ember Acoustics', 'Steel Tempered', 'Celestial Ascendant',
+      'Sole Ownful', 'Midnight Countdown', 'Troll Victim', 'Earthquake Survivor', 'Blaster Maxed',
       'Full Encyclopedia', 'Daily Devotee', 'Code Breaker', 'Crate Hoarder', 'Fusion Alchemist',
       'Titan Slayer', 'Shield Reflex', 'Arena Champion', 'Unbeatable Myth', 'Ultimate TTD Master'
     ];
@@ -2147,7 +2221,7 @@
     function renderQuestsModal() {
       document.getElementById('infoModalTitle').textContent = '📋 Daily Quests';
       document.getElementById('infoModalBody').innerHTML = `
-        <div class="shop-card">⚗️ Evolve units in the Evolution Forge up to Ultimate — <strong>Bonus: +15 to +30 Blaster DMG</strong></div>
+        <div class="shop-card">⚗️ Forge 3 Ultimate units into a Forge-Only Celestial — <strong>Bonus: +50 Blaster DMG</strong></div>
         <div class="shop-card">🚽 Reach 50,000 Toilet Clicks — <strong>Reward: Name Your Own Custom Unit!</strong></div>
         <div class="shop-card">🎬 Defeat all 5 Hardcore Cinematic Bosses in Boss Rush — <strong>Reward: +125 Total Coins</strong></div>
         <div class="shop-card">🎲 Beat the AI in Solo Standard or Fast Play — <strong>Reward: +10 Coins</strong></div>
