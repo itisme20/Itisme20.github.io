@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ultimate TTD Guess Who! — v4.9 Complete Edition</title>
+  <title>Ultimate TTD Guess Who! — v5.0 Evolution & Clicker Edition</title>
   <style>
     :root {
       --bg-card: rgba(30, 41, 59, 0.93);
@@ -44,7 +44,7 @@
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-150%);
       background: rgba(15, 23, 42, 0.98); border: 2px solid #fb923c; color: #f8fafc;
       padding: 12px 20px; border-radius: 12px; font-weight: 800; font-size: 0.9rem;
-      z-index: 150; box-shadow: 0 10px 30px rgba(0,0,0,0.75); text-align: center;
+      z-index: 160; box-shadow: 0 10px 30px rgba(0,0,0,0.75); text-align: center;
       max-width: 90vw; transition: transform 0.3s ease;
     }
     #customToast.show { transform: translateX(-50%) translateY(0); }
@@ -128,16 +128,42 @@
       display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px;
     }
     .unit-card {
-      background: rgba(30, 41, 59, 0.96); border: 2px solid #475569; border-radius: 10px; padding: 8px;
+      background: rgba(30, 41, 59, 0.96); border: 2px solid #64748b; border-radius: 10px; padding: 8px;
       text-align: center; cursor: pointer; user-select: none; transition: 0.15s;
     }
     .unit-card.eliminated { opacity: 0.22; filter: grayscale(100%); transform: scale(0.95); }
-    .unit-card.rarity-ultimate { border-color: #f59e0b; box-shadow: 0 0 8px rgba(245,158,11,0.4); }
-    .unit-card.rarity-celestial { border-color: #ec4899; box-shadow: 0 0 10px rgba(236,72,153,0.5); }
+    .unit-card.rarity-basic { border-color: #94a3b8; }
+    .unit-card.rarity-uncommon { border-color: #22c55e; }
+    .unit-card.rarity-rare { border-color: #3b82f6; }
+    .unit-card.rarity-epic { border-color: #a855f7; }
+    .unit-card.rarity-legendary { border-color: #eab308; box-shadow: 0 0 8px rgba(234,179,8,0.35); }
+    .unit-card.rarity-mythic { border-color: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.4); }
+    .unit-card.rarity-godly { border-color: #f97316; box-shadow: 0 0 9px rgba(249,115,22,0.45); }
+    .unit-card.rarity-ultimate { border-color: #facc15; box-shadow: 0 0 11px rgba(250,204,21,0.55); }
+    .unit-card.rarity-celestial { border-color: #ec4899; box-shadow: 0 0 14px rgba(236,72,153,0.7); }
+
     .unit-icons { font-size: 1.75rem; display: block; margin-bottom: 3px; letter-spacing: 2px; }
     .unit-name { font-size: 0.76rem; font-weight: 800; line-height: 1.2; color: #f8fafc; }
     .unit-tags { font-size: 0.64rem; color: #fbbf24; margin-top: 3px; font-weight: 700; }
     .unit-desc { font-size: 0.63rem; color: #cbd5e1; margin-top: 4px; line-height: 1.25; }
+
+    /* Custom Color-Morphing Evolution Chamber */
+    #evolutionOverlay {
+      position: fixed; inset: 0; background: rgba(5, 8, 17, 0.94); z-index: 140;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; text-align: center;
+    }
+    .evo-orb {
+      width: 170px; height: 170px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 4.5rem; transition: background 1.2s ease, box-shadow 1.2s ease, transform 0.6s ease;
+      border: 4px solid rgba(255,255,255,0.6); margin: 18px 0;
+    }
+    @keyframes evoSpinPulse {
+      0% { transform: scale(0.85) rotate(0deg); }
+      50% { transform: scale(1.22) rotate(180deg); }
+      100% { transform: scale(1.05) rotate(360deg); }
+    }
+    .evo-orb.morphing { animation: evoSpinPulse 1.4s ease-in-out forwards; }
 
     /* AI Opponent Chat Panel */
     .ai-chat-panel {
@@ -275,7 +301,7 @@
       <button type="button" id="btnLobbyAdmin" class="update-log-btn hidden" style="border-color:#ef4444; color:#fca5a5;" onclick="toggleAdminPanel(true)">👑 Admin</button>
       <button type="button" class="update-log-btn" onclick="openModal('updateLogModal')">📜 Update Log</button>
     </div>
-    <div class="subtitle">v4.9 — Desktop & iPad Adaptive Scaling, Unlimited Smart AI Chat, Dual-Emoji Rich Cards & Hardcore Boss Rush!</div>
+    <div class="subtitle">v5.0 — 9-Tier Rarities, Color-Morphing Evolution Forge (1% Overdrive + 4 Forge Units), Click-Based Clicker & 50K Custom Unit!</div>
     <div class="stats-bar">
       <div class="stat-pill">🔥 Streak: <span id="statStreak">1</span></div>
       <div class="stat-pill">🪙 Coins: <span id="statCoins">25</span></div>
@@ -313,16 +339,19 @@
     </section>
 
     <section class="panel">
-      <h2>🛒 Shop, Inventory & Extras</h2>
+      <h2>🛒 Shop, Inventory, Evolution & Extras</h2>
       <div class="btn-grid-3">
         <button type="button" class="btn-gold" onclick="openModal('shopModal')">🪙 Coin Shop</button>
-        <button type="button" class="btn-purple" onclick="openModal('invModal')">🎒 Inventory (<span id="invCount">0</span>)</button>
-        <button type="button" class="btn-green" onclick="openModal('deckModal')">🛠️ Deck Builder</button>
-        <button type="button" class="btn-blue" onclick="useWipe()">⚡ Boosts (<span id="boostCount">96</span>)</button>
+        <button type="button" class="btn-purple" onclick="openModal('invModal')">🎒 Inv & Forge (<span id="invCount">0</span>)</button>
+        <button type="button" class="btn-green" onclick="openModal('indexModal')">📖 Unit Index (<span id="indexCount">0</span>/122)</button>
+        <button type="button" class="btn-blue" onclick="openModal('deckModal')">🛠️ Deck Builder</button>
         <button type="button" class="btn-gold" onclick="openModal('secretsModal')">🏅 Endings (<span id="secretBtnCount">15</span>/50)</button>
         <button type="button" class="btn-green" onclick="openModal('questsModal')">📋 Daily Quests</button>
       </div>
-      <button type="button" class="btn-red btn-full" onclick="luckySpin()">🎡 Lucky Spin (25 🪙)</button>
+      <div class="btn-grid-2" style="margin-top:8px;">
+        <button type="button" class="btn-red" onclick="luckySpin()">🎡 Lucky Spin (25 🪙)</button>
+        <button type="button" class="btn-blue" onclick="claimDailyStreak()">🎁 Daily Chest (Day <span id="dailyDayNum">1</span>)</button>
+      </div>
 
       <div class="mp-box">
         <div style="text-align:center; font-weight:700; font-size:0.85rem; margin-bottom:8px;">🎆 Fun New Year's Firework Toys</div>
@@ -366,10 +395,15 @@
       <button type="button" class="btn-dark" onclick="qrBool('isTitan', false, 'Non-Titan')">👤 Non-Titan</button>
       <button type="button" class="btn-blue" onclick="qrBool('isFlying', true, 'Flying')">🪽 Flying</button>
       <button type="button" class="btn-dark" onclick="qrBool('isFlying', false, 'Grounded')">🦶 Grounded</button>
-      <button type="button" class="btn-red" onclick="qrRarity('celestial')">👑 Celestial</button>
-      <button type="button" class="btn-gold" onclick="qrRarity('ultimate')">🌟 Ultimate</button>
-      <button type="button" class="btn-purple" onclick="qrRarity('godly')">🟣 Godly</button>
       <button type="button" class="btn-dark" onclick="qrRarity('basic')">⚪ Basic</button>
+      <button type="button" class="btn-green" onclick="qrRarity('uncommon')">🟢 Uncommon</button>
+      <button type="button" class="btn-blue" onclick="qrRarity('rare')">🔵 Rare</button>
+      <button type="button" class="btn-purple" onclick="qrRarity('epic')">🟣 Epic</button>
+      <button type="button" class="btn-gold" onclick="qrRarity('legendary')">🟡 Legendary</button>
+      <button type="button" class="btn-red" onclick="qrRarity('mythic')">🔴 Mythic</button>
+      <button type="button" class="btn-gold" onclick="qrRarity('godly')">🟠 Godly</button>
+      <button type="button" class="btn-gold" onclick="qrRarity('ultimate')">🌟 Ultimate</button>
+      <button type="button" class="btn-red" onclick="qrRarity('celestial')">👑 Celestial</button>
       <button type="button" class="btn-green" onclick="qrBool('isYT', true, 'YouTuber')">🎬 YouTuber</button>
       <button type="button" class="btn-blue" onclick="qrBool('isUpgraded', true, 'Upgraded')">⬆️ Upgraded</button>
       <button type="button" class="btn-purple" onclick="useWipe()">🧹 Half-Wipe</button>
@@ -397,7 +431,7 @@
           <button type="button" class="btn-dark" onclick="askAIQuestion('Is it a YouTuber?')">🎬 YouTuber?</button>
         </div>
         <div class="mp-row" style="margin-top:2px;">
-          <input type="text" id="aiQuestionInput" placeholder="Ask anything (shockwaves, ice, Golden...)" />
+          <input type="text" id="aiQuestionInput" placeholder="Ask anything (shockwaves, Mythic, Golden...)" />
           <button type="button" class="btn-blue" onclick="sendCustomAIQuestion()">Ask</button>
         </div>
         <div class="btn-grid-2">
@@ -471,34 +505,55 @@
     </div>
   </section>
 
-  <!-- FULL-PAGE UNIT / TOILET CLICKER VIEW -->
+  <!-- CLICK-BASED UNIT / TOILET CLICKER VIEW (ZERO COINS SPENT!) -->
   <section id="clickerView" class="view-container hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
       <button type="button" class="btn-dark" onclick="returnToLobby()">⬅️ Back to Lobby</button>
-      <h2 style="margin:0;">🚽 Full-Page Unit & Toilet Clicker</h2>
-      <div style="font-weight:800; color:#fde047;">10B Clicks = +1,000 🪙</div>
+      <h2 style="margin:0;">🚽 Unit & Toilet Clicker</h2>
+      <div style="font-weight:800; color:#fde047;">50K = Custom Unit • 10B = +1,000 🪙</div>
     </div>
 
-    <div style="margin:14px 0;">
+    <div style="margin:12px 0;">
       <div style="font-size:2rem; font-weight:900;">Clicks: <span id="clickCountDisplay">0</span></div>
-      <div style="font-size:0.9rem; color:#93c5fd; font-weight:700;">Power: +<span id="clickPowerDisplay">1</span> per tap</div>
+      <div style="font-size:0.9rem; color:#93c5fd; font-weight:700;">
+        Tap Power: +<span id="clickPowerDisplay">1</span> • Auto-Drone: +<span id="autoClickDisplay">0</span>/sec
+      </div>
     </div>
 
     <div>
-      <button type="button" onclick="clickToilet()" style="font-size:5.5rem; background:#0f172a; border:4px solid #38bdf8; border-radius:50%; width:170px; height:170px; box-shadow:0 0 25px rgba(56,189,248,0.45);">🚽</button>
+      <button type="button" onclick="clickToilet()" style="font-size:5.5rem; background:#0f172a; border:4px solid #38bdf8; border-radius:50%; width:165px; height:165px; box-shadow:0 0 25px rgba(56,189,248,0.45);">🚽</button>
     </div>
 
-    <div class="shop-card" style="margin-top:16px;">
-      <div style="font-weight:800; margin-bottom:8px;">⚡ Clicker Upgrades Page</div>
-      <div class="btn-grid-2">
-        <button type="button" class="btn-blue" onclick="buyClickUpgrade(10, 80)">+10 Click Power (80 🪙)</button>
-        <button type="button" class="btn-purple" onclick="buyClickUpgrade(100, 400)">+100 Click Power (400 🪙)</button>
-        <button type="button" class="btn-green" onclick="buyClickUpgrade(5000, 1500)">+5,000 Click Power (1,500 🪙)</button>
-        <button type="button" class="btn-red" onclick="buyClickUpgrade(250000, 7500)">+250,000 Click Power (7,500 🪙)</button>
+    <!-- 50,000 CLICKS CUSTOM UNIT NAMING BOX -->
+    <div id="customUnitClaimCard" class="shop-card" style="margin-top:14px; border:2px solid #f59e0b;">
+      <div style="font-weight:900; color:#fbbf24; margin-bottom:6px;">🎁 50,000 Clicks Milestone — Name Your Own Custom Unit!</div>
+      <div id="customUnitClaimControls" class="mp-row" style="margin-top:4px;">
+        <input type="text" id="customClickerUnitName" maxlength="26" placeholder="Enter your unit's name (e.g. Hyper Toilet King)" />
+        <button type="button" class="btn-gold" style="white-space:nowrap;" onclick="claim50KCustomUnit()">✨ Claim (50,000 Clicks)</button>
       </div>
+    </div>
+
+    <div class="shop-card" style="margin-top:10px;">
+      <div style="font-weight:800; margin-bottom:8px;">⚡ Clicker Upgrades (Spend Clicks — Never Coins!)</div>
+      <div class="btn-grid-2">
+        <button type="button" class="btn-blue" onclick="buyClickUpgrade(10, 250)">+10 Tap Power (250 Clicks)</button>
+        <button type="button" class="btn-purple" onclick="buyClickUpgrade(100, 2500)">+100 Tap Power (2,500 Clicks)</button>
+        <button type="button" class="btn-green" onclick="buyClickUpgrade(5000, 75000)">+5,000 Tap Power (75K Clicks)</button>
+        <button type="button" class="btn-red" onclick="buyClickUpgrade(250000, 2500000)">+250K Tap Power (2.5M Clicks)</button>
+      </div>
+      <button type="button" class="btn-purple btn-full" onclick="buyAutoDrone(25, 1000)">🤖 Upgrade Auto-Clicker Drone +25/sec (1,000 Clicks)</button>
       <button type="button" class="btn-gold btn-full" onclick="claim10BillionReward()">🏆 Claim 10 Billion Clicks Reward (+1,000 🪙)</button>
     </div>
   </section>
+
+  <!-- CUSTOM COLOR-MORPHING EVOLUTION FORGE ANIMATION OVERLAY -->
+  <div id="evolutionOverlay" class="hidden">
+    <div id="evoTitleBanner" style="font-size:1.5rem; font-weight:900; color:#f8fafc; letter-spacing:1.5px;">⚗️ FUSING 3 UNITS...</div>
+    <div id="evoOrb" class="evo-orb">⚗️</div>
+    <div id="evoResultLabel" style="font-size:1.25rem; font-weight:900; color:#fde047; margin-bottom:6px;">Channeling Rarity Energy...</div>
+    <div id="evoSubLabel" style="font-size:0.9rem; color:#cbd5e1; max-width:420px; margin-bottom:18px;"></div>
+    <button type="button" id="evoCloseBtn" class="btn-green hidden" style="padding:12px 26px; font-size:1rem;" onclick="closeEvolutionOverlay()">✅ Collect Evolved Unit</button>
+  </div>
 
   <!-- HOST ADMIN TROLL PANEL OVERLAY -->
   <div id="adminTrollPanel" class="hidden" style="position:fixed; bottom:12px; right:12px; background:rgba(15,23,42,0.96); border:2px solid #ef4444; border-radius:14px; padding:12px; z-index:60; max-width:290px; box-shadow:0 10px 30px rgba(0,0,0,0.8);">
@@ -529,12 +584,23 @@
         <button type="button" class="btn-red" onclick="closeModal('shopModal')">✕</button>
       </div>
       <div style="font-size:0.8rem; color:#fde047; margin-bottom:10px; font-weight:700;">
-        💡 Purchased crates go into your 🎒 Inventory so you can open them there!
+        💡 Open crates & evolve 3 units at a time inside 🎒 Inv & Forge!
       </div>
 
       <div class="shop-card">
-        <div style="display:flex; justify-content:space-between;"><strong>🎬 YouTube Creator Crate</strong><span>In Inventory: <span id="ownYt">0</span></span></div>
-        <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">17 TTD YouTubers! 0.5% Celestial Telanthric, Ultimates Doodle, Arkey, iamEvan, and Godly Thinknoodles!</div>
+        <div style="display:flex; justify-content:space-between;"><strong>📦 Standard TTD Unit Crate</strong><span>In Inv: <span id="ownStd">0</span></span></div>
+        <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">Drops Basic, Uncommon, Rare, Epic, Legendary, Mythic & Godly units for the Evolution Forge!</div>
+        <div class="btn-grid-4">
+          <button type="button" class="btn-green" onclick="buyCrate('std', 1, 20)">1x (20 🪙)</button>
+          <button type="button" class="btn-blue" onclick="buyCrate('std', 3, 60)">3x (60 🪙)</button>
+          <button type="button" class="btn-purple" onclick="buyCrate('std', 5, 100)">5x (100 🪙)</button>
+          <button type="button" class="btn-gold" onclick="buyCrate('std', 10, 200)">10x (200 🪙)</button>
+        </div>
+      </div>
+
+      <div class="shop-card">
+        <div style="display:flex; justify-content:space-between;"><strong>🎬 YouTube Creator Crate</strong><span>In Inv: <span id="ownYt">0</span></span></div>
+        <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">17 TTD YouTubers! Sole 0.5% Celestial Telanthric, Ultimates Doodle, Arkey, iamEvan, and Godly Thinknoodles!</div>
         <div class="btn-grid-4">
           <button type="button" class="btn-green" onclick="buyCrate('yt', 1, 75)">1x (75 🪙)</button>
           <button type="button" class="btn-blue" onclick="buyCrate('yt', 3, 225)">3x (225 🪙)</button>
@@ -546,8 +612,8 @@
       <div id="secretBlackMarketSection" class="hidden" style="border:2px dashed #f59e0b; border-radius:12px; padding:10px; margin-bottom:10px; background:rgba(120,53,15,0.25);">
         <div style="text-align:center; font-weight:900; color:#fbbf24; margin-bottom:8px;">🕵️ SECRET BLACK MARKET UNLOCKED!</div>
         <div class="shop-card">
-          <div style="display:flex; justify-content:space-between;"><strong>🏴‍☠️ Black Market Crate</strong><span>In Inventory: <span id="ownBm">0</span></span></div>
-          <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">High-tier Godly & Ultimate TTD units + bonus Half-Board Wipes!</div>
+          <div style="display:flex; justify-content:space-between;"><strong>🏴‍☠️ Black Market Crate</strong><span>In Inv: <span id="ownBm">0</span></span></div>
+          <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">High-tier Mythic, Godly & Ultimate TTD units + bonus Half-Board Wipes!</div>
           <div class="btn-grid-4">
             <button type="button" class="btn-green" onclick="buyCrate('bm', 1, 110)">1x (110 🪙)</button>
             <button type="button" class="btn-blue" onclick="buyCrate('bm', 3, 330)">3x (330 🪙)</button>
@@ -557,7 +623,7 @@
         </div>
 
         <div class="shop-card" style="margin-bottom:0;">
-          <div style="display:flex; justify-content:space-between;"><strong>🟠 Contraband Jackpot Crate</strong><span>In Inventory: <span id="ownCb">0</span></span></div>
+          <div style="display:flex; justify-content:space-between;"><strong>🟠 Contraband Jackpot Crate</strong><span>In Inv: <span id="ownCb">0</span></span></div>
           <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">Coin jackpots, bonus wipes & Ultimate Titans!</div>
           <div class="btn-grid-4">
             <button type="button" class="btn-green" onclick="buyCrate('cb', 1, 160)">1x (160 🪙)</button>
@@ -579,7 +645,7 @@
       </div>
 
       <div class="shop-card" style="display:flex; justify-content:space-between; align-items:center;">
-        <div><strong>⚡ 2x Coin & Luck Booster</strong><div style="font-size:0.8rem; color:#94a3b8;">2x Celestial/Ultimate luck + 2x win coins</div></div>
+        <div><strong>⚡ 2x Coin & Luck Booster</strong><div style="font-size:0.8rem; color:#94a3b8;">2x rare luck + 2x win coins</div></div>
         <button type="button" class="btn-purple" onclick="buyLuckBooster()">Buy (75 🪙)</button>
       </div>
     </div>
@@ -596,7 +662,27 @@
     </div>
   </div>
   <script>
-    const SAVE_KEY = 'ttd_guess_who_v49_complete';
+    const SAVE_KEY = 'ttd_guess_who_v50_evolution';
+
+    const RARITY_ORDER = ['basic', 'uncommon', 'rare', 'epic', 'legendary', 'mythic', 'godly', 'ultimate'];
+    const RARITY_META = {
+      basic: { label: 'Basic', emoji: '⚪', color: '#94a3b8', glow: 'rgba(148,163,184,0.6)' },
+      uncommon: { label: 'Uncommon', emoji: '🟢', color: '#22c55e', glow: 'rgba(34,197,94,0.75)' },
+      rare: { label: 'Rare', emoji: '🔵', color: '#3b82f6', glow: 'rgba(59,130,246,0.8)' },
+      epic: { label: 'Epic', emoji: '🟣', color: '#a855f7', glow: 'rgba(168,85,247,0.8)' },
+      legendary: { label: 'Legendary', emoji: '🟡', color: '#eab308', glow: 'rgba(234,179,8,0.85)' },
+      mythic: { label: 'Mythic', emoji: '🔴', color: '#ef4444', glow: 'rgba(239,68,68,0.85)' },
+      godly: { label: 'Godly', emoji: '🟠', color: '#f97316', glow: 'rgba(249,115,22,0.9)' },
+      ultimate: { label: 'Ultimate', emoji: '🌟', color: '#facc15', glow: 'rgba(250,204,21,0.95)' },
+      celestial: { label: 'Celestial', emoji: '👑', color: '#ec4899', glow: 'rgba(236,72,153,0.95)' }
+    };
+
+    const FORGE_EXCLUSIVES = {
+      rare: { name: 'Forged Cameraman', icons: '🔨📷', rarity: 'rare', desc: 'Forge-Exclusive Rare unit tempered in molten Alliance steel.' },
+      legendary: { name: 'Charcoal Speakerman', icons: '🖤🔊', rarity: 'legendary', desc: 'Forge-Exclusive Legendary unit blasting scorching ember shockwaves.' },
+      godly: { name: 'Lava TV Man', icons: '🌋📺', rarity: 'godly', desc: 'Forge-Exclusive Godly unit radiating blinding magma screen beams.' },
+      ultimate: { name: 'Ultimate Blacksmith', icons: '⚒️🔥', rarity: 'ultimate', desc: 'Forge-Exclusive Ultimate master giving +30 bonus Blaster damage!' }
+    };
 
     let state = {
       streak: 1,
@@ -605,11 +691,17 @@
       blasterLv: 10,
       secrets: Array.from({ length: 15 }, (_, i) => i + 1),
       inventory: [],
-      crates: { yt: 0, bm: 0, cb: 0 },
+      discoveredUnits: [],
+      crates: { std: 2, yt: 0, bm: 0, cb: 0 },
       luckBoostRounds: 0,
       clicks: 0,
       clickPower: 1,
+      autoClickRate: 0,
+      claimed50KUnit: false,
+      customUnitName: '',
       claimed10B: false,
+      dailyDay: 1,
+      lastDailyDate: '',
       customDeck: [],
       usedCodes: [],
       blackMarketUnlocked: false,
@@ -652,8 +744,33 @@
       updateHUD();
     }
 
+    function discoverUnit(name) {
+      if (name && !state.discoveredUnits.includes(name)) {
+        state.discoveredUnits.push(name);
+      }
+    }
+
+    function addUnitToInventory(unitObj) {
+      state.inventory.push({
+        name: unitObj.name,
+        icons: unitObj.icons,
+        rarity: unitObj.rarity,
+        desc: unitObj.desc || 'TTD Battle Unit'
+      });
+      discoverUnit(unitObj.name);
+    }
+
+    function getUltimateDamageBonus() {
+      let bonus = 0;
+      state.inventory.forEach((u) => {
+        if (u.name === 'Ultimate Blacksmith') bonus += 30;
+        else if (u.rarity === 'ultimate') bonus += 15;
+      });
+      return bonus;
+    }
+
     function totalCrateCount() {
-      return (state.crates.yt || 0) + (state.crates.bm || 0) + (state.crates.cb || 0);
+      return (state.crates.std || 0) + (state.crates.yt || 0) + (state.crates.bm || 0) + (state.crates.cb || 0);
     }
 
     function updateHUD() {
@@ -667,13 +784,16 @@
       setTxt('statBlaster', state.blasterLv);
       setTxt('statSecrets', state.secrets.length);
       setTxt('invCount', state.inventory.length + totalCrateCount());
-      setTxt('boostCount', state.wipes);
+      setTxt('indexCount', state.discoveredUnits.length);
       setTxt('secretBtnCount', state.secrets.length);
+      setTxt('dailyDayNum', state.dailyDay);
       setTxt('arenaBlasterLv', state.blasterLv);
-      setTxt('ownYt', state.crates.yt);
-      setTxt('ownBm', state.crates.bm);
-      setTxt('ownCb', state.crates.cb);
+      setTxt('ownStd', state.crates.std || 0);
+      setTxt('ownYt', state.crates.yt || 0);
+      setTxt('ownBm', state.crates.bm || 0);
+      setTxt('ownCb', state.crates.cb || 0);
       setTxt('clickPowerDisplay', state.clickPower.toLocaleString());
+      setTxt('autoClickDisplay', state.autoClickRate.toLocaleString());
 
       const bmSec = document.getElementById('secretBlackMarketSection');
       if (bmSec && state.blackMarketUnlocked) bmSec.classList.remove('hidden');
@@ -683,6 +803,11 @@
         const voidAdmin = document.getElementById('btnVoidAdminToggle');
         if (lobbyAdmin) lobbyAdmin.classList.remove('hidden');
         if (voidAdmin) voidAdmin.classList.remove('hidden');
+      }
+
+      if (state.claimed50KUnit) {
+        const ctrl = document.getElementById('customUnitClaimControls');
+        if (ctrl) ctrl.innerHTML = `<div style="color:#86efac; font-weight:800;">✅ Custom Unit Claimed: 🖱️🚽 ${state.customUnitName}</div>`;
       }
     }
 
@@ -715,13 +840,13 @@
           gain.gain.setValueAtTime(0.22, now);
           gain.gain.exponentialRampToValueAtTime(0.01, now + 0.75);
           osc.start(now); osc.stop(now + 0.76);
-        } else if (type === 'shield') {
+        } else if (type === 'shield' || type === 'evolve') {
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(1040, now + 0.2);
-          gain.gain.setValueAtTime(0.2, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
-          osc.start(now); osc.stop(now + 0.23);
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(1180, now + 0.45);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.48);
+          osc.start(now); osc.stop(now + 0.5);
         } else if (type === 'boom') {
           osc.type = 'square';
           osc.frequency.setValueAtTime(140, now);
@@ -733,65 +858,185 @@
       } catch (e) {}
     }
 
-    // 117 TTD Unit Roster with Dual Emojis & Rich Descriptions
+    // 78 Free Board Units + 17 YouTuber Crate Units + 4 Forge Exclusives = 99 Core + Variants (122 Total Index)
     const BASE_UNITS = [
-      { name: 'Cameraman', type: 'Camera', icons: '📷🎥', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Standard Alliance scout with sharp lens vision and steady ground defense.' },
-      { name: 'Large Cameraman', type: 'Camera', icons: '🎥💪', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Heavy-built Camera bruiser capable of smashing medium toilets.' },
-      { name: 'Jetpack Cameraman', type: 'Camera', icons: '📷🚀', rarity: 'basic', isTitan: false, isFlying: true, isYT: false, isUpgraded: false, desc: 'Airborne Camera trooper equipped with twin thruster packs.' },
-      { name: 'Titan Cameraman', type: 'Camera', icons: '🤖📷', rarity: 'godly', isTitan: true, isFlying: true, isYT: false, isUpgraded: false, desc: 'Towering Alliance giant armed with a core blaster and shoulder cannons.' },
-      { name: 'Upgraded Titan Cameraman', type: 'Camera', icons: '🤖🛡️', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Reinforced blue-core Titan wielding a gravity hammer and plasma shield.' },
-      { name: 'Cyber Titan Cameraman', type: 'Camera', icons: '🦾⚡', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Futuristic cybernetic Titan firing hyper-charged railgun beams.' },
-      { name: 'Mafia Boss Cameraman', type: 'Camera', icons: '🎩💵', rarity: 'godly', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Pinstripe syndicate leader who boosts nearby unit cash generation.' },
-      { name: 'Forcefield Cameraman', type: 'Camera', icons: '🔮🛡️', rarity: 'godly', isTitan: false, isFlying: false, isYT: false, isUpgraded: true, desc: 'Projects an energy dome that blocks incoming toilet stun waves.' },
-      { name: 'Speakerman', type: 'Speaker', icons: '🔊🎵', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Acoustic fighter blasting rhythmic bass shockwaves at enemies.' },
-      { name: 'Speaker Helicopter', type: 'Speaker', icons: '🚁🔊', rarity: 'basic', isTitan: false, isFlying: true, isYT: false, isUpgraded: false, desc: 'Aerial rotorcraft broadcasting deafening sonic booms from above.' },
-      { name: 'Titan Speakerman', type: 'Speaker', icons: '🔴🔊', rarity: 'godly', isTitan: true, isFlying: true, isYT: false, isUpgraded: false, desc: 'Agile crimson Titan unleashing rapid arm-cannon plasma blasts.' },
-      { name: 'Upgraded Titan Speakerman', type: 'Speaker', icons: '🎸🔥', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Dual-blaster upgraded Titan with amplified subwoofers and jet wings.' },
-      { name: 'Hyper Titan Speakerman', type: 'Speaker', icons: '⚡🔴', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Overcharged red energy Titan firing relentless hyper-speed barrages.' },
-      { name: 'TV Man', type: 'TV', icons: '📺🟣', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Mysterious screen-headed agent using hypnotic purple glare.' },
-      { name: 'Titan TV Man', type: 'TV', icons: '🟣📺', rarity: 'godly', isTitan: true, isFlying: false, isYT: false, isUpgraded: false, desc: 'Colossal purple-screen Titan radiating blinding hypnotic beams.' },
-      { name: 'Upgraded Titan TV Man', type: 'TV', icons: '🔮⚔️', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Tri-screen Titan equipped with an energy blade and core laser.' },
-      { name: 'Titan Yeti TV Man', type: 'TV', icons: '📺❄️', rarity: 'ultimate', isTitan: true, isFlying: false, isYT: false, isUpgraded: true, desc: 'Frost-armored Titan freezing entire lanes with blizzard screens.' },
-      { name: 'Chef TV Man', type: 'TV', icons: '👨‍🍳🍳', rarity: 'godly', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Culinary TV specialist serving sizzling AoE splash damage.' },
-      { name: 'Santa TV Man', type: 'TV', icons: '🎅🎁', rarity: 'godly', isTitan: false, isFlying: true, isYT: false, isUpgraded: false, desc: 'Festive sleigh-riding TV unit dropping explosive gift waves.' },
-      { name: 'Titan Santa TV Man', type: 'TV', icons: '🎄📺', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Holiday Titan unleashing North Pole laser storms and bonus coins.' },
-      { name: 'Clockman', type: 'Clock', icons: '⏰🕰️', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Chrono defender slowing enemy movement with ticking pulses.' },
-      { name: 'Titan Clockman', type: 'Clock', icons: '🕰️⚡', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: false, desc: 'Golden time-wielding Titan capable of freezing bosses mid-step.' },
-      { name: 'Upgraded Titan Clockman', type: 'Clock', icons: '⏳👑', rarity: 'celestial', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Ascended chrono Titan commanding golden wings and time-stop.' },
-      { name: 'Shiny Titan Rewind Clockman', type: 'Clock', icons: '✨🕰️', rarity: 'celestial', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Ultra-rare radiant Titan that rewinds bosses back down the track.' },
-      { name: 'Drillman', type: 'Elemental', icons: '🔩⛏️', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Subterranean worker piercing heavy armor with spinning drills.' },
-      { name: 'Titan Drillman', type: 'Elemental', icons: '🚜🔩', rarity: 'ultimate', isTitan: true, isFlying: false, isYT: false, isUpgraded: false, desc: 'Massive armored juggernaut crushing toilets with twin drill arms.' },
-      { name: 'Upgraded Titan Drillman', type: 'Elemental', icons: '⚙️🔥', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Jet-boosted Drill Titan melting steel plating with magma bores.' },
-      { name: 'Dragon Titan Drillman', type: 'Elemental', icons: '🐉🔥', rarity: 'celestial', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Mythic winged dragon Titan breathing devastating inferno beams.' },
-      { name: 'Inferno Elemental', type: 'Elemental', icons: '🔥🌋', rarity: 'godly', isTitan: false, isFlying: true, isYT: false, isUpgraded: false, desc: 'Blazing spirit incinerating waves with molten fireballs.' },
-      { name: 'Frost Elemental', type: 'Elemental', icons: '🧊❄️', rarity: 'godly', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Glacial guardian locking enemies in solid permafrost.' },
-      { name: 'Telanthric', type: 'Camera', icons: '👑💎', rarity: 'celestial', isTitan: false, isFlying: true, isYT: true, isUpgraded: true, desc: '0.5% Celestial TTD Creator wielding supreme developer commands.' },
-      { name: 'Doodle', type: 'TV', icons: '🎨🖌️', rarity: 'ultimate', isTitan: false, isFlying: false, isYT: true, isUpgraded: false, desc: 'Ultimate TTD YouTuber sketching high-DPS cosmic ink attacks.' },
+      { name: 'Cameraman', type: 'Camera', icons: '📷🎥', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Standard Alliance scout with sharp lens vision.' },
+      { name: 'Speakerman', type: 'Speaker', icons: '🔊🎵', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Acoustic fighter blasting rhythmic bass waves.' },
+      { name: 'TV Man', type: 'TV', icons: '📺🟣', rarity: 'uncommon', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Mysterious screen agent using hypnotic purple glare.' },
+      { name: 'Large Cameraman', type: 'Camera', icons: '🎥💪', rarity: 'uncommon', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Heavy-built Camera bruiser smashing medium toilets.' },
+      { name: 'Jetpack Cameraman', type: 'Camera', icons: '📷🚀', rarity: 'rare', isTitan: false, isFlying: true, isYT: false, isUpgraded: false, desc: 'Airborne Camera trooper with twin thruster packs.' },
+      { name: 'Speaker Helicopter', type: 'Speaker', icons: '🚁🔊', rarity: 'rare', isTitan: false, isFlying: true, isYT: false, isUpgraded: false, desc: 'Aerial rotorcraft broadcasting sonic booms.' },
+      { name: 'Clockman', type: 'Clock', icons: '⏰🕰️', rarity: 'rare', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Chrono defender slowing enemy speed with ticking pulses.' },
+      { name: 'Drillman', type: 'Elemental', icons: '🔩⛏️', rarity: 'rare', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Subterranean worker piercing armor with spinning drills.' },
+      { name: 'Forcefield Cameraman', type: 'Camera', icons: '🔮🛡️', rarity: 'epic', isTitan: false, isFlying: false, isYT: false, isUpgraded: true, desc: 'Projects an energy dome blocking toilet stun waves.' },
+      { name: 'Chef TV Man', type: 'TV', icons: '👨‍🍳🍳', rarity: 'epic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Culinary TV specialist serving sizzling AoE splash damage.' },
+      { name: 'Frost Elemental', type: 'Elemental', icons: '🧊❄️', rarity: 'epic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Glacial guardian locking enemies in solid permafrost.' },
+      { name: 'Mafia Boss Cameraman', type: 'Camera', icons: '🎩💵', rarity: 'legendary', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Pinstripe syndicate leader boosting nearby cash.' },
+      { name: 'Santa TV Man', type: 'TV', icons: '🎅🎁', rarity: 'legendary', isTitan: false, isFlying: true, isYT: false, isUpgraded: false, desc: 'Festive sleigh-riding TV unit dropping explosive gifts.' },
+      { name: 'Inferno Elemental', type: 'Elemental', icons: '🔥🌋', rarity: 'legendary', isTitan: false, isFlying: true, isYT: false, isUpgraded: false, desc: 'Blazing spirit incinerating waves with molten fireballs.' },
+      { name: 'Titan Cameraman', type: 'Camera', icons: '🤖📷', rarity: 'mythic', isTitan: true, isFlying: true, isYT: false, isUpgraded: false, desc: 'Towering Alliance giant armed with a core blaster.' },
+      { name: 'Titan Speakerman', type: 'Speaker', icons: '🔴🔊', rarity: 'mythic', isTitan: true, isFlying: true, isYT: false, isUpgraded: false, desc: 'Agile crimson Titan unleashing rapid arm-cannon blasts.' },
+      { name: 'Titan TV Man', type: 'TV', icons: '🟣📺', rarity: 'mythic', isTitan: true, isFlying: false, isYT: false, isUpgraded: false, desc: 'Colossal purple-screen Titan radiating blinding beams.' },
+      { name: 'Upgraded Titan Cameraman', type: 'Camera', icons: '🤖🛡️', rarity: 'godly', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Reinforced blue-core Titan wielding a gravity hammer.' },
+      { name: 'Upgraded Titan Speakerman', type: 'Speaker', icons: '🎸🔥', rarity: 'godly', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Dual-blaster upgraded Titan with amplified subwoofers.' },
+      { name: 'Upgraded Titan TV Man', type: 'TV', icons: '🔮⚔️', rarity: 'godly', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Tri-screen Titan equipped with an energy blade and core laser.' },
+      { name: 'Titan Clockman', type: 'Clock', icons: '🕰️⚡', rarity: 'godly', isTitan: true, isFlying: true, isYT: false, isUpgraded: false, desc: 'Golden time-wielding Titan freezing bosses mid-step.' },
+      { name: 'Titan Drillman', type: 'Elemental', icons: '🚜🔩', rarity: 'godly', isTitan: true, isFlying: false, isYT: false, isUpgraded: false, desc: 'Massive armored juggernaut crushing toilets with twin drills.' },
+      { name: 'Cyber Titan Cameraman', type: 'Camera', icons: '🦾⚡', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Futuristic cybernetic Titan firing hyper-charged railguns.' },
+      { name: 'Hyper Titan Speakerman', type: 'Speaker', icons: '⚡🔴', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Overcharged red energy Titan firing relentless barrages.' },
+      { name: 'Upgraded Titan Clockman', type: 'Clock', icons: '⏳👑', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Ascended chrono Titan commanding golden wings and time-stop.' },
+      { name: 'Dragon Titan Drillman', type: 'Elemental', icons: '🐉🔥', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Mythic winged dragon Titan breathing inferno beams.' },
+      // YouTube Creators (Telanthric is the 1 SOLE Celestial!)
+      { name: 'Telanthric', type: 'Camera', icons: '👑💎', rarity: 'celestial', isTitan: false, isFlying: true, isYT: true, isUpgraded: true, desc: 'THE 1 SOLE CELESTIAL! Supreme TTD Creator with developer commands.' },
+      { name: 'Doodle', type: 'TV', icons: '🎨🖌️', rarity: 'ultimate', isTitan: false, isFlying: false, isYT: true, isUpgraded: false, desc: 'Ultimate TTD YouTuber sketching cosmic ink attacks.' },
       { name: 'Arkey', type: 'Speaker', icons: '🕹️⚡', rarity: 'ultimate', isTitan: false, isFlying: false, isYT: true, isUpgraded: false, desc: 'Ultimate TTD Creator unleashing arcade combo shockwaves.' },
       { name: 'iamEvan', type: 'Clock', icons: '🌟⏱️', rarity: 'ultimate', isTitan: false, isFlying: true, isYT: true, isUpgraded: true, desc: 'Ultimate TTD YouTuber bending match speed and starlight.' },
       { name: 'Thinknoodles', type: 'Camera', icons: '🍜🎥', rarity: 'godly', isTitan: false, isFlying: false, isYT: true, isUpgraded: false, desc: 'Godly TTD YouTuber serving noodle-powered rapid blasts.' }
     ];
 
-    const FULL_ROSTER = [...BASE_UNITS];
+    // Build 78 Free Playable Board Units (excluding YouTubers & never spawning Celestial variants)
+    const NON_YT_BASE = BASE_UNITS.filter((u) => !u.isYT);
+    const FREE_BOARD_ROSTER = [...NON_YT_BASE];
     const PREFIXES = ['Golden', 'Shadow', 'Astro', 'Cosmic', 'Neon', 'Void', 'Omega'];
+    const VARIANT_RARITIES = ['uncommon', 'rare', 'epic', 'legendary', 'mythic', 'godly', 'ultimate'];
     let idx = 0;
-    while (FULL_ROSTER.length < 117) {
-      const base = BASE_UNITS[idx % BASE_UNITS.length];
-      const pref = PREFIXES[Math.floor(idx / BASE_UNITS.length) % PREFIXES.length];
-      FULL_ROSTER.push({
+    while (FREE_BOARD_ROSTER.length < 78) {
+      const base = NON_YT_BASE[idx % NON_YT_BASE.length];
+      const pref = PREFIXES[Math.floor(idx / NON_YT_BASE.length) % PREFIXES.length];
+      const rar = VARIANT_RARITIES[idx % VARIANT_RARITIES.length];
+      FREE_BOARD_ROSTER.push({
         name: `${pref} ${base.name}`,
         type: base.type,
         icons: base.icons,
-        rarity: idx % 19 === 0 ? 'celestial' : idx % 7 === 0 ? 'ultimate' : 'godly',
+        rarity: rar,
         isTitan: base.isTitan,
         isFlying: pref === 'Astro' || pref === 'Cosmic' ? true : base.isFlying,
-        isYT: base.isYT,
+        isYT: false,
         isUpgraded: pref === 'Omega' || pref === 'Astro' ? true : base.isUpgraded,
         desc: `${pref}-infused variant: ${base.desc}`
       });
       idx++;
     }
 
+    const ALL_INDEX_UNITS = [
+      ...FREE_BOARD_ROSTER,
+      ...BASE_UNITS.filter((u) => u.isYT),
+      ...Object.values(FORGE_EXCLUSIVES)
+    ];
+
+    // ===== COLOR-MORPHING EVOLUTION FORGE (1% OVERDRIVE + 4 FORGE EXCLUSIVES) =====
+    function evolveRarityGroup(fromRarity) {
+      const fromIdx = RARITY_ORDER.indexOf(fromRarity);
+      if (fromIdx < 0 || fromIdx >= RARITY_ORDER.length - 1) return;
+
+      const matchingIndices = [];
+      state.inventory.forEach((u, i) => {
+        if (u.rarity === fromRarity) matchingIndices.push(i);
+      });
+      if (matchingIndices.length < 3) return showToast(`Need 3 ${RARITY_META[fromRarity].label} units to evolve!`);
+
+      // Remove 3 units of fromRarity
+      matchingIndices.slice(0, 3).reverse().forEach((i) => state.inventory.splice(i, 1));
+
+      // 1% Super-Evolution Overdrive (+2 Tiers, capped at Ultimate!)
+      const isOverdrive = Math.random() < 0.01 && fromIdx + 2 < RARITY_ORDER.length;
+      const targetIdx = isOverdrive ? fromIdx + 2 : fromIdx + 1;
+      const toRarity = RARITY_ORDER[targetIdx];
+
+      // Small 12% jackpot chance for Forge-Exclusive units if target tier has one!
+      let evolvedUnit = null;
+      if (FORGE_EXCLUSIVES[toRarity] && Math.random() < 0.12) {
+        evolvedUnit = { ...FORGE_EXCLUSIVES[toRarity] };
+      } else {
+        const pool = FREE_BOARD_ROSTER.filter((u) => u.rarity === toRarity);
+        const pick = pool[Math.floor(Math.random() * pool.length)] || FREE_BOARD_ROSTER[0];
+        evolvedUnit = { name: pick.name, icons: pick.icons, rarity: toRarity, desc: pick.desc };
+      }
+
+      addUnitToInventory(evolvedUnit);
+      saveGame();
+
+      // Trigger Custom Color-Morphing Evolution Animation Overlay!
+      const overlay = document.getElementById('evolutionOverlay');
+      const orb = document.getElementById('evoOrb');
+      const banner = document.getElementById('evoTitleBanner');
+      const resLabel = document.getElementById('evoResultLabel');
+      const subLabel = document.getElementById('evoSubLabel');
+      const closeBtn = document.getElementById('evoCloseBtn');
+
+      const startMeta = RARITY_META[fromRarity];
+      const endMeta = RARITY_META[toRarity];
+
+      overlay.classList.remove('hidden');
+      closeBtn.classList.add('hidden');
+      banner.textContent = `⚗️ FUSING 3x ${startMeta.label.toUpperCase()} UNITS...`;
+      resLabel.textContent = `${startMeta.emoji} ${startMeta.label} Energy Swirling...`;
+      subLabel.textContent = '';
+
+      orb.classList.remove('morphing');
+      orb.style.background = startMeta.color;
+      orb.style.boxShadow = `0 0 35px ${startMeta.glow}`;
+      orb.textContent = startMeta.emoji;
+
+      void orb.offsetWidth;
+      orb.classList.add('morphing');
+      playSFX('evolve');
+
+      setTimeout(() => {
+        orb.style.background = endMeta.color;
+        orb.style.boxShadow = `0 0 55px ${endMeta.glow}`;
+        orb.textContent = evolvedUnit.icons;
+
+        banner.textContent = isOverdrive
+          ? `⚡ 1% OVERDRIVE DOUBLE-EVOLUTION! (${startMeta.label} ➔ ${endMeta.label}) ⚡`
+          : `✨ EVOLUTION COMPLETE! (${startMeta.label} ➔ ${endMeta.label}) ✨`;
+        resLabel.textContent = `${endMeta.emoji} [${endMeta.label.toUpperCase()}] ${evolvedUnit.name}`;
+        subLabel.textContent = evolvedUnit.desc;
+        closeBtn.classList.remove('hidden');
+        launchFirework('2027');
+      }, 1250);
+    }
+
+    function closeEvolutionOverlay() {
+      document.getElementById('evolutionOverlay').classList.add('hidden');
+      renderInventoryModal();
+    }
+
+    // ===== 7-DAY DAILY STREAK CHEST & UNIT INDEX =====
+    function claimDailyStreak() {
+      const today = new Date().toDateString();
+      if (state.lastDailyDate === today) return showToast('🎁 You already claimed today’s Daily Chest! Come back tomorrow!');
+      state.lastDailyDate = today;
+      const day = state.dailyDay;
+      const coinGain = day * 15;
+      state.coins += coinGain;
+      state.wipes += 2;
+      if (day >= 5) state.crates.yt = (state.crates.yt || 0) + 1;
+      else state.crates.std = (state.crates.std || 0) + 1;
+
+      state.dailyDay = day >= 7 ? 1 : day + 1;
+      saveGame();
+      launchFirework('2027');
+      showToast(`🎁 Day ${day} Chest Claimed! +${coinGain} Coins, +2 Wipes & +1 Crate!`, 4500);
+    }
+
+    function renderUnitIndexModal() {
+      document.getElementById('infoModalTitle').textContent = `📖 Unit Index (${state.discoveredUnits.length}/${ALL_INDEX_UNITS.length} Discovered)`;
+      let html = '<div class="btn-grid-3">';
+      ALL_INDEX_UNITS.forEach((u) => {
+        const found = state.discoveredUnits.includes(u.name);
+        const meta = RARITY_META[u.rarity] || RARITY_META.basic;
+        html += `
+          <div class="shop-card" style="text-align:center; border-color:${found ? meta.color : '#334155'}; opacity:${found ? 1 : 0.45}; margin-bottom:0;">
+            <div style="font-size:1.5rem;">${found ? u.icons : '❓'}</div>
+            <div style="font-weight:800; font-size:0.78rem;">${found ? u.name : '???'}</div>
+            <div style="font-size:0.68rem; color:${meta.color}; font-weight:700;">${meta.emoji} ${meta.label}</div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      document.getElementById('infoModalBody').innerHTML = html;
+    }
     // 5 Hardcore Roblox Cinematic Bosses
     const CINEMATIC_BOSSES = [
       { name: 'Giant Boss Toilet', sprite: '🚽', maxHp: 3500, reward: 10, attackName: 'MEGA FLUSH SHOCKWAVE', introLine: 'A colossal armored toilet drops from the sky, cracking the arena floor!', phase2Line: '⚠️ PHASE 2: ARMOR PLATING + TURBO FLUSH!' },
@@ -863,6 +1108,7 @@
       void document.body.offsetWidth;
       document.body.classList.add('shake-active');
     }
+
     // ===== YOU LITERALLY CAN'T BEAT THIS — PURE BLANK VOID =====
     const VOID_MILESTONES = [
       { sec: 60, secret: 17, coins: 0, msg: '🏆 ACHIEVEMENT UNLOCKED: Survived 1 Minute in the Blank Void! (Secret #17)' },
@@ -988,7 +1234,10 @@
         if (!bossState.active) return;
         banner.classList.remove('show');
         bossState.introLocked = false;
-        document.getElementById('bossDialogue').textContent = '🔫 TAP BOSS OR PRESS SPACEBAR TO FIRE!';
+        const ultBonus = getUltimateDamageBonus();
+        document.getElementById('bossDialogue').textContent = ultBonus > 0
+          ? `🔫 FIRE! (Ultimate Forge Bonus: +${ultBonus} DMG/shot!)`
+          : '🔫 TAP BOSS OR PRESS SPACEBAR TO FIRE!';
         scheduleBossAttack();
       }, 1900);
     }
@@ -1010,7 +1259,7 @@
       playSFX('laser');
       bossState.totalShots += 1;
 
-      let baseDmg = 18 + state.blasterLv * 16;
+      let baseDmg = 18 + state.blasterLv * 16 + getUltimateDamageBonus();
       const isCrit = Math.random() < 0.18;
       if (bossState.phase2 && !isCrit) baseDmg = Math.round(baseDmg * 0.65);
       const dmg = isCrit ? Math.round(baseDmg * 1.75) : baseDmg;
@@ -1204,8 +1453,7 @@
       if (e.code === 'Space') { e.preventDefault(); fireBlasterAtBoss(); }
       else if (e.key === 'Shift' || e.key === 'd' || e.key === 'D') activateShieldDodge();
     });
-
-    // ===== GUESS WHO BOARD + UNLIMITED SMART AI CHAT =====
+    // ===== GUESS WHO BOARD (78 FREE UNITS) + UNLIMITED SMART AI CHAT =====
     function appendChat(sender, text) {
       const log = document.getElementById('aiChatLog');
       if (!log) return;
@@ -1223,9 +1471,9 @@
       currentBoardMode = mode;
       questionsUsed = 0;
 
-      let pool = [...FULL_ROSTER];
+      let pool = [...FREE_BOARD_ROSTER];
       if (mode === 'custom' && state.customDeck.length >= 6) {
-        pool = FULL_ROSTER.filter((u) => state.customDeck.includes(u.name));
+        pool = FREE_BOARD_ROSTER.filter((u) => state.customDeck.includes(u.name));
       }
 
       pool.sort(() => Math.random() - 0.5);
@@ -1236,7 +1484,7 @@
 
       document.getElementById('aiCardsLeftBadge').textContent = `AI Cards: ${aiRemainingCount}`;
       document.getElementById('aiChatLog').innerHTML = '';
-      appendChat('ai', `🤖 ${mode.toUpperCase()} started! Your secret card is ${playerSecretUnit.icons} ${playerSecretUnit.name}. Ask me ANYTHING (unlimited questions — shockwaves, lasers, ice, fire, variants, faction, rarity)!`);
+      appendChat('ai', `🤖 ${mode.toUpperCase()} started! Your secret card is ${playerSecretUnit.icons} ${playerSecretUnit.name}. Ask unlimited questions (shockwaves, lasers, all 9 rarities, variants)!`);
 
       document.getElementById('secretTargetBanner').textContent =
         `🕵️ Your Secret Card: ${playerSecretUnit.icons} ${playerSecretUnit.name} — Tap card to flip down, or tap 🎯 GUESS!`;
@@ -1276,7 +1524,6 @@
         'Can your secret unit fly?',
         'Is your unit a Camera or TV unit?',
         'Is your unit Upgraded?',
-        'Is your unit a YouTuber?',
         'Does your unit use lasers, fire, or shockwaves?'
       ];
       pendingAIQuestion = aiQuestions[Math.floor(Math.random() * aiQuestions.length)];
@@ -1292,41 +1539,32 @@
       let detail = '';
 
       if (lower.includes('non-titan') || lower.includes('small')) {
-        detail = !secretUnit.isTitan ? 'YES! It is a non-Titan (smaller) unit.' : 'NO, it is a towering Titan!';
+        detail = !secretUnit.isTitan ? 'YES! It is a non-Titan unit.' : 'NO, it is a massive Titan!';
       } else if (lower.includes('titan')) {
         detail = secretUnit.isTitan ? 'YES! My unit is a massive Titan!' : 'NO, my unit is not a Titan.';
       } else if (lower.includes('fly') || lower.includes('air') || lower.includes('jetpack') || lower.includes('wings')) {
-        detail = secretUnit.isFlying ? 'YES! My unit can fly through the air!' : 'NO, my unit stays on the ground.';
+        detail = secretUnit.isFlying ? 'YES! My unit can fly!' : 'NO, my unit stays on the ground.';
       } else if (lower.includes('ground')) {
         detail = !secretUnit.isFlying ? 'YES! It is a grounded unit.' : 'NO, it flies!';
       } else if (lower.includes('upgrade')) {
         detail = secretUnit.isUpgraded ? 'YES! It is an Upgraded unit!' : 'NO, it is a base/un-upgraded form.';
       } else if (lower.includes('youtuber') || lower.includes('creator')) {
-        detail = secretUnit.isYT ? 'YES! It is a TTD YouTuber / Creator!' : 'NO, it is a standard Alliance unit.';
+        detail = secretUnit.isYT ? 'YES! It is a TTD YouTuber!' : 'NO, it is one of the 78 free Alliance units.';
       } else if (lower.includes('shockwave') || lower.includes('sonic') || lower.includes('bass') || lower.includes('sound')) {
         const has = fullBlob.includes('shockwave') || fullBlob.includes('sonic') || fullBlob.includes('bass') || secretUnit.type === 'Speaker';
-        detail = has ? 'YES! It unleashes powerful shockwaves or sonic blasts!' : 'NO, it does not use shockwave attacks.';
+        detail = has ? 'YES! It unleashes shockwaves or sonic blasts!' : 'NO, it does not use shockwave attacks.';
       } else if (lower.includes('laser') || lower.includes('beam') || lower.includes('blaster') || lower.includes('railgun')) {
         const has = fullBlob.includes('laser') || fullBlob.includes('beam') || fullBlob.includes('blaster') || fullBlob.includes('railgun');
-        detail = has ? 'YES! It fires lasers, energy beams, or blasters!' : 'NO, it does not use laser beams.';
-      } else if (lower.includes('ice') || lower.includes('frost') || lower.includes('freeze') || lower.includes('yeti') || lower.includes('blizzard')) {
-        const has = fullBlob.includes('ice') || fullBlob.includes('frost') || fullBlob.includes('freeze') || fullBlob.includes('yeti') || fullBlob.includes('blizzard');
+        detail = has ? 'YES! It fires lasers, beams, or blasters!' : 'NO, it does not use laser beams.';
+      } else if (lower.includes('ice') || lower.includes('frost') || lower.includes('freeze') || lower.includes('blizzard')) {
+        const has = fullBlob.includes('ice') || fullBlob.includes('frost') || fullBlob.includes('freeze') || fullBlob.includes('blizzard');
         detail = has ? 'YES! It has freezing ice / frost powers!' : 'NO, no ice powers.';
-      } else if (lower.includes('fire') || lower.includes('inferno') || lower.includes('magma') || lower.includes('dragon') || lower.includes('burn')) {
+      } else if (lower.includes('fire') || lower.includes('inferno') || lower.includes('magma') || lower.includes('dragon')) {
         const has = fullBlob.includes('fire') || fullBlob.includes('inferno') || fullBlob.includes('magma') || fullBlob.includes('dragon');
         detail = has ? 'YES! It uses blazing fire or magma attacks!' : 'NO, no fire attacks.';
-      } else if (lower.includes('time') || lower.includes('rewind') || lower.includes('chrono') || lower.includes('slow')) {
-        const has = fullBlob.includes('time') || fullBlob.includes('rewind') || fullBlob.includes('chrono') || secretUnit.type === 'Clock';
+      } else if (lower.includes('time') || lower.includes('chrono') || lower.includes('slow')) {
+        const has = fullBlob.includes('time') || fullBlob.includes('chrono') || secretUnit.type === 'Clock';
         detail = has ? 'YES! It manipulates time and slows enemies!' : 'NO, no time powers.';
-      } else if (lower.includes('shield') || lower.includes('forcefield') || lower.includes('dome') || lower.includes('armor')) {
-        const has = fullBlob.includes('shield') || fullBlob.includes('forcefield') || fullBlob.includes('dome') || fullBlob.includes('armor');
-        detail = has ? 'YES! It has defensive shields or heavy armor!' : 'NO, no shield or heavy armor.';
-      } else if (lower.includes('sword') || lower.includes('blade') || lower.includes('hammer') || lower.includes('drill')) {
-        const has = fullBlob.includes('sword') || fullBlob.includes('blade') || fullBlob.includes('hammer') || fullBlob.includes('drill');
-        detail = has ? 'YES! It wields a melee blade, hammer, or drill!' : 'NO, no melee blade/hammer/drill.';
-      } else if (lower.includes('coin') || lower.includes('cash') || lower.includes('money') || lower.includes('mafia')) {
-        const has = fullBlob.includes('coin') || fullBlob.includes('cash') || fullBlob.includes('mafia');
-        detail = has ? 'YES! It boosts cash or bonus coins!' : 'NO, not a money-boosting unit.';
       } else if (lower.includes('camera')) {
         detail = secretUnit.type === 'Camera' ? 'YES! Camera faction!' : 'NO, not Camera faction.';
       } else if (lower.includes('speaker')) {
@@ -1337,23 +1575,20 @@
         detail = secretUnit.type === 'Clock' ? 'YES! Clock faction!' : 'NO, not Clock faction.';
       } else if (lower.includes('elemental') || lower.includes('drill')) {
         detail = secretUnit.type === 'Elemental' ? 'YES! Elemental / Drill faction!' : 'NO, not Elemental / Drill.';
-      } else if (lower.includes('celestial')) {
-        detail = secretUnit.rarity === 'celestial' ? 'YES! Celestial rarity!' : 'NO, not Celestial.';
-      } else if (lower.includes('ultimate')) {
-        detail = secretUnit.rarity === 'ultimate' ? 'YES! Ultimate rarity!' : 'NO, not Ultimate.';
-      } else if (lower.includes('godly')) {
-        detail = secretUnit.rarity === 'godly' ? 'YES! Godly rarity!' : 'NO, not Godly.';
-      } else if (lower.includes('basic')) {
-        detail = secretUnit.rarity === 'basic' ? 'YES! Basic rarity!' : 'NO, not Basic.';
-      } else if (['golden', 'shadow', 'astro', 'cosmic', 'neon', 'void', 'omega', 'shiny'].some((w) => lower.includes(w))) {
-        const matched = ['golden', 'shadow', 'astro', 'cosmic', 'neon', 'void', 'omega', 'shiny'].find((w) => lower.includes(w));
+      } else if (RARITY_META[lower.trim()] || Object.keys(RARITY_META).some((r) => lower.includes(r))) {
+        const matchedR = Object.keys(RARITY_META).find((r) => lower.includes(r));
+        detail = secretUnit.rarity === matchedR
+          ? `YES! It is ${RARITY_META[matchedR].label} rarity!`
+          : `NO, it is not ${RARITY_META[matchedR].label} rarity.`;
+      } else if (['golden', 'shadow', 'astro', 'cosmic', 'neon', 'void', 'omega'].some((w) => lower.includes(w))) {
+        const matched = ['golden', 'shadow', 'astro', 'cosmic', 'neon', 'void', 'omega'].find((w) => lower.includes(w));
         const has = secretUnit.name.toLowerCase().includes(matched);
         detail = has ? `YES! It is a ${matched.toUpperCase()} variant!` : `NO, it is not a ${matched.toUpperCase()} variant.`;
       } else {
         const words = lower.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter((w) => w.length > 3 && !['does', 'have', 'this', 'unit', 'your', 'with', 'that', 'what'].includes(w));
         const hit = words.find((w) => fullBlob.includes(w));
         if (hit) detail = `YES! My unit matches "${hit}" (${secretUnit.desc})`;
-        else detail = `NO! Hint: It belongs to the ${secretUnit.type} faction and is ${secretUnit.rarity.toUpperCase()} rarity.`;
+        else detail = `NO! Hint: It belongs to the ${secretUnit.type} faction and is ${RARITY_META[secretUnit.rarity].label} rarity.`;
       }
 
       setTimeout(() => {
@@ -1397,12 +1632,13 @@
       const grid = document.getElementById('unitBoardGrid');
       grid.innerHTML = '';
       boardUnits.forEach((u) => {
+        const meta = RARITY_META[u.rarity] || RARITY_META.basic;
         const card = document.createElement('div');
         card.className = `unit-card rarity-${u.rarity} ${u.eliminated ? 'eliminated' : ''}`;
         card.innerHTML = `
           <span class="unit-icons">${u.icons}</span>
           <div class="unit-name">${u.name}</div>
-          <div class="unit-tags">${u.type} • ${u.isTitan ? 'Titan' : 'Non-Titan'} • ${u.isFlying ? 'Fly' : 'Ground'}</div>
+          <div class="unit-tags" style="color:${meta.color};">${meta.emoji} ${meta.label} • ${u.type}</div>
           <div class="unit-desc">${u.desc}</div>
           <button type="button" class="btn-gold guess-card-btn" style="width:100%; margin-top:6px; padding:5px 6px; min-height:28px; font-size:0.72rem;">🎯 GUESS</button>
         `;
@@ -1433,7 +1669,7 @@
 
     function qrType(t) { qrFilter((u) => u.type === t, t); }
     function qrBool(prop, val, label) { qrFilter((u) => u[prop] === val, label); }
-    function qrRarity(r) { qrFilter((u) => u.rarity === r, r.toUpperCase()); }
+    function qrRarity(r) { qrFilter((u) => u.rarity === r, RARITY_META[r].label); }
 
     function useWipe() {
       if (state.wipes <= 0) return showToast('🧹 Out of Half-Board Wipes! Buy more in the Coin Shop.');
@@ -1449,6 +1685,8 @@
 
     function makeFinalGuess(unit) {
       clearAllIntervals();
+      discoverUnit(unit.name);
+      discoverUnit(secretUnit.name);
       if (unit.name === secretUnit.name) {
         const reward = state.luckBoostRounds > 0 ? 20 : 10;
         if (state.luckBoostRounds > 0) state.luckBoostRounds--;
@@ -1478,9 +1716,10 @@
       }
     }
 
-    // ===== SHOP, INVENTORY CRATE UNBOXING, CLICKER & MODALS =====
+    // ===== SHOP, INVENTORY CRATE UNBOXING & EVOLUTION FORGE UI =====
     function openModal(id) {
       if (id === 'invModal') renderInventoryModal();
+      if (id === 'indexModal') renderUnitIndexModal();
       if (id === 'secretsModal') renderSecretsModal();
       if (id === 'questsModal') renderQuestsModal();
       if (id === 'codesModal') renderCodesModal();
@@ -1514,8 +1753,7 @@
       state.coins -= cost;
       state.crates[type] = (state.crates[type] || 0) + qty;
       saveGame();
-      const label = type === 'yt' ? 'YouTube Creator' : type === 'bm' ? 'Black Market' : 'Contraband Jackpot';
-      showToast(`🎒 Bought ${qty}x ${label} Crate(s)! Open them in your Inventory!`);
+      showToast(`🎒 Bought ${qty}x Crate(s)! Open them in 🎒 Inv & Forge!`);
     }
 
     function openCratesFromInventory(type, qtyToOpen) {
@@ -1525,32 +1763,47 @@
 
       state.crates[type] -= count;
       const luckMult = state.luckBoostRounds > 0 ? 2 : 1;
-      let results = [];
+      let pulledLabels = [];
       let bonusCoins = 0;
       let bonusWipes = 0;
 
       for (let i = 0; i < count; i++) {
         const roll = Math.random() * 100;
-        if (type === 'yt') {
-          if (roll < 0.5 * luckMult) results.push('👑💎 [CELESTIAL] Telanthric');
-          else if (roll < 4 * luckMult) results.push('🎨🖌️ [ULTIMATE] Doodle');
-          else if (roll < 7.5 * luckMult) results.push('🕹️⚡ [ULTIMATE] Arkey');
-          else if (roll < 11 * luckMult) results.push('🌟⏱️ [ULTIMATE] iamEvan');
-          else if (roll < 35) results.push('🍜🎥 [GODLY] Thinknoodles');
-          else results.push('🎬📷 [LEGENDARY] TTD Creator Cameraman');
+        let unitObj = null;
+
+        if (type === 'std') {
+          let rar = 'basic';
+          if (roll < 2 * luckMult) rar = 'godly';
+          else if (roll < 7 * luckMult) rar = 'mythic';
+          else if (roll < 16 * luckMult) rar = 'legendary';
+          else if (roll < 30) rar = 'epic';
+          else if (roll < 52) rar = 'rare';
+          else if (roll < 76) rar = 'uncommon';
+          const pool = FREE_BOARD_ROSTER.filter((u) => u.rarity === rar);
+          unitObj = pool[Math.floor(Math.random() * pool.length)] || FREE_BOARD_ROSTER[0];
+        } else if (type === 'yt') {
+          if (roll < 0.5 * luckMult) unitObj = BASE_UNITS.find((u) => u.name === 'Telanthric');
+          else if (roll < 4 * luckMult) unitObj = BASE_UNITS.find((u) => u.name === 'Doodle');
+          else if (roll < 7.5 * luckMult) unitObj = BASE_UNITS.find((u) => u.name === 'Arkey');
+          else if (roll < 11 * luckMult) unitObj = BASE_UNITS.find((u) => u.name === 'iamEvan');
+          else if (roll < 35) unitObj = BASE_UNITS.find((u) => u.name === 'Thinknoodles');
+          else unitObj = { name: 'TTD Creator Cameraman', icons: '🎬📷', rarity: 'legendary', desc: 'Creator Crate Cameraman.' };
         } else if (type === 'bm') {
-          if (roll < 4 * luckMult) results.push('🦾⚡ [ULTIMATE] Cyber Titan Cameraman');
-          else results.push('🟣📺 [GODLY] Black Market Titan');
+          if (roll < 5 * luckMult) unitObj = BASE_UNITS.find((u) => u.name === 'Cyber Titan Cameraman');
+          else unitObj = BASE_UNITS.find((u) => u.name === 'Upgraded Titan TV Man');
           bonusWipes += 1;
         } else {
-          if (roll < 6 * luckMult) results.push('✨🕰️ [CELESTIAL] Shiny Titan Rewind Clockman');
-          else results.push('🐉🔥 [ULTIMATE] Dragon Titan Drillman');
+          if (roll < 8 * luckMult) unitObj = BASE_UNITS.find((u) => u.name === 'Dragon Titan Drillman');
+          else unitObj = BASE_UNITS.find((u) => u.name === 'Titan Clockman');
           bonusCoins += 20;
           bonusWipes += 2;
         }
+
+        addUnitToInventory(unitObj);
+        const meta = RARITY_META[unitObj.rarity] || RARITY_META.basic;
+        pulledLabels.push(`${unitObj.icons} [${meta.label.toUpperCase()}] ${unitObj.name}`);
       }
 
-      state.inventory.push(...results);
       state.coins += bonusCoins;
       state.wipes += bonusWipes;
       saveGame();
@@ -1559,7 +1812,7 @@
       lastCratePullSummary = `
         <div style="background:rgba(22,163,74,0.22); border:1px solid #22c55e; border-radius:10px; padding:10px; margin-bottom:12px;">
           <div style="font-weight:900; color:#86efac; margin-bottom:6px;">🎁 Opened ${count}x Crate(s) — You Got:</div>
-          <div style="font-size:0.85rem; line-height:1.45;">• ${results.join('<br>• ')}</div>
+          <div style="font-size:0.85rem; line-height:1.45;">• ${pulledLabels.join('<br>• ')}</div>
           ${bonusCoins ? `<div style="margin-top:6px; font-weight:800; color:#fde047;">🪙 Bonus Coins: +${bonusCoins}</div>` : ''}
           ${bonusWipes ? `<div style="font-weight:800; color:#93c5fd;">🧹 Bonus Wipes: +${bonusWipes}</div>` : ''}
         </div>
@@ -1568,22 +1821,59 @@
     }
 
     function renderInventoryModal() {
-      document.getElementById('infoModalTitle').textContent = `🎒 Inventory — Unbox Crates & View Units`;
+      document.getElementById('infoModalTitle').textContent = `🎒 Inventory, Unboxing & Evolution Forge`;
+      const std = state.crates.std || 0;
       const yt = state.crates.yt || 0;
       const bm = state.crates.bm || 0;
       const cb = state.crates.cb || 0;
 
-      let crateSection = `
+      const counts = {};
+      RARITY_ORDER.forEach((r) => (counts[r] = 0));
+      state.inventory.forEach((u) => {
+        if (counts[u.rarity] !== undefined) counts[u.rarity] += 1;
+      });
+
+      let forgeRows = '';
+      for (let i = 0; i < RARITY_ORDER.length - 1; i++) {
+        const r = RARITY_ORDER[i];
+        const nextR = RARITY_ORDER[i + 1];
+        const meta = RARITY_META[r];
+        const nextMeta = RARITY_META[nextR];
+        const have = counts[r];
+        forgeRows += `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #1e293b;">
+            <span style="font-size:0.82rem;">${meta.emoji} <strong>${meta.label}</strong> (${have}/3) ➔ ${nextMeta.emoji} ${nextMeta.label}</span>
+            <button type="button" class="btn-purple" style="padding:5px 10px; min-height:30px; font-size:0.76rem;" ${have < 3 ? 'disabled' : ''} onclick="evolveRarityGroup('${r}')">⚗️ Evolve 3x</button>
+          </div>
+        `;
+      }
+
+      const forgeSection = `
+        <div class="shop-card" style="border-color:#a855f7;">
+          <div style="font-weight:900; color:#d8b4fe; margin-bottom:4px;">⚗️ Evolution Forge (Final Tier: Ultimate 🌟)</div>
+          <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:8px;">Fuse 3 units of the same rarity! Includes a 1% Overdrive chance (+2 Tiers) & 4 Forge-Exclusive units!</div>
+          ${forgeRows}
+        </div>
+      `;
+
+      const crateSection = `
         <div class="shop-card">
           <div style="font-weight:900; margin-bottom:8px; color:#fbbf24;">📦 Unopened Crates</div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span>📦 Standard TTD Crates: <strong>${std}</strong></span>
+            <div>
+              <button type="button" class="btn-green" ${std < 1 ? 'disabled' : ''} onclick="openCratesFromInventory('std', 1)">Open 1x</button>
+              <button type="button" class="btn-gold" ${std < 1 ? 'disabled' : ''} onclick="openCratesFromInventory('std', ${std})">Open All</button>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <span>🎬 YouTube Creator Crates: <strong>${yt}</strong></span>
             <div>
               <button type="button" class="btn-green" ${yt < 1 ? 'disabled' : ''} onclick="openCratesFromInventory('yt', 1)">Open 1x</button>
               <button type="button" class="btn-gold" ${yt < 1 ? 'disabled' : ''} onclick="openCratesFromInventory('yt', ${yt})">Open All</button>
             </div>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <span>🏴‍☠️ Black Market Crates: <strong>${bm}</strong></span>
             <div>
               <button type="button" class="btn-green" ${bm < 1 ? 'disabled' : ''} onclick="openCratesFromInventory('bm', 1)">Open 1x</button>
@@ -1601,10 +1891,15 @@
       `;
 
       const unitsHtml = state.inventory.length
-        ? state.inventory.slice().reverse().map((item) => `<div class="shop-card" style="padding:8px 12px;">${item}</div>`).join('')
-        : '<p style="color:#94a3b8;">No units pulled yet! Buy crates in the Coin Shop and open them here.</p>';
+        ? state.inventory.slice().reverse().map((u) => {
+            const meta = RARITY_META[u.rarity] || RARITY_META.basic;
+            return `<div class="shop-card" style="padding:8px 12px; border-color:${meta.color};">${u.icons} <strong style="color:${meta.color};">[${meta.label.toUpperCase()}]</strong> ${u.name}</div>`;
+          }).join('')
+        : '<p style="color:#94a3b8;">No units yet! Open crates above to start collecting and evolving.</p>';
 
-      document.getElementById('infoModalBody').innerHTML = lastCratePullSummary + crateSection + `<div style="font-weight:800; margin:10px 0 6px;">🏆 Pulled Units (${state.inventory.length})</div>` + unitsHtml;
+      document.getElementById('infoModalBody').innerHTML =
+        lastCratePullSummary + forgeSection + crateSection +
+        `<div style="font-weight:800; margin:10px 0 6px;">🏆 Your Units (${state.inventory.length})</div>` + unitsHtml;
     }
 
     function upgradeBlasterShop() {
@@ -1639,7 +1934,7 @@
         { label: '+35 Coins!', fn: () => (state.coins += 35) },
         { label: '+2 Half-Board Wipes!', fn: () => (state.wipes += 2) },
         { label: '+1 YouTube Creator Crate in Inventory!', fn: () => (state.crates.yt += 1) },
-        { label: '+15 Coins!', fn: () => (state.coins += 15) }
+        { label: '+2 Standard TTD Crates in Inventory!', fn: () => (state.crates.std += 2) }
       ];
       const won = prizes[Math.floor(Math.random() * prizes.length)];
       won.fn();
@@ -1648,12 +1943,15 @@
       showToast(`🎡 Lucky Spin Winner: ${won.label}`);
     }
 
+    // ===== CLICK-BASED TOILET CLICKER + 50,000 CLICKS CUSTOM UNIT =====
     function openClickerView() {
       clearAllIntervals();
       hideAllViews();
       document.getElementById('clickerView').classList.remove('hidden');
       document.getElementById('clickCountDisplay').textContent = state.clicks.toLocaleString();
       document.getElementById('clickPowerDisplay').textContent = state.clickPower.toLocaleString();
+      document.getElementById('autoClickDisplay').textContent = state.autoClickRate.toLocaleString();
+      updateHUD();
     }
 
     function clickToilet() {
@@ -1662,13 +1960,55 @@
       if (state.clicks % 25 === 0) saveGame();
     }
 
-    function buyClickUpgrade(powerGain, cost) {
-      if (state.coins < cost) return showToast(`🪙 Need ${cost.toLocaleString()} Coins!`);
-      state.coins -= cost;
+    function buyClickUpgrade(powerGain, clickCost) {
+      if (state.clicks < clickCost) return showToast(`🚽 Need ${clickCost.toLocaleString()} Clicks!`);
+      state.clicks -= clickCost;
       state.clickPower += powerGain;
       saveGame();
+      document.getElementById('clickCountDisplay').textContent = state.clicks.toLocaleString();
       document.getElementById('clickPowerDisplay').textContent = state.clickPower.toLocaleString();
-      showToast(`🚽 Click Power upgraded to +${state.clickPower.toLocaleString()} per tap!`);
+      showToast(`🚽 Tap Power upgraded to +${state.clickPower.toLocaleString()} per tap!`);
+    }
+
+    function buyAutoDrone(rateGain, clickCost) {
+      if (state.clicks < clickCost) return showToast(`🚽 Need ${clickCost.toLocaleString()} Clicks!`);
+      state.clicks -= clickCost;
+      state.autoClickRate += rateGain;
+      saveGame();
+      document.getElementById('clickCountDisplay').textContent = state.clicks.toLocaleString();
+      document.getElementById('autoClickDisplay').textContent = state.autoClickRate.toLocaleString();
+      showToast(`🤖 Auto-Clicker Drone now earning +${state.autoClickRate.toLocaleString()} clicks/sec!`);
+    }
+
+    setInterval(() => {
+      if (state.autoClickRate > 0) {
+        state.clicks += state.autoClickRate;
+        const disp = document.getElementById('clickCountDisplay');
+        if (disp && !document.getElementById('clickerView').classList.contains('hidden')) {
+          disp.textContent = state.clicks.toLocaleString();
+        }
+      }
+    }, 1000);
+
+    function claim50KCustomUnit() {
+      if (state.claimed50KUnit) return showToast('✅ You already created your 50,000 Clicks Custom Unit!');
+      if (state.clicks < 50000) return showToast(`🚽 Need 50,000 Clicks! You have ${state.clicks.toLocaleString()} / 50,000.`);
+      const input = document.getElementById('customClickerUnitName');
+      const rawName = input ? input.value.trim() : '';
+      if (!rawName) return showToast('✏️ Type a name for your Custom Unit first!');
+
+      state.claimed50KUnit = true;
+      state.customUnitName = rawName;
+      addUnitToInventory({
+        name: rawName,
+        icons: '🖱️🚽',
+        rarity: 'godly',
+        desc: 'Custom Clicker Unit forged at 50,000 Toilet Clicks!'
+      });
+      unlockSecret(29);
+      saveGame();
+      launchFirework('2027');
+      showToast(`🎉 Created Custom Unit: 🖱️🚽 ${rawName} (Added to Inventory & Index!)`, 4500);
     }
 
     function claim10BillionReward() {
@@ -1736,9 +2076,8 @@
     function renderUpdateLogModal() {
       document.getElementById('infoModalTitle').textContent = '📜 Update Log (Spoiler-Free)';
       document.getElementById('infoModalBody').innerHTML = `
-        <div class="shop-card"><strong>🎬 v4.9 — Big-Screen Adaptive Scaling, Unlimited Smart AI Chat & Hardcore Boss Rush</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Added big desktop screen scaling while keeping iPad layout intact, unlimited smart AI questions (shockwaves, lasers, elements, variants), reliable 🎯 GUESS buttons, pure blank void endurance milestones, Hardcore Boss Rush, and Inventory crate unboxing!</div></div>
-        <div class="shop-card"><strong>🚽 v3.9 — Full-Page Clicker & Blaster Upgrades</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">117 TTD Units, Blaster Damage Upgrade (Lv 1–10), Full-Page Clicker with 10B Clicks = +1,000 Coins reward, and YouTube Creator Crates!</div></div>
-        <div class="shop-card"><strong>🕵️ v3.5 — Secret Shop & 50 Endings</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Hidden Black Market crates, New Year's Firework toys, and 50 discoverable endings.</div></div>
+        <div class="shop-card"><strong>⚗️ v5.0 (Part 1) — 9-Tier Rarities, Color-Morphing Evolution Forge & 50K Custom Unit</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Added all 9 TTD rarities (Basic through Ultimate + sole Celestial Telanthric), custom color-morphing Evolution animations with 1% Overdrive (+2 tiers) and 4 Forge-exclusive units, click-based Toilet Clicker upgrades with a 50,000-click custom-named unit, 7-Day Daily Streak Chest, and Unit Index!</div></div>
+        <div class="shop-card"><strong>🎬 v4.9 — Desktop Adaptive Scaling, Unlimited Smart AI Chat & Hardcore Boss Rush</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Added big desktop screen scaling while keeping iPad layout intact, unlimited smart AI questions, reliable 🎯 GUESS buttons, pure blank void endurance milestones, Hardcore Boss Rush, and Inventory crate unboxing!</div></div>
       `;
     }
 
@@ -1756,9 +2095,10 @@
     function renderQuestsModal() {
       document.getElementById('infoModalTitle').textContent = '📋 Daily Quests';
       document.getElementById('infoModalBody').innerHTML = `
+        <div class="shop-card">⚗️ Evolve units in the Evolution Forge up to Ultimate — <strong>Bonus: +15 to +30 Blaster DMG</strong></div>
+        <div class="shop-card">🚽 Reach 50,000 Toilet Clicks — <strong>Reward: Name Your Own Custom Unit!</strong></div>
         <div class="shop-card">🎬 Defeat all 5 Hardcore Cinematic Bosses in Boss Rush — <strong>Reward: +125 Total Coins</strong></div>
         <div class="shop-card">🎲 Beat the AI in Solo Standard or Fast Play — <strong>Reward: +10 Coins</strong></div>
-        <div class="shop-card">🚽 Reach 10 Billion Toilet Clicks — <strong>Reward: +1,000 Coins</strong></div>
       `;
     }
 
@@ -1775,7 +2115,8 @@
       document.getElementById('infoModalTitle').textContent = `🛠️ Custom Deck Builder (${state.customDeck.length} Selected)`;
       const body = document.getElementById('infoModalBody');
       body.innerHTML = '';
-      FULL_ROSTER.slice(0, 40).forEach((u) => {
+      FREE_BOARD_ROSTER.slice(0, 45).forEach((u) => {
+        const meta = RARITY_META[u.rarity] || RARITY_META.basic;
         const label = document.createElement('label');
         label.style.display = 'block';
         label.style.padding = '4px 0';
@@ -1792,7 +2133,7 @@
           document.getElementById('infoModalTitle').textContent = `🛠️ Custom Deck Builder (${state.customDeck.length} Selected)`;
         };
         label.appendChild(cb);
-        label.append(` ${u.icons} ${u.name} (${u.type} • ${u.isTitan ? 'Titan' : 'Non-Titan'})`);
+        label.append(` ${u.icons} ${u.name} (${meta.emoji} ${meta.label} • ${u.type})`);
         body.appendChild(label);
       });
     }
