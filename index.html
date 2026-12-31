@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ultimate TTD Guess Who! — v4.1 Cinematic Boss Rush</title>
-  <script src="https://unpkg.com"></script>
+  <title>Ultimate TTD Guess Who! — v4.3 Cinematic Boss Rush</title>
   <style>
     :root {
       --bg-card: rgba(30, 41, 59, 0.92);
@@ -41,8 +40,12 @@
     }
     .shake-active { animation: screenShake 0.45s ease-in-out; }
 
-    header { text-align: center; margin-bottom: 14px; }
-    .subtitle { font-size: 0.85rem; color: #fed7aa; margin-bottom: 10px; font-weight: 700; }
+    header { position: relative; text-align: center; margin-bottom: 14px; padding-top: 6px; }
+    .update-log-btn {
+      position: absolute; top: 0; right: 0; background: #1e293b; border: 1px solid #fb923c;
+      color: #fed7aa; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 800;
+    }
+    .subtitle { font-size: 0.85rem; color: #fed7aa; margin: 28px 0 10px; font-weight: 700; }
     .stats-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
     .stat-pill {
       background: rgba(15, 23, 42, 0.88); border: 1px solid #fb923c; padding: 6px 12px;
@@ -93,11 +96,11 @@
     .view-container { max-width: 1100px; margin: 0 auto; }
 
     .toolbar {
-      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+      display: flex; flex-wrap: wrap; gap: 5px; justify-content: center;
       background: var(--bg-card); padding: 10px; border-radius: 12px; margin-bottom: 12px;
       border: 1px solid rgba(251, 146, 60, 0.35);
     }
-    .toolbar button { padding: 7px 10px; font-size: 0.78rem; }
+    .toolbar button { padding: 6px 9px; font-size: 0.75rem; }
 
     .board-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px;
@@ -172,6 +175,13 @@
       transform: translateX(-50%); pointer-events: none; z-index: 10;
     }
 
+    /* Full-Page Unit/Toilet Clicker */
+    #clickerView {
+      min-height: 82vh; display: flex; flex-direction: column; justify-content: space-between;
+      background: radial-gradient(circle at top, #1e3a8a 0%, #0f172a 100%);
+      border: 2px solid #38bdf8; border-radius: 16px; padding: 18px; text-align: center;
+    }
+
     /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
@@ -195,7 +205,8 @@
   <canvas id="fireworkCanvas"></canvas>
 
   <header>
-    <div class="subtitle">v4.1 — Roblox Cinematic Boss Rush, Titan/Non-Titan Quick-Remove, 117 Units & Crates!</div>
+    <button class="update-log-btn" id="btnUpdateLog">📜 Update Log</button>
+    <div class="subtitle">v4.3 — Roblox Cinematic Boss Rush, 15 Quick-Remove Filters, Secret Black Market & 10B Clicker!</div>
     <div class="stats-bar">
       <div class="stat-pill">🔥 Streak: <span id="statStreak">1</span></div>
       <div class="stat-pill">🪙 Coins: <span id="statCoins">25</span></div>
@@ -215,7 +226,7 @@
         <button class="btn-red" id="btnExtreme">🔥 50-Card Extreme</button>
         <button class="btn-purple" id="btnBossRush">🎬 Boss Rush (5 Bosses)</button>
         <button class="btn-blue" id="btnCustom">🛠️ Custom Deck (24)</button>
-        <button class="btn-green" id="btnClicker">🚽 Toilet Clicker (3)</button>
+        <button class="btn-green" id="btnClicker">🚽 Unit / Toilet Clicker</button>
       </div>
       <button class="btn-dark btn-full" id="btnUnbeatable">💀 You Literally Can't Beat This</button>
 
@@ -274,7 +285,7 @@
     </section>
   </main>
 
-  <!-- GUESS WHO BOARD VIEW -->
+  <!-- GUESS WHO BOARD VIEW WITH 15 QUICK-REMOVE FILTERS -->
   <section id="boardView" class="view-container hidden">
     <div class="toolbar">
       <button class="btn-dark" id="btnBoardLobby">⬅️ Lobby</button>
@@ -287,6 +298,12 @@
       <button class="btn-dark" id="btnQrNonTitan">👤 Non-Titan</button>
       <button class="btn-blue" id="btnQrFlying">🪽 Flying</button>
       <button class="btn-dark" id="btnQrGrounded">🦶 Grounded</button>
+      <button class="btn-red" data-qr-rarity="celestial">👑 Celestial</button>
+      <button class="btn-gold" data-qr-rarity="ultimate">🌟 Ultimate</button>
+      <button class="btn-purple" data-qr-rarity="godly">🟣 Godly</button>
+      <button class="btn-dark" data-qr-rarity="basic">⚪ Basic</button>
+      <button class="btn-green" id="btnQrYoutuber">🎬 YouTuber</button>
+      <button class="btn-blue" id="btnQrUpgraded">⬆️ Upgraded</button>
       <button class="btn-purple" id="btnBoardWipe">🧹 Half-Wipe</button>
       <span id="boardTimer" style="align-self:center; font-weight:800; padding:0 8px;"></span>
     </div>
@@ -335,27 +352,40 @@
     </div>
   </section>
 
-  <!-- FULL-PAGE TOILET CLICKER VIEW -->
-  <section id="clickerView" class="view-container panel hidden" style="text-align:center;">
+  <!-- FULL-PAGE UNIT / TOILET CLICKER VIEW -->
+  <section id="clickerView" class="view-container hidden">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <button class="btn-dark" id="btnClickerLobby">⬅️ Lobby</button>
-      <h2>🚽 Full-Page Toilet Clicker</h2>
-      <div>10B Clicks = +1,000 🪙</div>
+      <button class="btn-dark" id="btnClickerLobby">⬅️ Back to Lobby</button>
+      <h2 style="margin:0;">🚽 Full-Page Unit & Toilet Clicker</h2>
+      <div style="font-weight:800; color:#fde047;">10B Clicks = +1,000 🪙</div>
     </div>
-    <div style="font-size:1.6rem; font-weight:900; margin:12px 0;">Clicks: <span id="clickCountDisplay">0</span></div>
-    <button id="btnBigToilet" style="font-size:5rem; background:#0f172a; border:3px solid #38bdf8; border-radius:50%; width:150px; height:150px;">🚽</button>
-    <div class="btn-grid-3" style="margin-top:16px;">
-      <button class="btn-blue" id="btnClickUpg1">+10/Click (50 🪙)</button>
-      <button class="btn-purple" id="btnClickUpg2">+100/Click (250 🪙)</button>
-      <button class="btn-gold" id="btnClaim10B">Claim 10B Reward (+1,000 🪙)</button>
+
+    <div style="margin:14px 0;">
+      <div style="font-size:2rem; font-weight:900;">Clicks: <span id="clickCountDisplay">0</span></div>
+      <div style="font-size:0.9rem; color:#93c5fd; font-weight:700;">Power: +<span id="clickPowerDisplay">1</span> per tap</div>
+    </div>
+
+    <div>
+      <button id="btnBigToilet" style="font-size:5.5rem; background:#0f172a; border:4px solid #38bdf8; border-radius:50%; width:170px; height:170px; box-shadow:0 0 25px rgba(56,189,248,0.45);">🚽</button>
+    </div>
+
+    <div class="shop-card" style="margin-top:16px;">
+      <div style="font-weight:800; margin-bottom:8px;">⚡ Clicker Upgrades Page</div>
+      <div class="btn-grid-2">
+        <button class="btn-blue" id="btnClickUpg1">+10 Click Power (50 🪙)</button>
+        <button class="btn-purple" id="btnClickUpg2">+100 Click Power (250 🪙)</button>
+        <button class="btn-green" id="btnClickUpg3">+5,000 Click Power (1,000 🪙)</button>
+        <button class="btn-red" id="btnClickUpg4">+250,000 Click Power (5,000 🪙)</button>
+      </div>
+      <button class="btn-gold btn-full" id="btnClaim10B">🏆 Claim 10 Billion Clicks Reward (+1,000 🪙)</button>
     </div>
   </section>
 
-  <!-- COIN SHOP MODAL -->
+  <!-- COIN SHOP MODAL (TAP 🛒 7 TIMES TO UNLOCK SECRET BLACK MARKET!) -->
   <div id="shopModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
-        <strong>🪙 Coin Shop — Blaster Upgrade & Crates</strong>
+        <strong><span id="secretCartTrigger" style="cursor:pointer; font-size:1.25rem; padding:4px;">🛒</span> Coin Shop — Blaster Upgrade & Crates</strong>
         <button class="btn-red" id="btnCloseShop">✕</button>
       </div>
 
@@ -370,25 +400,29 @@
         </div>
       </div>
 
-      <div class="shop-card">
-        <div style="display:flex; justify-content:space-between;"><strong>🏴‍☠️ Black Market Crate</strong><span>Owned: <span id="ownBm">0</span></span></div>
-        <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">High-tier Godly & Ultimate TTD units + bonus Half-Board Wipes!</div>
-        <div class="btn-grid-4">
-          <button class="btn-green" data-crate="bm" data-qty="1" data-cost="75">1x (75 🪙)</button>
-          <button class="btn-blue" data-crate="bm" data-qty="3" data-cost="225">3x (225 🪙)</button>
-          <button class="btn-purple" data-crate="bm" data-qty="5" data-cost="375">5x (375 🪙)</button>
-          <button class="btn-gold" data-crate="bm" data-qty="10" data-cost="750">10x (750 🪙)</button>
+      <!-- HIDDEN UNTIL SHOPPING CART IS TAPPED 7 TIMES -->
+      <div id="secretBlackMarketSection" class="hidden" style="border:2px dashed #f59e0b; border-radius:12px; padding:10px; margin-bottom:10px; background:rgba(120,53,15,0.25);">
+        <div style="text-align:center; font-weight:900; color:#fbbf24; margin-bottom:8px;">🕵️ SECRET BLACK MARKET UNLOCKED!</div>
+        <div class="shop-card">
+          <div style="display:flex; justify-content:space-between;"><strong>🏴‍☠️ Black Market Crate</strong><span>Owned: <span id="ownBm">0</span></span></div>
+          <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">High-tier Godly & Ultimate TTD units + bonus Half-Board Wipes!</div>
+          <div class="btn-grid-4">
+            <button class="btn-green" data-crate="bm" data-qty="1" data-cost="75">1x (75 🪙)</button>
+            <button class="btn-blue" data-crate="bm" data-qty="3" data-cost="225">3x (225 🪙)</button>
+            <button class="btn-purple" data-crate="bm" data-qty="5" data-cost="375">5x (375 🪙)</button>
+            <button class="btn-gold" data-crate="bm" data-qty="10" data-cost="750">10x (750 🪙)</button>
+          </div>
         </div>
-      </div>
 
-      <div class="shop-card">
-        <div style="display:flex; justify-content:space-between;"><strong>🟠 Contraband Jackpot Crate</strong><span>Owned: <span id="ownCb">0</span></span></div>
-        <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">Massive coin jackpots, bonus wipes & Ultimate Titans!</div>
-        <div class="btn-grid-4">
-          <button class="btn-green" data-crate="cb" data-qty="1" data-cost="120">1x (120 🪙)</button>
-          <button class="btn-blue" data-crate="cb" data-qty="3" data-cost="360">3x (360 🪙)</button>
-          <button class="btn-purple" data-crate="cb" data-qty="5" data-cost="600">5x (600 🪙)</button>
-          <button class="btn-gold" data-crate="cb" data-qty="10" data-cost="1200">10x (1200 🪙)</button>
+        <div class="shop-card" style="margin-bottom:0;">
+          <div style="display:flex; justify-content:space-between;"><strong>🟠 Contraband Jackpot Crate</strong><span>Owned: <span id="ownCb">0</span></span></div>
+          <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">Massive coin jackpots, bonus wipes & Ultimate Titans!</div>
+          <div class="btn-grid-4">
+            <button class="btn-green" data-crate="cb" data-qty="1" data-cost="120">1x (120 🪙)</button>
+            <button class="btn-blue" data-crate="cb" data-qty="3" data-cost="360">3x (360 🪙)</button>
+            <button class="btn-purple" data-crate="cb" data-qty="5" data-cost="600">5x (600 🪙)</button>
+            <button class="btn-gold" data-crate="cb" data-qty="10" data-cost="1200">10x (1200 🪙)</button>
+          </div>
         </div>
       </div>
 
