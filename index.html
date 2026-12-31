@@ -2114,12 +2114,31 @@
       `;
     }
 
+        const ENDING_NAMES = [
+      'Rookie Detective', 'First Blood', 'Camera Scout', 'Speaker Bass', 'TV Static',
+      'Clockwork Tick', 'Drill Breaker', 'Fast Fingers', 'Extreme Survivor', 'Lucky Spinner',
+      'Coin Collector', 'Wipe Master', 'Deck Architect', 'Theme Explorer', 'Firework Starter',
+      'Boss Rush Conqueror', 'Void Walker', 'Ten Billion Taps', 'Cheesy Downpour', 'Vault Cracker',
+      'Shadow Merchant', 'Void Drifter', 'Void Stargazer', 'Void Phantom', 'Crown of Chaos',
+      'Abyssal Patience', 'Timeless Watcher', 'Eternal Void Sovereign', 'Creator of Legends', '1% Overdrive Surge',
+      'Master Blacksmith', 'Molten Screen', 'Ember Acoustics', 'Steel Tempered', 'Sole Celestial',
+      'Streak Legend', 'Midnight Countdown', 'Troll Victim', 'Earthquake Survivor', 'Blaster Maxed',
+      'Full Encyclopedia', 'Daily Devotee', 'Code Breaker', 'Crate Hoarder', 'Fusion Alchemist',
+      'Titan Slayer', 'Shield Reflex', 'Arena Champion', 'Unbeatable Myth', 'Ultimate TTD Master'
+    ];
+
     function renderSecretsModal() {
       document.getElementById('infoModalTitle').textContent = `🏅 Endings & Secrets (${state.secrets.length}/50)`;
-      let html = '<div class="btn-grid-4">';
+      let html = '<div class="btn-grid-3">';
       for (let i = 1; i <= 50; i++) {
         const unlocked = state.secrets.includes(i);
-        html += `<div class="shop-card" style="text-align:center; opacity:${unlocked ? 1 : 0.4};">${unlocked ? `🏆 #${i}` : `🔒 #${i}`}</div>`;
+        const title = ENDING_NAMES[i - 1] || `Secret #${i}`;
+        html += `
+          <div class="shop-card" style="text-align:center; opacity:${unlocked ? 1 : 0.55}; margin-bottom:0; border-color:${unlocked ? '#facc15' : '#334155'};">
+            <div style="font-size:1.1rem;">${unlocked ? '🏆' : '🔒'} #${i}</div>
+            <div style="font-weight:800; font-size:0.78rem; color:${unlocked ? '#fde047' : '#cbd5e1'}; margin-top:3px;">${title}</div>
+          </div>
+        `;
       }
       html += '</div>';
       document.getElementById('infoModalBody').innerHTML = html;
