@@ -559,9 +559,14 @@ const BOSS_ROSTER = [
 
 function moveBossTarget() {
   const btn = document.getElementById("movingBossBtn");
-  if (!btn) return;
-  const offsetX = Math.floor(Math.random() * 200) - 100;
+  const bar = document.getElementById("bossRushBar");
+  if (!btn || !bar) return;
+
+  // Measure the full width of the red box minus the button width & padding
+  const maxSwing = Math.max(40, (bar.clientWidth - btn.offsetWidth) / 2 - 14);
+  const offsetX = Math.floor(Math.random() * (maxSwing * 2)) - maxSwing;
   const offsetY = Math.floor(Math.random() * 14) - 7;
+
   btn.style.transform = "translate(" + offsetX + "px, " + offsetY + "px)";
 }
 
@@ -662,7 +667,7 @@ function startGame(mode) {
     timerBadge.classList.add("hidden");
   }
 
-  // 5-Boss Moving Boss Rush (1 HP per tap + instant millisecond teleport on hit!)
+  // Full-Arena 5-Boss Moving Boss Rush (1 HP per tap + instant millisecond teleport!)
   const bossBar = document.getElementById("bossRushBar");
   if (mode === "boss") {
     bossStage = 1;
@@ -670,7 +675,7 @@ function startGame(mode) {
     bossBar.classList.remove("hidden");
     bossBar.innerHTML = `
       <div id="bossTitle" style="font-weight:800;">👹 BOSS 1/5: ${BOSS_ROSTER[0].name} — HP: ${bossHP}/${bossHP}</div>
-      <button class="btn-amber" id="movingBossBtn" style="margin-top:6px;transition:none;" onclick="hitMovingBoss()">⚔️ TAP MOVING TARGET (-1 HP)!</button>
+      <button class="btn-amber" id="movingBossBtn" style="margin-top:10px;transition:none;" onclick="hitMovingBoss()">⚔️ TAP MOVING TARGET (-1 HP)!</button>
     `;
     moveBossTarget();
     bossMoveInterval = setInterval(moveBossTarget, 750);
@@ -827,7 +832,7 @@ function hitMovingBoss() {
   bossHP -= 1;
   playSFX("click");
 
-  // Teleport the exact millisecond you tap it!
+  // Teleport across the full red box the exact millisecond you tap it!
   moveBossTarget();
 
   if (bossHP <= 0) {
