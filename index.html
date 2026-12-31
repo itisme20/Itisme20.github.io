@@ -175,30 +175,67 @@
       100% { transform: translateY(-140px) scale(1.45); opacity: 0; }
     }
 
-    /* Cinematic Skibidi Toilet Boss Rush Battle Animations */
-    .boss-sprite {
-      font-size: 3.1rem;
-      display: inline-block;
-      animation: bossFloat 1.2s ease-in-out infinite alternate;
-      filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.65));
+    /* First-Person Skibidi Blaster Battle Arena */
+    .shooter-stage {
+      position: relative;
+      height: 190px;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.85), rgba(2, 6, 23, 0.96));
+      border: 2px solid #facc15;
+      border-radius: 14px;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      cursor: crosshair;
     }
-    @keyframes bossFloat {
-      0% { transform: translateY(0px) scale(1); }
-      100% { transform: translateY(-6px) scale(1.07); }
+    .shooter-boss {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 3.1rem;
+      pointer-events: none;
+      filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.75));
+      transition: none;
+    }
+    .shooter-crosshair {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 1.85rem;
+      pointer-events: none;
+      z-index: 15;
+      filter: drop-shadow(0 0 8px #38bdf8);
+    }
+    .shooter-gun {
+      position: absolute;
+      bottom: -4px;
+      transform: translateX(-50%);
+      font-size: 2.7rem;
+      pointer-events: none;
+      z-index: 20;
+      transition: transform 0.05s ease-out;
+    }
+    .laser-bolt {
+      position: absolute;
+      width: 6px;
+      height: 22px;
+      background: linear-gradient(180deg, #fff, #38bdf8, #2563eb);
+      border-radius: 999px;
+      box-shadow: 0 0 12px #38bdf8;
+      pointer-events: none;
+      z-index: 12;
+      transition: left 0.11s linear, top 0.11s linear, opacity 0.11s linear;
     }
     .boss-hit-flash {
       animation: bossHurt 0.22s ease-out !important;
       filter: brightness(2.4) drop-shadow(0 0 18px #ef4444) !important;
     }
     @keyframes bossHurt {
-      0% { transform: translateX(-10px) rotate(-12deg) scale(1.25); }
-      50% { transform: translateX(10px) rotate(12deg) scale(0.9); }
-      100% { transform: translateX(0) rotate(0deg) scale(1); }
+      0% { transform: translate(-50%, -50%) rotate(-14deg) scale(1.25); }
+      50% { transform: translate(-50%, -50%) rotate(14deg) scale(0.9); }
+      100% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
     }
     .boss-flush-spin { animation: toiletFlush 0.65s ease-in forwards !important; }
     @keyframes toiletFlush {
-      0% { transform: rotate(0deg) scale(1.2); opacity: 1; }
-      100% { transform: rotate(720deg) scale(0); opacity: 0; }
+      0% { transform: translate(-50%, -50%) rotate(0deg) scale(1.2); opacity: 1; }
+      100% { transform: translate(-50%, -50%) rotate(720deg) scale(0); opacity: 0; }
     }
     .boss-hp-track {
       width: 100%;
@@ -230,17 +267,6 @@
       0% { transform: translateY(0) scale(0.8); opacity: 1; }
       100% { transform: translateY(-48px) scale(1.3); opacity: 0; }
     }
-    .boss-attack-beam {
-      position: fixed;
-      pointer-events: none;
-      font-size: 1.8rem;
-      z-index: 170;
-      animation: beamSweep 0.75s linear forwards;
-    }
-    @keyframes beamSweep {
-      0% { left: 5%; opacity: 1; transform: scale(1); }
-      100% { left: 90%; opacity: 0; transform: scale(1.4); }
-    }
   </style>
 </head>
 <body>
@@ -257,7 +283,7 @@
 
   <div class="hero-banner">
     <h1>🎬 Ultimate TTD Guess Who! — The YouTube Update</h1>
-    <p>v3.1 — 117 Units (100 TTD + 17 YouTubers!), 0.5% Celestial Telanthric, Cinematic Skibidi 5-Boss Rush & Crates!</p>
+    <p>v3.1 — 117 Units (100 TTD + 17 YouTubers!), 0.5% Celestial Telanthric, Skibidi Blaster 5-Boss Rush & Crates!</p>
     <div class="stats-row">
       <div class="stat-pill">🔥 Streak: <span id="streakDisplay">0</span></div>
       <div class="stat-pill">🪙 Coins: <span id="coinDisplay">150</span></div>
@@ -273,7 +299,7 @@
         <button class="mode-btn btn-blue" onclick="startGame('solo')">🎲 Solo Standard (24)</button>
         <button class="mode-btn btn-amber" onclick="startGame('fast')">⚡ Fast Play (1m 30s)</button>
         <button class="mode-btn btn-red" onclick="startGame('extreme50')">🔥 50-Card Extreme</button>
-        <button class="mode-btn btn-purple" onclick="startGame('boss')">👹 Boss Rush (5 Bosses)</button>
+        <button class="mode-btn btn-purple" onclick="startGame('boss')">🔫 Boss Rush (5 Bosses)</button>
         <button class="mode-btn btn-indigo" onclick="startCustomMatch()">🃏 Custom Deck (24)</button>
         <button class="mode-btn btn-green" onclick="clickToilet()">🚽 Toilet Clicker (<span id="clickCountDisplay">0</span>)</button>
       </div>
@@ -342,7 +368,7 @@
       </div>
     </div>
 
-    <div id="bossRushBar" class="event-banner hidden" style="min-height:165px;"></div>
+    <div id="bossRushBar" class="event-banner hidden"></div>
 
     <div id="robberBanner" class="event-banner hidden" style="background:rgba(180,83,9,0.9);border-color:#facc15;">
       <strong>🥷 ROBBER ALERT!</strong> A robber is trying to steal 25 Coins!
@@ -434,7 +460,7 @@
         <button class="btn-red" onclick="closeModal('updateModal')">✕</button>
       </div>
       <ul style="padding-left:18px;line-height:1.6;font-size:0.86rem;">
-        <li><strong>Cinematic Skibidi 5-Boss Rush:</strong> Alliance Titans clash against G-Man Toilet, Scientist Mech, Astro Juggernaut, Sinister Clock & Celestial Telanthric with live HP bars, floating <code>-1 HP 💥</code> damage popups, and spinning <code>🚽🌀</code> Toilet Flush defeats!</li>
+        <li><strong>Hold-to-Fire Skibidi Blaster (5 Bosses):</strong> Hold & drag your finger in the battle arena to aim your crosshair and fire laser bolts at G-Man Toilet, Scientist Mech, Astro Juggernaut, Sinister Clock & Celestial Telanthric!</li>
         <li><strong>YouTube Crate (17 Creators):</strong> Features <strong>Telanthric</strong> as the sole super-rare <strong>0.5% Celestial</strong>, <strong>Doodle and Arkey</strong> & <strong>iamEvan</strong> as Ultimates, and <strong>Thinknoodles</strong> (🍜🚪) as Godly!</li>
         <li><strong>Inventory + 1x/3x/5x/10x Crates + Hover Odds Prompt:</strong> Tap or hover any crate to view drop odds, and open crates from Inventory with full-screen cinematic animations.</li>
       </ul>
