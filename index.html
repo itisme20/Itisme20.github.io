@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ultimate TTD Guess Who! — The YouTube Update (v3.2)</title>
+  <title>Ultimate TTD Guess Who! — The YouTube Update (v3.3)</title>
   <script src="https://unpkg.com"></script>
   <style>
     :root {
@@ -175,7 +175,7 @@
       100% { transform: translateY(-140px) scale(1.45); opacity: 0; }
     }
 
-    /* Full-Screen Zoom-In First-Person Blaster Overlay */
+    /* Full-Screen Zoom-In First-Person Blaster Overlay (PC + Mobile) */
     .zoom-blaster-overlay {
       position: fixed;
       inset: 0;
@@ -304,13 +304,13 @@
     <button id="soundToggleBtn" onclick="toggleSound()">🔊 SFX: ON</button>
     <div style="display:flex;gap:6px;">
       <button id="trollPanelBtn" class="btn-purple hidden" onclick="openModal('adminTrollModal')">👑 Troll Panel</button>
-      <button onclick="openModal('updateModal')">🎬 Update Log (v3.2)</button>
+      <button onclick="openModal('updateModal')">🎬 Update Log (v3.3)</button>
     </div>
   </div>
 
   <div class="hero-banner">
     <h1>🎬 Ultimate TTD Guess Who! — The YouTube Update</h1>
-    <p>v3.2 — 117 Units (100 TTD + 17 YouTubers!), 0.5% Celestial Telanthric, Zoom-In First-Person Blaster 5-Boss Rush & Crates!</p>
+    <p>v3.3 — 117 Units (100 TTD + 17 YouTubers!), 0.5% Celestial Telanthric, PC & Mobile Zoom-In Blaster & Crates!</p>
     <div class="stats-row">
       <div class="stat-pill">🔥 Streak: <span id="streakDisplay">0</span></div>
       <div class="stat-pill">🪙 Coins: <span id="coinDisplay">150</span></div>
@@ -443,7 +443,7 @@
     <div class="board-grid" id="boardGrid"></div>
   </div>
 
-  <!-- Full-Screen Zoom-In First-Person Blaster Mode -->
+  <!-- Full-Screen Zoom-In First-Person Blaster Mode (PC Mouse/Spacebar + Mobile Touch) -->
   <div id="zoomBlasterOverlay" class="zoom-blaster-overlay hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
       <div>
@@ -456,9 +456,13 @@
       <div id="zoomHpFill" class="boss-hp-fill" style="width:100%;"></div>
     </div>
     <div id="zoomArena" class="zoom-arena"
-      onpointerdown="aimZoomGun(event)"
-      onpointermove="aimZoomGun(event)">
-      <div style="position:absolute;top:10px;left:12px;font-size:0.78rem;color:#cbd5e1;pointer-events:none;">Drag finger anywhere to aim • Hold 🔥 FIRE button to blast!</div>
+      onpointerdown="arenaPointerDown(event)"
+      onpointermove="aimZoomGun(event)"
+      onpointerup="arenaPointerUp(event)"
+      onpointerleave="arenaPointerUp(event)">
+      <div style="position:absolute;top:10px;left:12px;font-size:0.78rem;color:#cbd5e1;pointer-events:none;">
+        PC: Move mouse to aim • Hold <strong>SPACE</strong> or <strong>Click &amp; Hold</strong> to shoot! | iPad/Mobile: Drag to aim &amp; hold 🔥 FIRE!
+      </div>
       <div id="zoomBossSprite" class="zoom-boss" style="left:50%;top:42%;">😎🚽</div>
       <div id="zoomCrosshair" class="shooter-crosshair" style="left:50%;top:42%;">🎯</div>
       <div id="zoomFpGun" class="zoom-fp-gun">🔫</div>
@@ -468,7 +472,7 @@
         onpointerdown="startHoldFire(event)"
         onpointerup="stopHoldFire()"
         onpointerleave="stopHoldFire()"
-        onpointercancel="stopHoldFire()">🔥 HOLD TO FIRE BLASTER!</button>
+        onpointercancel="stopHoldFire()">🔥 HOLD TO FIRE BLASTER (OR SPACEBAR)!</button>
     </div>
   </div>
 
@@ -512,11 +516,11 @@
   <div id="updateModal" class="modal-bg hidden">
     <div class="glass-card modal-box">
       <div class="modal-head">
-        <h3>🎬 Update Log — v3.2 (Zoom-In Blaster + YouTube Update)</h3>
+        <h3>🎬 Update Log — v3.3 (PC + Mobile Zoom-In Blaster &amp; YouTube Update)</h3>
         <button class="btn-red" onclick="closeModal('updateModal')">✕</button>
       </div>
       <ul style="padding-left:18px;line-height:1.6;font-size:0.86rem;">
-        <li><strong>🔍 Zoom-In First-Person Blaster Mode:</strong> Tap <strong>🔍 ZOOM IN &amp; EQUIP BLASTER</strong> in Boss Rush to pull out a giant first-person blaster, drag to aim your crosshair, and hold <strong>🔥 HOLD TO FIRE</strong> to blast all 5 Skibidi Bosses!</li>
+        <li><strong>🔍 PC &amp; Mobile Zoom-In First-Person Blaster:</strong> On Computer, move your mouse to steer the blaster and hold <strong>Spacebar</strong> or <strong>Click &amp; Hold</strong> inside the arena to shoot! On iPad/Mobile, drag to aim and hold the red <strong>🔥 FIRE</strong> button!</li>
         <li><strong>YouTube Crate (17 Creators):</strong> Features <strong>Telanthric</strong> as the sole super-rare <strong>0.5% Celestial</strong>, <strong>Doodle and Arkey</strong> &amp; <strong>iamEvan</strong> as Ultimates, and <strong>Thinknoodles</strong> (🍜🚪) as Godly!</li>
         <li><strong>Inventory + 1x/3x/5x/10x Crates + Hover Odds Prompt:</strong> Tap or hover any crate to view drop odds, and open crates from Inventory with full-screen cinematic animations.</li>
       </ul>
@@ -597,6 +601,6 @@
     </div>
   </div>
 
-  <script src="game.js?v=32"></script>
+  <script src="game.js?v=33"></script>
 </body>
 </html>
