@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ultimate TTD Guess Who! — v4.7 Complete Edition</title>
+  <title>Ultimate TTD Guess Who! — v4.9 Complete Edition</title>
   <style>
     :root {
       --bg-card: rgba(30, 41, 59, 0.93);
@@ -153,7 +153,6 @@
     .chat-user { background: rgba(217, 119, 6, 0.25); border-right: 3px solid #fbbf24; text-align: right; color: #fef3c7; }
     .quick-q-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
     .quick-q-grid button { padding: 6px 8px; min-height: 32px; font-size: 0.72rem; }
-
     /* Roblox Cinematic Boss Rush Stage */
     #bossRushView {
       background: radial-gradient(circle at center, #431407 0%, #1e1b4b 55%, #090d16 100%);
@@ -244,6 +243,27 @@
       background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 10px;
     }
     #fireworkCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+
+    /* BIG COMPUTER / DESKTOP SCREEN SCALING (iPad stays standard!) */
+    @media (min-width: 1280px) {
+      body { padding: 20px 28px; }
+      .lobby-grid { max-width: 1540px; gap: 22px; }
+      .view-container { max-width: 1580px; }
+      .panel { padding: 20px; }
+      .panel h2 { font-size: 1.18rem; }
+      button { font-size: 0.94rem; padding: 12px 15px; min-height: 46px; }
+      .stat-pill { font-size: 0.95rem; padding: 8px 16px; }
+      .board-layout { grid-template-columns: 1fr 375px; gap: 18px; }
+      .board-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 11px; }
+      .unit-icons { font-size: 2.05rem; }
+      .unit-name { font-size: 0.86rem; }
+      .unit-tags { font-size: 0.72rem; }
+      .unit-desc { font-size: 0.72rem; }
+      .chat-log { height: 310px; font-size: 0.88rem; }
+      .arena-stage { height: 390px; }
+      .boss-sprite { font-size: 8.2rem; }
+      .modal-box { max-width: 820px; padding: 22px; }
+    }
   </style>
 </head>
 <body>
@@ -255,7 +275,7 @@
       <button type="button" id="btnLobbyAdmin" class="update-log-btn hidden" style="border-color:#ef4444; color:#fca5a5;" onclick="toggleAdminPanel(true)">👑 Admin</button>
       <button type="button" class="update-log-btn" onclick="openModal('updateLogModal')">📜 Update Log</button>
     </div>
-    <div class="subtitle">v4.7 — Live AI Chat, Dual-Emoji Rich Cards, Blank Void Milestones, Host Admin Panel & Hardcore Boss Rush!</div>
+    <div class="subtitle">v4.9 — Desktop & iPad Adaptive Scaling, Unlimited Smart AI Chat, Dual-Emoji Rich Cards & Hardcore Boss Rush!</div>
     <div class="stats-bar">
       <div class="stat-pill">🔥 Streak: <span id="statStreak">1</span></div>
       <div class="stat-pill">🪙 Coins: <span id="statCoins">25</span></div>
@@ -333,8 +353,7 @@
       </div>
     </section>
   </main>
-
-  <!-- GUESS WHO BOARD + LIVE AI CHAT VIEW -->
+  <!-- GUESS WHO BOARD + UNLIMITED SMART AI CHAT VIEW -->
   <section id="boardView" class="view-container hidden">
     <div class="toolbar">
       <button type="button" class="btn-dark" onclick="returnToLobby()">⬅️ Back to Lobby</button>
@@ -362,7 +381,7 @@
     <div class="board-layout">
       <div id="unitBoardGrid" class="board-grid"></div>
 
-      <!-- LIVE AI OPPONENT CHAT & QUESTION PANEL -->
+      <!-- LIVE UNLIMITED AI OPPONENT CHAT -->
       <aside class="ai-chat-panel">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong>🤖 AI Opponent Chat</strong>
@@ -370,13 +389,15 @@
         </div>
         <div id="aiChatLog" class="chat-log"></div>
         <div class="quick-q-grid">
-          <button type="button" class="btn-dark" onclick="askAIQuestion('Is it a Titan?')">🤖 Is it a Titan?</button>
-          <button type="button" class="btn-dark" onclick="askAIQuestion('Can it fly?')">🪽 Can it fly?</button>
-          <button type="button" class="btn-dark" onclick="askAIQuestion('Is it Upgraded?')">⬆️ Is it Upgraded?</button>
-          <button type="button" class="btn-dark" onclick="askAIQuestion('Is it a YouTuber?')">🎬 Is it a YouTuber?</button>
+          <button type="button" class="btn-dark" onclick="askAIQuestion('Is it a Titan?')">🤖 Titan?</button>
+          <button type="button" class="btn-dark" onclick="askAIQuestion('Can it fly?')">🪽 Can Fly?</button>
+          <button type="button" class="btn-dark" onclick="askAIQuestion('Does it have shockwaves?')">🔊 Shockwaves?</button>
+          <button type="button" class="btn-dark" onclick="askAIQuestion('Does it have lasers?')">⚡ Lasers?</button>
+          <button type="button" class="btn-dark" onclick="askAIQuestion('Is it Upgraded?')">⬆️ Upgraded?</button>
+          <button type="button" class="btn-dark" onclick="askAIQuestion('Is it a YouTuber?')">🎬 YouTuber?</button>
         </div>
         <div class="mp-row" style="margin-top:2px;">
-          <input type="text" id="aiQuestionInput" placeholder="Ask AI anything..." />
+          <input type="text" id="aiQuestionInput" placeholder="Ask anything (shockwaves, ice, Golden...)" />
           <button type="button" class="btn-blue" onclick="sendCustomAIQuestion()">Ask</button>
         </div>
         <div class="btn-grid-2">
@@ -386,18 +407,15 @@
       </aside>
     </div>
   </section>
-  <!-- YOU LITERALLY CAN'T BEAT THIS — BLANK ENDURANCE VOID WITH TOP MENU -->
+
+  <!-- YOU LITERALLY CAN'T BEAT THIS — PURE BLANK SCREEN WITH TOP MENU -->
   <section id="unbeatableView" class="hidden" style="position:fixed; inset:0; background:#000000; color:#e2e8f0; z-index:45; display:flex; flex-direction:column;">
     <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:#090d16; border-bottom:1px solid #1e293b;">
       <button type="button" class="btn-dark" onclick="returnToLobby()">⬅️ Back to Lobby</button>
-      <span style="font-size:0.8rem; color:#64748b; font-weight:800; letter-spacing:1.5px;">YOU LITERALLY CAN'T BEAT THIS (1 HR = +100,000 🪙)</span>
+      <span style="font-size:0.8rem; color:#64748b; font-weight:800; letter-spacing:1.5px;">YOU LITERALLY CAN'T BEAT THIS</span>
       <button type="button" id="btnVoidAdminToggle" class="btn-red hidden" onclick="toggleAdminPanel(true)">👑 Admin Panel</button>
     </div>
-    <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center;">
-      <div id="voidTimerDisplay" style="font-size:3.2rem; font-weight:900; font-variant-numeric:tabular-nums; color:#94a3b8;">00:00</div>
-      <div id="voidNextMilestone" style="font-size:0.85rem; color:#64748b; margin-top:10px;">Next Achievement: 1 Minute</div>
-      <div id="voidUnlockedLog" style="margin-top:18px; font-size:0.85rem; color:#fbbf24; max-width:440px; line-height:1.5;"></div>
-    </div>
+    <div style="flex:1; background:#000000;"></div>
   </section>
 
   <!-- HARDCORE ROBLOX CINEMATIC BOSS RUSH VIEW -->
@@ -482,7 +500,7 @@
     </div>
   </section>
 
-  <!-- HOST ADMIN TROLL PANEL OVERLAY (UNLOCKED AT 10 MINS IN UNBEATABLE MODE) -->
+  <!-- HOST ADMIN TROLL PANEL OVERLAY -->
   <div id="adminTrollPanel" class="hidden" style="position:fixed; bottom:12px; right:12px; background:rgba(15,23,42,0.96); border:2px solid #ef4444; border-radius:14px; padding:12px; z-index:60; max-width:290px; box-shadow:0 10px 30px rgba(0,0,0,0.8);">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
       <strong style="color:#f87171; font-size:0.85rem;">👑 Host Admin Troll Panel</strong>
@@ -578,7 +596,7 @@
     </div>
   </div>
   <script>
-    const SAVE_KEY = 'ttd_guess_who_v47_complete';
+    const SAVE_KEY = 'ttd_guess_who_v49_complete';
 
     let state = {
       streak: 1,
@@ -599,7 +617,6 @@
     };
 
     let boardTimerInterval = null;
-    let aiTurnInterval = null;
     let voidInterval = null;
     let boardUnits = [];
     let secretUnit = null;
@@ -607,6 +624,7 @@
     let aiRemainingCount = 24;
     let currentBoardMode = 'solo';
     let pendingAIQuestion = null;
+    let questionsUsed = 0;
     let cartTapCount = 0;
     let toastTimeout = null;
     let lastCratePullSummary = '';
@@ -798,7 +816,6 @@
 
     function clearAllIntervals() {
       if (boardTimerInterval) { clearInterval(boardTimerInterval); boardTimerInterval = null; }
-      if (aiTurnInterval) { clearInterval(aiTurnInterval); aiTurnInterval = null; }
       if (voidInterval) { clearInterval(voidInterval); voidInterval = null; }
     }
 
@@ -846,7 +863,7 @@
       void document.body.offsetWidth;
       document.body.classList.add('shake-active');
     }
-    // ===== YOU LITERALLY CAN'T BEAT THIS — PURE BLANK SCREEN WITH MILESTONE POPUPS =====
+    // ===== YOU LITERALLY CAN'T BEAT THIS — PURE BLANK VOID =====
     const VOID_MILESTONES = [
       { sec: 60, secret: 17, coins: 0, msg: '🏆 ACHIEVEMENT UNLOCKED: Survived 1 Minute in the Blank Void! (Secret #17)' },
       { sec: 150, secret: 22, coins: 0, msg: '🏆 ACHIEVEMENT UNLOCKED: Survived 2.5 Minutes in the Blank Void! (Secret #22)' },
@@ -855,26 +872,16 @@
       { sec: 600, secret: 25, coins: 0, admin: true, msg: '👑 10 MINUTES SURVIVED! HOST ADMIN TROLL PANEL UNLOCKED! (Secret #25)' },
       { sec: 900, secret: 26, coins: 0, msg: '🏆 ACHIEVEMENT UNLOCKED: Survived 15 Minutes in the Blank Void! (Secret #26)' },
       { sec: 1800, secret: 27, coins: 0, msg: '🏆 ACHIEVEMENT UNLOCKED: Survived 30 Minutes in the Blank Void! (Secret #27)' },
-      { sec: 3600, secret: 28, coins: 100000, msg: '👑💰 1 HOUR SURVIVED! +100,000 COINS AWARDED! (Secret #28)' }
+      { sec: 3600, secret: 28, coins: 100000, msg: '👑💰 1 HOUR SECRET ACHIEVEMENT! +100,000 COINS AWARDED! (Secret #28)' }
     ];
 
     function startUnbeatableMode() {
       clearAllIntervals();
       hideAllViews();
-      const voidView = document.getElementById('unbeatableView');
-      voidView.classList.remove('hidden');
-
-      // Keep the screen completely blank black except the top bar to leave
-      const timerEl = document.getElementById('voidTimerDisplay');
-      const nextEl = document.getElementById('voidNextMilestone');
-      const logEl = document.getElementById('voidUnlockedLog');
-      if (timerEl) timerEl.textContent = '';
-      if (nextEl) nextEl.textContent = '';
-      if (logEl) logEl.innerHTML = '';
-
+      document.getElementById('unbeatableView').classList.remove('hidden');
       updateHUD();
-      let elapsedSeconds = 0;
 
+      let elapsedSeconds = 0;
       voidInterval = setInterval(() => {
         elapsedSeconds += 1;
         const hit = VOID_MILESTONES.find((m) => m.sec === elapsedSeconds);
@@ -1198,7 +1205,7 @@
       else if (e.key === 'Shift' || e.key === 'd' || e.key === 'D') activateShieldDodge();
     });
 
-    // ===== GUESS WHO BOARD + ACTIVE AI OPPONENT & FAST PLAY =====
+    // ===== GUESS WHO BOARD + UNLIMITED SMART AI CHAT =====
     function appendChat(sender, text) {
       const log = document.getElementById('aiChatLog');
       if (!log) return;
@@ -1214,6 +1221,7 @@
       hideAllViews();
       document.getElementById('boardView').classList.remove('hidden');
       currentBoardMode = mode;
+      questionsUsed = 0;
 
       let pool = [...FULL_ROSTER];
       if (mode === 'custom' && state.customDeck.length >= 6) {
@@ -1228,10 +1236,10 @@
 
       document.getElementById('aiCardsLeftBadge').textContent = `AI Cards: ${aiRemainingCount}`;
       document.getElementById('aiChatLog').innerHTML = '';
-      appendChat('ai', `🤖 Welcome to ${mode.toUpperCase()}! Your secret card is ${playerSecretUnit.icons} ${playerSecretUnit.name}. Ask me a question or use Quick-Remove!`);
+      appendChat('ai', `🤖 ${mode.toUpperCase()} started! Your secret card is ${playerSecretUnit.icons} ${playerSecretUnit.name}. Ask me ANYTHING (unlimited questions — shockwaves, lasers, ice, fire, variants, faction, rarity)!`);
 
       document.getElementById('secretTargetBanner').textContent =
-        `🕵️ Your Secret Card: ${playerSecretUnit.icons} ${playerSecretUnit.name} — Tap cards to eliminate, or double-tap to GUESS!`;
+        `🕵️ Your Secret Card: ${playerSecretUnit.icons} ${playerSecretUnit.name} — Tap card to flip down, or tap 🎯 GUESS!`;
 
       const timerEl = document.getElementById('boardTimer');
       if (mode === 'fast') {
@@ -1259,70 +1267,99 @@
         timerEl.textContent = '';
       }
 
-      const aiPace = mode === 'fast' ? 6500 : 11000;
-      aiTurnInterval = setInterval(() => {
-        if (document.getElementById('boardView').classList.contains('hidden')) return;
-        const aiQuestions = [
-          'Is your secret unit a Titan?',
-          'Can your secret unit fly?',
-          'Is your unit a Camera or TV unit?',
-          'Is your unit Upgraded?'
-        ];
-        pendingAIQuestion = aiQuestions[Math.floor(Math.random() * aiQuestions.length)];
-        appendChat('ai', `🤖 AI asks: "${pendingAIQuestion}" (Tap ✅ YES or ❌ NO below!)`);
-      }, aiPace);
-
       renderBoard();
     }
 
+    function triggerAITurnQuestion() {
+      const aiQuestions = [
+        'Is your secret unit a Titan?',
+        'Can your secret unit fly?',
+        'Is your unit a Camera or TV unit?',
+        'Is your unit Upgraded?',
+        'Is your unit a YouTuber?',
+        'Does your unit use lasers, fire, or shockwaves?'
+      ];
+      pendingAIQuestion = aiQuestions[Math.floor(Math.random() * aiQuestions.length)];
+      appendChat('ai', `🤖 My turn! "${pendingAIQuestion}" (Tap ✅ YES or ❌ NO below!)`);
+    }
+
     function askAIQuestion(q) {
-      appendChat('user', `You: ${q}`);
+      questionsUsed += 1;
+      appendChat('user', `You (Q#${questionsUsed}): ${q}`);
+
       const lower = q.toLowerCase();
-      let ans = false;
+      const fullBlob = `${secretUnit.name} ${secretUnit.type} ${secretUnit.rarity} ${secretUnit.desc}`.toLowerCase();
       let detail = '';
 
       if (lower.includes('non-titan') || lower.includes('small')) {
-        ans = !secretUnit.isTitan;
-        detail = ans ? 'Yes, it is a non-Titan unit!' : 'No, it is a massive Titan!';
+        detail = !secretUnit.isTitan ? 'YES! It is a non-Titan (smaller) unit.' : 'NO, it is a towering Titan!';
       } else if (lower.includes('titan')) {
-        ans = secretUnit.isTitan;
-        detail = ans ? 'YES! My unit is a Titan!' : 'NO, my unit is not a Titan.';
-      } else if (lower.includes('fly') || lower.includes('air')) {
-        ans = secretUnit.isFlying;
-        detail = ans ? 'YES! It can fly!' : 'NO, it stays on the ground.';
+        detail = secretUnit.isTitan ? 'YES! My unit is a massive Titan!' : 'NO, my unit is not a Titan.';
+      } else if (lower.includes('fly') || lower.includes('air') || lower.includes('jetpack') || lower.includes('wings')) {
+        detail = secretUnit.isFlying ? 'YES! My unit can fly through the air!' : 'NO, my unit stays on the ground.';
+      } else if (lower.includes('ground')) {
+        detail = !secretUnit.isFlying ? 'YES! It is a grounded unit.' : 'NO, it flies!';
       } else if (lower.includes('upgrade')) {
-        ans = secretUnit.isUpgraded;
-        detail = ans ? 'YES! It is an Upgraded unit!' : 'NO, it is not upgraded.';
+        detail = secretUnit.isUpgraded ? 'YES! It is an Upgraded unit!' : 'NO, it is a base/un-upgraded form.';
       } else if (lower.includes('youtuber') || lower.includes('creator')) {
-        ans = secretUnit.isYT;
-        detail = ans ? 'YES! It is a TTD YouTuber!' : 'NO, it is a regular Alliance unit.';
+        detail = secretUnit.isYT ? 'YES! It is a TTD YouTuber / Creator!' : 'NO, it is a standard Alliance unit.';
+      } else if (lower.includes('shockwave') || lower.includes('sonic') || lower.includes('bass') || lower.includes('sound')) {
+        const has = fullBlob.includes('shockwave') || fullBlob.includes('sonic') || fullBlob.includes('bass') || secretUnit.type === 'Speaker';
+        detail = has ? 'YES! It unleashes powerful shockwaves or sonic blasts!' : 'NO, it does not use shockwave attacks.';
+      } else if (lower.includes('laser') || lower.includes('beam') || lower.includes('blaster') || lower.includes('railgun')) {
+        const has = fullBlob.includes('laser') || fullBlob.includes('beam') || fullBlob.includes('blaster') || fullBlob.includes('railgun');
+        detail = has ? 'YES! It fires lasers, energy beams, or blasters!' : 'NO, it does not use laser beams.';
+      } else if (lower.includes('ice') || lower.includes('frost') || lower.includes('freeze') || lower.includes('yeti') || lower.includes('blizzard')) {
+        const has = fullBlob.includes('ice') || fullBlob.includes('frost') || fullBlob.includes('freeze') || fullBlob.includes('yeti') || fullBlob.includes('blizzard');
+        detail = has ? 'YES! It has freezing ice / frost powers!' : 'NO, no ice powers.';
+      } else if (lower.includes('fire') || lower.includes('inferno') || lower.includes('magma') || lower.includes('dragon') || lower.includes('burn')) {
+        const has = fullBlob.includes('fire') || fullBlob.includes('inferno') || fullBlob.includes('magma') || fullBlob.includes('dragon');
+        detail = has ? 'YES! It uses blazing fire or magma attacks!' : 'NO, no fire attacks.';
+      } else if (lower.includes('time') || lower.includes('rewind') || lower.includes('chrono') || lower.includes('slow')) {
+        const has = fullBlob.includes('time') || fullBlob.includes('rewind') || fullBlob.includes('chrono') || secretUnit.type === 'Clock';
+        detail = has ? 'YES! It manipulates time and slows enemies!' : 'NO, no time powers.';
+      } else if (lower.includes('shield') || lower.includes('forcefield') || lower.includes('dome') || lower.includes('armor')) {
+        const has = fullBlob.includes('shield') || fullBlob.includes('forcefield') || fullBlob.includes('dome') || fullBlob.includes('armor');
+        detail = has ? 'YES! It has defensive shields or heavy armor!' : 'NO, no shield or heavy armor.';
+      } else if (lower.includes('sword') || lower.includes('blade') || lower.includes('hammer') || lower.includes('drill')) {
+        const has = fullBlob.includes('sword') || fullBlob.includes('blade') || fullBlob.includes('hammer') || fullBlob.includes('drill');
+        detail = has ? 'YES! It wields a melee blade, hammer, or drill!' : 'NO, no melee blade/hammer/drill.';
+      } else if (lower.includes('coin') || lower.includes('cash') || lower.includes('money') || lower.includes('mafia')) {
+        const has = fullBlob.includes('coin') || fullBlob.includes('cash') || fullBlob.includes('mafia');
+        detail = has ? 'YES! It boosts cash or bonus coins!' : 'NO, not a money-boosting unit.';
       } else if (lower.includes('camera')) {
-        ans = secretUnit.type === 'Camera';
-        detail = ans ? 'YES, it belongs to the Camera faction!' : 'NO, not a Camera unit.';
+        detail = secretUnit.type === 'Camera' ? 'YES! Camera faction!' : 'NO, not Camera faction.';
       } else if (lower.includes('speaker')) {
-        ans = secretUnit.type === 'Speaker';
-        detail = ans ? 'YES, it is a Speaker unit!' : 'NO, not a Speaker unit.';
+        detail = secretUnit.type === 'Speaker' ? 'YES! Speaker faction!' : 'NO, not Speaker faction.';
       } else if (lower.includes('tv')) {
-        ans = secretUnit.type === 'TV';
-        detail = ans ? 'YES, it is a TV unit!' : 'NO, not a TV unit.';
+        detail = secretUnit.type === 'TV' ? 'YES! TV faction!' : 'NO, not TV faction.';
       } else if (lower.includes('clock')) {
-        ans = secretUnit.type === 'Clock';
-        detail = ans ? 'YES, it is a Clock unit!' : 'NO, not a Clock unit.';
+        detail = secretUnit.type === 'Clock' ? 'YES! Clock faction!' : 'NO, not Clock faction.';
       } else if (lower.includes('elemental') || lower.includes('drill')) {
-        ans = secretUnit.type === 'Elemental';
-        detail = ans ? 'YES, it is an Elemental/Drill unit!' : 'NO, not Elemental.';
+        detail = secretUnit.type === 'Elemental' ? 'YES! Elemental / Drill faction!' : 'NO, not Elemental / Drill.';
       } else if (lower.includes('celestial')) {
-        ans = secretUnit.rarity === 'celestial';
-        detail = ans ? 'YES! Celestial rarity!' : 'NO, not Celestial.';
+        detail = secretUnit.rarity === 'celestial' ? 'YES! Celestial rarity!' : 'NO, not Celestial.';
       } else if (lower.includes('ultimate')) {
-        ans = secretUnit.rarity === 'ultimate';
-        detail = ans ? 'YES! Ultimate rarity!' : 'NO, not Ultimate.';
+        detail = secretUnit.rarity === 'ultimate' ? 'YES! Ultimate rarity!' : 'NO, not Ultimate.';
+      } else if (lower.includes('godly')) {
+        detail = secretUnit.rarity === 'godly' ? 'YES! Godly rarity!' : 'NO, not Godly.';
+      } else if (lower.includes('basic')) {
+        detail = secretUnit.rarity === 'basic' ? 'YES! Basic rarity!' : 'NO, not Basic.';
+      } else if (['golden', 'shadow', 'astro', 'cosmic', 'neon', 'void', 'omega', 'shiny'].some((w) => lower.includes(w))) {
+        const matched = ['golden', 'shadow', 'astro', 'cosmic', 'neon', 'void', 'omega', 'shiny'].find((w) => lower.includes(w));
+        const has = secretUnit.name.toLowerCase().includes(matched);
+        detail = has ? `YES! It is a ${matched.toUpperCase()} variant!` : `NO, it is not a ${matched.toUpperCase()} variant.`;
       } else {
-        ans = Math.random() < 0.5;
-        detail = ans ? `YES! Hint: Its faction is ${secretUnit.type}.` : `NO! Hint: It is ${secretUnit.isTitan ? 'a Titan' : 'not a Titan'}.`;
+        const words = lower.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter((w) => w.length > 3 && !['does', 'have', 'this', 'unit', 'your', 'with', 'that', 'what'].includes(w));
+        const hit = words.find((w) => fullBlob.includes(w));
+        if (hit) detail = `YES! My unit matches "${hit}" (${secretUnit.desc})`;
+        else detail = `NO! Hint: It belongs to the ${secretUnit.type} faction and is ${secretUnit.rarity.toUpperCase()} rarity.`;
       }
 
-      setTimeout(() => appendChat('ai', `🤖 ${detail}`), 250);
+      setTimeout(() => {
+        appendChat('ai', `🤖 ${detail}`);
+        if (questionsUsed % 2 === 1) triggerAITurnQuestion();
+      }, 250);
     }
 
     function sendCustomAIQuestion() {
@@ -1334,8 +1371,10 @@
     }
 
     function replyToAI(ans) {
+      pendingAIQuestion = null;
       appendChat('user', `You answered: ${ans}`);
-      const drop = currentBoardMode === 'fast' ? Math.ceil(aiRemainingCount * 0.42) : Math.ceil(aiRemainingCount * 0.32);
+
+      const drop = currentBoardMode === 'fast' ? Math.ceil(aiRemainingCount * 0.38) : Math.ceil(aiRemainingCount * 0.30);
       aiRemainingCount = Math.max(1, aiRemainingCount - drop);
       document.getElementById('aiCardsLeftBadge').textContent = `AI Cards: ${aiRemainingCount}`;
 
@@ -1350,7 +1389,7 @@
           onPrimary: () => startBoardMode(currentBoardMode, boardUnits.length)
         });
       } else {
-        appendChat('ai', `🤖 Got it! I eliminated ${drop} cards — I have ${aiRemainingCount} left!`);
+        appendChat('ai', `🤖 Thanks! I eliminated ${drop} cards (${aiRemainingCount} left). Ask me anything else!`);
       }
     }
 
@@ -1365,16 +1404,15 @@
           <div class="unit-name">${u.name}</div>
           <div class="unit-tags">${u.type} • ${u.isTitan ? 'Titan' : 'Non-Titan'} • ${u.isFlying ? 'Fly' : 'Ground'}</div>
           <div class="unit-desc">${u.desc}</div>
+          <button type="button" class="btn-gold guess-card-btn" style="width:100%; margin-top:6px; padding:5px 6px; min-height:28px; font-size:0.72rem;">🎯 GUESS</button>
         `;
-        let lastTap = 0;
-        card.onclick = () => {
-          const now = Date.now();
-          if (now - lastTap < 350) makeFinalGuess(u);
-          else {
-            u.eliminated = !u.eliminated;
-            renderBoard();
+        card.onclick = (e) => {
+          if (e.target && e.target.classList.contains('guess-card-btn')) {
+            makeFinalGuess(u);
+            return;
           }
-          lastTap = now;
+          u.eliminated = !u.eliminated;
+          renderBoard();
         };
         grid.appendChild(card);
       });
@@ -1698,7 +1736,7 @@
     function renderUpdateLogModal() {
       document.getElementById('infoModalTitle').textContent = '📜 Update Log (Spoiler-Free)';
       document.getElementById('infoModalBody').innerHTML = `
-        <div class="shop-card"><strong>🎬 v4.7 — Complete Edition (AI Chat, Dual-Emoji Cards, Blank Void & Hardcore Boss Rush)</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Restored live AI Opponent Chat & active Fast Play turns, dual-emoji unit cards with full descriptions, pure blank endurance void with milestones (1m up to 1h = +100,000 Coins & 10m Host Admin Panel), Hardcore Boss Rush, and Inventory crate unboxing!</div></div>
+        <div class="shop-card"><strong>🎬 v4.9 — Big-Screen Adaptive Scaling, Unlimited Smart AI Chat & Hardcore Boss Rush</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Added big desktop screen scaling while keeping iPad layout intact, unlimited smart AI questions (shockwaves, lasers, elements, variants), reliable 🎯 GUESS buttons, pure blank void endurance milestones, Hardcore Boss Rush, and Inventory crate unboxing!</div></div>
         <div class="shop-card"><strong>🚽 v3.9 — Full-Page Clicker & Blaster Upgrades</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">117 TTD Units, Blaster Damage Upgrade (Lv 1–10), Full-Page Clicker with 10B Clicks = +1,000 Coins reward, and YouTube Creator Crates!</div></div>
         <div class="shop-card"><strong>🕵️ v3.5 — Secret Shop & 50 Endings</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Hidden Black Market crates, New Year's Firework toys, and 50 discoverable endings.</div></div>
       `;
@@ -1718,7 +1756,6 @@
     function renderQuestsModal() {
       document.getElementById('infoModalTitle').textContent = '📋 Daily Quests';
       document.getElementById('infoModalBody').innerHTML = `
-        <div class="shop-card">💀 Survive 1 Hour in "You Literally Can't Beat This" — <strong>Reward: +100,000 Coins</strong></div>
         <div class="shop-card">🎬 Defeat all 5 Hardcore Cinematic Bosses in Boss Rush — <strong>Reward: +125 Total Coins</strong></div>
         <div class="shop-card">🎲 Beat the AI in Solo Standard or Fast Play — <strong>Reward: +10 Coins</strong></div>
         <div class="shop-card">🚽 Reach 10 Billion Toilet Clicks — <strong>Reward: +1,000 Coins</strong></div>
