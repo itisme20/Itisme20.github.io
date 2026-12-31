@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ultimate TTD Guess Who! — The YouTube Update (v3.1)</title>
+  <title>Ultimate TTD Guess Who! — The YouTube Update (v3.2)</title>
   <script src="https://unpkg.com"></script>
   <style>
     :root {
@@ -175,57 +175,84 @@
       100% { transform: translateY(-140px) scale(1.45); opacity: 0; }
     }
 
-    /* First-Person Skibidi Blaster Battle Arena */
-    .shooter-stage {
-      position: relative;
-      height: 190px;
-      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.85), rgba(2, 6, 23, 0.96));
-      border: 2px solid #facc15;
-      border-radius: 14px;
-      overflow: hidden;
+    /* Full-Screen Zoom-In First-Person Blaster Overlay */
+    .zoom-blaster-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, #1e1b4b 0%, #090d16 70%, #000 100%);
+      z-index: 160;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
       touch-action: none;
       user-select: none;
+    }
+    .zoom-arena {
+      position: relative;
+      flex: 1;
+      margin: 10px 0;
+      border: 2px solid rgba(250, 204, 21, 0.5);
+      border-radius: 18px;
+      background: radial-gradient(circle at center, rgba(30, 41, 59, 0.45), rgba(2, 6, 23, 0.9));
+      overflow: hidden;
       cursor: crosshair;
     }
-    .shooter-boss {
+    .zoom-boss {
       position: absolute;
       transform: translate(-50%, -50%);
-      font-size: 3.1rem;
+      font-size: 5.2rem;
       pointer-events: none;
-      filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.75));
-      transition: none;
+      filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.85));
     }
     .shooter-crosshair {
       position: absolute;
       transform: translate(-50%, -50%);
-      font-size: 1.85rem;
+      font-size: 2.4rem;
       pointer-events: none;
       z-index: 15;
-      filter: drop-shadow(0 0 8px #38bdf8);
+      filter: drop-shadow(0 0 10px #38bdf8);
     }
-    .shooter-gun {
+    .zoom-fp-gun {
       position: absolute;
-      bottom: -4px;
-      transform: translateX(-50%);
-      font-size: 2.7rem;
+      bottom: -8px;
+      right: 14%;
+      font-size: 5.5rem;
       pointer-events: none;
-      z-index: 20;
-      transition: transform 0.05s ease-out;
+      transform-origin: bottom right;
+      transition: transform 0.06s ease-out, right 0.08s ease-out;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.8));
+      z-index: 25;
+    }
+    .zoom-controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .fire-trigger-btn {
+      flex: 1;
+      padding: 16px;
+      font-size: 1.15rem;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.7);
+      touch-action: none;
     }
     .laser-bolt {
       position: absolute;
-      width: 6px;
-      height: 22px;
+      width: 7px;
+      height: 26px;
       background: linear-gradient(180deg, #fff, #38bdf8, #2563eb);
       border-radius: 999px;
-      box-shadow: 0 0 12px #38bdf8;
+      box-shadow: 0 0 14px #38bdf8;
       pointer-events: none;
       z-index: 12;
       transition: left 0.11s linear, top 0.11s linear, opacity 0.11s linear;
     }
     .boss-hit-flash {
       animation: bossHurt 0.22s ease-out !important;
-      filter: brightness(2.4) drop-shadow(0 0 18px #ef4444) !important;
+      filter: brightness(2.4) drop-shadow(0 0 22px #ef4444) !important;
     }
     @keyframes bossHurt {
       0% { transform: translate(-50%, -50%) rotate(-14deg) scale(1.25); }
@@ -257,10 +284,10 @@
       position: fixed;
       pointer-events: none;
       font-weight: 900;
-      font-size: 1.15rem;
+      font-size: 1.2rem;
       color: #facc15;
       text-shadow: 0 2px 6px #000;
-      z-index: 180;
+      z-index: 190;
       animation: dmgFloat 0.65s ease-out forwards;
     }
     @keyframes dmgFloat {
@@ -277,13 +304,13 @@
     <button id="soundToggleBtn" onclick="toggleSound()">🔊 SFX: ON</button>
     <div style="display:flex;gap:6px;">
       <button id="trollPanelBtn" class="btn-purple hidden" onclick="openModal('adminTrollModal')">👑 Troll Panel</button>
-      <button onclick="openModal('updateModal')">🎬 Update Log (v3.1)</button>
+      <button onclick="openModal('updateModal')">🎬 Update Log (v3.2)</button>
     </div>
   </div>
 
   <div class="hero-banner">
     <h1>🎬 Ultimate TTD Guess Who! — The YouTube Update</h1>
-    <p>v3.1 — 117 Units (100 TTD + 17 YouTubers!), 0.5% Celestial Telanthric, Skibidi Blaster 5-Boss Rush & Crates!</p>
+    <p>v3.2 — 117 Units (100 TTD + 17 YouTubers!), 0.5% Celestial Telanthric, Zoom-In First-Person Blaster 5-Boss Rush & Crates!</p>
     <div class="stats-row">
       <div class="stat-pill">🔥 Streak: <span id="streakDisplay">0</span></div>
       <div class="stat-pill">🪙 Coins: <span id="coinDisplay">150</span></div>
@@ -416,6 +443,35 @@
     <div class="board-grid" id="boardGrid"></div>
   </div>
 
+  <!-- Full-Screen Zoom-In First-Person Blaster Mode -->
+  <div id="zoomBlasterOverlay" class="zoom-blaster-overlay hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div>
+        <strong id="zoomBossName" style="color:#facc15;font-size:1.05rem;">🔫 BOSS 1/5: G-Man Skibidi Toilet</strong>
+        <div id="zoomBossHpText" style="font-size:0.85rem;color:#38bdf8;font-weight:800;">HP: 15 / 15</div>
+      </div>
+      <button class="btn-red" onclick="closeZoomBlaster()">🔍 Zoom Out</button>
+    </div>
+    <div class="boss-hp-track" style="max-width:100%;margin:6px 0;">
+      <div id="zoomHpFill" class="boss-hp-fill" style="width:100%;"></div>
+    </div>
+    <div id="zoomArena" class="zoom-arena"
+      onpointerdown="aimZoomGun(event)"
+      onpointermove="aimZoomGun(event)">
+      <div style="position:absolute;top:10px;left:12px;font-size:0.78rem;color:#cbd5e1;pointer-events:none;">Drag finger anywhere to aim • Hold 🔥 FIRE button to blast!</div>
+      <div id="zoomBossSprite" class="zoom-boss" style="left:50%;top:42%;">😎🚽</div>
+      <div id="zoomCrosshair" class="shooter-crosshair" style="left:50%;top:42%;">🎯</div>
+      <div id="zoomFpGun" class="zoom-fp-gun">🔫</div>
+    </div>
+    <div class="zoom-controls-bar">
+      <button class="fire-trigger-btn"
+        onpointerdown="startHoldFire(event)"
+        onpointerup="stopHoldFire()"
+        onpointerleave="stopHoldFire()"
+        onpointercancel="stopHoldFire()">🔥 HOLD TO FIRE BLASTER!</button>
+    </div>
+  </div>
+
   <div id="matchResultModal" class="modal-bg hidden">
     <div class="glass-card modal-box" style="text-align:center;">
       <h2 id="resultModalTitle" style="color:#facc15;margin-bottom:8px;">🎉 Victory!</h2>
@@ -456,12 +512,12 @@
   <div id="updateModal" class="modal-bg hidden">
     <div class="glass-card modal-box">
       <div class="modal-head">
-        <h3>🎬 Update Log — v3.1 (The YouTube Update)</h3>
+        <h3>🎬 Update Log — v3.2 (Zoom-In Blaster + YouTube Update)</h3>
         <button class="btn-red" onclick="closeModal('updateModal')">✕</button>
       </div>
       <ul style="padding-left:18px;line-height:1.6;font-size:0.86rem;">
-        <li><strong>Hold-to-Fire Skibidi Blaster (5 Bosses):</strong> Hold & drag your finger in the battle arena to aim your crosshair and fire laser bolts at G-Man Toilet, Scientist Mech, Astro Juggernaut, Sinister Clock & Celestial Telanthric!</li>
-        <li><strong>YouTube Crate (17 Creators):</strong> Features <strong>Telanthric</strong> as the sole super-rare <strong>0.5% Celestial</strong>, <strong>Doodle and Arkey</strong> & <strong>iamEvan</strong> as Ultimates, and <strong>Thinknoodles</strong> (🍜🚪) as Godly!</li>
+        <li><strong>🔍 Zoom-In First-Person Blaster Mode:</strong> Tap <strong>🔍 ZOOM IN &amp; EQUIP BLASTER</strong> in Boss Rush to pull out a giant first-person blaster, drag to aim your crosshair, and hold <strong>🔥 HOLD TO FIRE</strong> to blast all 5 Skibidi Bosses!</li>
+        <li><strong>YouTube Crate (17 Creators):</strong> Features <strong>Telanthric</strong> as the sole super-rare <strong>0.5% Celestial</strong>, <strong>Doodle and Arkey</strong> &amp; <strong>iamEvan</strong> as Ultimates, and <strong>Thinknoodles</strong> (🍜🚪) as Godly!</li>
         <li><strong>Inventory + 1x/3x/5x/10x Crates + Hover Odds Prompt:</strong> Tap or hover any crate to view drop odds, and open crates from Inventory with full-screen cinematic animations.</li>
       </ul>
     </div>
@@ -504,7 +560,7 @@
         <h3>🔐 Secret Vault Safe</h3>
         <button class="btn-red" onclick="closeModal('safeModal')">✕</button>
       </div>
-      <p style="font-size:0.85rem;margin-bottom:8px;">Guess the 3-digit vault code (Hint: New Year's 2027 -> try <strong>207</strong> or <strong>777</strong>)</p>
+      <p style="font-size:0.85rem;margin-bottom:8px;">Guess the 3-digit vault code (Hint: New Year's 2027 -&gt; try <strong>207</strong> or <strong>777</strong>)</p>
       <input type="text" id="safeGuessInput" maxlength="3" placeholder="000" style="max-width:120px;font-size:1.2rem;margin-bottom:8px;" />
       <br />
       <button class="btn-green" onclick="tryCrackSafe()">Unlock Safe</button>
@@ -519,8 +575,8 @@
       </div>
       <p style="font-size:0.88rem;line-height:1.6;">
         • <strong>YOUTUBE2027</strong> — +150 Coins<br/>
-        • <strong>TELANTHRIC</strong> — +1 Free YouTube Crate & +100 Coins<br/>
-        • <strong>THINKNOODLES</strong> — +1 Free YouTube Crate & +1 Wipe<br/>
+        • <strong>TELANTHRIC</strong> — +1 Free YouTube Crate &amp; +100 Coins<br/>
+        • <strong>THINKNOODLES</strong> — +1 Free YouTube Crate &amp; +1 Wipe<br/>
         • <strong>PIZZARAIN</strong> — Unlocks Pizza Rain Admin Command!
       </p>
     </div>
@@ -541,6 +597,6 @@
     </div>
   </div>
 
-  <script src="game.js"></script>
+  <script src="game.js?v=32"></script>
 </body>
 </html>
