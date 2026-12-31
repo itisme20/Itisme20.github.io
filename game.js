@@ -530,7 +530,7 @@ function closeCinematicOverlay() {
   document.getElementById("cinematicCrateOverlay").classList.add("hidden");
 }
 // ==========================================
-// game.js - Part 4 of 4
+// game.js - Part 4 of 4 (Cinematic Skibidi 5-Boss Battle)
 // ==========================================
 
 let currentMode = "solo";
@@ -550,29 +550,43 @@ let peer = null;
 let conn = null;
 
 const BOSS_ROSTER = [
-  { name: "Titan Clockman", sprite: "⏰👑", attack: "⏳⚡", hp: 15 },
-  { name: "Sinister Titan Clock", sprite: "😈⏰", attack: "🔮💥", hp: 20 },
-  { name: "Void Titan", sprite: "🌌👁️", attack: "🕳️⚡", hp: 25 },
-  { name: "Doodle and Arkey Ultimate", sprite: "🎭🤣", attack: "🍕🚀", hp: 30 },
-  { name: "Celestial Telanthric Boss", sprite: "🛠️🚽", attack: "🚽🔥", hp: 40 }
+  { name: "G-Man Skibidi Toilet", ally: "📷🛡️", sprite: "😎🚽", attack: "🟡⚡", hp: 15, bg: "linear-gradient(135deg, #1e1b4b, #7f1d1d)" },
+  { name: "Scientist Mech Toilet", ally: "🔊🔥", sprite: "🥼🚽", attack: "🧪💥", hp: 20, bg: "linear-gradient(135deg, #31102f, #991b1b)" },
+  { name: "Astro Juggernaut Toilet", ally: "📺⚔️", sprite: "🛸🚽", attack: "🔴☄️", hp: 25, bg: "linear-gradient(135deg, #090d16, #6d28d9)" },
+  { name: "Sinister Titan Clock", ally: "⏰👑", sprite: "😈⏰", attack: "⏳🌀", hp: 30, bg: "linear-gradient(135deg, #291d05, #b91c1c)" },
+  { name: "Celestial Telanthric Boss", ally: "🌌👑", sprite: "🛠️🚽", attack: "💎🔥", hp: 40, bg: "linear-gradient(135deg, #042f2e, #1d4ed8, #7e22ce)" }
 ];
 
 function renderBossArena() {
   const bossBar = document.getElementById("bossRushBar");
   const b = BOSS_ROSTER[bossStage - 1];
   const pct = Math.max(0, Math.round((bossHP / b.hp) * 100));
+  bossBar.style.background = b.bg;
+  bossBar.style.border = "2px solid #facc15";
+  bossBar.style.boxShadow = "0 0 24px rgba(250, 204, 21, 0.35)";
+  bossBar.style.padding = "14px";
+  bossBar.style.minHeight = "165px";
+
   bossBar.innerHTML = `
-    <div class="boss-arena-header">
-      <span id="bossSpriteEl" class="boss-sprite">${b.sprite}</span>
-      <div style="text-align:left;">
-        <div id="bossTitle" style="font-weight:800;font-size:0.95rem;">👹 BOSS ${bossStage}/5: ${b.name}</div>
-        <div id="bossSubHp" style="font-size:0.8rem;color:#fde047;font-weight:700;">HP: ${bossHP} / ${b.hp} • Skibidi Boss Battle!</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;font-weight:800;color:#fde047;margin-bottom:6px;">
+      <span>🎬 CINEMATIC SKIBIDI BATTLE — STAGE ${bossStage}/5</span>
+      <span id="bossSubHp">HP: ${bossHP} / ${b.hp}</span>
+    </div>
+    <div style="display:flex;justify-content:space-around;align-items:center;background:rgba(2,6,23,0.65);border-radius:12px;padding:10px;margin-bottom:8px;position:relative;overflow:hidden;">
+      <div style="text-align:center;">
+        <div id="allySpriteEl" style="font-size:2.8rem;transition:transform 0.1s;">${b.ally}</div>
+        <div style="font-size:0.7rem;color:#38bdf8;font-weight:800;">ALLIANCE TITAN</div>
+      </div>
+      <div id="battleClashFx" style="font-size:1.5rem;font-weight:900;color:#facc15;">⚡ VS ⚡</div>
+      <div style="text-align:center;">
+        <div id="bossSpriteEl" class="boss-sprite" style="font-size:3.1rem;">${b.sprite}</div>
+        <div id="bossTitle" style="font-size:0.75rem;color:#fda4af;font-weight:800;">${b.name}</div>
       </div>
     </div>
     <div class="boss-hp-track">
       <div id="bossHpFill" class="boss-hp-fill" style="width:${pct}%;"></div>
     </div>
-    <button class="btn-amber" id="movingBossBtn" style="margin-top:4px;transition:none;" onclick="hitMovingBoss(event)">⚔️ TAP MOVING TARGET (-1 HP)!</button>
+    <button class="btn-amber" id="movingBossBtn" style="margin-top:6px;transition:none;box-shadow:0 0 14px rgba(245,158,11,0.7);" onclick="hitMovingBoss(event)">⚔️ STRIKE BOSS (-1 HP)!</button>
   `;
 }
 
@@ -581,17 +595,17 @@ function moveBossTarget() {
   const bar = document.getElementById("bossRushBar");
   if (!btn || !bar) return;
 
-  const maxSwing = Math.max(40, (bar.clientWidth - btn.offsetWidth) / 2 - 14);
+  const maxSwing = Math.max(40, (bar.clientWidth - btn.offsetWidth) / 2 - 16);
   const offsetX = Math.floor(Math.random() * (maxSwing * 2)) - maxSwing;
   const offsetY = Math.floor(Math.random() * 14) - 7;
   btn.style.transform = "translate(" + offsetX + "px, " + offsetY + "px)";
 
-  if (Math.random() < 0.35) {
+  if (Math.random() < 0.4) {
     const b = BOSS_ROSTER[bossStage - 1];
     const beam = document.createElement("div");
     beam.className = "boss-attack-beam";
     beam.textContent = b.attack;
-    beam.style.top = (bar.getBoundingClientRect().top + 35) + "px";
+    beam.style.top = (bar.getBoundingClientRect().top + 55) + "px";
     document.body.appendChild(beam);
     setTimeout(() => beam.remove(), 750);
   }
@@ -706,7 +720,6 @@ function startGame(mode) {
     timerBadge.classList.add("hidden");
   }
 
-  // Animated Skibidi Toilet 5-Boss Rush
   const bossBar = document.getElementById("bossRushBar");
   if (mode === "boss") {
     bossStage = 1;
@@ -719,7 +732,6 @@ function startGame(mode) {
     bossBar.classList.add("hidden");
   }
 
-  // You Literally Can't Beat This Survival Unlocks
   const unbBanner = document.getElementById("unbeatableBanner");
   if (mode === "unbeatable") {
     unbeatableSeconds = 0;
@@ -869,6 +881,17 @@ function hitMovingBoss(e) {
   playSFX("click");
   spawnDamagePopup(e);
 
+  const allyEl = document.getElementById("allySpriteEl");
+  const clashEl = document.getElementById("battleClashFx");
+  if (allyEl) {
+    allyEl.style.transform = "translateX(26px) scale(1.2)";
+    setTimeout(() => { if (allyEl) allyEl.style.transform = "translateX(0) scale(1)"; }, 140);
+  }
+  if (clashEl) {
+    clashEl.textContent = "💥🔥💥";
+    setTimeout(() => { if (clashEl) clashEl.textContent = "⚡ VS ⚡"; }, 180);
+  }
+
   const spriteEl = document.getElementById("bossSpriteEl");
   if (spriteEl) {
     spriteEl.classList.remove("boss-hit-flash");
@@ -894,7 +917,7 @@ function hitMovingBoss(e) {
       setTimeout(() => {
         renderBossArena();
         moveBossTarget();
-      }, 450);
+      }, 500);
       return;
     } else {
       clearMatchTimers();
@@ -908,7 +931,7 @@ function hitMovingBoss(e) {
       const bossBar = document.getElementById("bossRushBar");
       bossBar.innerHTML = `
         <div style="font-size:1.2rem;font-weight:800;color:#facc15;">🚽🏆 ALL 5 SKIBIDI BOSSES FLUSHED! (+120 Coins)</div>
-        <div style="font-size:0.84rem;margin:4px 0 8px;">You defeated Titan Clockman, Sinister Clock, Void Titan, Doodle & Arkey, and Celestial Telanthric!</div>
+        <div style="font-size:0.84rem;margin:4px 0 8px;">The Alliance defeated G-Man, Scientist Mech, Astro Juggernaut, Sinister Clock & Celestial Telanthric!</div>
         <button class="btn-green" onclick="exitToMenu()">🎉 Claim Rewards & Exit</button>
       `;
       return;
@@ -920,7 +943,7 @@ function hitMovingBoss(e) {
   const fill = document.getElementById("bossHpFill");
   if (fill) fill.style.width = pct + "%";
   const sub = document.getElementById("bossSubHp");
-  if (sub) sub.textContent = "HP: " + bossHP + " / " + currentBoss.hp + " • Skibidi Boss Battle!";
+  if (sub) sub.textContent = "HP: " + bossHP + " / " + currentBoss.hp;
 }
 
 function askBot(trait) {
