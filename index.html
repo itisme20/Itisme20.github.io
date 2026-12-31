@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ultimate TTD Guess Who! — v4.3 Cinematic Boss Rush</title>
+  <title>Ultimate TTD Guess Who! — v4.4 Universal Edition</title>
   <style>
     :root {
       --bg-card: rgba(30, 41, 59, 0.92);
@@ -15,7 +15,7 @@
       --accent-gold: #d97706;
       --accent-purple: #7c3aed;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0; padding: 12px;
       background: radial-gradient(circle at 25% 15%, #9a3412 0%, #7f1d1d 45%, #1c0a14 100%);
@@ -43,9 +43,9 @@
     header { position: relative; text-align: center; margin-bottom: 14px; padding-top: 6px; }
     .update-log-btn {
       position: absolute; top: 0; right: 0; background: #1e293b; border: 1px solid #fb923c;
-      color: #fed7aa; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 800;
+      color: #fed7aa; padding: 8px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 800;
     }
-    .subtitle { font-size: 0.85rem; color: #fed7aa; margin: 28px 0 10px; font-weight: 700; }
+    .subtitle { font-size: 0.85rem; color: #fed7aa; margin: 34px 0 10px; font-weight: 700; }
     .stats-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
     .stat-pill {
       background: rgba(15, 23, 42, 0.88); border: 1px solid #fb923c; padding: 6px 12px;
@@ -53,7 +53,7 @@
     }
 
     .lobby-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 1150px; margin: 0 auto;
     }
     @media (max-width: 820px) { .lobby-grid { grid-template-columns: 1fr; } }
 
@@ -68,12 +68,17 @@
     .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .btn-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    @media (max-width: 480px) {
+      .btn-grid-3 { grid-template-columns: 1fr 1fr; }
+      .btn-grid-4 { grid-template-columns: 1fr 1fr; }
+    }
 
     button {
-      border: none; border-radius: 8px; padding: 10px 12px; font-weight: 700;
-      color: white; cursor: pointer; font-size: 0.85rem; transition: transform 0.1s, opacity 0.2s;
-      touch-action: manipulation;
+      border: none; border-radius: 8px; padding: 11px 12px; min-height: 42px; font-weight: 700;
+      color: white; cursor: pointer; font-size: 0.85rem; transition: transform 0.1s, filter 0.15s;
+      touch-action: manipulation; user-select: none;
     }
+    button:hover { filter: brightness(1.1); }
     button:active { transform: scale(0.96); }
     .btn-blue { background: var(--accent-blue); }
     .btn-gold { background: var(--accent-gold); }
@@ -88,19 +93,19 @@
     }
     .mp-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
     input[type="text"] {
-      background: #0f172a; border: 1px solid #475569; color: white; padding: 9px;
-      border-radius: 8px; text-align: center; font-weight: 700; width: 100%;
+      background: #0f172a; border: 1px solid #475569; color: white; padding: 10px; min-height: 42px;
+      border-radius: 8px; text-align: center; font-weight: 700; width: 100%; font-size: 16px;
     }
 
     .hidden { display: none !important; }
-    .view-container { max-width: 1100px; margin: 0 auto; }
+    .view-container { max-width: 1150px; margin: 0 auto; }
 
     .toolbar {
-      display: flex; flex-wrap: wrap; gap: 5px; justify-content: center;
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
       background: var(--bg-card); padding: 10px; border-radius: 12px; margin-bottom: 12px;
       border: 1px solid rgba(251, 146, 60, 0.35);
     }
-    .toolbar button { padding: 6px 9px; font-size: 0.75rem; }
+    .toolbar button { padding: 7px 10px; min-height: 36px; font-size: 0.78rem; }
 
     .board-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px;
@@ -184,7 +189,7 @@
 
     /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
       display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 50;
     }
     .modal-box {
@@ -205,8 +210,8 @@
   <canvas id="fireworkCanvas"></canvas>
 
   <header>
-    <button class="update-log-btn" id="btnUpdateLog">📜 Update Log</button>
-    <div class="subtitle">v4.3 — Roblox Cinematic Boss Rush, 15 Quick-Remove Filters, Secret Black Market & 10B Clicker!</div>
+    <button type="button" class="update-log-btn" onclick="openModal('updateLogModal')">📜 Update Log</button>
+    <div class="subtitle">v4.4 — Universal Edition (iPad, Phone & PC), Cinematic Boss Rush, 15 Quick-Remove Filters & 10B Clicker!</div>
     <div class="stats-bar">
       <div class="stat-pill">🔥 Streak: <span id="statStreak">1</span></div>
       <div class="stat-pill">🪙 Coins: <span id="statCoins">25</span></div>
@@ -221,21 +226,21 @@
     <section class="panel">
       <h2>🎮 Game Modes & Multiplayer</h2>
       <div class="btn-grid-2">
-        <button class="btn-blue" id="btnSolo">🎲 Solo Standard (24)</button>
-        <button class="btn-gold" id="btnFast">⚡ Fast Play (1m 30s)</button>
-        <button class="btn-red" id="btnExtreme">🔥 50-Card Extreme</button>
-        <button class="btn-purple" id="btnBossRush">🎬 Boss Rush (5 Bosses)</button>
-        <button class="btn-blue" id="btnCustom">🛠️ Custom Deck (24)</button>
-        <button class="btn-green" id="btnClicker">🚽 Unit / Toilet Clicker</button>
+        <button type="button" class="btn-blue" onclick="startBoardMode('solo', 24)">🎲 Solo Standard (24)</button>
+        <button type="button" class="btn-gold" onclick="startBoardMode('fast', 24)">⚡ Fast Play (1m 30s)</button>
+        <button type="button" class="btn-red" onclick="startBoardMode('extreme', 50)">🔥 50-Card Extreme</button>
+        <button type="button" class="btn-purple" onclick="startCinematicBossRush()">🎬 Boss Rush (5 Bosses)</button>
+        <button type="button" class="btn-blue" onclick="startBoardMode('custom', 24)">🛠️ Custom Deck (24)</button>
+        <button type="button" class="btn-green" onclick="openClickerView()">🚽 Unit / Toilet Clicker</button>
       </div>
-      <button class="btn-dark btn-full" id="btnUnbeatable">💀 You Literally Can't Beat This</button>
+      <button type="button" class="btn-dark btn-full" onclick="startUnbeatableMode()">💀 You Literally Can't Beat This</button>
 
       <div class="mp-box">
         <div style="text-align:center; font-weight:700; font-size:0.9rem;">🌐 Online Multiplayer (4-Digit Room)</div>
         <div class="mp-row">
-          <button class="btn-green" style="white-space:nowrap;" id="btnHost">🌐 Host a Game</button>
+          <button type="button" class="btn-green" style="white-space:nowrap;" onclick="hostRoom()">🌐 Host a Game</button>
           <input type="text" id="roomCodeInput" maxlength="4" value="1234" />
-          <button class="btn-green" style="white-space:nowrap;" id="btnJoin">🔗 Join a Game</button>
+          <button type="button" class="btn-green" style="white-space:nowrap;" onclick="joinRoom()">🔗 Join a Game</button>
         </div>
         <div id="mpStatus" style="text-align:center; font-size:0.8rem; color:#94a3b8; margin-top:6px;">
           Ready to host or join a 4-digit room
@@ -246,41 +251,41 @@
     <section class="panel">
       <h2>🛒 Shop, Inventory & Extras</h2>
       <div class="btn-grid-3">
-        <button class="btn-gold" id="btnShop">🪙 Coin Shop</button>
-        <button class="btn-purple" id="btnInv">🎒 Inventory (<span id="invCount">0</span>)</button>
-        <button class="btn-green" id="btnDeck">🛠️ Deck Builder</button>
-        <button class="btn-blue" id="btnBoosts">⚡ Boosts (<span id="boostCount">96</span>)</button>
-        <button class="btn-gold" id="btnSecrets">🏅 Endings (<span id="secretBtnCount">15</span>/50)</button>
-        <button class="btn-green" id="btnQuests">📋 Daily Quests</button>
+        <button type="button" class="btn-gold" onclick="openModal('shopModal')">🪙 Coin Shop</button>
+        <button type="button" class="btn-purple" onclick="openModal('invModal')">🎒 Inventory (<span id="invCount">0</span>)</button>
+        <button type="button" class="btn-green" onclick="openModal('deckModal')">🛠️ Deck Builder</button>
+        <button type="button" class="btn-blue" onclick="useWipe()">⚡ Boosts (<span id="boostCount">96</span>)</button>
+        <button type="button" class="btn-gold" onclick="openModal('secretsModal')">🏅 Endings (<span id="secretBtnCount">15</span>/50)</button>
+        <button type="button" class="btn-green" onclick="openModal('questsModal')">📋 Daily Quests</button>
       </div>
-      <button class="btn-red btn-full" id="btnSpin">🎡 Lucky Spin (15 🪙)</button>
+      <button type="button" class="btn-red btn-full" onclick="luckySpin()">🎡 Lucky Spin (15 🪙)</button>
 
       <div class="mp-box">
         <div style="text-align:center; font-weight:700; font-size:0.85rem; margin-bottom:8px;">🎆 Fun New Year's Firework Toys</div>
         <div class="btn-grid-3">
-          <button class="btn-red" id="btnFwSky">🚀 Skyrocket</button>
-          <button class="btn-gold" id="btnFwSpark">✨ Sparkler</button>
-          <button class="btn-purple" id="btnFw2027">🎆 2027 Burst</button>
+          <button type="button" class="btn-red" onclick="launchFirework('skyrocket')">🚀 Skyrocket</button>
+          <button type="button" class="btn-gold" onclick="launchFirework('sparkler')">✨ Sparkler</button>
+          <button type="button" class="btn-purple" onclick="launchFirework('2027')">🎆 2027 Burst</button>
         </div>
       </div>
 
       <div class="mp-row">
         <input type="text" id="promoInput" placeholder="ENTER BOOST CODE" />
-        <button class="btn-red" id="btnRedeem">Redeem</button>
-        <button class="btn-blue" id="btnCodes">Codes</button>
-        <button class="btn-green" id="btnSafe">SAFE (3)</button>
+        <button type="button" class="btn-red" onclick="redeemCode()">Redeem</button>
+        <button type="button" class="btn-blue" onclick="openModal('codesModal')">Codes</button>
+        <button type="button" class="btn-green" onclick="openSafe()">SAFE (3)</button>
       </div>
 
       <div style="text-align:center; font-size:0.8rem; font-weight:700; margin:10px 0 6px;">🎨 Quick Backgrounds</div>
       <div class="btn-grid-4">
-        <button class="btn-green" data-bg="default">Default</button>
-        <button class="btn-dark" data-bg="camera">Camera</button>
-        <button class="btn-dark" data-bg="speaker">Speaker</button>
-        <button class="btn-dark" data-bg="tv">TV</button>
-        <button class="btn-dark" data-bg="clock">Clock</button>
-        <button class="btn-dark" data-bg="drill">Drill</button>
-        <button class="btn-dark" data-bg="astro">Astro</button>
-        <button class="btn-dark" data-bg="trading">Trading</button>
+        <button type="button" class="btn-green" onclick="setBg('default')">Default</button>
+        <button type="button" class="btn-dark" onclick="setBg('camera')">Camera</button>
+        <button type="button" class="btn-dark" onclick="setBg('speaker')">Speaker</button>
+        <button type="button" class="btn-dark" onclick="setBg('tv')">TV</button>
+        <button type="button" class="btn-dark" onclick="setBg('clock')">Clock</button>
+        <button type="button" class="btn-dark" onclick="setBg('drill')">Drill</button>
+        <button type="button" class="btn-dark" onclick="setBg('astro')">Astro</button>
+        <button type="button" class="btn-dark" onclick="setBg('trading')">Trading</button>
       </div>
     </section>
   </main>
@@ -288,23 +293,23 @@
   <!-- GUESS WHO BOARD VIEW WITH 15 QUICK-REMOVE FILTERS -->
   <section id="boardView" class="view-container hidden">
     <div class="toolbar">
-      <button class="btn-dark" id="btnBoardLobby">⬅️ Lobby</button>
-      <button class="btn-blue" data-qr-type="Camera">📷 Camera</button>
-      <button class="btn-red" data-qr-type="Speaker">🔊 Speaker</button>
-      <button class="btn-purple" data-qr-type="TV">📺 TV</button>
-      <button class="btn-gold" data-qr-type="Clock">⏰ Clock</button>
-      <button class="btn-green" data-qr-type="Elemental">🔥 Elemental</button>
-      <button class="btn-gold" id="btnQrTitan">🤖 Titan</button>
-      <button class="btn-dark" id="btnQrNonTitan">👤 Non-Titan</button>
-      <button class="btn-blue" id="btnQrFlying">🪽 Flying</button>
-      <button class="btn-dark" id="btnQrGrounded">🦶 Grounded</button>
-      <button class="btn-red" data-qr-rarity="celestial">👑 Celestial</button>
-      <button class="btn-gold" data-qr-rarity="ultimate">🌟 Ultimate</button>
-      <button class="btn-purple" data-qr-rarity="godly">🟣 Godly</button>
-      <button class="btn-dark" data-qr-rarity="basic">⚪ Basic</button>
-      <button class="btn-green" id="btnQrYoutuber">🎬 YouTuber</button>
-      <button class="btn-blue" id="btnQrUpgraded">⬆️ Upgraded</button>
-      <button class="btn-purple" id="btnBoardWipe">🧹 Half-Wipe</button>
+      <button type="button" class="btn-dark" onclick="returnToLobby()">⬅️ Lobby</button>
+      <button type="button" class="btn-blue" onclick="qrType('Camera')">📷 Camera</button>
+      <button type="button" class="btn-red" onclick="qrType('Speaker')">🔊 Speaker</button>
+      <button type="button" class="btn-purple" onclick="qrType('TV')">📺 TV</button>
+      <button type="button" class="btn-gold" onclick="qrType('Clock')">⏰ Clock</button>
+      <button type="button" class="btn-green" onclick="qrType('Elemental')">🔥 Elemental</button>
+      <button type="button" class="btn-gold" onclick="qrBool('isTitan', true, 'Titan')">🤖 Titan</button>
+      <button type="button" class="btn-dark" onclick="qrBool('isTitan', false, 'Non-Titan')">👤 Non-Titan</button>
+      <button type="button" class="btn-blue" onclick="qrBool('isFlying', true, 'Flying')">🪽 Flying</button>
+      <button type="button" class="btn-dark" onclick="qrBool('isFlying', false, 'Grounded')">🦶 Grounded</button>
+      <button type="button" class="btn-red" onclick="qrRarity('celestial')">👑 Celestial</button>
+      <button type="button" class="btn-gold" onclick="qrRarity('ultimate')">🌟 Ultimate</button>
+      <button type="button" class="btn-purple" onclick="qrRarity('godly')">🟣 Godly</button>
+      <button type="button" class="btn-dark" onclick="qrRarity('basic')">⚪ Basic</button>
+      <button type="button" class="btn-green" onclick="qrBool('isYT', true, 'YouTuber')">🎬 YouTuber</button>
+      <button type="button" class="btn-blue" onclick="qrBool('isUpgraded', true, 'Upgraded')">⬆️ Upgraded</button>
+      <button type="button" class="btn-purple" onclick="useWipe()">🧹 Half-Wipe</button>
       <span id="boardTimer" style="align-self:center; font-weight:800; padding:0 8px;"></span>
     </div>
     <div id="secretTargetBanner" style="text-align:center; margin-bottom:10px; font-weight:700;"></div>
@@ -315,10 +320,10 @@
   <section id="bossRushView" class="view-container hidden">
     <div id="cinematicBanner" class="cinematic-banner">⚠️ WARNING: BOSS APPROACHING ⚠️</div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <button class="btn-dark" id="btnExitBoss">⬅️ Exit Arena</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+      <button type="button" class="btn-dark" onclick="returnToLobby()">⬅️ Exit Arena</button>
       <div style="font-weight:900; color:#facc15;">🎬 ROBLOX CINEMATIC BOSS RUSH (<span id="bossStageNum">1</span>/5)</div>
-      <button class="btn-gold" id="btnUpgradeInBattle">⬆️ Blaster Lv <span id="arenaBlasterLv">10</span></button>
+      <button type="button" class="btn-gold" onclick="upgradeBlasterInBattle()">⬆️ Blaster Lv <span id="arenaBlasterLv">10</span></button>
     </div>
 
     <div class="boss-hud">
@@ -329,33 +334,33 @@
       <div class="hp-track"><div id="bossHpBar" class="hp-fill"></div></div>
     </div>
 
-    <div id="arenaStage" class="arena-stage">
+    <div id="arenaStage" class="arena-stage" onclick="fireBlasterAtBoss(event)">
       <div id="bossPhaseBadge" style="position:absolute; top:10px; right:12px; font-size:0.75rem; font-weight:800; color:#fb923c;">PHASE 1</div>
       <div id="bossSprite" class="boss-sprite">🚽</div>
       <div id="bossDialogue" style="margin-top:10px; font-weight:800; color:#e2e8f0; text-align:center; padding:0 12px;">
-        Tap the Boss to fire your Zoom Blaster!
+        Tap Boss or Press SPACEBAR to Fire!
       </div>
       <div id="telegraphBox" class="telegraph-bar hidden">
-        ⚠️ INCOMING ATTACK! TAP SHIELD NOW!
+        ⚠️ INCOMING ATTACK! TAP SHIELD OR PRESS SHIFT!
       </div>
     </div>
 
     <div class="boss-hud" style="margin-top:12px; margin-bottom:0;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-        <div style="flex:1;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div style="flex:1; min-width:160px;">
           <div style="font-size:0.8rem; font-weight:800;">🛡️ Player Shield / HP: <span id="playerHpText">100</span>/100</div>
           <div class="hp-track" style="height:14px;"><div id="playerHpBar" class="hp-fill player-hp-fill"></div></div>
         </div>
-        <button class="btn-blue" style="padding:12px 18px; font-size:0.95rem;" id="btnDodgeShield">⚡ DODGE / SHIELD</button>
-        <button class="btn-red" style="padding:12px 18px; font-size:0.95rem;" id="btnBlastBoss">🔫 BLAST!</button>
+        <button type="button" class="btn-blue" style="padding:12px 18px; font-size:0.95rem;" onclick="activateShieldDodge()">⚡ DODGE / SHIELD</button>
+        <button type="button" class="btn-red" style="padding:12px 18px; font-size:0.95rem;" onclick="fireBlasterAtBoss()">🔫 BLAST!</button>
       </div>
     </div>
   </section>
 
   <!-- FULL-PAGE UNIT / TOILET CLICKER VIEW -->
   <section id="clickerView" class="view-container hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <button class="btn-dark" id="btnClickerLobby">⬅️ Back to Lobby</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <button type="button" class="btn-dark" onclick="returnToLobby()">⬅️ Back to Lobby</button>
       <h2 style="margin:0;">🚽 Full-Page Unit & Toilet Clicker</h2>
       <div style="font-weight:800; color:#fde047;">10B Clicks = +1,000 🪙</div>
     </div>
@@ -366,37 +371,36 @@
     </div>
 
     <div>
-      <button id="btnBigToilet" style="font-size:5.5rem; background:#0f172a; border:4px solid #38bdf8; border-radius:50%; width:170px; height:170px; box-shadow:0 0 25px rgba(56,189,248,0.45);">🚽</button>
+      <button type="button" onclick="clickToilet()" style="font-size:5.5rem; background:#0f172a; border:4px solid #38bdf8; border-radius:50%; width:170px; height:170px; box-shadow:0 0 25px rgba(56,189,248,0.45);">🚽</button>
     </div>
 
     <div class="shop-card" style="margin-top:16px;">
       <div style="font-weight:800; margin-bottom:8px;">⚡ Clicker Upgrades Page</div>
       <div class="btn-grid-2">
-        <button class="btn-blue" id="btnClickUpg1">+10 Click Power (50 🪙)</button>
-        <button class="btn-purple" id="btnClickUpg2">+100 Click Power (250 🪙)</button>
-        <button class="btn-green" id="btnClickUpg3">+5,000 Click Power (1,000 🪙)</button>
-        <button class="btn-red" id="btnClickUpg4">+250,000 Click Power (5,000 🪙)</button>
+        <button type="button" class="btn-blue" onclick="buyClickUpgrade(10, 50)">+10 Click Power (50 🪙)</button>
+        <button type="button" class="btn-purple" onclick="buyClickUpgrade(100, 250)">+100 Click Power (250 🪙)</button>
+        <button type="button" class="btn-green" onclick="buyClickUpgrade(5000, 1000)">+5,000 Click Power (1,000 🪙)</button>
+        <button type="button" class="btn-red" onclick="buyClickUpgrade(250000, 5000)">+250,000 Click Power (5,000 🪙)</button>
       </div>
-      <button class="btn-gold btn-full" id="btnClaim10B">🏆 Claim 10 Billion Clicks Reward (+1,000 🪙)</button>
+      <button type="button" class="btn-gold btn-full" onclick="claim10BillionReward()">🏆 Claim 10 Billion Clicks Reward (+1,000 🪙)</button>
     </div>
   </section>
-
   <!-- COIN SHOP MODAL (TAP 🛒 7 TIMES TO UNLOCK SECRET BLACK MARKET!) -->
   <div id="shopModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
-        <strong><span id="secretCartTrigger" style="cursor:pointer; font-size:1.25rem; padding:4px;">🛒</span> Coin Shop — Blaster Upgrade & Crates</strong>
-        <button class="btn-red" id="btnCloseShop">✕</button>
+        <strong><span onclick="handleSecretCartTap()" style="cursor:pointer; font-size:1.35rem; padding:6px;">🛒</span> Coin Shop — Blaster Upgrade & Crates</strong>
+        <button type="button" class="btn-red" onclick="closeModal('shopModal')">✕</button>
       </div>
 
       <div class="shop-card">
         <div style="display:flex; justify-content:space-between;"><strong>🎬 YouTube Creator Crate</strong><span>Owned: <span id="ownYt">0</span></span></div>
         <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">17 TTD YouTubers! Sole 0.5% Celestial Telanthric, Ultimates Doodle & Arkey + iamEvan, and Godly Thinknoodles!</div>
         <div class="btn-grid-4">
-          <button class="btn-green" data-crate="yt" data-qty="1" data-cost="50">1x (50 🪙)</button>
-          <button class="btn-blue" data-crate="yt" data-qty="3" data-cost="150">3x (150 🪙)</button>
-          <button class="btn-purple" data-crate="yt" data-qty="5" data-cost="250">5x (250 🪙)</button>
-          <button class="btn-gold" data-crate="yt" data-qty="10" data-cost="500">10x (500 🪙)</button>
+          <button type="button" class="btn-green" onclick="buyCrate('yt', 1, 50)">1x (50 🪙)</button>
+          <button type="button" class="btn-blue" onclick="buyCrate('yt', 3, 150)">3x (150 🪙)</button>
+          <button type="button" class="btn-purple" onclick="buyCrate('yt', 5, 250)">5x (250 🪙)</button>
+          <button type="button" class="btn-gold" onclick="buyCrate('yt', 10, 500)">10x (500 🪙)</button>
         </div>
       </div>
 
@@ -407,10 +411,10 @@
           <div style="display:flex; justify-content:space-between;"><strong>🏴‍☠️ Black Market Crate</strong><span>Owned: <span id="ownBm">0</span></span></div>
           <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">High-tier Godly & Ultimate TTD units + bonus Half-Board Wipes!</div>
           <div class="btn-grid-4">
-            <button class="btn-green" data-crate="bm" data-qty="1" data-cost="75">1x (75 🪙)</button>
-            <button class="btn-blue" data-crate="bm" data-qty="3" data-cost="225">3x (225 🪙)</button>
-            <button class="btn-purple" data-crate="bm" data-qty="5" data-cost="375">5x (375 🪙)</button>
-            <button class="btn-gold" data-crate="bm" data-qty="10" data-cost="750">10x (750 🪙)</button>
+            <button type="button" class="btn-green" onclick="buyCrate('bm', 1, 75)">1x (75 🪙)</button>
+            <button type="button" class="btn-blue" onclick="buyCrate('bm', 3, 225)">3x (225 🪙)</button>
+            <button type="button" class="btn-purple" onclick="buyCrate('bm', 5, 375)">5x (375 🪙)</button>
+            <button type="button" class="btn-gold" onclick="buyCrate('bm', 10, 750)">10x (750 🪙)</button>
           </div>
         </div>
 
@@ -418,27 +422,27 @@
           <div style="display:flex; justify-content:space-between;"><strong>🟠 Contraband Jackpot Crate</strong><span>Owned: <span id="ownCb">0</span></span></div>
           <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">Massive coin jackpots, bonus wipes & Ultimate Titans!</div>
           <div class="btn-grid-4">
-            <button class="btn-green" data-crate="cb" data-qty="1" data-cost="120">1x (120 🪙)</button>
-            <button class="btn-blue" data-crate="cb" data-qty="3" data-cost="360">3x (360 🪙)</button>
-            <button class="btn-purple" data-crate="cb" data-qty="5" data-cost="600">5x (600 🪙)</button>
-            <button class="btn-gold" data-crate="cb" data-qty="10" data-cost="1200">10x (1200 🪙)</button>
+            <button type="button" class="btn-green" onclick="buyCrate('cb', 1, 120)">1x (120 🪙)</button>
+            <button type="button" class="btn-blue" onclick="buyCrate('cb', 3, 360)">3x (360 🪙)</button>
+            <button type="button" class="btn-purple" onclick="buyCrate('cb', 5, 600)">5x (600 🪙)</button>
+            <button type="button" class="btn-gold" onclick="buyCrate('cb', 10, 1200)">10x (1200 🪙)</button>
           </div>
         </div>
       </div>
 
       <div class="shop-card" style="display:flex; justify-content:space-between; align-items:center;">
         <div><strong>🔫 Blaster Damage Upgrade (Lv 1–10)</strong><div style="font-size:0.8rem; color:#94a3b8;">Boosts Boss Rush plasma damage!</div></div>
-        <button class="btn-gold" id="btnShopBlaster">Upgrade (60 🪙)</button>
+        <button type="button" class="btn-gold" onclick="upgradeBlasterShop()">Upgrade (60 🪙)</button>
       </div>
 
       <div class="shop-card" style="display:flex; justify-content:space-between; align-items:center;">
         <div><strong>🧹 Half-Board Wipe Pack (+2)</strong><div style="font-size:0.8rem; color:#94a3b8;">Removes half the wrong units</div></div>
-        <button class="btn-purple" id="btnShopWipe">Buy (40 🪙)</button>
+        <button type="button" class="btn-purple" onclick="buyWipePack()">Buy (40 🪙)</button>
       </div>
 
       <div class="shop-card" style="display:flex; justify-content:space-between; align-items:center;">
         <div><strong>⚡ 2x Coin & Luck Booster</strong><div style="font-size:0.8rem; color:#94a3b8;">2x Celestial/Ultimate luck + 2x win coins</div></div>
-        <button class="btn-purple" id="btnShopLuck">Buy (45 🪙)</button>
+        <button type="button" class="btn-purple" onclick="buyLuckBooster()">Buy (45 🪙)</button>
       </div>
     </div>
   </div>
@@ -448,12 +452,898 @@
     <div class="modal-box">
       <div class="modal-header">
         <strong id="infoModalTitle">Details</strong>
-        <button class="btn-red" id="btnCloseInfo">✕</button>
+        <button type="button" class="btn-red" onclick="closeModal('infoModal')">✕</button>
       </div>
       <div id="infoModalBody"></div>
     </div>
   </div>
 
-  <script src="game.js"></script>
+  <script>
+    const SAVE_KEY = 'ttd_guess_who_v44_universal';
+
+    let state = {
+      streak: 1,
+      coins: 25,
+      wipes: 96,
+      blasterLv: 10,
+      secrets: Array.from({ length: 15 }, (_, i) => i + 1),
+      inventory: [],
+      crates: { yt: 0, bm: 0, cb: 0 },
+      luckBoostRounds: 0,
+      clicks: 0,
+      clickPower: 1,
+      claimed10B: false,
+      customDeck: [],
+      usedCodes: [],
+      blackMarketUnlocked: false
+    };
+
+    let boardTimerInterval = null;
+    let boardUnits = [];
+    let secretUnit = null;
+    let cartTapCount = 0;
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+
+    function saveGame() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      updateHUD();
+    }
+
+    function updateHUD() {
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setTxt('statStreak', state.streak);
+      setTxt('statCoins', state.coins);
+      setTxt('statWipes', state.wipes);
+      setTxt('statBlaster', state.blasterLv);
+      setTxt('statSecrets', state.secrets.length);
+      setTxt('invCount', state.inventory.length);
+      setTxt('boostCount', state.wipes);
+      setTxt('secretBtnCount', state.secrets.length);
+      setTxt('arenaBlasterLv', state.blasterLv);
+      setTxt('ownYt', state.crates.yt);
+      setTxt('ownBm', state.crates.bm);
+      setTxt('ownCb', state.crates.cb);
+      setTxt('clickPowerDisplay', state.clickPower.toLocaleString());
+
+      const bmSec = document.getElementById('secretBlackMarketSection');
+      if (bmSec && state.blackMarketUnlocked) bmSec.classList.remove('hidden');
+    }
+
+    // Web Audio SFX
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playSFX(type) {
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+
+        if (type === 'laser') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+          osc.start(now); osc.stop(now + 0.15);
+        } else if (type === 'siren') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.linearRampToValueAtTime(640, now + 0.35);
+          osc.frequency.linearRampToValueAtTime(320, now + 0.7);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.75);
+          osc.start(now); osc.stop(now + 0.76);
+        } else if (type === 'shield') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(1040, now + 0.2);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+          osc.start(now); osc.stop(now + 0.23);
+        } else if (type === 'boom') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(38, now + 0.45);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.46);
+          osc.start(now); osc.stop(now + 0.48);
+        }
+      } catch (e) {}
+    }
+
+    // 117 TTD Unit Roster
+    const BASE_UNITS = [
+      { name: 'Cameraman', type: 'Camera', icon: '📷', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+      { name: 'Large Cameraman', type: 'Camera', icon: '🎥', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+      { name: 'Jetpack Cameraman', type: 'Camera', icon: '🚀', rarity: 'basic', isTitan: false, isFlying: true, isYT: false, isUpgraded: false },
+      { name: 'Titan Cameraman', type: 'Camera', icon: '🤖', rarity: 'godly', isTitan: true, isFlying: true, isYT: false, isUpgraded: false },
+      { name: 'Upgraded Titan Cameraman', type: 'Camera', icon: '🛡️', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+      { name: 'Cyber Titan Cameraman', type: 'Camera', icon: '🦾', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+      { name: 'Mafia Boss Cameraman', type: 'Camera', icon: '🎩', rarity: 'godly', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+      { name: 'Forcefield Cameraman', type: 'Camera', icon: '🔮', rarity: 'godly', isTitan: false, isFlying: false, isYT: false, isUpgraded: true },
+      { name: 'Speakerman', type: 'Speaker', icon: '🔊', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+      { name: 'Speaker Helicopter', type: 'Speaker', icon: '🚁', rarity: 'basic', isTitan: false, isFlying: true, isYT: false, isUpgraded: false },
+      { name: 'Titan Speakerman', type: 'Speaker', icon: '🔴', rarity: 'godly', isTitan: true, isFlying: true, isYT: false, isUpgraded: false },
+      { name: 'Upgraded Titan Speakerman', type: 'Speaker', icon: '🎸', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+      { name: 'Hyper Titan Speakerman', type: 'Speaker', icon: '⚡', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+      { name: 'TV Man', type: 'TV', icon: '📺', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+      { name: 'Titan TV Man', type: 'TV', icon: '🟣', rarity: 'godly', isTitan: true, isFlying: false, isYT: false, isUpgraded: false },
+      { name: 'Upgraded Titan TV Man', type: 'TV', icon: '🔮', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+      { name: 'Titan Yeti TV Man', type: 'TV', icon: '❄️', rarity: 'ultimate', isTitan: true, isFlying: false, isYT: false, isUpgraded: true },
+      { name: 'Chef TV Man', type: 'TV', icon: '👨‍🍳', rarity: 'godly', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+      { name: 'Santa TV Man', type: 'TV', icon: '🎅', rarity: 'godly', isTitan: false, isFlying: true, isYT: false, isUpgraded: false },
+      { name: 'Titan Santa TV Man', type: 'TV', icon: '🎄', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+      { name: 'Clockman', type: 'Clock', icon: '⏰', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+      { name: 'Titan Clockman', type: 'Clock', icon: '🕰️', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: false },
+      { name: 'Upgraded Titan Clockman', type: 'Clock', icon: '⏳', rarity: 'celestial', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+      { name: 'Shiny Titan Rewind Clockman', type: 'Clock', icon: '✨', rarity: 'celestial', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+      { name: 'Drillman', type: 'Elemental', icon: '🔩', rarity: 'basic', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+      { name: 'Titan Drillman', type: 'Elemental', icon: '🚜', rarity: 'ultimate', isTitan: true, isFlying: false, isYT: false, isUpgraded: false },
+      { name: 'Upgraded Titan Drillman', type: 'Elemental', icon: '⚙️', rarity: 'ultimate', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+      { name: 'Dragon Titan Drillman', type: 'Elemental', icon: '🐉', rarity: 'celestial', isTitan: true, isFlying: true, isYT: false, isUpgraded: true },
+      { name: 'Inferno Elemental', type: 'Elemental', icon: '🔥', rarity: 'godly', isTitan: false, isFlying: true, isYT: false, isUpgraded: false },
+      { name: 'Frost Elemental', type: 'Elemental', icon: '🧊', rarity: 'godly', isTitan: false, isFlying: false, isYT: false, isUpgraded: false },
+      { name: 'Telanthric', type: 'Camera', icon: '👑', rarity: 'celestial', isTitan: false, isFlying: true, isYT: true, isUpgraded: true },
+      { name: 'Doodle', type: 'TV', icon: '🎨', rarity: 'ultimate', isTitan: false, isFlying: false, isYT: true, isUpgraded: false },
+      { name: 'Arkey', type: 'Speaker', icon: '🕹️', rarity: 'ultimate', isTitan: false, isFlying: false, isYT: true, isUpgraded: false },
+      { name: 'iamEvan', type: 'Clock', icon: '🌟', rarity: 'ultimate', isTitan: false, isFlying: true, isYT: true, isUpgraded: true },
+      { name: 'Thinknoodles', type: 'Camera', icon: '🍜', rarity: 'godly', isTitan: false, isFlying: false, isYT: true, isUpgraded: false }
+    ];
+
+    const FULL_ROSTER = [...BASE_UNITS];
+    const PREFIXES = ['Golden', 'Shadow', 'Astro', 'Cosmic', 'Neon', 'Void', 'Omega'];
+    let idx = 0;
+    while (FULL_ROSTER.length < 117) {
+      const base = BASE_UNITS[idx % BASE_UNITS.length];
+      const pref = PREFIXES[Math.floor(idx / BASE_UNITS.length) % PREFIXES.length];
+      FULL_ROSTER.push({
+        name: `${pref} ${base.name}`,
+        type: base.type,
+        icon: base.icon,
+        rarity: idx % 19 === 0 ? 'celestial' : idx % 7 === 0 ? 'ultimate' : 'godly',
+        isTitan: base.isTitan,
+        isFlying: pref === 'Astro' || pref === 'Cosmic' ? true : base.isFlying,
+        isYT: base.isYT,
+        isUpgraded: pref === 'Omega' || pref === 'Astro' ? true : base.isUpgraded
+      });
+      idx++;
+    }
+
+    // 5 Roblox Cinematic Bosses
+    const CINEMATIC_BOSSES = [
+      { name: 'Giant Boss Toilet', sprite: '🚽', maxHp: 1200, reward: 35, attackName: 'FLUSH SHOCKWAVE', introLine: 'A colossal steel toilet drops from the sky, cracking the arena floor!', phase2Line: '⚠️ PHASE 2: OVERDRIVE TURBO FLUSH ACTIVATED!' },
+      { name: 'G-Man Toilet 4.0', sprite: '🕶️', maxHp: 2200, reward: 55, attackName: 'QUAD LASER BARRAGE', introLine: 'G-Man hovers into the spotlight, charging four crimson eye-lasers!', phase2Line: '⚠️ PHASE 2: RAGE CORE UNLOCKED — LASER SPEED DOUBLED!' },
+      { name: 'Scientist Mech Toilet', sprite: '🧪', maxHp: 3400, reward: 80, attackName: 'ACID EMP BLAST', introLine: 'Heavy hydraulic footsteps shake the camera as Scientist Mech locks on!', phase2Line: '⚠️ PHASE 2: TOXIC OVERLOAD — ARENA GRAVITY SHIFTING!' },
+      { name: 'Astro Juggernaut Toilet', sprite: '🛸', maxHp: 5000, reward: 115, attackName: 'WARP METEOR SLAM', introLine: 'Sonic boom! Astro Juggernaut warps directly in front of your Blaster!', phase2Line: '⚠️ PHASE 2: HYPERSPACE FURY — SHIELD TIMING CRITICAL!' },
+      { name: 'Sinister Titan Clock Boss', sprite: '🌌', maxHp: 7500, reward: 200, attackName: 'TIME-STOP OBLITERATION', introLine: 'The sky fractures into gold gears as the Final Cinematic Boss awakens!', phase2Line: '⚠️ FINAL PHASE: REALITY COLLAPSE — UNLEASH EVERYTHING!' }
+    ];
+
+    let bossState = {
+      active: false, index: 0, hp: 0, maxHp: 0, phase2: false,
+      playerHp: 100, shieldActive: false, attackPending: false,
+      attackTimer: null, telegraphTimer: null, introLocked: false
+    };
+
+    function hideAllViews() {
+      ['lobbyView', 'boardView', 'bossRushView', 'clickerView'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    function clearBossTimers() {
+      if (bossState.attackTimer) clearTimeout(bossState.attackTimer);
+      if (bossState.telegraphTimer) clearTimeout(bossState.telegraphTimer);
+      bossState.attackTimer = null;
+      bossState.telegraphTimer = null;
+      bossState.attackPending = false;
+      bossState.shieldActive = false;
+      const tele = document.getElementById('telegraphBox');
+      if (tele) tele.classList.add('hidden');
+    }
+
+    function returnToLobby() {
+      clearBossTimers();
+      bossState.active = false;
+      if (boardTimerInterval) {
+        clearInterval(boardTimerInterval);
+        boardTimerInterval = null;
+      }
+      hideAllViews();
+      document.getElementById('lobbyView').classList.remove('hidden');
+      updateHUD();
+    }
+
+    function triggerScreenShake() {
+      document.body.classList.remove('shake-active');
+      void document.body.offsetWidth;
+      document.body.classList.add('shake-active');
+    }
+
+    // Cinematic Boss Rush Functions
+    function startCinematicBossRush() {
+      hideAllViews();
+      document.getElementById('bossRushView').classList.remove('hidden');
+      bossState.active = true;
+      bossState.index = 0;
+      bossState.playerHp = 100;
+      updatePlayerHpUI();
+      loadCinematicBoss(0);
+    }
+
+    function loadCinematicBoss(index) {
+      clearBossTimers();
+      const boss = CINEMATIC_BOSSES[index];
+      if (!boss) return;
+
+      bossState.index = index;
+      bossState.hp = boss.maxHp;
+      bossState.maxHp = boss.maxHp;
+      bossState.phase2 = false;
+      bossState.introLocked = true;
+
+      document.getElementById('bossStageNum').textContent = index + 1;
+      document.getElementById('bossNameDisplay').textContent = boss.name;
+      document.getElementById('bossPhaseBadge').textContent = 'PHASE 1';
+      document.getElementById('bossPhaseBadge').style.color = '#fb923c';
+      document.getElementById('arenaBlasterLv').textContent = state.blasterLv;
+
+      const sprite = document.getElementById('bossSprite');
+      sprite.textContent = boss.sprite;
+      sprite.classList.remove('zoom-in', 'hit-flash');
+      updateBossHpUI();
+
+      const banner = document.getElementById('cinematicBanner');
+      banner.textContent = `⚠️ WARNING: ${boss.name.toUpperCase()} APPROACHING ⚠️`;
+      banner.classList.add('show');
+      document.getElementById('bossDialogue').textContent = boss.introLine;
+
+      playSFX('siren');
+      triggerScreenShake();
+
+      setTimeout(() => {
+        if (!bossState.active) return;
+        sprite.classList.add('zoom-in');
+        triggerScreenShake();
+      }, 600);
+
+      setTimeout(() => {
+        if (!bossState.active) return;
+        banner.classList.remove('show');
+        bossState.introLocked = false;
+        document.getElementById('bossDialogue').textContent = '🔫 TAP BOSS OR PRESS SPACEBAR TO FIRE!';
+        scheduleBossAttack();
+      }, 1900);
+    }
+
+    function updateBossHpUI() {
+      const pct = Math.max(0, (bossState.hp / bossState.maxHp) * 100);
+      document.getElementById('bossHpBar').style.width = `${pct}%`;
+      document.getElementById('bossHpText').textContent = `${Math.max(0, Math.ceil(bossState.hp))} / ${bossState.maxHp} HP`;
+    }
+
+    function updatePlayerHpUI() {
+      const pct = Math.max(0, bossState.playerHp);
+      document.getElementById('playerHpBar').style.width = `${pct}%`;
+      document.getElementById('playerHpText').textContent = Math.max(0, Math.ceil(bossState.playerHp));
+    }
+
+    function fireBlasterAtBoss(event) {
+      if (!bossState.active || bossState.introLocked || bossState.hp <= 0) return;
+      playSFX('laser');
+
+      const baseDmg = 25 + state.blasterLv * 24;
+      const isCrit = Math.random() < 0.22;
+      const dmg = isCrit ? Math.round(baseDmg * 1.6) : baseDmg;
+
+      bossState.hp -= dmg;
+      updateBossHpUI();
+
+      const sprite = document.getElementById('bossSprite');
+      sprite.classList.add('hit-flash');
+      setTimeout(() => sprite.classList.remove('hit-flash'), 110);
+
+      spawnLaserAndPopup(event, dmg, isCrit);
+
+      const boss = CINEMATIC_BOSSES[bossState.index];
+      if (!bossState.phase2 && bossState.hp > 0 && bossState.hp <= bossState.maxHp * 0.5) {
+        bossState.phase2 = true;
+        document.getElementById('bossPhaseBadge').textContent = '🔥 PHASE 2 ENRAGED';
+        document.getElementById('bossPhaseBadge').style.color = '#ef4444';
+        document.getElementById('bossDialogue').textContent = boss.phase2Line;
+        playSFX('siren');
+        triggerScreenShake();
+      }
+
+      if (bossState.hp <= 0) handleBossDefeated();
+    }
+
+    function spawnLaserAndPopup(event, dmg, isCrit) {
+      const arena = document.getElementById('arenaStage');
+      if (!arena) return;
+
+      const beam = document.createElement('div');
+      beam.className = 'laser-beam';
+      arena.appendChild(beam);
+      setTimeout(() => beam.remove(), 120);
+
+      const popup = document.createElement('div');
+      popup.className = 'dmg-popup';
+      popup.textContent = isCrit ? `💥 CRIT -${dmg}!` : `-${dmg}`;
+      if (isCrit) popup.style.color = '#f87171';
+
+      const rect = arena.getBoundingClientRect();
+      const x = event && event.clientX ? event.clientX - rect.left : rect.width / 2 + (Math.random() * 80 - 40);
+      const y = event && event.clientY ? event.clientY - rect.top : rect.height / 2 - 20;
+      popup.style.left = `${Math.max(20, Math.min(rect.width - 90, x))}px`;
+      popup.style.top = `${Math.max(20, y)}px`;
+      arena.appendChild(popup);
+      setTimeout(() => popup.remove(), 750);
+    }
+
+    function scheduleBossAttack() {
+      clearBossTimers();
+      if (!bossState.active || bossState.hp <= 0) return;
+
+      const boss = CINEMATIC_BOSSES[bossState.index];
+      const waitMs = bossState.phase2 ? 2600 : 3800;
+
+      bossState.attackTimer = setTimeout(() => {
+        if (!bossState.active || bossState.hp <= 0) return;
+        bossState.attackPending = true;
+        bossState.shieldActive = false;
+        const tele = document.getElementById('telegraphBox');
+        tele.textContent = `⚠️ ${boss.attackName} INCOMING! TAP SHIELD OR PRESS SHIFT!`;
+        tele.classList.remove('hidden');
+        playSFX('siren');
+
+        const reactionWindow = bossState.phase2 ? 1400 : 1800;
+        bossState.telegraphTimer = setTimeout(() => {
+          if (!bossState.active || bossState.hp <= 0) return;
+          tele.classList.add('hidden');
+          bossState.attackPending = false;
+
+          if (bossState.shieldActive) {
+            document.getElementById('bossDialogue').textContent = `🛡️ BLOCKED ${boss.attackName}! ZERO DAMAGE TAKEN!`;
+            playSFX('shield');
+          } else {
+            const hitDmg = bossState.phase2 ? 32 : 22;
+            bossState.playerHp -= hitDmg;
+            updatePlayerHpUI();
+            triggerScreenShake();
+            playSFX('boom');
+            document.getElementById('bossDialogue').textContent = `💥 HIT BY ${boss.attackName}! (-${hitDmg} HP)`;
+
+            if (bossState.playerHp <= 0) {
+              clearBossTimers();
+              alert(`💀 You were defeated by ${boss.name}! Upgrade your Blaster in the Coin Shop and try again!`);
+              returnToLobby();
+              return;
+            }
+          }
+          bossState.shieldActive = false;
+          scheduleBossAttack();
+        }, reactionWindow);
+      }, waitMs);
+    }
+
+    function activateShieldDodge() {
+      if (!bossState.active || bossState.introLocked) return;
+      bossState.shieldActive = true;
+      playSFX('shield');
+      const stage = document.getElementById('arenaStage');
+      stage.style.borderColor = '#38bdf8';
+      document.getElementById('bossDialogue').textContent = '🛡️ ENERGY SHIELD ACTIVE! READY TO DEFLECT!';
+      setTimeout(() => { if (stage) stage.style.borderColor = '#475569'; }, 1500);
+    }
+
+    function handleBossDefeated() {
+      clearBossTimers();
+      const boss = CINEMATIC_BOSSES[bossState.index];
+      playSFX('boom');
+      triggerScreenShake();
+      launchFirework('2027');
+
+      const coinGain = state.luckBoostRounds > 0 ? boss.reward * 2 : boss.reward;
+      state.coins += coinGain;
+      saveGame();
+
+      document.getElementById('bossDialogue').textContent = `🏆 ${boss.name.toUpperCase()} DEFEATED! +${coinGain} COINS!`;
+
+      setTimeout(() => {
+        if (!bossState.active) return;
+        if (bossState.index + 1 < CINEMATIC_BOSSES.length) {
+          bossState.playerHp = Math.min(100, bossState.playerHp + 35);
+          updatePlayerHpUI();
+          loadCinematicBoss(bossState.index + 1);
+        } else {
+          state.streak += 1;
+          if (state.luckBoostRounds > 0) state.luckBoostRounds -= 1;
+          unlockSecret(16);
+          saveGame();
+          alert(`🎉 CINEMATIC BOSS RUSH COMPLETE! You defeated all 5 bosses and unlocked Secret Ending #16!`);
+          returnToLobby();
+        }
+      }, 1600);
+    }
+
+    function upgradeBlasterInBattle() {
+      if (state.blasterLv >= 10) return alert('🔫 Your Blaster is already at MAX Level 10!');
+      if (state.coins < 60) return alert('🪙 You need 60 Coins to upgrade your Blaster!');
+      state.coins -= 60;
+      state.blasterLv += 1;
+      saveGame();
+      document.getElementById('arenaBlasterLv').textContent = state.blasterLv;
+      playSFX('shield');
+    }
+
+    // Keyboard Support for PC / Mac / Chromebook
+    document.addEventListener('keydown', (e) => {
+      if (!bossState.active) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        fireBlasterAtBoss();
+      } else if (e.key === 'Shift' || e.key === 'd' || e.key === 'D') {
+        activateShieldDodge();
+      }
+    });
+
+    // Guess Who Board & 15 Quick-Remove Filters
+    function startBoardMode(mode, count) {
+      hideAllViews();
+      document.getElementById('boardView').classList.remove('hidden');
+      if (boardTimerInterval) {
+        clearInterval(boardTimerInterval);
+        boardTimerInterval = null;
+      }
+
+      let pool = [...FULL_ROSTER];
+      if (mode === 'custom' && state.customDeck.length >= 6) {
+        pool = FULL_ROSTER.filter((u) => state.customDeck.includes(u.name));
+      }
+
+      pool.sort(() => Math.random() - 0.5);
+      boardUnits = pool.slice(0, Math.min(count, pool.length)).map((u) => ({ ...u, eliminated: false }));
+      secretUnit = boardUnits[Math.floor(Math.random() * boardUnits.length)];
+
+      document.getElementById('secretTargetBanner').textContent =
+        `🕵️ Mode: ${mode.toUpperCase()} — Tap cards to eliminate, or double-tap to make your FINAL GUESS!`;
+
+      const timerEl = document.getElementById('boardTimer');
+      if (mode === 'fast') {
+        let timeLeft = 90;
+        timerEl.textContent = '⏱️ 1:30';
+        boardTimerInterval = setInterval(() => {
+          timeLeft--;
+          const m = Math.floor(timeLeft / 60);
+          const s = String(timeLeft % 60).padStart(2, '0');
+          timerEl.textContent = `⏱️ ${m}:${s}`;
+          if (timeLeft <= 0) {
+            clearInterval(boardTimerInterval);
+            alert(`⏰ Time's up! The secret unit was ${secretUnit.name}!`);
+            returnToLobby();
+          }
+        }, 1000);
+      } else {
+        timerEl.textContent = '';
+      }
+      renderBoard();
+    }
+
+    function startUnbeatableMode() {
+      startBoardMode('unbeatable', 50);
+      document.getElementById('secretTargetBanner').textContent =
+        '💀 YOU LITERALLY CAN\'T BEAT THIS — Survive 1/5/10 mins for secret endings!';
+      setTimeout(() => {
+        if (!document.getElementById('boardView').classList.contains('hidden')) {
+          unlockSecret(17);
+          alert('🏆 SECRET UNLOCKED: Survived 1 Minute in Unbeatable Mode! TROLL background unlocked!');
+          setBg('troll');
+        }
+      }, 60000);
+    }
+
+    function renderBoard() {
+      const grid = document.getElementById('unitBoardGrid');
+      grid.innerHTML = '';
+      boardUnits.forEach((u) => {
+        const card = document.createElement('div');
+        card.className = `unit-card rarity-${u.rarity} ${u.eliminated ? 'eliminated' : ''}`;
+        card.innerHTML = `
+          <span class="unit-icon">${u.icon}</span>
+          <div class="unit-name">${u.name}</div>
+          <div class="unit-tags">${u.type} • ${u.isTitan ? 'Titan' : 'Small'} • ${u.isFlying ? 'Fly' : 'Ground'}</div>
+        `;
+        let lastTap = 0;
+        card.onclick = () => {
+          const now = Date.now();
+          if (now - lastTap < 350) makeFinalGuess(u);
+          else {
+            u.eliminated = !u.eliminated;
+            renderBoard();
+          }
+          lastTap = now;
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function qrFilter(fn, label) {
+      let removed = 0;
+      boardUnits.forEach((u) => {
+        if (!u.eliminated && fn(u) && u.name !== secretUnit.name) {
+          u.eliminated = true;
+          removed++;
+        }
+      });
+      renderBoard();
+      if (removed === 0) alert(`No extra ${label} units left (or the secret unit matches ${label})!`);
+    }
+
+    function qrType(t) { qrFilter((u) => u.type === t, t); }
+    function qrBool(prop, val, label) { qrFilter((u) => u[prop] === val, label); }
+    function qrRarity(r) { qrFilter((u) => u.rarity === r, r.toUpperCase()); }
+
+    function useWipe() {
+      if (state.wipes <= 0) return alert('🧹 Out of Half-Board Wipes! Buy more in the Coin Shop.');
+      const candidates = boardUnits.filter((u) => !u.eliminated && u.name !== secretUnit.name);
+      if (candidates.length === 0) return alert('Start a board mode first to use a Half-Board Wipe!');
+      state.wipes -= 1;
+      const half = Math.max(1, Math.floor(candidates.length / 2));
+      candidates.sort(() => Math.random() - 0.5).slice(0, half).forEach((u) => (u.eliminated = true));
+      saveGame();
+      renderBoard();
+    }
+
+    function makeFinalGuess(unit) {
+      if (boardTimerInterval) clearInterval(boardTimerInterval);
+      if (unit.name === secretUnit.name) {
+        const reward = state.luckBoostRounds > 0 ? 50 : 25;
+        if (state.luckBoostRounds > 0) state.luckBoostRounds--;
+        state.coins += reward;
+        state.streak += 1;
+        saveGame();
+        launchFirework('2027');
+        alert(`🎉 CORRECT! It was ${secretUnit.name}! You earned +${reward} Coins!`);
+      } else {
+        state.streak = 0;
+        saveGame();
+        alert(`❌ WRONG! You guessed ${unit.name}, but the secret unit was ${secretUnit.name}!`);
+      }
+      returnToLobby();
+    }
+
+    // Shop, 7-Tap Secret Black Market, Crates & Modals
+    function openModal(id) {
+      if (id === 'invModal') renderInventoryModal();
+      if (id === 'secretsModal') renderSecretsModal();
+      if (id === 'questsModal') renderQuestsModal();
+      if (id === 'codesModal') renderCodesModal();
+      if (id === 'deckModal') renderDeckBuilderModal();
+      if (id === 'updateLogModal') renderUpdateLogModal();
+      const target = id === 'shopModal' ? 'shopModal' : 'infoModal';
+      document.getElementById(target).classList.remove('hidden');
+      updateHUD();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function handleSecretCartTap() {
+      if (state.blackMarketUnlocked) return;
+      cartTapCount += 1;
+      if (cartTapCount >= 7) {
+        state.blackMarketUnlocked = true;
+        unlockSecret(21);
+        saveGame();
+        document.getElementById('secretBlackMarketSection').classList.remove('hidden');
+        playSFX('shield');
+        launchFirework('2027');
+        alert('🕵️ SECRET BLACK MARKET UNLOCKED! Black Market & Contraband Crates are now available + Secret #21!');
+      }
+    }
+
+    function buyCrate(type, qty, cost) {
+      if (state.coins < cost) return alert(`🪙 Not enough coins! You need ${cost} Coins.`);
+      state.coins -= cost;
+      state.crates[type] += qty;
+
+      const luckMult = state.luckBoostRounds > 0 ? 2 : 1;
+      let results = [];
+      let bonusCoins = 0;
+      let bonusWipes = 0;
+
+      for (let i = 0; i < qty; i++) {
+        const roll = Math.random() * 100;
+        if (type === 'yt') {
+          if (roll < 0.5 * luckMult) results.push('👑 [CELESTIAL] Telanthric');
+          else if (roll < 8 * luckMult) results.push('🌟 [ULTIMATE] Doodle / Arkey / iamEvan');
+          else if (roll < 35) results.push('🍜 [GODLY] Thinknoodles');
+          else results.push('🎬 TTD Creator Unit');
+        } else if (type === 'bm') {
+          if (roll < 4 * luckMult) results.push('🦾 [ULTIMATE] Cyber Titan Cameraman');
+          else results.push('🟣 [GODLY] Black Market Titan');
+          bonusWipes += 1;
+        } else {
+          if (roll < 6 * luckMult) results.push('✨ [CELESTIAL] Shiny Titan Rewind Clockman');
+          else results.push('🐉 [ULTIMATE] Dragon Titan Drillman');
+          bonusCoins += 40;
+          bonusWipes += 2;
+        }
+      }
+
+      state.inventory.push(...results);
+      state.coins += bonusCoins;
+      state.wipes += bonusWipes;
+      saveGame();
+      alert(`🎁 Opened ${qty}x Crate(s)!\n\nPulled:\n• ${results.slice(0, 5).join('\n• ')}${results.length > 5 ? `\n...and ${results.length - 5} more!` : ''}${bonusCoins ? `\n\n🪙 Bonus Coins: +${bonusCoins}` : ''}${bonusWipes ? `\n🧹 Bonus Wipes: +${bonusWipes}` : ''}`);
+    }
+
+    function upgradeBlasterShop() {
+      if (state.blasterLv >= 10) return alert('🔫 Blaster is already MAX Level 10!');
+      if (state.coins < 60) return alert('🪙 Need 60 Coins to upgrade Blaster!');
+      state.coins -= 60;
+      state.blasterLv += 1;
+      saveGame();
+      alert(`🔫 Blaster upgraded to Level ${state.blasterLv}!`);
+    }
+
+    function buyWipePack() {
+      if (state.coins < 40) return alert('🪙 Need 40 Coins!');
+      state.coins -= 40;
+      state.wipes += 2;
+      saveGame();
+      alert('🧹 Added +2 Half-Board Wipes!');
+    }
+
+    function buyLuckBooster() {
+      if (state.coins < 45) return alert('🪙 Need 45 Coins!');
+      state.coins -= 45;
+      state.luckBoostRounds += 3;
+      saveGame();
+      alert('⚡ 2x Coin & Luck Booster activated for your next 3 wins/crates!');
+    }
+
+    function luckySpin() {
+      if (state.coins < 15) return alert('🪙 Need 15 Coins for Lucky Spin!');
+      state.coins -= 15;
+      const prizes = [
+        { label: '+50 Coins!', fn: () => (state.coins += 50) },
+        { label: '+3 Half-Board Wipes!', fn: () => (state.wipes += 3) },
+        { label: 'Free YouTube Creator Pull!', fn: () => state.inventory.push('🎬 Free Creator Pull') },
+        { label: '+25 Coins!', fn: () => (state.coins += 25) }
+      ];
+      const won = prizes[Math.floor(Math.random() * prizes.length)];
+      won.fn();
+      saveGame();
+      launchFirework('sparkler');
+      alert(`🎡 Lucky Spin Winner: ${won.label}`);
+    }
+
+    // Full-Page Unit/Toilet Clicker
+    function openClickerView() {
+      hideAllViews();
+      document.getElementById('clickerView').classList.remove('hidden');
+      document.getElementById('clickCountDisplay').textContent = state.clicks.toLocaleString();
+      document.getElementById('clickPowerDisplay').textContent = state.clickPower.toLocaleString();
+    }
+
+    function clickToilet() {
+      state.clicks += state.clickPower;
+      document.getElementById('clickCountDisplay').textContent = state.clicks.toLocaleString();
+      if (state.clicks % 25 === 0) saveGame();
+    }
+
+    function buyClickUpgrade(powerGain, cost) {
+      if (state.coins < cost) return alert(`🪙 Need ${cost.toLocaleString()} Coins!`);
+      state.coins -= cost;
+      state.clickPower += powerGain;
+      saveGame();
+      document.getElementById('clickPowerDisplay').textContent = state.clickPower.toLocaleString();
+      alert(`🚽 Click Power upgraded to +${state.clickPower.toLocaleString()} per tap!`);
+    }
+
+    function claim10BillionReward() {
+      if (state.claimed10B) return alert('✅ You already claimed the 10 Billion Clicks reward!');
+      if (state.clicks < 10000000000) return alert(`🚽 Keep clicking! You have ${state.clicks.toLocaleString()} / 10,000,000,000 clicks.`);
+      state.claimed10B = true;
+      state.coins += 1000;
+      unlockSecret(18);
+      saveGame();
+      alert('🏆 10 BILLION CLICKS REACHED! +1,000 Coins & Secret #18 Unlocked!');
+    }
+
+    // Promo Codes, Safe & Info Modals
+    function redeemCode() {
+      const input = document.getElementById('promoInput');
+      const code = input.value.trim().toUpperCase();
+      if (!code) return;
+      if (state.usedCodes.includes(code)) return alert('⚠️ Code already redeemed!');
+
+      const valid = {
+        BOSS2027: { coins: 100, wipes: 5, msg: '+100 Coins & +5 Wipes!' },
+        TELANTHRIC: { coins: 75, wipes: 3, msg: '+75 Coins & +3 Wipes!' },
+        PIZZARAIN: { coins: 50, wipes: 2, msg: '🍕 Pizza Rain Secret + 50 Coins!' }
+      };
+
+      if (valid[code]) {
+        state.usedCodes.push(code);
+        state.coins += valid[code].coins;
+        state.wipes += valid[code].wipes;
+        if (code === 'PIZZARAIN') unlockSecret(19);
+        saveGame();
+        launchFirework('2027');
+        alert(`✅ Code ${code} Redeemed: ${valid[code].msg}`);
+        input.value = '';
+      } else {
+        alert('❌ Invalid boost code! Try BOSS2027, TELANTHRIC, or PIZZARAIN.');
+      }
+    }
+
+    function openSafe() {
+      const pin = prompt('🔐 Enter 3-Digit Vault PIN (Hint: 777):');
+      if (pin === '777') {
+        state.coins += 60;
+        unlockSecret(20);
+        saveGame();
+        alert('🔓 SAFE UNLOCKED! +60 Coins & Secret Ending #20!');
+      } else if (pin !== null) {
+        alert('❌ Wrong PIN!');
+      }
+    }
+
+    function unlockSecret(num) {
+      if (!state.secrets.includes(num) && num <= 50) {
+        state.secrets.push(num);
+        saveGame();
+      }
+    }
+
+    function renderUpdateLogModal() {
+      document.getElementById('infoModalTitle').textContent = '📜 Update Log (Spoiler-Free)';
+      document.getElementById('infoModalBody').innerHTML = `
+        <div class="shop-card"><strong>🎬 v4.4 — Universal Edition & Cinematic Boss Rush</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Single-file universal compatibility for iPad, Phone, Windows, Mac & Chromebook, keyboard Blaster controls, dramatic boss cutscenes, and 15 Quick-Remove filters!</div></div>
+        <div class="shop-card"><strong>🚽 v3.9 — Full-Page Clicker & Blaster Upgrades</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">117 TTD Units, Blaster Damage Upgrade (Lv 1–10), Full-Page Clicker with 10B Clicks = +1,000 Coins reward, and YouTube Creator Crates!</div></div>
+        <div class="shop-card"><strong>🕵️ v3.5 — Secret Shop & 50 Endings</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Hidden Black Market crates, New Year's Firework toys, and 50 discoverable endings.</div></div>
+      `;
+    }
+
+    function renderInventoryModal() {
+      document.getElementById('infoModalTitle').textContent = `🎒 Inventory (${state.inventory.length} Items)`;
+      document.getElementById('infoModalBody').innerHTML = state.inventory.length
+        ? state.inventory.map((item) => `<div class="shop-card">${item}</div>`).join('')
+        : '<p>No units pulled yet! Open crates in the Coin Shop.</p>';
+    }
+
+    function renderSecretsModal() {
+      document.getElementById('infoModalTitle').textContent = `🏅 Endings & Secrets (${state.secrets.length}/50)`;
+      let html = '<div class="btn-grid-4">';
+      for (let i = 1; i <= 50; i++) {
+        const unlocked = state.secrets.includes(i);
+        html += `<div class="shop-card" style="text-align:center; opacity:${unlocked ? 1 : 0.4};">${unlocked ? `🏆 #${i}` : `🔒 #${i}`}</div>`;
+      }
+      html += '</div>';
+      document.getElementById('infoModalBody').innerHTML = html;
+    }
+
+    function renderQuestsModal() {
+      document.getElementById('infoModalTitle').textContent = '📋 Daily Quests';
+      document.getElementById('infoModalBody').innerHTML = `
+        <div class="shop-card">🎬 Defeat all 5 Cinematic Bosses in Boss Rush — <strong>Reward: +200 Coins</strong></div>
+        <div class="shop-card">🎲 Win a Solo Standard or Fast Play match — <strong>Reward: +25 Coins</strong></div>
+        <div class="shop-card">🚽 Reach 10 Billion Toilet Clicks — <strong>Reward: +1,000 Coins</strong></div>
+      `;
+    }
+
+    function renderCodesModal() {
+      document.getElementById('infoModalTitle').textContent = '🎟️ Active Boost Codes';
+      document.getElementById('infoModalBody').innerHTML = `
+        <div class="shop-card"><strong>BOSS2027</strong> — +100 Coins & +5 Half-Board Wipes</div>
+        <div class="shop-card"><strong>TELANTHRIC</strong> — +75 Coins & +3 Half-Board Wipes</div>
+        <div class="shop-card"><strong>PIZZARAIN</strong> — Secret Pizza Rain Ending + 50 Coins</div>
+      `;
+    }
+
+    function renderDeckBuilderModal() {
+      document.getElementById('infoModalTitle').textContent = `🛠️ Custom Deck Builder (${state.customDeck.length} Selected)`;
+      const body = document.getElementById('infoModalBody');
+      body.innerHTML = '';
+      FULL_ROSTER.slice(0, 40).forEach((u) => {
+        const label = document.createElement('label');
+        label.style.display = 'block';
+        label.style.padding = '4px 0';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = state.customDeck.includes(u.name);
+        cb.onchange = () => {
+          if (cb.checked) {
+            if (!state.customDeck.includes(u.name)) state.customDeck.push(u.name);
+          } else {
+            state.customDeck = state.customDeck.filter((n) => n !== u.name);
+          }
+          saveGame();
+          document.getElementById('infoModalTitle').textContent = `🛠️ Custom Deck Builder (${state.customDeck.length} Selected)`;
+        };
+        label.appendChild(cb);
+        label.append(` ${u.icon} ${u.name} (${u.type} • ${u.isTitan ? 'Titan' : 'Small'})`);
+        body.appendChild(label);
+      });
+    }
+
+    function setBg(theme) {
+      document.body.className = theme === 'default' ? '' : `bg-${theme}`;
+    }
+
+    function launchFirework(style) {
+      const canvas = document.getElementById('fireworkCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors =
+        style === 'skyrocket' ? ['#ef4444', '#f97316', '#fde047'] :
+        style === 'sparkler' ? ['#38bdf8', '#facc15', '#ffffff'] :
+        ['#a855f7', '#ec4899', '#22c55e', '#facc15'];
+
+      let particles = [];
+      const cx = canvas.width * (0.25 + Math.random() * 0.5);
+      const cy = canvas.height * (0.2 + Math.random() * 0.35);
+
+      for (let i = 0; i < 55; i++) {
+        const angle = (Math.PI * 2 * i) / 55;
+        const speed = 2 + Math.random() * 5;
+        particles.push({ x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, color: colors[i % colors.length] });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.alpha -= 0.022;
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        particles = particles.filter((p) => p.alpha > 0);
+        if (particles.length > 0) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animate();
+    }
+
+    function hostRoom() {
+      const code = document.getElementById('roomCodeInput').value.trim();
+      if (code.length !== 4) return alert('Enter a 4-digit room code first!');
+      document.getElementById('mpStatus').textContent = `🌐 Hosting Room TTD-${code} — Share code ${code} with Player 2!`;
+    }
+
+    function joinRoom() {
+      const code = document.getElementById('roomCodeInput').value.trim();
+      if (code.length !== 4) return alert('Enter a 4-digit room code first!');
+      document.getElementById('mpStatus').textContent = `✅ Connected to Room TTD-${code}!`;
+    }
+
+    loadSave();
+    updateHUD();
+  </script>
 </body>
 </html>
