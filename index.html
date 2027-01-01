@@ -2458,12 +2458,29 @@
         <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0;"><span style="font-size:0.82rem;">🖤 <strong>Symbiote Bonding</strong> (${hasUnit('Venom') ? '1/1' : '0/1'} Venom) ➔ Venomized Titan/Hulk</span><button type="button" class="btn-dark" style="padding:5px 10px; min-height:30px; font-size:0.76rem;" ${!hasUnit('Venom') ? 'disabled' : ''} onclick="forgeSymbioteBond()">🖤 Bond Venom</button></div>` : '';
 
       const forgeSection = `<div class="shop-card" style="border-color:#a855f7;"><div style="font-weight:900; color:#d8b4fe; margin-bottom:4px;">⚗️ Evolution Forge (3x Ultimate ➔ Forge Celestial 🌌)</div>${forgeRows}${part2Forge}</div>`;
-      const unitsHtml = state.inventory.length ? state.inventory.slice().reverse().map((u) => {
+            const allOwned = state.inventory.slice().reverse();
+      const ttdUnits = allOwned.filter((u) => u.rarity !== 'marvel' && u.rarity !== 'marvel_ownful');
+      const marvelUnits = allOwned.filter((u) => u.rarity === 'marvel' || u.rarity === 'marvel_ownful');
+
+      const renderUnitRow = (u) => {
         const meta = RARITY_META[u.rarity] || RARITY_META.basic;
         return `<div class="shop-card" ${u.name === 'Deadpool' ? 'onclick="triggerDeadpoolFourthWall()" style="cursor:pointer; padding:8px 12px; border-color:#f43f5e;"' : `style="padding:8px 12px; border-color:${meta.color};"`}>${u.icons} <strong style="color:${meta.color};">[${meta.label.toUpperCase()}]</strong> ${u.name}</div>`;
-      }).join('') : '<p style="color:#94a3b8;">No units yet! Open crates above.</p>';
+      };
 
-      document.getElementById('infoModalBody').innerHTML = crateSection + forgeSection + `<div style="font-weight:800; margin:10px 0 6px;">🏆 Your Units (${state.inventory.length})</div>` + unitsHtml;
+      const ttdSection = ttdUnits.length
+        ? `<div style="font-weight:800; margin:10px 0 6px;">🏆 Your TTD Units (${ttdUnits.length})</div>` + ttdUnits.map(renderUnitRow).join('')
+        : '';
+
+      const marvelSection = marvelUnits.length
+        ? `<div style="font-weight:800; margin:14px 0 6px; color:#fda4af;">🦸 Your Marvel Characters (${marvelUnits.length})</div>` + marvelUnits.map(renderUnitRow).join('')
+        : '';
+
+      const emptyNote = (!ttdUnits.length && !marvelUnits.length)
+        ? '<p style="color:#94a3b8;">No units yet! Open crates above.</p>'
+        : '';
+
+      document.getElementById('infoModalBody').innerHTML = crateSection + forgeSection + ttdSection + marvelSection + emptyNote;
+
     }
 
     function triggerDeadpoolFourthWall() {
