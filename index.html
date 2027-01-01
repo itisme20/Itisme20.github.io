@@ -200,8 +200,7 @@
     .chat-ai { background: rgba(37, 99, 235, 0.25); border-left: 3px solid #38bdf8; color: #e0f2fe; }
     .chat-user { background: rgba(217, 119, 6, 0.25); border-right: 3px solid #fbbf24; text-align: right; color: #fef3c7; }
     .quick-q-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-    .quick-q-grid button { padding: 6px 8px; min-height: 32px; font-size: 0.72rem; }
-    /* Roblox Cinematic Boss Rush Stage */
+    .quick-q-grid button { padding: 6px 8px; min-height: 32px; font-size: 0.72rem; }    /* Roblox Cinematic Boss Rush Stage */
     #bossRushView {
       background: radial-gradient(circle at center, #431407 0%, #1e1b4b 55%, #090d16 100%);
       border: 2px solid #f97316; border-radius: 16px; padding: 16px; position: relative; overflow: hidden;
@@ -323,20 +322,19 @@
       <button type="button" id="btnLobbyAdmin" class="update-log-btn hidden" style="border-color:#ef4444; color:#fca5a5;" onclick="toggleAdminPanel(true)">👑 Admin</button>
       <button type="button" class="update-log-btn" onclick="openModal('updateLogModal')">📜 Update Log</button>
     </div>
-    <div id="headerSubtitle" class="subtitle" onclick="revealSecretCountdown()">v5.0 (Part 1) — 11 Rarity Tiers, 2-Hr Exclusive Shop, Doodle & Arkey Celestial & Sole Ownful Telanthric!</div>
+    <div id="headerSubtitle" class="subtitle" onclick="revealSecretCountdown()">v5.0 (Part 2 LIVE!) — Marvel Multiverse, Soccer Speakerman, 10 Bosses, 6-Stone Gauntlet & 70 Endings!</div>
     <div class="stats-bar">
       <div class="stat-pill">🔥 Streak: <span id="statStreak">1</span></div>
       <div class="stat-pill">🪙 Coins: <span id="statCoins">25</span></div>
       <div class="stat-pill">🧹 Wipes: <span id="statWipes">96</span></div>
       <div class="stat-pill">🔫 Blaster: Lv <span id="statBlaster">10</span></div>
-      <div class="stat-pill">🏆 Secrets: <span id="statSecrets">15</span>/<span id="statSecretsMax">50</span></div>
+      <div class="stat-pill">🏆 Secrets: <span id="statSecrets">15</span>/<span id="statSecretsMax">70</span></div>
     </div>
 
-    <!-- SECRET COUNTDOWN BOX (Revealed by tapping header subtitle 3 times; unlocks Part 2 at Jan 1, 2027 12:00 PM!) -->
     <div id="secretCountdownBox" class="hidden" style="margin:10px auto 0; max-width:450px; background:rgba(15,23,42,0.95); border:2px solid #facc15; border-radius:12px; padding:10px 14px;">
-      <div style="font-size:0.76rem; font-weight:900; color:#fde047; letter-spacing:1px;">⏳ SECRET PART 2 RELEASE COUNTDOWN (JAN 1 • 12:00 PM)</div>
+      <div style="font-size:0.76rem; font-weight:900; color:#fde047; letter-spacing:1px;">🎉 JAN 1 • 12:00 PM PART 2 RELEASE STATUS</div>
       <div style="margin-top:5px; font-weight:900; font-size:1.05rem; color:#38bdf8;">
-        ☀️ <span id="cdNoonPM">--h --m --s</span>
+        ☀️ <span id="cdNoonPM">🎉 PART 2 MARVEL & SOCCER SPEAKERMAN LIVE!</span>
       </div>
     </div>
   </header>
@@ -349,13 +347,12 @@
         <button type="button" class="btn-blue" onclick="startBoardMode('solo', 24)">🎲 Solo Standard (24)</button>
         <button type="button" class="btn-gold" onclick="startBoardMode('fast', 24)">⚡ Fast Play (1m 30s)</button>
         <button type="button" class="btn-red" onclick="startBoardMode('extreme', 50)">🔥 50-Card Extreme</button>
-        <button type="button" id="btnBossRushLobby" class="btn-purple" onclick="startCinematicBossRush()">🎬 Boss Rush (5 Hard Bosses)</button>
+        <button type="button" id="btnBossRushLobby" class="btn-purple" onclick="startCinematicBossRush()">🎬 Boss Rush (10 Mega Bosses)</button>
         <button type="button" class="btn-blue" onclick="startBoardMode('custom', 24)">🛠️ Custom Deck (24)</button>
         <button type="button" class="btn-green" onclick="openClickerView()">🚽 Unit / Toilet Clicker</button>
       </div>
 
-      <!-- PART 2 SEALED MARVEL & ENDLESS BUTTONS (Unlocks automatically Jan 1 at 12:00 PM!) -->
-      <div id="part2LobbyModes" class="btn-grid-2 hidden" style="margin-top:8px;">
+      <div id="part2LobbyModes" class="btn-grid-2" style="margin-top:8px;">
         <button type="button" class="btn-red" style="border:1px solid #fbbf24;" onclick="startBoardMode('marvel', 24)">🦸 Marvel Board (24)</button>
         <button type="button" class="btn-purple" style="border:1px solid #38bdf8;" onclick="startEndlessSurvival()">♾️ Endless Survival</button>
         <button type="button" class="btn-gold" style="border:1px solid #ef4444;" onclick="openModal('passModal')">🎟️ Marvel Event Pass</button>
@@ -364,8 +361,7 @@
 
       <button type="button" class="btn-dark btn-full" onclick="startUnbeatableMode()">💀 You Literally Can't Beat This</button>
 
-      <!-- PART 2 SEALED 6-STONE INFINITY GAUNTLET HUD -->
-      <div id="part2GauntletBox" class="mp-box hidden" style="border-color:#a855f7;">
+      <div id="part2GauntletBox" class="mp-box" style="border-color:#a855f7;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong style="font-size:0.85rem; color:#e9d5ff;">🧤 Infinity Gauntlet Stones (<span id="stoneCount">0</span>/6)</strong>
           <span id="gauntletStatusText" style="font-size:0.72rem; color:#fde047; font-weight:800;">Collect all 6 to SNAP!</span>
@@ -391,9 +387,9 @@
       <div class="btn-grid-3">
         <button type="button" class="btn-gold" onclick="openModal('shopModal')">🪙 Coin Shop</button>
         <button type="button" class="btn-purple" onclick="openModal('invModal')">🎒 Inv & Forge (<span id="invCount">0</span>)</button>
-        <button type="button" class="btn-green" onclick="openModal('indexModal')">📖 Unit Index (<span id="indexCount">0</span>/<span id="indexMax">128</span>)</button>
+        <button type="button" class="btn-green" onclick="openModal('indexModal')">📖 Unit Index (<span id="indexCount">0</span>/<span id="indexMax">183</span>)</button>
         <button type="button" class="btn-blue" onclick="openModal('deckModal')">🛠️ Deck Builder</button>
-        <button type="button" class="btn-gold" onclick="openModal('secretsModal')">🏅 Endings (<span id="secretBtnCount">15</span>/<span id="secretBtnMax">50</span>)</button>
+        <button type="button" class="btn-gold" onclick="openModal('secretsModal')">🏅 Endings (<span id="secretBtnCount">15</span>/<span id="secretBtnMax">70</span>)</button>
         <button type="button" class="btn-green" onclick="openModal('questsModal')">📋 Daily Quests</button>
       </div>
       <div class="btn-grid-2" style="margin-top:8px;">
@@ -408,8 +404,7 @@
           <button type="button" class="btn-gold" onclick="launchFirework('sparkler')">✨ Sparkler</button>
           <button type="button" class="btn-purple" onclick="launchFirework('2027')">🎆 2027 Burst</button>
         </div>
-        <!-- PART 2 SEALED MJOLNIR, SOCCER PENALTY, STRANGE FUTURES & STARK REPULSOR -->
-        <div id="part2LobbyToys" class="btn-grid-2 hidden" style="margin-top:6px;">
+        <div id="part2LobbyToys" class="btn-grid-2" style="margin-top:6px;">
           <button type="button" class="btn-blue" onclick="tryLiftMjolnir()">🔨 Lift Mjolnir</button>
           <button type="button" class="btn-green" onclick="openSoccerPenalty()">⚽ Soccer Penalty</button>
           <button type="button" class="btn-purple" onclick="simulateStrangeFutures()">🔮 14,000,605 Futures</button>
@@ -433,7 +428,7 @@
         <button type="button" class="btn-dark" onclick="setBg('clock')">Clock</button>
         <button type="button" class="btn-dark" onclick="setBg('drill')">Drill</button>
         <button type="button" class="btn-dark" onclick="setBg('astro')">Astro</button>
-        <button type="button" id="btnBgTradingOrStark" class="btn-dark" onclick="setBg('trading')">Trading</button>
+        <button type="button" id="btnBgTradingOrStark" class="btn-dark" onclick="setBg('stark')">🌆 Stark Tower</button>
       </div>
     </section>
   </main>
@@ -461,8 +456,8 @@
       <button type="button" class="btn-gold" onclick="qrRarity('ultimate')">🌟 Ultimate</button>
       <button type="button" class="btn-purple" onclick="qrRarity('celestial')">🌌 Celestial</button>
       <button type="button" class="btn-red" onclick="qrRarity('ownful')">👑 Ownful</button>
-      <button type="button" id="btnFilterMarvel" class="btn-red hidden" onclick="qrRarity('marvel')">🦸 Marvel</button>
-      <button type="button" id="btnFilterMarvelOwnful" class="btn-gold hidden" onclick="qrRarity('marvel_ownful')">🕶️ Marvel Ownful</button>
+      <button type="button" id="btnFilterMarvel" class="btn-red" onclick="qrRarity('marvel')">🦸 Marvel</button>
+      <button type="button" id="btnFilterMarvelOwnful" class="btn-gold" onclick="qrRarity('marvel_ownful')">🕶️ Marvel Ownful</button>
       <button type="button" class="btn-green" onclick="qrBool('isYT', true, 'YouTuber')">🎬 YouTuber</button>
       <button type="button" class="btn-blue" onclick="qrBool('isUpgraded', true, 'Upgraded')">⬆️ Upgraded</button>
       <button type="button" class="btn-purple" onclick="useWipe()">🧹 Half-Wipe</button>
@@ -511,13 +506,13 @@
     <div style="flex:1; background:#000000;"></div>
   </section>
 
-  <!-- HARDCORE ROBLOX CINEMATIC BOSS RUSH VIEW (5 STAGES -> 10 STAGES IN PART 2) -->
+  <!-- HARDCORE ROBLOX CINEMATIC BOSS RUSH VIEW (10 MEGA BOSSES) -->
   <section id="bossRushView" class="view-container hidden">
     <div id="cinematicBanner" class="cinematic-banner">⚠️ WARNING: BOSS APPROACHING ⚠️</div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
       <button type="button" class="btn-dark" onclick="returnToLobby()">⬅️ Back to Lobby</button>
-      <div style="font-weight:900; color:#facc15;">🎬 HARDCORE BOSS RUSH (<span id="bossStageNum">1</span>/<span id="bossTotalStages">5</span>)</div>
+      <div style="font-weight:900; color:#facc15;">🎬 HARDCORE BOSS RUSH (<span id="bossStageNum">1</span>/<span id="bossTotalStages">10</span>)</div>
       <button type="button" class="btn-gold" onclick="upgradeBlasterInBattle()">⬆️ Blaster Lv <span id="arenaBlasterLv">10</span></button>
     </div>
 
@@ -549,8 +544,7 @@
         <button type="button" id="btnDodgeShield" class="btn-blue" style="padding:12px 16px;" onclick="activateShieldDodge()">⚡ DODGE / SHIELD</button>
         <button type="button" class="btn-red" style="padding:12px 16px;" onclick="fireBlasterAtBoss()">🔫 BLAST!</button>
       </div>
-      <!-- PART 2 SEALED TACTICAL HERO & GAUNTLET SUPPORT BAR -->
-      <div id="part2BossSupportRow" class="btn-grid-3 hidden" style="margin-top:8px;">
+      <div id="part2BossSupportRow" class="btn-grid-3" style="margin-top:8px;">
         <button type="button" id="btnGauntletSnap" class="btn-purple" onclick="triggerGauntletSnap()">🧤 SNAP! (50% HP)</button>
         <button type="button" id="btnHelicarrierStrike" class="btn-gold" onclick="triggerHelicarrierStrike()">🛡️ Helicarrier Strike</button>
         <button type="button" id="btnSpiderWebWrap" class="btn-red" onclick="triggerSpiderWebWrap()">🕸️ Web-Wrap Boss</button>
@@ -558,7 +552,7 @@
     </div>
   </section>
 
-  <!-- ENDLESS MULTIVERSE SURVIVAL VIEW (PART 2 SEALED) -->
+  <!-- ENDLESS MULTIVERSE SURVIVAL VIEW -->
   <section id="endlessView" class="view-container hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
       <button type="button" class="btn-dark" onclick="returnToLobby()">⬅️ Back to Lobby</button>
@@ -634,13 +628,13 @@
   <div id="paperNoteOverlay" class="hidden">
     <div class="paper-sheet">
       <div id="paperNoteHeader" style="font-size:0.75rem; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:1px;">
-        📜 Torn Lab Note — Recovered From Rift #05
+        📜 Stark Lab Log #02 — Rift Stabilized
       </div>
       <div id="paperNoteBody" class="paper-handwriting">
-        "FRIDAY... what the heck is this universe?!"
+        "FRIDAY, breach confirmed—deploy the Mark LXXXV and assemble all 6 originals!"
       </div>
       <div id="paperNoteFooter" style="font-size:0.8rem; color:#475569; margin-bottom:14px; font-style:italic;">
-        — Signed: T.S. (Part 2 Incoming...)
+        — Signed: Tony Stark (Part 2 Active)
       </div>
       <button type="button" class="btn-dark btn-full" onclick="closePaperNote()">Fold Paper & Close</button>
     </div>
@@ -684,7 +678,6 @@
         <button type="button" class="btn-red" onclick="closeModal('shopModal')">✕</button>
       </div>
 
-      <!-- STRICTLY 1 EXCLUSIVE UNIT AT A TIME (ROTATES EVERY 2 HOURS) -->
       <div class="shop-card" style="border:2px solid #38bdf8; background:rgba(14,116,144,0.22);">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong>💎 Exclusive Shop (1 Active Slot)</strong>
@@ -694,8 +687,7 @@
         <button type="button" id="btnBuyExclusiveSlot" class="btn-blue btn-full" style="margin-top:0;" onclick="handleExclusiveSlotAction()">💎 Buy Exclusive Unit (250 🪙)</button>
       </div>
 
-      <!-- PART 2 SEALED STARK MULTIVERSE CRATE -->
-      <div id="part2StarkCrateCard" class="shop-card hidden" style="border:2px solid #f43f5e; background:rgba(159,18,57,0.24);">
+      <div id="part2StarkCrateCard" class="shop-card" style="border:2px solid #f43f5e; background:rgba(159,18,57,0.24);">
         <div style="display:flex; justify-content:space-between;"><strong>🦸 Stark Multiverse Crate</strong><span>In Inv: <span id="ownMv">0</span></span></div>
         <div style="font-size:0.8rem; color:#fecdd3; margin:4px 0 8px;">Avengers, Fantastic Four, X-Men, Thunderbolts, Guardians, Spider-Verse, Villains & 0.25% MARVEL OWNFUL Stan Lee!</div>
         <div class="btn-grid-4">
@@ -708,7 +700,7 @@
 
       <div class="shop-card">
         <div style="display:flex; justify-content:space-between;"><strong>📦 Standard TTD Unit Crate</strong><span>In Inv: <span id="ownStd">0</span></span></div>
-        <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">Drops Basic, Uncommon, Rare, Epic, Legendary, Mythic & Godly units for the Evolution Forge!</div>
+        <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0 8px;">Drops Basic, Uncommon, Rare, Epic, Legendary, Mythic (incl. Soccer Speakerman!) & Godly units!</div>
         <div class="btn-grid-4">
           <button type="button" class="btn-green" onclick="buyCrate('std', 1, 20)">1x (20 🪙)</button>
           <button type="button" class="btn-blue" onclick="buyCrate('std', 3, 60)">3x (60 🪙)</button>
@@ -754,7 +746,7 @@
       </div>
 
       <div class="shop-card" style="display:flex; justify-content:space-between; align-items:center;">
-        <div><strong id="shopBlasterTitle">🔫 Blaster Damage Upgrade (Lv 1–10)</strong><div style="font-size:0.8rem; color:#94a3b8;">Boosts Hardcore Boss Rush plasma damage!</div></div>
+        <div><strong id="shopBlasterTitle">🔫 Stark Armory Blaster (Lv 1–15)</strong><div style="font-size:0.8rem; color:#94a3b8;">Boosts Hardcore Boss Rush plasma damage!</div></div>
         <button type="button" class="btn-gold" onclick="upgradeBlasterShop()">Upgrade (100 🪙)</button>
       </div>
 
@@ -782,13 +774,12 @@
   </div>
   <script>
     const SAVE_KEY = 'ttd_guess_who_v50_evolution';
-    const PART2_RELEASE_TS = new Date(2027, 0, 1, 12, 0, 0).getTime(); // Jan 1, 2027 at 12:00 PM (Noon)
+    const PART2_RELEASE_TS = new Date(2027, 0, 1, 12, 0, 0).getTime();
 
     function isPart2Released() {
       return Date.now() >= PART2_RELEASE_TS;
     }
 
-    // 13 Authentic Rarities (Marvel Ownful = Stan Lee only; Ownful = Telanthric only!)
     const FORGE_ORDER = ['basic', 'uncommon', 'rare', 'epic', 'legendary', 'mythic', 'godly', 'ultimate', 'celestial'];
     const RARITY_META = {
       basic: { label: 'Basic', emoji: '⚪', color: '#94a3b8', glow: 'rgba(148,163,184,0.6)' },
@@ -830,7 +821,7 @@
       isFlying: false,
       isYT: false,
       isUpgraded: true,
-      desc: 'Part 2 Alliance striker firing supersonic bicycle-kick soccer shockwaves (+10% Crit Chance)!'
+      desc: 'Alliance striker firing supersonic bicycle-kick soccer shockwaves (+10% Crit Chance)!'
     };
 
     const FORGE_EXCLUSIVES = {
@@ -850,9 +841,7 @@
     ];
 
     const MARVEL_ROSTER = [
-      // Sole Marvel Ownful (0.25% Ultra-Rare — separate from Telanthric's Ownful!)
       { name: 'Stan Lee', team: 'Creator', type: 'Camera', icons: '🕶️✍️', rarity: 'marvel_ownful', isTitan: false, isFlying: true, isYT: false, isUpgraded: true, desc: 'SOLE MARVEL OWNFUL (0.25%)! The legendary Marvel co-creator (+100 Blaster DMG)!' },
-      // Original 6 Avengers + Full Avengers
       { name: 'Iron Man', team: 'Avengers', type: 'Camera', icons: '🦾🔴', rarity: 'marvel', isTitan: false, isFlying: true, isYT: false, isUpgraded: true, desc: 'Tony Stark in Mark LXXXV armor firing repulsor lasers & missiles.' },
       { name: 'Captain America', team: 'Avengers', type: 'Speaker', icons: '🛡️🇺🇸', rarity: 'marvel', isTitan: false, isFlying: false, isYT: false, isUpgraded: true, desc: 'Steve Rogers leading the Avengers with his indestructible Vibranium shield.' },
       { name: 'Thor', team: 'Avengers', type: 'Elemental', icons: '⚡🔨', rarity: 'marvel', isTitan: false, isFlying: true, isYT: false, isUpgraded: true, desc: 'God of Thunder summoning Bifrost lightning with Stormbreaker & Mjolnir.' },
@@ -867,13 +856,11 @@
       { name: 'The Wasp', team: 'Avengers', type: 'Camera', icons: '🐝💛', rarity: 'marvel', isTitan: false, isFlying: true, isYT: false, isUpgraded: false, desc: 'Winged Pym-tech hero firing bio-electric stingers.' },
       { name: 'Captain Marvel', team: 'Avengers', type: 'Elemental', icons: '🌟💥', rarity: 'marvel', isTitan: false, isFlying: true, isYT: false, isUpgraded: true, desc: 'Binary cosmic powerhouse blazing through fleets.' },
       { name: 'War Machine', team: 'Avengers', type: 'Camera', icons: '⚙️🚀', rarity: 'marvel', isTitan: false, isFlying: true, isYT: false, isUpgraded: true, desc: 'James Rhodes unleashing shoulder-mounted gatling cannons.' },
-      // Fantastic Four & Cosmic
       { name: 'Mister Fantastic', team: 'Fantastic Four', type: 'Camera', icons: '🧠🔵', rarity: 'marvel', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Reed Richards stretching across lanes with genius inventions.' },
       { name: 'Invisible Woman', team: 'Fantastic Four', type: 'TV', icons: '🛡️✨', rarity: 'marvel', isTitan: false, isFlying: true, isYT: false, isUpgraded: false, desc: 'Sue Storm projecting impenetrable psionic forcefields.' },
       { name: 'Human Torch', team: 'Fantastic Four', type: 'Elemental', icons: '🔥🚀', rarity: 'marvel', isTitan: false, isFlying: true, isYT: false, isUpgraded: false, desc: 'Johnny Storm flying in supernova flames ("Flame On!").' },
       { name: 'The Thing', team: 'Fantastic Four', type: 'Elemental', icons: '🪨💪', rarity: 'marvel', isTitan: true, isFlying: false, isYT: false, isUpgraded: false, desc: 'Ben Grimm delivering rock-solid clobbering punches.' },
       { name: 'Silver Surfer', team: 'Fantastic Four', type: 'Clock', icons: '🏄‍♂️🌌', rarity: 'marvel', isTitan: false, isFlying: true, isYT: false, isUpgraded: true, desc: 'Herald wielding the Power Cosmic on a silver surfboard.' },
-      // X-Men
       { name: 'Wolverine', team: 'X-Men', type: 'Elemental', icons: '🐺🗡️', rarity: 'marvel', isTitan: false, isFlying: false, isYT: false, isUpgraded: true, desc: 'Logan slashing with unbreakable Adamantium claws.' },
       { name: 'Cyclops', team: 'X-Men', type: 'Camera', icons: '🕶️🔴', rarity: 'marvel', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Scott Summers firing ruby-quartz optic laser beams.' },
       { name: 'Storm', team: 'X-Men', type: 'Elemental', icons: '⛈️⚡', rarity: 'marvel', isTitan: false, isFlying: true, isYT: false, isUpgraded: true, desc: 'Ororo Munroe summoning hurricanes and lightning bolts.' },
@@ -882,7 +869,6 @@
       { name: 'Magneto', team: 'X-Men', type: 'Elemental', icons: '🧲🪖', rarity: 'marvel', isTitan: false, isFlying: true, isYT: false, isUpgraded: true, desc: 'Master of Magnetism crushing metal mechs effortlessly.' },
       { name: 'Gambit', team: 'X-Men', type: 'Speaker', icons: '🃏💜', rarity: 'marvel', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Remy LeBeau throwing kinetically charged playing cards.' },
       { name: 'Deadpool', team: 'X-Men', type: 'Speaker', icons: '⚔️🌮', rarity: 'marvel', isTitan: false, isFlying: false, isYT: false, isUpgraded: true, desc: 'Merc with a Mouth breaking the fourth wall with dual katanas!' },
-      // Thunderbolts
       { name: 'Winter Soldier', team: 'Thunderbolts', type: 'Camera', icons: '🦾⭐', rarity: 'marvel', isTitan: false, isFlying: false, isYT: false, isUpgraded: true, desc: 'Bucky Barnes striking with a titanium-Vibranium bionic arm.' },
       { name: 'Yelena Belova', team: 'Thunderbolts', type: 'Camera', icons: '🗡️🤍', rarity: 'marvel', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Elite Black Widow operative leading Thunderbolts strike missions.' },
       { name: 'Red Guardian', team: 'Thunderbolts', type: 'Speaker', icons: '🛡️🔴', rarity: 'marvel', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Alexei Shostakov charging headfirst with his crimson shield.' },
@@ -890,7 +876,6 @@
       { name: 'Ghost', team: 'Thunderbolts', type: 'TV', icons: '👻⚪', rarity: 'marvel', isTitan: false, isFlying: true, isYT: false, isUpgraded: false, desc: 'Ava Starr phasing invisibly through enemy attacks.' },
       { name: 'Taskmaster', team: 'Thunderbolts', type: 'Camera', icons: '💀🏹', rarity: 'marvel', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Photographic reflex assassin copying every hero weapon.' },
       { name: 'Sentry', team: 'Thunderbolts', type: 'Elemental', icons: '☀️⚡', rarity: 'marvel', isTitan: false, isFlying: true, isYT: false, isUpgraded: true, desc: 'Bob Reynolds unleashing the power of a million exploding suns.' },
-      // Guardians, Spider-Verse & Defenders
       { name: 'Star-Lord', team: 'Guardians', type: 'Speaker', icons: '🎧🔫', rarity: 'marvel', isTitan: false, isFlying: true, isYT: false, isUpgraded: false, desc: 'Peter Quill blasting Quad Blasters with Awesome Mix beats.' },
       { name: 'Rocket & Groot', team: 'Guardians', type: 'Elemental', icons: '🦝🌳', rarity: 'marvel', isTitan: true, isFlying: false, isYT: false, isUpgraded: true, desc: 'Tag-Team Duo: Rocket firing heavy plasma atop giant Groot!' },
       { name: 'Spider-Man', team: 'Spider-Verse', type: 'Camera', icons: '🕷️🕸️', rarity: 'marvel', isTitan: false, isFlying: true, isYT: false, isUpgraded: true, desc: 'Peter Parker swinging in and web-trapping bosses!' },
@@ -900,7 +885,6 @@
       { name: 'Daredevil', team: 'Defenders', type: 'Speaker', icons: '😈🦯', rarity: 'marvel', isTitan: false, isFlying: false, isYT: false, isUpgraded: false, desc: 'Matt Murdock using radar sense and ricocheting billy clubs.' },
       { name: 'Moon Knight', team: 'Defenders', type: 'Clock', icons: '🌙🤍', rarity: 'marvel', isTitan: false, isFlying: true, isYT: false, isUpgraded: false, desc: 'Fist of Khonshu throwing crescent darts under the night sky.' },
       { name: 'Blade', team: 'Defenders', type: 'Elemental', icons: '🧛‍♂️🗡️', rarity: 'marvel', isTitan: false, isFlying: false, isYT: false, isUpgraded: true, desc: 'Daywalker vampire hunter slicing through shadow enemies.' },
-      // Iconic Villains & Duos
       { name: 'Venom', team: 'Villains', type: 'Elemental', icons: '🖤👅', rarity: 'marvel', isTitan: true, isFlying: false, isYT: false, isUpgraded: true, desc: 'Lethal Protector symbiote capable of Symbiote Bonding in the Forge!' },
       { name: 'Ultron', team: 'Villains', type: 'TV', icons: '🤖🔴', rarity: 'marvel', isTitan: false, isFlying: true, isYT: false, isUpgraded: true, desc: 'Rogue AI firing Encephalo-Rays and Vibranium repulsors.' },
       { name: 'Galactus', team: 'Villains', type: 'Elemental', icons: '🌌👑', rarity: 'marvel', isTitan: true, isFlying: true, isYT: false, isUpgraded: true, desc: 'Colossal Devourer of Worlds wielding the Power Cosmic.' },
@@ -949,7 +933,10 @@
       claimedPassTiers: [],
       bestEndlessWave: 0,
       strangeCritBoost: false,
-      triviaWon: false
+      triviaWon: false,
+      mjolnirLifted: false,
+      soccerGoalClaimed: false,
+      deadpoolTapped: false
     };
 
     let boardTimerInterval = null;
@@ -969,7 +956,7 @@
       secretCdClicks += 1;
       if (secretCdClicks >= 3) {
         document.getElementById('secretCountdownBox').classList.remove('hidden');
-        showToast('⏳ Secret Jan 1 • 12:00 PM Launch Countdown Revealed!');
+        showToast('🎉 Jan 1 • 12:00 PM Part 2 Release Status Shown!');
       }
     }
 
@@ -1144,7 +1131,6 @@
       return (state.crates.std || 0) + (state.crates.yt || 0) + (state.crates.bm || 0) + (state.crates.cb || 0) + (state.crates.mv || 0);
     }
 
-    // ===== 1-SLOT 2-HOUR ROTATING EXCLUSIVE SHOP =====
     function getCurrentExclusiveOffer() {
       const twoHoursMs = 2 * 60 * 60 * 1000;
       const now = Date.now();
@@ -1234,7 +1220,6 @@
       setTxt('autoClickDisplay', state.autoClickRate.toLocaleString());
       updateExclusiveShopDisplay();
 
-      // Update Gauntlet HUD when Part 2 is live
       if (isPart2Released()) {
         setTxt('stoneCount', state.stones.length);
         const row = document.getElementById('gauntletStonesRow');
@@ -1270,7 +1255,6 @@
       }
     }
 
-    // Web Audio SFX
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
 
@@ -1396,7 +1380,6 @@
       ...SYMBIOTE_FUSIONS
     ];
 
-    // ===== EVOLUTION FORGE + MARVEL VARIANT & SYMBIOTE BONDING =====
     function evolveRarityGroup(fromRarity) {
       const fromIdx = FORGE_ORDER.indexOf(fromRarity);
       if (fromIdx < 0 || fromIdx >= FORGE_ORDER.length - 1) return;
@@ -1536,7 +1519,6 @@
       document.getElementById('infoModalBody').innerHTML = html;
     }
 
-    // 5 Classic Bosses + 5 Real Marvel Bosses (6. Ultron, 7. Galactus, 8. Kang, 9. Thanos, 10. Doctor Doom)
     const PART1_BOSSES = [
       { name: 'Giant Boss Toilet', sprite: '🚽', maxHp: 3500, reward: 10, attackName: 'MEGA FLUSH SHOCKWAVE', introLine: 'A colossal armored toilet drops from the sky, cracking the arena floor!', phase2Line: '⚠️ PHASE 2: ARMOR PLATING + TURBO FLUSH!' },
       { name: 'G-Man Toilet 4.0', sprite: '🕶️', maxHp: 6500, reward: 15, attackName: 'QUAD LASER OVERLOAD', introLine: 'G-Man hovers into the spotlight, charging four crimson eye-lasers!', phase2Line: '⚠️ PHASE 2: RAGE CORE — FASTER LASER VOLLEYS!' },
@@ -1622,7 +1604,6 @@
       document.body.classList.add('shake-active');
     }
 
-    // ===== YOU LITERALLY CAN'T BEAT THIS — PURE BLANK VOID (7.5 MIN = VOID CAMERAMAN!) =====
     const VOID_MILESTONES = [
       { sec: 60, secret: 17, coins: 0, msg: '🏆 ACHIEVEMENT UNLOCKED: Survived 1 Minute in the Blank Void! (Secret #17)' },
       { sec: 150, secret: 22, coins: 0, msg: '🏆 ACHIEVEMENT UNLOCKED: Survived 2.5 Minutes in the Blank Void! (Secret #22)' },
@@ -1688,7 +1669,6 @@
       }
     }
 
-    // ===== HARDCORE CINEMATIC BOSS RUSH (5 CLASSIC + 5 MARVEL BOSSES IN PART 2) =====
     function startCinematicBossRush() {
       clearAllIntervals();
       hideAllViews();
@@ -2042,7 +2022,6 @@
       else if (e.key === 'Shift' || e.key === 'd' || e.key === 'D') activateShieldDodge();
     });
 
-    // ===== ENDLESS MULTIVERSE SURVIVAL (PART 2) =====
     let endlessWave = 1;
     let endlessHp = 1000;
     let endlessMaxHp = 1000;
@@ -2488,15 +2467,23 @@
     }
 
     function triggerDeadpoolFourthWall() {
+      if (state.deadpoolTapped) {
+        return showToast('⚔️🌮 DEADPOOL: "Nice try! You already got my 5 chimichanga coins—go fight Doctor Doom!"');
+      }
+      state.deadpoolTapped = true;
       unlockSecret(65); state.coins += 5; saveGame();
-      showToast('⚔️🌮 DEADPOOL: "Hey! Stop poking my card and go fight Doctor Doom! (+5 Chimichanga Coins)"', 4200);
+      showToast('⚔️🌮 DEADPOOL: "Hey! Stop poking my card! Here’s +5 Chimichanga Coins (One-Time)!"', 4200);
     }
 
     function tryLiftMjolnir() {
       if (!isPart2Released()) return;
+      if (state.mjolnirLifted) {
+        return showToast('🔨⚡ You already proved you are worthy of Mjolnir! (+50 Coins & Ending #55 claimed)');
+      }
       if (Math.random() < 0.22) {
+        state.mjolnirLifted = true;
         state.coins += 50; unlockSecret(55); saveGame(); launchFirework('stark');
-        showToast('🔨⚡ BY ODIN’S BEARD — YOU ARE WORTHY! Lifted Mjolnir (+50 Coins & Ending #55)!', 4500);
+        showToast('🔨⚡ BY ODIN’S BEARD — YOU ARE WORTHY! Lifted Mjolnir (+50 Coins & Ending #55)! (One-Time)', 4500);
       } else {
         triggerScreenShake(); playSFX('boom');
         showToast('🔨 Mjolnir didn’t budge! "Whosoever holds this hammer, if they be worthy..."');
@@ -2511,21 +2498,23 @@
 
     function openSoccerPenalty() {
       if (!isPart2Released()) return;
+      if (state.soccerGoalClaimed) {
+        return showToast('⚽🔊 You already won the Soccer Speakerman Penalty Shootout! (+15 Coins & Unit claimed)');
+      }
       document.getElementById('infoModalTitle').textContent = '⚽ Soccer Speakerman Penalty Shootout!';
       document.getElementById('infoModalBody').innerHTML = `<div class="shop-card" style="text-align:center;"><div style="font-size:3rem;">🥅🧤🚽</div><div style="font-size:0.88rem; color:#cbd5e1; margin:8px 0 12px;">Pick a corner to blast a supersonic soccer ball past the Skibidi Goalkeeper!</div><div class="btn-grid-3"><button type="button" class="btn-green" onclick="shootSoccerBall('LEFT')">⬅️ Shoot Left</button><button type="button" class="btn-blue" onclick="shootSoccerBall('CENTER')">⬆️ Shoot Center</button><button type="button" class="btn-gold" onclick="shootSoccerBall('RIGHT')">➡️ Shoot Right</button></div></div>`;
       document.getElementById('infoModal').classList.remove('hidden');
     }
 
     function shootSoccerBall(dir) {
+      if (state.soccerGoalClaimed) return;
       const keeper = ['LEFT', 'CENTER', 'RIGHT'][Math.floor(Math.random() * 3)];
       if (dir !== keeper) {
+        state.soccerGoalClaimed = true;
         state.coins += 15; unlockSecret(67);
-        if (!hasUnit('Soccer Speakerman')) {
-          addUnitToInventory(SOCCER_SPEAKERMAN_UNIT); saveGame(); closeModal('infoModal'); launchFirework('2027');
-          showToast('⚽🔊 GOOOAAAL! Unlocked Soccer Speakerman in Inventory + 15 Coins!', 4500);
-        } else {
-          saveGame(); closeModal('infoModal'); showToast('⚽🔊 GOOOAAAL! +15 Coins!');
-        }
+        if (!hasUnit('Soccer Speakerman')) addUnitToInventory(SOCCER_SPEAKERMAN_UNIT);
+        saveGame(); closeModal('infoModal'); launchFirework('2027');
+        showToast('⚽🔊 GOOOAAAL! Unlocked Soccer Speakerman + 15 Coins! (One-Time Reward)', 4500);
       } else {
         playSFX('boom'); showToast(`🧤 Saved! The Skibidi Goalkeeper dove ${keeper}! Try again!`);
       }
@@ -2777,3 +2766,4 @@
   </script>
 </body>
 </html>
+
