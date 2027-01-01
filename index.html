@@ -320,7 +320,7 @@
       <button type="button" id="btnLobbyAdmin" class="update-log-btn hidden" style="border-color:#ef4444; color:#fca5a5;" onclick="toggleAdminPanel(true)">👑 Admin</button>
       <button type="button" class="update-log-btn" onclick="openModal('updateLogModal')">📜 Update Log</button>
     </div>
-    <div class="subtitle">v5.0 (Part 1) — 11 Rarity Tiers, 2-Hr Exclusive Shop, Doodle & Arkey Celestial, Sole Ownful Telanthric & 50K Custom Unit!</div>
+    <div class="subtitle">v5.0 (Part 1) — 11 Rarity Tiers, 2-Hr Exclusive Shop, Doodle & Arkey Celestial, Sole Ownful Telanthric & One-Time Safe!</div>
     <div class="stats-bar">
       <div class="stat-pill">🔥 Streak: <span id="statStreak">1</span></div>
       <div class="stat-pill">🪙 Coins: <span id="statCoins">25</span></div>
@@ -385,7 +385,7 @@
         <input type="text" id="promoInput" placeholder="ENTER BOOST CODE" />
         <button type="button" class="btn-red" onclick="redeemCode()">Redeem</button>
         <button type="button" class="btn-blue" onclick="openModal('codesModal')">Codes</button>
-        <button type="button" class="btn-green" onclick="openSafe()">SAFE (3)</button>
+        <button type="button" id="btnSafeLobby" class="btn-green" onclick="openSafe()">SAFE (3)</button>
       </div>
 
       <div style="text-align:center; font-size:0.8rem; font-weight:700; margin:10px 0 6px;">🎨 Quick Backgrounds</div>
@@ -621,7 +621,7 @@
         <button type="button" class="btn-red" onclick="closeModal('shopModal')">✕</button>
       </div>
 
-      <!-- STRICTLY 1 EXCLUSIVE UNIT AT A TIME (ROTATES EVERY 2 HOURS: 4-6 PM, 6-8 PM, etc.) -->
+      <!-- STRICTLY 1 EXCLUSIVE UNIT AT A TIME (ROTATES EVERY 2 HOURS) -->
       <div class="shop-card" style="border:2px solid #38bdf8; background:rgba(14,116,144,0.22);">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong>💎 Exclusive Shop (1 Active Slot)</strong>
@@ -724,7 +724,7 @@
       ownful: { label: 'Ownful', emoji: '👑', color: '#ec4899', glow: 'rgba(236,72,153,0.98)' }
     };
 
-    // 4 Exclusive Units + Slot #5 Custom Lined-Paper Note (1 Active Slot Every 2 Hours: 4-6 PM, 6-8 PM, etc.)
+    // 4 Exclusive Units + Slot #5 Custom Lined-Paper Note (1 Active Slot Every 2 Hours: 6-8 PM, 8-10 PM, etc.)
     const EXCLUSIVE_ROTATION_SLOTS = [
       { isNote: false, name: 'Chrono Saw Cameraman', icons: '💎🪚', rarity: 'exclusive', desc: 'Limited 2-Hour Exclusive wielding dual spinning diamond buzzsaws.' },
       { isNote: false, name: 'Subwoofer Mech Speakerman', icons: '💎🤖', rarity: 'exclusive', desc: 'Limited 2-Hour Exclusive firing seismic bass shockwaves.' },
@@ -769,7 +769,8 @@
       customDeck: [],
       usedCodes: [],
       blackMarketUnlocked: false,
-      adminPanelUnlocked: false
+      adminPanelUnlocked: false,
+      safeOpened: false
     };
 
     let boardTimerInterval = null;
@@ -837,7 +838,7 @@
       return (state.crates.std || 0) + (state.crates.yt || 0) + (state.crates.bm || 0) + (state.crates.cb || 0);
     }
 
-    // ===== 1-SLOT 2-HOUR ROTATING EXCLUSIVE SHOP (4:00 - 6:00 PM, 6:00 - 8:00 PM, etc.) =====
+    // ===== 1-SLOT 2-HOUR ROTATING EXCLUSIVE SHOP =====
     function getCurrentExclusiveOffer() {
       const twoHoursMs = 2 * 60 * 60 * 1000;
       const now = Date.now();
@@ -919,6 +920,11 @@
       setTxt('clickPowerDisplay', state.clickPower.toLocaleString());
       setTxt('autoClickDisplay', state.autoClickRate.toLocaleString());
       updateExclusiveShopDisplay();
+
+      const safeBtn = document.getElementById('btnSafeLobby');
+      if (safeBtn) {
+        safeBtn.textContent = state.safeOpened ? '🔓 SAFE (OPENED)' : 'SAFE (3)';
+      }
 
       const bmSec = document.getElementById('secretBlackMarketSection');
       if (bmSec && state.blackMarketUnlocked) bmSec.classList.remove('hidden');
@@ -2227,15 +2233,40 @@
       }
     }
 
+    // ===== ONE-TIME CUSTOM IN-GAME VAULT SAFE (ZERO BROWSER POPUPS) =====
     function openSafe() {
-      const pin = prompt('🔐 Enter 3-Digit Vault PIN (Hint: 777):');
+      if (state.safeOpened) {
+        return showToast('🔓 Vault Safe already opened! (+35 Coins & Secret #20 already claimed)');
+      }
+      document.getElementById('infoModalTitle').textContent = '🔐 Secret Vault Safe (3-Digit PIN)';
+      document.getElementById('infoModalBody').innerHTML = `
+        <div class="shop-card" style="text-align:center;">
+          <div style="font-size:3rem; margin-bottom:6px;">🔐</div>
+          <div style="font-size:0.85rem; color:#cbd5e1; margin-bottom:10px;">Enter the 3-Digit Vault PIN (Hint: Lucky Sevens!)</div>
+          <div class="mp-row">
+            <input type="text" id="vaultPinInput" maxlength="3" placeholder="000" />
+            <button type="button" class="btn-green" style="white-space:nowrap;" onclick="submitSafePin()">🔓 Unlock Safe</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('infoModal').classList.remove('hidden');
+    }
+
+    function submitSafePin() {
+      if (state.safeOpened) return showToast('🔓 Vault Safe already opened!');
+      const input = document.getElementById('vaultPinInput');
+      const pin = input ? input.value.trim() : '';
       if (pin === '777') {
+        state.safeOpened = true;
         state.coins += 35;
         unlockSecret(20);
         saveGame();
-        showToast('🔓 SAFE UNLOCKED! +35 Coins & Secret Ending #20!');
-      } else if (pin !== null) {
-        showToast('❌ Wrong PIN!');
+        closeModal('infoModal');
+        launchFirework('2027');
+        showToast('🔓 SAFE UNLOCKED! +35 Coins & Secret Ending #20! (One-Time Reward)');
+      } else {
+        playSFX('boom');
+        showToast('❌ Wrong 3-Digit PIN! Try again.');
       }
     }
 
@@ -2249,7 +2280,7 @@
     function renderUpdateLogModal() {
       document.getElementById('infoModalTitle').textContent = '📜 Update Log (Spoiler-Free)';
       document.getElementById('infoModalBody').innerHTML = `
-        <div class="shop-card"><strong>⚗️ v5.0 (Part 1) — 11 Rarity Tiers, 2-Hr Exclusive Shop, Doodle & Arkey Celestial & Sole Ownful Telanthric</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Added all 11 TTD rarities (including Exclusive Shop units, Forge-Only Celestial Cosmic Forge Titan, YouTube Celestial duo Doodle & Arkey, and sole Ownful Telanthric), 7.5-min Void Cameraman reward, 50 named endings, and a 50,000-click custom-named unit!</div></div>
+        <div class="shop-card"><strong>⚗️ v5.0 (Part 1) — 11 Rarity Tiers, 2-Hr Exclusive Shop, Doodle & Arkey Celestial & One-Time Safe</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Added all 11 TTD rarities (including Exclusive Shop units, Forge-Only Celestial Cosmic Forge Titan, YouTube Celestial duo Doodle & Arkey, and sole Ownful Telanthric), 7.5-min Void Cameraman reward, one-time custom Vault Safe modal, 50 named endings, and a 50,000-click custom-named unit!</div></div>
         <div class="shop-card"><strong>🎬 v4.9 — Desktop Adaptive Scaling, Unlimited Smart AI Chat & Hardcore Boss Rush</strong><div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">Added big desktop screen scaling while keeping iPad layout intact, unlimited smart AI questions, reliable 🎯 GUESS buttons, pure blank void endurance milestones, Hardcore Boss Rush, and Inventory crate unboxing!</div></div>
       `;
     }
