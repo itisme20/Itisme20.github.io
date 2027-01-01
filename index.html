@@ -333,6 +333,13 @@
       <div class="stat-pill">🧹 Wipes: <span id="statWipes">96</span></div>
       <div class="stat-pill">🔫 Blaster: Lv <span id="statBlaster">10</span></div>
       <div class="stat-pill">🏆 Secrets: <span id="statSecrets">15</span>/70</div>
+          <div id="v6CountdownBox" style="margin:10px auto 0; max-width:460px; background:rgba(15,23,42,0.95); border:2px solid #38bdf8; border-radius:12px; padding:8px 14px;">
+      <div style="font-size:0.74rem; font-weight:900; color:#7dd3fc; letter-spacing:1px;">🌌 V6.0: INCURSIONS OF GAMING WORLDS — SAT 12:00 PM NOON</div>
+      <div style="margin-top:4px; font-weight:900; font-size:1.05rem; color:#fde047;">
+        ⏳ <span id="cdSatNoon">Calculating...</span>
+      </div>
+    </div>
+
     </div>
   </header>
 
@@ -2322,6 +2329,24 @@
       showToast(`✅ Connected to Room TTD-${code}!`);
       if (state.adminPanelUnlocked) toggleAdminPanel(true);
     }
+    const V6_SAT_NOON_TS = new Date(2027, 0, 2, 12, 0, 0).getTime();
+
+    function updateSatNoonCountdown() {
+      const diff = V6_SAT_NOON_TS - Date.now();
+      const el = document.getElementById('cdSatNoon');
+      if (!el) return;
+      if (diff <= 0) {
+        el.textContent = '🎉 SATURDAY 12:00 PM NOON REACHED — V6.0 READY TO LAUNCH!';
+      } else {
+        const s = Math.floor(diff / 1000);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        el.textContent = `${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(sec).padStart(2, '0')}s`;
+      }
+    }
+    updateSatNoonCountdown();
+    setInterval(updateSatNoonCountdown, 1000);
 
     loadSave();
     updateHUD();
